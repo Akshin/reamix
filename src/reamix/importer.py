@@ -14,6 +14,7 @@ import json
 import math
 import mmap
 import os
+import plistlib
 import re
 import shutil
 import struct
@@ -422,13 +423,53 @@ def state_file(device: ableton.Device, path: Path) -> Path | None:
         path = path.with_suffix(".plist")
         path.write_bytes(device.state)
         return path
-    raw = device.state
     if device.kind == "VST3":
-        # Так REAPER хранит состояние VST3: длина и состояние процессора, длина и состояние контроллера.
-        raw = struct.pack("<II", len(device.state), 1) + device.state + struct.pack("<II", len(device.controller), 0) + device.controller
+        return vst3_state_file(device.state, device.controller, path)
+    path = path.with_suffix(".b64")
+    path.write_text(base64.b64encode(device.state).decode())
+    return path
+
+
+def vst3_state_file(processor: bytes, controller: bytes, path: Path) -> Path:
+    """Состояние VST3 в виде, в каком его хранит REAPER: длина и состояние процессора,
+    длина и состояние контроллера — base64 для vst_chunk."""
+    raw = struct.pack("<II", len(processor), 1) + processor + struct.pack("<II", len(controller), 0) + controller
     path = path.with_suffix(".b64")
     path.write_text(base64.b64encode(raw).decode())
     return path
+
+
+# Хвосты, которые VST3-версии FabFilter дописывают к своим половинам состояния. Без хвоста
+# контроллера плагин принимает звук, но его параметры остаются по умолчанию (проверено на Pro-Q 4).
+FABFILTER_PROCESSOR_END = b"FFpr" + struct.pack("<II", 1, 0)
+FABFILTER_CONTROLLER_END = b"FFed" + bytes(8)
+
+
+def au_state_for_vst3(device: ableton.Device) -> tuple[bytes, bytes] | None:
+    """Состояние AU-плагина для его VST3-версии: (процессор, контроллер) — там, где оба формата
+    хранят внутри одни и те же байты. Иначе None: тогда плагин встанет с настройками по умолчанию.
+    - FabFilter: в plist ключ FabFilterPluginState — блок FFBS (заголовок, число параметров,
+      значения float32), следом то, что во VST3 лежит в контроллере (имя пресета, метаданные);
+    - плагины на JUCE: в plist ключ jucePluginState — ровно то, что VST3-версия отдаёт как
+      состояние процессора; контроллер у них пустой."""
+    if device.kind != "AU" or not device.state:
+        return None
+    try:
+        preset = plistlib.loads(device.state)
+    except Exception:
+        return None
+    if not isinstance(preset, dict):
+        return None
+    ff = preset.get("FabFilterPluginState")
+    if isinstance(ff, bytes) and ff[:4] == b"FFBS" and len(ff) >= 12:
+        end = 12 + 4 * struct.unpack_from("<I", ff, 8)[0]
+        if end > len(ff):
+            return None
+        return ff[:end] + FABFILTER_PROCESSOR_END, ff[end:] + FABFILTER_CONTROLLER_END
+    juce = preset.get("jucePluginState")
+    if isinstance(juce, bytes) and juce:
+        return juce, b""
+    return None
 
 
 def flatten(devices: list, forced_off: bool = False, where: str = ""):
@@ -481,7 +522,7 @@ def build(project: ableton.Project, out_dir: Path, data: Path, resolver: Resolve
         "source": str(project.path), "live": project.creator, "tempo": tempo.summary(),
         "tracks": len(source), "folders": 0, "returns": len(project.returns),
         "items": 0, "midi_items": 0, "markers": len(project.locators),
-        "plugins": {"total": 0, "planned": 0, "other_format": [], "missing": [], "no_state": [], "ara": []},
+        "plugins": {"total": 0, "planned": 0, "other_format": [], "translated": [], "missing": [], "no_state": [], "ara": []},
         "native": [], "automation": {"mixer": 0, "plugin_envelopes": 0, "skipped": []},
         "media": {"inside": 0, "outside": [], "copied": 0, "missing": []},
         "frozen": [], "routing": [], "clips": [], "no_instrument": [],
@@ -568,17 +609,24 @@ def build(project: ableton.Project, out_dir: Path, data: Path, resolver: Resolve
             fx = {"add": [add], "fmt": dev.kind, "label": title, "on": on and not frozen, "envelopes": [], "notes": list(notes)}
             if resolver.may_be_ara(add):
                 fx["maybe_ara"] = True
+            moved = None if exact or not add.startswith("VST3:") else au_state_for_vst3(dev)
             if exact:
                 state = state_file(dev, data / "states" / f"{entry['track']:03d}-{k:02d}")
                 if state:
                     fx["state"] = str(state)
                 else:
                     report["plugins"]["no_state"].append({"track": place, "plugin": title})
+            elif moved:
+                # Ставится VST3: состояние в его формате, мост пишет его через vst_chunk.
+                fx["fmt"] = "VST3"
+                fx["state"] = str(vst3_state_file(*moved, data / "states" / f"{entry['track']:03d}-{k:02d}"))
+                fx["notes"].append(f"в REAPER нет формата {dev.kind} — поставлен VST3, настройки переложены из {dev.kind}")
+                report["plugins"]["translated"].append({"track": place, "plugin": title, "added": add})
             else:
                 fx["on"] = False
                 fx["notes"].append(f"в REAPER нет формата {dev.kind} — поставлен {add.split(':')[0]} с настройками по умолчанию, выключенным")
                 report["plugins"]["other_format"].append({"track": place, "plugin": title, "added": add})
-            has_instrument |= dev.instrument and exact
+            has_instrument |= dev.instrument and bool(exact or moved)
             slots[id(dev)] = fx
             entry["fx"].append(fx)
             report["plugins"]["planned"] += 1
@@ -839,7 +887,8 @@ def summary(report: dict, rpp_path: Path, data: Path) -> str:
     ]
     result = p.get("result")
     if result:
-        lines.append(f"плагинов в Ableton {p['total']} → в REAPER с настройками {result['with_state']}")
+        moved = f" (из них переложены из AU в VST3 {len(p['translated'])})" if p.get("translated") else ""
+        lines.append(f"плагинов в Ableton {p['total']} → в REAPER с настройками {result['with_state']}{moved}")
         lines.append(f"автоматизация: микшер {a['mixer']} огибающих · параметры плагинов {result['envelopes']} из {a['plugin_envelopes']}")
     else:
         lines.append(f"плагинов в Ableton {p['total']} — не переносились")

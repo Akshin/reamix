@@ -4,6 +4,7 @@ import base64
 import gzip
 import json
 import os
+import plistlib
 import struct
 from pathlib import Path
 
@@ -463,6 +464,59 @@ def test_plugin_plan_states_and_report(song):
     assert report["automation"]["mixer"] == 3 and report["automation"]["plugin_envelopes"] == 2
     assert [s["what"] for s in report["automation"]["skipped"]] == ["EQ Eight: Bands.0/Freq"]
     assert any("сайдчейн для Squash" in line for line in report["routing"])
+
+
+def fabfilter_au(values=(1.0, 129.0), preset=b"FQ4p\x03\x00\x00\x00name") -> bytes:
+    """AU-состояние FabFilter: блок FFBS (заголовок, число параметров, float32), следом часть контроллера."""
+    block = b"FFBS" + struct.pack("<II", 1, len(values)) + struct.pack(f"<{len(values)}f", *values)
+    return plistlib.dumps({"FabFilterPluginState": block + preset, "name": "Default Setting"}), block, preset
+
+
+def test_au_state_is_moved_to_vst3_where_formats_share_bytes():
+    plist, block, preset = fabfilter_au()
+    au = ableton.Device("AU", "Pro-Q 4", state=plist)
+    assert importer.au_state_for_vst3(au) == (block + importer.FABFILTER_PROCESSOR_END, preset + importer.FABFILTER_CONTROLLER_END)
+    juce = ableton.Device("AU", "Drums", state=plistlib.dumps({"jucePluginState": b"COTT state", "data": b"x"}))
+    assert importer.au_state_for_vst3(juce) == (b"COTT state", b"")
+    # Чужой формат, сломанный блок, не plist, не AU — переводить нечего.
+    assert importer.au_state_for_vst3(ableton.Device("AU", "Other", state=plistlib.dumps({"data": b"opaque"}))) is None
+    broken = b"FFBS" + struct.pack("<II", 1, 100) + b"\x00" * 8
+    assert importer.au_state_for_vst3(ableton.Device("AU", "Pro-Q 4", state=plistlib.dumps({"FabFilterPluginState": broken}))) is None
+    assert importer.au_state_for_vst3(ableton.Device("AU", "X", state=b"<plist/>")) is None
+    assert importer.au_state_for_vst3(ableton.Device("VST3", "X", state=block)) is None
+
+
+class VST3OnlyResolver(FakeResolver):
+    def find(self, device):
+        if device.kind == "AU":
+            return f"VST3:{device.name}", False
+        return super().find(device)
+
+
+def test_au_plugin_with_only_vst3_gets_its_settings(tmp_path):
+    plist, block, preset = fabfilter_au()
+    folder = tmp_path / "Song Project"
+    folder.mkdir()
+    devices = au("Pro-Q 4", "FabFilter", (1, 2, 3), 100, state=plist) + au("Mystery", "Maker", (4, 5, 6), 110, state=plistlib.dumps({"data": b"opaque"}))
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?><Ableton MajorVersion="5" MinorVersion="12.0_12402" Creator="Ableton Live 12.1"><LiveSet>'
+        f'<Tracks>{track("AudioTrack", 11, "Bass", mixer(200), devices=devices)}</Tracks>{track("MainTrack", 0, "Main", mixer(600, tempo=120))}'
+        "<SendsPre/><Locators><Locators/></Locators></LiveSet></Ableton>"
+    )
+    song = folder / "song.als"
+    song.write_bytes(gzip.compress(xml.encode()))
+    data = folder / "reaper" / ".reamix" / "import" / "song"
+    _, plan, report, _ = importer.build(ableton.load(song), folder / "reaper", data, VST3OnlyResolver(), importer.Options())
+    eq, mystery = plan[0]["fx"]
+    # Настройки переложены: ставится VST3 включённым, состояние — в формате VST3 для vst_chunk.
+    assert eq["add"] == ["VST3:Pro-Q 4"] and eq["fmt"] == "VST3" and eq["on"]
+    raw = base64.b64decode(Path(eq["state"]).read_text())
+    processor, controller = block + importer.FABFILTER_PROCESSOR_END, preset + importer.FABFILTER_CONTROLLER_END
+    assert raw == struct.pack("<II", len(processor), 1) + processor + struct.pack("<II", len(controller), 0) + controller
+    # Перевести нечем — как раньше: выключен, без настроек.
+    assert mystery["fmt"] == "AU" and not mystery["on"] and "state" not in mystery
+    plugins = report["plugins"]
+    assert [x["plugin"] for x in plugins["translated"]] == ["Pro-Q 4 (AU)"] and [x["plugin"] for x in plugins["other_format"]] == ["Mystery (AU)"]
 
 
 def test_media_outside_project_is_linked_or_copied(song, tmp_path):

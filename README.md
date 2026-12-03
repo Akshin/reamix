@@ -1,153 +1,352 @@
 # reamix
 
-Сведение музыки в REAPER вместе с Claude Code. Claude читает проект, вешает плагины, крутит
-параметры, рисует автоматизацию и «слышит» результат через рендер и анализ. Слушаешь и
-решаешь ты: каждая правка — один шаг undo.
+Mix music in REAPER with Claude Code. Claude reads your project, adds plugins, sets parameters,
+draws automation, renders and measures the result: loudness, peaks, spectrum, stereo, masking,
+groove. You listen and decide. Every edit is one undo step.
 
-Только macOS. Проверено на REAPER 7.
+For musicians and producers who mix in REAPER (or want to) and would like a mixing assistant
+that does the technical work and keeps notes, while the decisions stay with their ears.
 
-## Что нужно
+**Status: beta.** macOS only. Tested by a handful of people.
 
-- REAPER 7 или новее
-- [Claude Code](https://claude.com/claude-code)
-- [uv](https://docs.astral.sh/uv/) — запускает инструмент и сам ставит ему Python и библиотеки
-- git — чтобы скачать репозиторий (macOS предложит установить его при первом вызове)
-- ffmpeg — только для сравнения с референсом
+<!-- demo: docs/demo.gif -->
+*Demo coming soon.*
 
-Python отдельно ставить не надо. Homebrew не обязателен, но с ним проще:
+## Contents
+
+- [Requirements](#requirements)
+- [Install](#install)
+- [Your first song](#your-first-song)
+- [Mixing stages](#mixing-stages)
+- [An existing REAPER project](#an-existing-reaper-project)
+- [Importing an Ableton project](#importing-an-ableton-project)
+- [Commands](#commands)
+- [Where things live](#where-things-live)
+- [Privacy](#privacy)
+- [Permissions and safety](#permissions-and-safety)
+- [Limitations](#limitations)
+- [Updating](#updating)
+- [Uninstalling](#uninstalling)
+- [Moving from the old `git clone` install](#moving-from-the-old-git-clone-install)
+- [Troubleshooting](#troubleshooting)
+- [Development](#development)
+
+## Requirements
+
+- **macOS**
+- **REAPER 7** or newer, opened at least once
+- **Claude Code** with a Claude subscription: the Code tab of the Claude desktop app, or the
+  `claude` command line tool
+- **[uv](https://docs.astral.sh/uv/)**: runs reamix's Python. Setup offers to install it if it
+  is missing. Python itself is not needed: the first run downloads Python and the analysis
+  libraries, about 110 MB, into `~/.reamix/venv`
+- **ffmpeg** (optional): only for comparing your mix with reference tracks (`brew install ffmpeg`)
+
+## Install
+
+reamix is a Claude Code plugin. This repository is both the plugin and its marketplace.
+
+**In the Claude desktop app:** open the Code tab, click **+** next to the prompt box →
+**Add plugins** (or **Plugins**) → **Browse plugins**, add the marketplace `Akshin/reamix`, then
+install `reamix`.
+
+**From a terminal:**
 
 ```bash
-brew install uv ffmpeg
+claude plugin marketplace add Akshin/reamix
+claude plugin install reamix@reamix
 ```
 
-Без Homebrew uv ставится так:
+On Claude Code 2.1.275 or later this also works in one step:
+`claude plugin install reamix --marketplace Akshin/reamix`.
 
-```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh
+**Then set it up.** In a Claude Code session (any folder) run:
+
+```
+/reamix:setup
 ```
 
-## Установка
+Claude explains what setup changes and waits for your yes:
 
-Проще всего попросить Claude Code. Открой его в любой папке и напиши:
+- adds one line to REAPER's startup script,
+  `~/Library/Application Support/REAPER/Scripts/__startup.lua`, so the reamix bridge starts
+  with REAPER. Other lines in that file stay as they are;
+- creates `~/.reamix`: a copy of the bridge, the folder it exchanges requests through, the
+  Python environment, your plugin catalog and preferences;
+- moves over an old `git clone` install, if you had one
+  ([see below](#moving-from-the-old-git-clone-install));
+- optionally, and only if you say yes: lets reamix's read-only commands run without a prompt
+  ([Permissions and safety](#permissions-and-safety)).
 
-> Установи reamix из https://github.com/Akshin/reamix — действуй по INSTALL.md в репозитории.
+Restart (or open) REAPER if setup asks you to. Check everything with `/reamix:doctor`.
 
-Claude скачает репозиторий, поставит недостающее, скажет, что меняет на машине, и попросит
-перезапустить REAPER.
+The `reamix` command is on PATH only inside Claude Code sessions. You don't type it in a
+terminal: Claude runs it, or you ask Claude to ("run reamix doctor").
 
-Вручную то же самое делается двумя командами:
+## Your first song
 
-```bash
-git clone https://github.com/Akshin/reamix.git ~/reamix
-~/reamix/install.sh
-```
+1. Put the multitrack (the tracks' audio files, subfolders are fine) into a folder of its own.
+   If an Ableton project (`.als`) lies next to them, tempo, time signature and sections are
+   taken from it.
+2. Open Claude Code in that folder and say **"build the project"**. REAPER can stay closed: it
+   is started with the new project. If REAPER is open with another project, open an empty tab
+   first (File → New project tab).
+3. Claude inspects the files, asks for the tempo if there is nowhere to take it from, proposes
+   a layout by buses (drums, bass, guitars, vocals…) and, after you agree, builds the project
+   in `reaper/`.
+4. Then the song goes through the [mixing stages](#mixing-stages).
 
-Первый запуск скачивает Python и библиотеки анализа (около 125 МБ на диске) — нужен интернет.
+Claude applies each edit right away and tells you what to listen for. You answer "keep" or
+"undo". You can also compare by ear yourself: Cmd+Z and Cmd+Shift+Z in REAPER.
 
-Установка делает четыре вещи:
+In the first session Claude creates `CLAUDE.md` and `docs/` in the song folder. The vision of
+the mix and the decisions taken and rejected go there. That is how a new chat knows what
+happened before.
 
-- дописывает в `REAPER/Scripts/__startup.lua` строку автозапуска моста;
-- подключает скиллы `reamix` и `ableton-to-reaper` в `~/.claude/skills/`;
-- кладёт ссылку на команду `reamix` в папку из PATH;
-- собирает каталог твоих плагинов в `~/.reamix/`.
+## Mixing stages
 
-Перезапусти REAPER и проверь:
-
-```bash
-reamix doctor
-```
-
-Удаление — `reamix uninstall`. Твои данные в `~/.reamix/` и папки `.reamix` в треках остаются.
-
-## Как пользоваться
-
-1. Положи мультитрек — файлы дорожек, можно по подпапкам — в отдельную папку. Если рядом
-   лежит проект Ableton (`.als`), темп, размер и части песни возьмутся из него.
-2. Открой Claude Code в этой папке и напиши: «собери проект». REAPER можно не открывать —
-   он запустится сам; если он открыт с другим проектом, открой в нём пустую вкладку.
-3. Claude осмотрит файлы, спросит темп, если его неоткуда взять, предложит раскладку по
-   папкам (барабаны, бас, гитары, вокал…) и после твоего согласия соберёт проект в `reaper/`.
-4. Дальше трек идёт по этапам: замысел → грув → монтаж → тембр и динамика → пространство →
-   автоматизация → проверка и премастер с запасом под мастеринг. Перед каждым этапом Claude
-   задаёт 3–5 вопросов — по одному, с вариантами ответа, — а в конце говорит, что сделал и
-   что слушать. Вне очереди тоже можно просить что угодно: «вокал тонет в припеве»,
-   «низ мутный».
-
-Проект REAPER уже есть? Открой его в REAPER, а Claude Code — в папке проекта, и начинай с шага 4.
-
-Claude сам вызывает команды `reamix`. Правку он применяет сразу и говорит, что слушать;
-ты отвечаешь «оставить» или «откатить». Сравнить на слух можно и самому: Cmd+Z и Cmd+Shift+Z.
-
-В первой сессии Claude заведёт в папке трека `CLAUDE.md` и `docs/` — туда записывается
-замысел микса, принятые и отвергнутые решения. Без этого в новом чате он не помнит прошлого.
-
-## Что умеет
-
-| Команда | Что делает |
+| Stage | What happens |
 |---|---|
-| `reamix multitrack [--build]` | осмотреть папку с мультитреком и собрать из неё проект для сведения |
-| `reamix state` | устройство проекта: треки, уровни, плагины, посылы, огибающие, регионы |
-| `reamix fx <трек> [плагин]` | цепочка плагинов; параметры, которые отличаются от умолчания |
-| `reamix do "<описание>" '<lua>'` | правка одним undo-блоком, с откатом при ошибке и снимками до и после |
-| `reamix ab [before\|after]` | переключить последнюю правку: до / после, с запуском участка по кругу |
-| `reamix undo` | откатить последнюю правку |
-| `reamix analyze` | рендер микса и стемов: громкость, пики, спектр, стерео, маскирование — с отметками времени |
-| `reamix ride <трек> [--vs-mix]` | выровнять громкость трека автоматизацией — саму по себе или относительно микса |
-| `reamix groove [треки]` | грув: на сколько миллисекунд удары каждой дорожки раньше или позже сетки, свинг, ровность |
-| `reamix phase <трек> <трек>` | проверить фазу между дорожками одного источника |
-| `reamix trim [треки]` | гейн-стейджинг: трим первым плагином приводит дорожку к рабочему уровню плагинов |
-| `reamix gain <трек>` | уровень дорожки после каждого плагина: кто увёл громкость |
-| `reamix reference <файл>` | сравнить микс с референсом |
-| `reamix changes` | что изменилось с прошлого раза |
-| `reamix plugins find <слова>` | поиск по каталогу установленных плагинов |
-| `reamix import-als <файл.als>` | перенести проект Ableton Live в проект REAPER |
+| 0. Setup | project from the files, tempo, layout by buses, regions named after the sections |
+| 1. Vision | style, references, what matters most, vocal placement, texture, what must not be touched; a plan of how the sections differ |
+| 2. Groove | who plays on the grid and who lays back: attacks measured in milliseconds, whole tracks shifted |
+| 3. Editing | cleanup, phase, gain staging, balance with headroom, panning, low-cut filters |
+| 4. Tone & dynamics | EQ, compression, saturation, bass with kick, bus processing |
+| 5. Space | reverb, delay, width, depth |
+| 6. Automation | rides, contrast between sections, accents |
+| 7. Check & premaster | references, mono, a premaster with headroom for mastering |
 
-Полный список — `reamix --help`; справка для Claude — [skills/reamix/SKILL.md](skills/reamix/SKILL.md).
+Before each stage Claude asks 3–5 questions about it, one at a time, each with answer options
+built from your earlier answers. At the end of a stage it says what it did, what to listen to
+and where, and asks for your verdict. Headroom for mastering is kept from stage 3 on: master
+peaks around −6 dBFS, no limiter on the master. Mastering itself only if you ask.
 
-## Проект из Ableton
+You can ask for anything out of turn: "the vocal drowns in the chorus", "the low end is muddy",
+"compare with the reference". Claude does it, says which stage it belongs to, and goes back.
 
-Открой в REAPER пустую вкладку, а Claude Code — в папке проекта Ableton, и напиши:
-«перенеси этот проект в REAPER». Claude запустит `reamix import-als`, и рядом с `.als`
-появится папка `reaper/` с проектом: дорожки, группы, клипы с варпом, MIDI, плагины с их
-настройками, автоматизация. Сэмплы не копируются — оба проекта читают одни файлы.
+## An existing REAPER project
 
-Не переносятся родные устройства Ableton (Echo, EQ Eight, Simpler и прочие): их в REAPER
-нет. Дорожку с ними можно заморозить в Ableton — тогда конвертер возьмёт её звук. Что
-перенеслось точно, что приблизительно и что потерялось, Claude расскажет по отчёту.
-Подробности — [docs/features/ableton-import.md](docs/features/ableton-import.md).
+Open the project in REAPER, open Claude Code in the project's folder (the one with the `.rpp`)
+and ask to start mixing. Claude works out where the song is from the project and the notes, tells
+you, and continues from there.
 
-## Что где лежит
+reamix commands work with the project in REAPER's active tab, and refuse if it lies outside the
+folder Claude Code is open in. That keeps an edit from landing in the wrong project.
 
-| Место | Что там |
+## Importing an Ableton project
+
+If you only need to mix the song, exporting the tracks from Ableton and starting from the
+multitrack is simpler and more accurate. Import the `.als` when you need its live plugins, clips
+and MIDI in REAPER:
+
+1. In REAPER, save open projects and open an empty tab (File → New project tab). Plugins are
+   loaded into this REAPER, and one that crashes would take unsaved work with it.
+2. Open Claude Code in the Ableton project folder and say **"move this project to REAPER"**.
+
+Claude runs `reamix import-als`, and a `reaper/` folder appears next to the `.als`: tracks,
+groups, warped clips, MIDI, plugins with their settings, automation. Samples are not copied:
+both projects read the same files. Ableton's own devices (EQ Eight, Echo, Simpler and others)
+don't exist in REAPER and are not carried over; freeze such a track in Ableton and the import
+takes its audio. Claude tells you what came across exactly, approximately, or not at all.
+Details: [docs/features/ableton-import.md](docs/features/ableton-import.md).
+
+## Commands
+
+Claude runs these; you don't need to learn them. They are here so you know what a permission
+prompt is about.
+
+| Command | What it does |
 |---|---|
-| `<папка трека>/reaper/` | проект REAPER, собранный из мультитрека |
-| `<папка трека>/references/` | референсные треки — клади сюда, Claude сравнит микс с ними |
-| `.reamix/` рядом с проектом | снимки состояния, журнал правок, рендеры, отчёты анализа |
-| `<папка трека>/CLAUDE.md`, `docs/` | память о треке для Claude |
-| `~/.reamix/` | каталог твоих плагинов и твои предпочтения |
+| `reamix multitrack [--build]` | inspect a multitrack folder; with `--build`, build the REAPER project by the layout |
+| `reamix state` | project skeleton: tracks, levels, plugins, sends, envelopes, markers |
+| `reamix fx <track> [plugin]` | a track's plugin chain; a plugin's parameters that differ from its defaults |
+| `reamix do "<description>" '<lua>'` | an edit: one undo block, rolled back on error, snapshots before and after |
+| `reamix eval '<lua>'` | run Lua in REAPER without an undo block |
+| `reamix undo` | undo the last edit made through reamix |
+| `reamix ab [before\|after]` | toggle the last edit before / after; with `--region`, loop that section |
+| `reamix play` / `reamix stop` | playback; a region or range plays in a loop |
+| `reamix changes` | what changed since last time, including your own tweaks |
+| `reamix snapshot [label]` | save the full state of the tracks |
+| `reamix analyze` | render the mix and stems: loudness, peaks, spectrum, stereo, masking, with timestamps |
+| `reamix ride <track> [--vs-mix]` | level a track with a volume envelope, on its own or against the rest of the mix |
+| `reamix groove [tracks]` | how far each track's attacks land ahead of or behind the grid, in ms; swing, evenness |
+| `reamix phase <track> <track>` | phase between tracks of one source |
+| `reamix trim [tracks]` | gain staging: a trim as the first plugin brings the track to the plugins' working level |
+| `reamix gain <track>` | the track's level after each plugin: which one moved the loudness |
+| `reamix reference [file]` | compare the mix with a reference, whole or section against section (needs ffmpeg) |
+| `reamix plugins find <words>` | search the catalog of your installed plugins (`reamix plugins scan` rebuilds it) |
+| `reamix prefs` | your mixing preferences, shared by all songs |
+| `reamix import-als <file.als>` | move an Ableton Live project into a REAPER project |
+| `reamix init` | create the song notes (`CLAUDE.md`, `docs/`) in the song folder |
+| `reamix clean [--dry-run]` | remove renders and caches from the song's `.reamix` (snapshots and the edit log stay) |
+| `reamix doctor` | check the setup and the connection to REAPER |
+| `reamix status` / `reamix reload` | is the bridge alive; restart it |
+| `reamix permissions [--apply]` | the Claude Code rules for the read-only commands; `--apply` adds them to your settings |
+| `reamix setup` / `reamix uninstall [--purge]` | set up or remove reamix on this Mac |
 
-Снимок хранит полное состояние каждого трека в родном формате REAPER: любой трек можно
-вернуть в прежнее состояние, даже когда undo уже недоступен. Рендеры занимают около 23 МБ
-на минуту на стем; хранятся два последних набора.
+Ranges: `--region <name>`, or `--range` in seconds (`16-32`) or minutes (`1:04-1:36`). Full list:
+`reamix --help`. Claude's reference: [skills/reamix/SKILL.md](skills/reamix/SKILL.md).
 
-## Что стоит знать
+## Where things live
 
-- Claude не слышит звук. Он видит цифры анализа и то, что ты ему говоришь.
-- Мост выполняет в REAPER код, который присылает Claude. Он слушает только файлы в папке
-  `.ipc` репозитория, сети не касается.
-- Команды работают с проектом, открытым в активной вкладке REAPER, и отказываются, если он
-  лежит не в той папке, где открыт Claude Code.
-- Пока включено состояние «до» (`reamix ab`), ничего не меняй руками: новая запись в
-  истории undo сотрёт правку, которую ты сравниваешь.
+| Place | What |
+|---|---|
+| `~/.reamix/` | `bridge/` (the copy REAPER runs), `.ipc/` (request exchange), `venv/` (Python), `plugins.tsv` (your plugin catalog), `defaults/` (plugin defaults), `preferences.md` (how you like to mix) |
+| `REAPER/Scripts/__startup.lua` | one line that starts the bridge |
+| `~/.claude/settings.json` | rules for the read-only commands, only if you allowed them |
+| `<song>/CLAUDE.md`, `<song>/docs/` | the song notes: vision, decisions, current stage |
+| `<song>/reaper/` | the REAPER project built from the multitrack |
+| `<song>/references/` | reference tracks: put them here and Claude compares the mix with them |
+| `.reamix/` next to the REAPER project | snapshots, edit log, renders, analysis reports |
 
-Как это устроено — [docs/architecture.md](docs/architecture.md).
+A snapshot holds the full state of every track in REAPER's own format, so any track can be
+brought back to an earlier state even when undo no longer reaches it. Renders take about 23 MB
+per minute per stem; the two latest sets are kept, and `reamix clean` removes them.
 
-## Разработка
+## Privacy
+
+- **Audio never leaves your Mac.** Renders and analysis run locally; reamix itself makes no
+  network connections. The first run downloads Python and libraries through uv.
+- **What Claude sees:** the numbers from the analysis, track, plugin and parameter names, the
+  project structure, the song notes, and what you tell it. That is part of your Claude Code
+  session like anything else Claude reads.
+- `reamix doctor` writes `~` instead of your home folder, so its output can go into a bug report.
+
+## Permissions and safety
+
+Claude Code asks before each command Claude runs. reamix splits its commands in two:
+
+- **Never change the project, may run without asking:** `status`, `state`, `fx`, `changes`,
+  `snapshot`, `analyze`, `groove`, `phase`, `gain`, `reference`, `plugins`, `prefs`, `doctor`,
+  `play`, `stop`, `--version`. The reamix skill pre-approves them, but only in the turn it is
+  loaded in. `/reamix:setup` offers to allow them for good (`reamix permissions --apply` adds them
+  to `permissions.allow` in `~/.claude/settings.json` and saves a backup the first time). It does
+  so only if you say yes.
+- **Always ask:** `do` and `eval` (Lua code in REAPER), `undo`, `ab`, `ride` (writes a volume
+  envelope), `trim` (adds a plugin), `multitrack` and `import-als` (build a project), `init`
+  (writes the song notes), `clean` (deletes renders), `setup`, `uninstall`, `reload`,
+  `permissions --apply`.
+
+Why the prompt matters: the bridge runs Lua code that Claude writes, inside REAPER. Since bridge
+version 5 a request cannot run shell commands or open files directly: `io`, `os.execute`,
+`require`, `dofile`, REAPER's process and shell functions are not available to it. **It is not a
+sandbox.** The REAPER API can still save or render files anywhere and run any REAPER action,
+including scripts you have registered. Read what you approve, especially when a song folder or its
+notes came from someone else.
+
+Every edit through `reamix do` is one undo step (Cmd+Z), rolled back as a whole if it fails, with
+snapshots before and after. The bridge reads requests only from files in `~/.reamix/.ipc`.
+
+**`reamix ab` caveat:** while "before" is on, don't change anything in REAPER by hand. The edit
+you are comparing lives in the redo history then, and any new undo entry erases it. reamix blocks
+its own edits in that state; `reamix ab after` keeps the edit, `reamix undo` drops it.
+
+## Limitations
+
+- **Claude can't hear.** It sees numbers and what you tell it. Your ears decide.
+- **macOS only.** Windows is not supported. Intel Macs and REAPER under Rosetta are not verified.
+- **Thresholds are young.** Masking warnings and groove detection were tuned on synthetic signals
+  and a few real songs: treat their warnings as hints.
+- **The result is a premaster.** Mastering only if you ask, and it depends on ears and room more
+  than any other step.
+- **Ableton import:** Ableton's own devices and ARA plugins are not carried over.
+
+## Updating
+
+Third-party marketplaces don't update automatically by default. Either turn on auto-update for
+the `reamix` marketplace in the plugin manager (`/plugin`), or update by hand:
 
 ```bash
-uv run pytest
+claude plugin marketplace update reamix
+claude plugin update reamix@reamix
 ```
 
-Мост и функции над проектом — `bridge/*.lua`, командная строка — `src/reamix/`. Тесты гоняют
-мост против подделки API REAPER (`tests/fake_reaper.lua`); настоящее поведение REAPER
-проверяется только вживую.
+Then restart the Claude Code session. The next reamix command brings the bridge copy in
+`~/.reamix` up to date and, if the bridge itself changed, restarts it; REAPER keeps running. The
+Python environment is shared between versions. If `/reamix:doctor` reports a problem after an update,
+run `/reamix:setup` again.
+
+## Uninstalling
+
+1. Ask Claude to run **`reamix uninstall`**. It removes the startup line from REAPER; the bridge
+   stops at the next REAPER start. `reamix uninstall --purge` also stops the bridge now and
+   deletes the runtime files in `~/.reamix`: `bridge/`, `.ipc/`, `venv/`. Do this before removing
+   the plugin: the `reamix` command comes with it.
+2. Remove the plugin in the plugin manager (`/plugin`), or
+   `claude plugin uninstall reamix@reamix` and `claude plugin marketplace remove reamix`.
+
+What stays, even with `--purge`: your data in `~/.reamix` (plugin catalog, defaults,
+preferences), the songs' `.reamix` folders and notes, and the `Bash(reamix …)` rules in
+`~/.claude/settings.json` if you allowed them. Delete those by hand if you want them gone.
+
+## Moving from the old `git clone` install
+
+If you installed reamix earlier with `git clone` and `install.sh`:
+
+1. Install the plugin ([Install](#install)).
+2. Run `/reamix:setup`. It replaces the old startup line in REAPER and removes the old install's
+   links: the skills in `~/.claude/skills` (otherwise each skill shows up twice) and the `reamix`
+   command on PATH (otherwise it shadows the plugin's). Restart REAPER if setup asks.
+3. Delete the cloned folder (usually `~/reamix`). Your data in `~/.reamix` and in the songs stays
+   and is used as before.
+
+## Troubleshooting
+
+Run `/reamix:doctor`. Its `FAIL` lines and what to do about them (`info` lines are not problems):
+
+| `FAIL` line | What to do |
+|---|---|
+| REAPER folder not found | Install REAPER and open it once, then `/reamix:setup`. If REAPER keeps its settings elsewhere (a portable install), set `REAPER_RESOURCE_PATH` |
+| no bridge autostart in REAPER | `/reamix:setup` |
+| bridge autostart is written N times | `/reamix:setup` |
+| REAPER autostart runs an old install's bridge | `/reamix:setup` |
+| bridge files … are not up to date | `/reamix:setup`; if an error is shown, check that `~/.reamix` is writable |
+| an old install's skills are linked … | `/reamix:setup` |
+| another reamix comes first on PATH | `/reamix:setup` removes an old install's link; any other `reamix` there, remove yourself |
+| no plugin catalog | ask Claude to run `reamix plugins scan` |
+| bridge is not running | open REAPER, or restart it after setup |
+| REAPER runs an old install's bridge | `/reamix:setup`, then restart REAPER if it asks |
+| bridge is running but not responding | REAPER is busy: a dialog is open (often the project settings window) or a render is running. Close the dialog, wait, try again |
+| REAPER x.y: verified only on 7 and newer | update REAPER |
+| an old bridge version is running | ask Claude to run `reamix reload`, or restart REAPER |
+
+Other messages:
+
+| Message | What to do |
+|---|---|
+| reamix needs uv | `/reamix:setup` offers to install it |
+| `reamix: command not found` in a terminal | expected: the command works inside Claude Code sessions |
+| the active project in REAPER is …, but the command was called from … | switch REAPER to this song's project, or open Claude Code in the project's folder |
+
+Found a bug? [Open an issue](https://github.com/Akshin/reamix/issues/new/choose) with the output of
+`/reamix:doctor`. Please don't attach audio.
+
+## Development
+
+```bash
+uv run pytest                          # tests
+bin/reamix setup                       # development install from this checkout
+bin/reamix <command> --any-project     # the CLI from the repository
+claude --plugin-dir .                  # load the checkout as a plugin
+claude plugin validate .               # check the plugin manifests
+```
+
+A checkout runs in its own `.venv`; `bin/reamix setup` links its skills into `~/.claude/skills`
+and its command onto PATH, so no plugin install is needed. With those links in place,
+`claude --plugin-dir .` shows each skill twice.
+
+The bridge and the functions over the project are in `bridge/*.lua`, the CLI in `src/reamix/`.
+Tests run the bridge against a fake REAPER API (`tests/fake_reaper.lua`); real REAPER behaviour is
+checked only live. The version lives in `pyproject.toml`; `.claude-plugin/plugin.json`,
+`marketplace.json` and `uv.lock` must match it (a test checks).
+
+- [docs/architecture.md](docs/architecture.md): how it works
+- [docs/DECISIONS.md](docs/DECISIONS.md): why it works that way
+- [docs/CURRENT.md](docs/CURRENT.md): what is done, verified and next
+- [docs/features/multitrack.md](docs/features/multitrack.md) ·
+  [docs/features/ableton-import.md](docs/features/ableton-import.md)
+- [CHANGELOG.md](CHANGELOG.md)
+
+## License
+
+[MIT](LICENSE)

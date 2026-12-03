@@ -11,7 +11,7 @@
   `multitrack`, `import-als`, `setup`, `uninstall`, `clean`, `permissions`.
 - **Plugin catalog** and other user data — in `~/.reamix/`.
 - **Installation** — a Claude Code plugin since 0.2.0: `/reamix:setup` (`reamix setup`), `uninstall`, `doctor`
-  (see "Plugin" below); the README still describes the `git clone` install until it is rewritten.
+  (see "Plugin" below). Public docs: README, CHANGELOG, issue template, CI (see "Public docs" below).
 - **Analysis** `src/reamix/analysis.py` — render metrics and masking detection.
 - **Tests** — 176: the bridge against a fake REAPER API (including what a request cannot reach),
   accuracy of analysis and groove measurement, catalog, import, multitrack, setup, permissions and the
@@ -308,6 +308,24 @@ Not verified:
 - SWS functions: SWS is not installed here, `CF_ShellExecute` / `BR_Win32_ShellExecute` were checked
   only against the fake.
 
+## Public docs and repo hygiene (2026-12-03)
+Done: `README.md` rewritten in English for the plugin install (requirements, install from the app and
+the CLI, `/reamix:setup`, first song, stages, existing project, Ableton import, commands, where things
+live, privacy, permissions and safety, limitations, updating, uninstalling, moving from `git clone`,
+troubleshooting by `doctor`'s FAIL lines, development); a demo placeholder (`docs/demo.gif`, not made yet).
+`CHANGELOG.md` (0.2.0, 0.1.0). `.github/ISSUE_TEMPLATE/bug_report.md` (asks for `/reamix:doctor`, no audio)
+and `config.yml`; `.github/workflows/test.yml`: `uv run pytest -q` on `macos-latest` for every push and
+pull request. `astral-sh/setup-uv` has no floating major tag since v8, so the workflow pins v10.4.2 by
+commit.
+
+Verified: the suite needs nothing from the owner's machine — a fresh copy (new git repo, no `.venv`),
+an empty `HOME` and a PATH without Homebrew (no ffmpeg, no `reamix` link): 175 passed, 1 skipped
+(`reference` needs ffmpeg). `claude plugin validate .` passes; the README install line cleared its
+advice (warnings left: CLAUDE.md at the root, no icon).
+
+Not verified: the workflow on GitHub (not pushed yet); the README's install steps against the live
+marketplace and the desktop app's menus.
+
 ## Not verified
 1. Installing from scratch on someone else's machine as a plugin (see "Plugin" above); the old
    `git clone` install was verified on three testers' Macs.
@@ -340,11 +358,18 @@ Not verified:
   track state hashes, not on `rev`.
 
 ## Next
+Public release (plan of 2026-12-03, DECISIONS.md) — phases left:
+1. Verification on a clean Mac and with testers: install from the GitHub marketplace (app and CLI),
+   `/reamix:setup` without Homebrew and uv, the testers' `git clone` installs moved over, an update
+   to a new version, the first CI run.
+2. History rewrite: the repository's history before it goes public.
+3. Going public: the repository public, a demo for the README.
+
+Mixing:
 1. A trial on a real song: multitrack → `reamix multitrack` → first analysis, first
    edits; based on it — layout rules in the skill, masking and warning thresholds.
 2. Phase on real multi-mic tracks: checked on synthetic material and on a
    "folder — its track" pair.
-3. Public release: plan of 2026-12-03 — Claude Code plugin, English only, MIT license (see DECISIONS.md).
 
 ## Notes
 - Commit and push only when the owner asks.

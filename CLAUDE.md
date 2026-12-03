@@ -14,6 +14,7 @@ user in the user's language), nothing personal in the repository.
 ```
 .claude-plugin/           plugin.json and marketplace.json (version = pyproject.toml's)
 commands/                 /reamix:setup and /reamix:doctor
+.github/                  CI (tests on macOS) and the bug report template
 bin/reamix                launcher: finds uv, picks the Python environment; Claude Code puts it on PATH
 bridge/reamix_bridge.lua  background loop in REAPER: take a request, run it, respond
 bridge/lib.lua            rx.* functions over the project (reloaded on every request)
@@ -46,7 +47,7 @@ tests/fake_reaper.lua     fake REAPER API for tests
   restarts a running bridge by itself (`reamix reload` does it by hand)
 - Is the bridge running? `reamix status`. Environment, versions, REAPER connection: `reamix doctor`
 - Version: `pyproject.toml` is the source (`reamix --version`); copy it into `.claude-plugin/plugin.json`
-  and `marketplace.json` and run `uv lock` — a test checks that all of them match
+  and `marketplace.json` and run `uv lock` — a test checks that all of them match; add a `CHANGELOG.md` entry
 
 ## Rules
 - Heavy data bypasses Claude: everything lossless goes to disk, command output is a compact summary

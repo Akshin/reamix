@@ -259,7 +259,7 @@ reference in a temporary folder that goes away by itself.
 
 `reamix clean [--dry-run]` removes the caches from the song's `.reamix` (next to the `.rpp`): `renders/`,
 `analysis/`, `groove/`, `reference/`, and prints what it removed and how much it freed. Snapshots,
-chunks, `edits.tsv`, `multitrack/`, `import/`, `chains/` and `rides/` stay. `--snapshots [--keep N]`
+chunks, `edits.tsv`, `multitrack/`, `import/` (with its `chains/`) and `rides/` stay. `--snapshots [--keep N]`
 prunes the snapshots instead (see "Snapshots"), `--all` does both. `reamix doctor` run in a song
 folder shows the size of its `.reamix`, split into renders and caches and snapshots (`snapshots/` and
 `chunks/`), and above 1 GB the `clean` that frees the most: `--all` when each part would free at least

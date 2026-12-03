@@ -378,27 +378,62 @@ function rx.scratch(fn)
   return res
 end
 
+-- Временный трек помечен этим ключом; значение — время создания (time_precise).
+local TEMP = 'P_EXT:reamix_temp'
+
 -- Значения параметров плагина по умолчанию: API их не отдаёт, поэтому на временном
--- треке создаётся чистый экземпляр того же плагина.
+-- треке создаётся чистый экземпляр того же плагина. Трек убирает следующий запрос
+-- (rx.temp_cleanup): плагин, удалённый в том же вызове, что создан, может уронить REAPER —
+-- Hammer Mk2 вызвал свой отложенный обработчик уже после удаления экземпляра.
 function rx.fx_defaults(track, fxref)
   local tr, fx = rx.fx(track, fxref)
   local _, name = r.TrackFX_GetNamedConfigParm(tr, fx, 'fx_name')
   local _, ident = r.TrackFX_GetNamedConfigParm(tr, fx, 'fx_ident')
   local add = name:gsub('^(%w-)i?: ', '%1:')
-  local norms = rx.scratch(function()
+  rx.ensure_no_preview()
+  r.Undo_BeginBlock2(0)
+  r.PreventUIRefresh(1)
+  local created = false
+  local ok, res = pcall(function()
     local n = r.CountTracks(0)
     r.InsertTrackAtIndex(n, false)
     local tmp = r.GetTrack(0, n)
+    r.GetSetMediaTrackInfo_String(tmp, 'P_NAME', 'reamix temp', true)
+    r.GetSetMediaTrackInfo_String(tmp, TEMP, tostring(r.time_precise()), true)
     local i = r.TrackFX_AddByName(tmp, add, false, -1)
-    local out = A {}
-    if i >= 0 then
-      for p = 0, r.TrackFX_GetNumParams(tmp, i) - 1 do out[#out + 1] = r.TrackFX_GetParamNormalized(tmp, i, p) end
-    end
-    r.DeleteTrack(tmp)
     if i < 0 then fail('чистый экземпляр не создался: ' .. add) end
+    created = true
+    local out = A {}
+    for p = 0, r.TrackFX_GetNumParams(tmp, i) - 1 do out[#out + 1] = r.TrackFX_GetParamNormalized(tmp, i, p) end
     return out
   end)
-  return { ident = ident, name = name, norms = norms }
+  r.PreventUIRefresh(-1)
+  r.Undo_EndBlock2(0, SCRATCH, -1)
+  -- Экземпляр не создался — убирать пустой трек можно сразу.
+  if not created then rx.temp_cleanup() end
+  if not ok then error(res, 0) end
+  return { ident = ident, name = name, norms = res }
+end
+
+-- Убирает временные треки старше min_age секунд (по умолчанию — все). Если их undo-блок
+-- ещё на вершине истории, он откатывается, и в истории не остаётся следа; иначе трек
+-- удаляется напрямую. Возвращает, сколько треков убрано.
+function rx.temp_cleanup(min_age)
+  local now, found = r.time_precise(), {}
+  for i = 0, r.CountTracks(0) - 1 do
+    local tr = r.GetTrack(0, i)
+    local _, born = r.GetSetMediaTrackInfo_String(tr, TEMP, '', false)
+    if born ~= '' and now - (tonumber(born) or 0) >= (min_age or 0) then found[#found + 1] = tr end
+  end
+  if #found == 0 then return 0 end
+  if r.Undo_CanUndo2(0) == SCRATCH then r.Undo_DoUndo2(0) end
+  -- После отката указатели на треки недействительны: ищем заново то, что осталось.
+  for i = r.CountTracks(0) - 1, 0, -1 do
+    local tr = r.GetTrack(0, i)
+    local _, born = r.GetSetMediaTrackInfo_String(tr, TEMP, '', false)
+    if born ~= '' and now - (tonumber(born) or 0) >= (min_age or 0) then r.DeleteTrack(tr) end
+  end
+  return #found
 end
 
 -- Во сколько раз единица показания крупнее основной: «ms» — 1/1000, «kHz», «KCS» — 1000.

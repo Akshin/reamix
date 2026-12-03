@@ -9,8 +9,8 @@ ROOT = Path(os.environ.get("REAMIX_HOME") or Path(__file__).resolve().parents[2]
 IPC = ROOT / ".ipc"
 BRIDGE = ROOT / "bridge" / "reamix_bridge.lua"
 TEMPLATES = ROOT / "templates"
-SKILL = ROOT / "skill"
-SKILL_ABLETON = ROOT / "skill-ableton"
+SKILL = ROOT / "skills" / "reamix"
+SKILL_ABLETON = ROOT / "skills" / "ableton-to-reaper"
 LAUNCHER = ROOT / "bin" / "reamix"
 
 # Данные конкретного пользователя — вне репозитория: у каждого свои плагины и вкусы.

@@ -183,6 +183,8 @@ def test_fx_params_filter(fake):
 
 def test_fx_lists_only_non_default_params(fake, capsys, tmp_path, monkeypatch):
     monkeypatch.setattr(paths, "DEFAULTS", tmp_path / "defaults")
+    monkeypatch.setattr(cli, "TEMP_TRACK_DELAY", 0)
+    tracks = client.call("return reaper.CountTracks(0)")
     assert cli.main(["fx", "Kick", "Pro-C"]) == 0
     assert capsys.readouterr().out.splitlines() == [
         "2 VST3: Pro-C 2 (FabFilter) · параметров 3, отличаются от умолчания 0 (все — с --all)",
@@ -192,15 +194,52 @@ def test_fx_lists_only_non_default_params(fake, capsys, tmp_path, monkeypatch):
     assert capsys.readouterr().out.splitlines()[1:] == ["   0  Ratio = 10.5:1  (0.5000)"]
     assert cli.main(["fx", "Kick", "Pro-C", "--all"]) == 0
     assert len(capsys.readouterr().out.splitlines()) == 4
-    # Значения по умолчанию сняты один раз и лежат в кэше.
+    # Значения по умолчанию сняты один раз и лежат в кэше; временный трек убран.
     assert [p.name for p in (tmp_path / "defaults").iterdir()] == ["Pro_C_2_FabFilter_.vst_1.json"]
+    assert client.call("return reaper.CountTracks(0)") == tracks
+
+
+COUNT = "return {tracks = reaper.CountTracks(0), undo = reaper.Undo_CanUndo2(0) or false}"
 
 
 def test_reading_defaults_leaves_no_trace(fake):
-    before = client.call("return {tracks = reaper.CountTracks(0), undo = reaper.Undo_CanUndo2(0) or false}")
+    before = client.call(COUNT)
     found = client.call('return rx.fx_defaults("Kick", "ReaEQ")')
     assert found["norms"] == [0.5, 0.5]
-    assert client.call("return {tracks = reaper.CountTracks(0), undo = reaper.Undo_CanUndo2(0) or false}") == before
+    # Чистый экземпляр живёт до следующего запроса: удалять плагин в том же вызове,
+    # что он создан, опасно (Hammer Mk2 уронил так REAPER).
+    assert client.call(COUNT)["tracks"] == before["tracks"] + 1
+    assert client.call("return rx.temp_cleanup()") == 1
+    assert client.call(COUNT) == before
+
+
+def test_bridge_sweeps_temp_tracks_left_by_an_interrupted_command(fake):
+    before = client.call(COUNT)
+    client.call('return rx.fx_defaults("Kick", "ReaEQ")')
+    # Свежий трек — ещё чей-то: не трогаем.
+    assert client.call(COUNT)["tracks"] == before["tracks"] + 1
+    fake.clock = fake.clock + 5
+    # Забытый — убирается в начале любого запроса, до правки и её undo-блока.
+    assert client.call(COUNT) == before
+
+
+def test_temp_track_is_deleted_even_when_history_moved_on(fake):
+    before = client.call(COUNT)
+    client.call('return rx.fx_defaults("Kick", "ReaEQ")')
+    resp = client.request('rx.track_set("Kick", {vol_db = -6})', undo="тише бочку")
+    assert resp["ok"]
+    assert client.call("return rx.temp_cleanup()") == 1
+    after = client.call(COUNT)
+    assert after["tracks"] == before["tracks"] and after["undo"] == "reamix: тише бочку"
+
+
+def test_defaults_of_a_missing_plugin_leave_nothing(fake):
+    # Плагин на треке есть, а в системе его уже нет: чистый экземпляр не создать.
+    client.call('local tr = rx.track("Kick") tr.fx[#tr.fx].name = "VST: Missing (Nobody)"')
+    before = client.call(COUNT)
+    with pytest.raises(client.BridgeError, match="чистый экземпляр не создался"):
+        client.call('return rx.fx_defaults("Kick", "Missing")')
+    assert client.call(COUNT) == before
 
 
 def test_failed_edit_is_rolled_back(fake):

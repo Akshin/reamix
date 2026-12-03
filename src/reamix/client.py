@@ -15,7 +15,7 @@ class BridgeError(Exception):
     pass
 
 
-BRIDGE_VERSION = 2  # VERSION в bridge/reamix_bridge.lua: запущенный мост может быть старше кода
+BRIDGE_VERSION = 3  # VERSION в bridge/reamix_bridge.lua: запущенный мост может быть старше кода
 
 
 def alive() -> dict | None:

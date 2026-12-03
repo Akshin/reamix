@@ -2,7 +2,7 @@
 -- Крутится фоном (defer), ждёт файл .ipc/request.lua, выполняет его как Lua-код
 -- и пишет ответ в .ipc/response.json. Протокол — docs/architecture.md.
 
-local VERSION = 2
+local VERSION = 3
 
 local source = debug.getinfo(1, 'S').source:gsub('^@', '')
 local bridge_dir = source:match('^(.*)[/\\][^/\\]*$')
@@ -73,6 +73,9 @@ local function handle(text)
     local env = setmetatable({ rx = rx, json = json, A = json.array }, { __index = _G })
     local chunk, syntax = load(text, '=request', 't', env)
     if not chunk then error(syntax, 0) end
+
+    -- Временные треки, которые не убрал запрос, создавший их (CLI прервали), — до снимка и правки.
+    if rx.temp_cleanup then rx.temp_cleanup(2) end
 
     local proj = project_path()
     if snap and last_snap[proj] ~= reaper.GetProjectStateChangeCount(0) then

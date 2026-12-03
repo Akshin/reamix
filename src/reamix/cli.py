@@ -1,4 +1,4 @@
-"""Командная строка reamix. Справка по командам для Claude — skill/SKILL.md."""
+"""Командная строка reamix. Справка по командам для Claude — skills/reamix/SKILL.md."""
 
 import argparse
 import hashlib
@@ -109,6 +109,9 @@ def cmd_fx(args):
     print(fmt.fx_params(info, f", отличаются от умолчания {len(info['params'])} (все — с --all)"))
 
 
+TEMP_TRACK_DELAY = 1.0  # с: сколько живёт временный экземпляр плагина до удаления
+
+
 def fx_defaults(args, target: str, info: dict) -> list[float] | None:
     """Значения параметров по умолчанию; один раз на плагин, дальше из catalog/defaults."""
     name = re.sub(r"[^A-Za-z0-9.]+", "_", info["ident"].rsplit("/", 1)[-1]) or "unknown"
@@ -118,6 +121,15 @@ def fx_defaults(args, target: str, info: dict) -> list[float] | None:
     try:
         found = client.call(f"return rx.fx_defaults({target})", project=guard(args), timeout=max(args.timeout, 60))
     except client.BridgeError:
+        found = None
+    # Временный трек с чистым экземпляром убирается отдельным запросом и не сразу: плагин,
+    # удалённый в том же вызове, что создан, может уронить REAPER (docs/DECISIONS.md).
+    time.sleep(TEMP_TRACK_DELAY)
+    try:
+        client.call("return rx.temp_cleanup()", project=guard(args), timeout=args.timeout)
+    except client.BridgeError as e:
+        print(f"предупреждение: временный трек «reamix temp» не убран: {e}", file=sys.stderr)
+    if found is None:
         return None
     paths.DEFAULTS.mkdir(parents=True, exist_ok=True)
     cache.write_text(json.dumps(found, ensure_ascii=False))
@@ -855,6 +867,9 @@ def cmd_install(args):
         print(f"автозапуск добавлен: {paths.STARTUP}")
 
     for link, folder in skills():
+        # Ссылка в никуда, ведущая в этот репозиторий, — скилл, который переехал (skill/ → skills/reamix/).
+        if link.is_symlink() and not link.exists() and Path(os.readlink(link)).parent in (paths.ROOT, paths.ROOT / "skills"):
+            link.unlink()
         if link.is_symlink() or link.exists():
             print(f"скилл уже есть: {link}")
         else:

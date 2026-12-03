@@ -71,3 +71,15 @@ def test_install_stops_without_reaper(machine, capsys):
     assert cli.main(["install"]) == 1
     assert "папка REAPER не найдена" in capsys.readouterr().out
     assert not paths.SKILL_LINK.is_symlink()
+
+
+def test_install_repairs_skill_links_left_by_the_old_layout(machine):
+    """Скиллы переехали из skill/ в skills/reamix/: старая ссылка повисла — установка её чинит."""
+    paths.SKILL_LINK.parent.mkdir(parents=True)
+    paths.SKILL_LINK.symlink_to(paths.ROOT / "skill")
+    foreign = machine / ".claude" / "skills" / "ableton-to-reaper"
+    foreign.symlink_to(machine / "gone")  # чужая повисшая ссылка остаётся как есть
+
+    assert cli.main(["install"]) == 0
+    assert paths.SKILL_LINK.resolve() == paths.SKILL.resolve()
+    assert foreign.is_symlink() and not foreign.exists()

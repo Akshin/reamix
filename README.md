@@ -102,7 +102,7 @@ Claude сам вызывает команды `reamix`. Правку он при
 | `reamix plugins find <слова>` | поиск по каталогу установленных плагинов |
 | `reamix import-als <файл.als>` | перенести проект Ableton Live в проект REAPER |
 
-Полный список — `reamix --help`; справка для Claude — [skill/SKILL.md](skill/SKILL.md).
+Полный список — `reamix --help`; справка для Claude — [skills/reamix/SKILL.md](skills/reamix/SKILL.md).
 
 ## Проект из Ableton
 

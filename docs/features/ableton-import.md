@@ -2,7 +2,7 @@
 
 `reamix import-als <файл.als>` собирает проект REAPER из проекта Ableton: дорожки, группы,
 клипы, плагины с настройками, автоматизация. Для Claude — скилл `ableton-to-reaper`
-(`skill-ableton/SKILL.md`).
+(`skills/ableton-to-reaper/SKILL.md`).
 
 ## Как это устроено
 

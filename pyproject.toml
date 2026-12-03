@@ -3,6 +3,7 @@ name = "reamix"
 version = "0.1.0"
 description = "Сведение в REAPER руками Claude: мост, снимки состояния, каталог плагинов"
 requires-python = ">=3.11"
+license = "MIT"
 dependencies = [
     "numpy>=2.4.6",
     "pyloudnorm>=0.2.0",

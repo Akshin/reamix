@@ -115,7 +115,9 @@ local function touch() F.rev = F.rev + 1 end
 
 local R = {}
 
-function R.time_precise() return os.clock() end
+-- Тесты сдвигают часы через F.clock, чтобы проверять «старше N секунд» без ожидания.
+F.clock = 0
+function R.time_precise() return os.clock() + F.clock end
 function R.defer(fn) F.deferred = fn end
 function R.atexit(fn) F.atexit = fn end
 function R.GetExtState(section, key) return F.ext[section .. '/' .. key] or '' end
@@ -165,7 +167,12 @@ function R.CountTracks() return #F.tracks end
 function R.GetTrack(_, i) return F.tracks[i + 1] end
 function R.GetTrackGUID(tr) return tr.guid end
 function R.GetTrackDepth(tr) return tr.depth end
-function R.GetSetMediaTrackInfo_String(tr, _, value, set)
+function R.GetSetMediaTrackInfo_String(tr, key, value, set)
+  if key:sub(1, 6) == 'P_EXT:' then
+    tr.ext = tr.ext or {}
+    if set then tr.ext[key] = value touch() end
+    return true, tr.ext[key] or ''
+  end
   if set then tr.name = value touch() end
   return true, tr.name
 end

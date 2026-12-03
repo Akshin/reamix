@@ -394,3 +394,42 @@ as a session in another DAW would. `rx.render` sets the render rate itself: the 
 most of the project's audio files have (projects not built by reamix), otherwise REAPER's default.
 Rejected: leaving the project unforced and only fixing the render rate — the user would mix at the device's rate
 and REAPER would resample the stems in real time; forcing in `rx.render` — it would switch the user's audio device.
+
+## 2026-12-03 — Snapshots of older edits are pruned on request; named ones and the latest state stay
+Every edit stores a snapshot (two when the project changed since the last one) and the whole state of
+each track it changed, and nothing ever removed them: on a long mix the store only grows. Measured live
+on a 9-track song: a snapshot is 5.8 KB (about 0.6 KB per track: it carries the skeleton), an edit costs
+8 KB with its chunks, an undo 6 KB. So a few hundred edits on a 60-track song come to tens of megabytes,
+and much more when the edited tracks hold large plugin states, which are stored again with every change.
+`reamix clean --snapshots [--keep N]` (also part of `clean --all`) keeps what is used: named snapshots (the
+skill's stage snapshots, `reamix snapshot "<label>"`), the newest N edits with the state each was compared
+with, and the latest state (the baseline of `reamix changes` and of the next edit's change list); then it
+removes the chunks nothing refers to. Undo and `ab` go through REAPER's history and need none of it.
+Default N = 20: older edits are reachable through the stage snapshot that closed their stage, and REAPER's
+own undo covers the session; 20 edits cost about 0.2 MB on the measured song and a megabyte or two on a
+60-track one, while the window still bounds the worst case, a large plugin state stored again per edit.
+An undo counts as an edit. It runs only when asked: `doctor` shows how much of `.reamix` is snapshots and
+points to `--snapshots` when that frees the most. This revises "Rejected: pruning snapshots and chunks by
+age" in the entry on `reamix clean` above: still nothing is pruned on its own, and not by age — by count,
+with the named return points kept.
+Rejected: pruning on its own after N edits (the user decides when history can go); by age (a paused
+song would lose its history on return); keeping every snapshot newer than the Nth edit (`analyze` adds
+two per run and `changes` one, so the window would not be bounded by edits); rewriting `edits.tsv` (it is
+the log of what happened, ids of removed snapshots are harmless there).
+
+## 2026-12-03 — Uninstall is a command that asks, and runs before the plugin goes
+The `reamix` command exists only while the plugin is installed, and until now nothing removed the
+permission rules or the user data: an uninstall left `~/.reamix` and `Bash(reamix …)` rules behind.
+`/reamix:uninstall` explains what goes and what stays, asks whether to remove the rules and whether to
+delete the data (one question at a time: the preferences are the one thing that cannot be rebuilt),
+runs the matching command, tells how to remove a song's `.reamix`, and leaves the plugin removal to
+the user as the last step. `reamix uninstall --all` removes everything reamix keeps on the Mac outside
+the songs: the startup line, the links, the runtime, the user data, the rules (`--keep-permissions`
+leaves those) — `~/.reamix` is gone, except files reamix did not make, which it names.
+`reamix permissions --remove` takes out exactly the rules `--apply` adds. The command file pre-approves
+only `reamix permissions` and `reamix uninstall --purge`: `--all` and `--remove` delete the user's data
+or change their settings, so Claude Code asks once more, as `/reamix:setup` does for `--apply`.
+Rejected: removing songs' `.reamix` folders (they are part of the song, and reamix does not know where
+all the songs are); deleting the whole `~/.reamix` tree whatever is in it (`REAMIX_DATA` can point
+anywhere); a `--purge` that also removes data (it keeps its meaning from 0.2.0); deleting the
+`settings.json.reamix-backup` (it is the user's old settings).

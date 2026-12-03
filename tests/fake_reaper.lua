@@ -377,6 +377,16 @@ function R.GetTrackStateChunk(tr)
   lines[#lines + 1] = '>'
   return true, table.concat(lines, '\n')
 end
+-- Takes back what GetTrackStateChunk writes of the track itself: name, volume, pan, mute. Plugins stay as they are.
+function R.SetTrackStateChunk(tr, chunk)
+  tr.name = chunk:match('\nNAME ([^\n]*)') or tr.name
+  for _, key in ipairs({ 'D_VOL', 'D_PAN', 'B_MUTE' }) do
+    local value = tonumber(chunk:match('\n' .. key .. ' ([^\n]*)') or '')
+    if value then tr.vals[key] = value end
+  end
+  touch()
+  return true
+end
 
 R._fake = F
 return R

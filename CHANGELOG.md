@@ -5,6 +5,24 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `/reamix:uninstall`: explains what goes and what stays, asks whether to remove the permission rules
+  and whether to delete your data, runs the matching command, and tells you to remove the plugin last.
+- `reamix uninstall --all`: everything `--purge` does, plus your data in `~/.reamix` (plugin catalog,
+  defaults, preferences) and reamix's permission rules; `~/.reamix` is gone afterwards.
+  `--keep-permissions` leaves the rules.
+- `reamix permissions --remove`: takes reamix's rules out of `~/.claude/settings.json` and nothing else.
+- `reamix clean --snapshots [--keep N]`: removes the snapshots of older edits and the track states only
+  they used; named snapshots (stage snapshots included), the newest 20 edits and the latest state stay.
+  `reamix clean --all` removes renders, caches and old snapshots together.
+
+### Changed
+
+- `reamix doctor` in a song folder splits the size of `.reamix` into renders and caches and snapshots,
+  and above 1 GB suggests the `reamix clean` that frees the most.
+- `reamix uninstall` and `--purge` say when the permission rules stay in your settings.
+
 ### Fixed
 
 - Scratch actions (`trim`, `gain`, the defaults behind `reamix fx`, `ride --vs-mix`) no longer leave

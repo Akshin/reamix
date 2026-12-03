@@ -28,6 +28,13 @@ def ref(text: str):
     return int(text) if text.isdigit() else text
 
 
+def count(text: str) -> int:
+    """A number of things for an option: 0 or more."""
+    if not text.isdigit():
+        raise argparse.ArgumentTypeError(f"not a whole number of 0 or more: {text}")
+    return int(text)
+
+
 def read_code(arg: str) -> str:
     if arg == "-":
         return sys.stdin.read()
@@ -888,6 +895,9 @@ def scan_plugins() -> str:
 # What reamix clean removes from a song's .reamix: caches that commands rebuild when they need them.
 # Snapshots, chunks, the edit log, multitrack layouts, import data and ride tables stay.
 CACHES = ("renders", "analysis", "groove", "reference")
+# Snapshots and the track states they refer to: reamix clean --snapshots prunes them (store.prune).
+SNAPSHOT_DIRS = ("snapshots", "chunks")
+SNAPSHOTS_KEPT = 20  # edits whose snapshots reamix clean --snapshots keeps by default (docs/DECISIONS.md)
 CLEAN_HINT = 1e9  # bytes: above this, doctor suggests reamix clean
 
 
@@ -909,25 +919,61 @@ def tree_size(path: Path) -> int:
 
 
 def cmd_clean(args):
-    """Removes renders and caches from the song's .reamix folder; snapshots and the edit log stay."""
+    """Removes renders and caches from the song's .reamix folder; --snapshots removes the snapshots of
+    older edits instead, --all both. Named snapshots, the edit log, layouts and rides always stay."""
     data = song_data()
     if not data.is_dir():
         print("no .reamix folder here: run reamix clean in a song folder")
         return 1
-    found = [(data / name, tree_size(data / name)) for name in CACHES if (data / name).is_dir()]
-    if not found:
-        print(f"nothing to clean: {os.path.relpath(data)} has no renders or caches ({fmt.size(tree_size(data))})")
-        return
-    for folder, size in found:
-        if not args.dry_run:
-            shutil.rmtree(folder)
-        print(f"{'would remove' if args.dry_run else 'removed'} {os.path.relpath(folder)}/ ({fmt.size(size)})")
-    freed = sum(size for _, size in found)
+    if args.keep is not None and not (args.snapshots or args.all):
+        print("--keep goes with --snapshots or --all", file=sys.stderr)
+        return 1
+    caches, snaps = args.all or not args.snapshots, args.all or args.snapshots
+    keep = SNAPSHOTS_KEPT if args.keep is None else args.keep
+    did = "would remove" if args.dry_run else "removed"
+    freed = 0
+    if caches:
+        found = [(data / name, tree_size(data / name)) for name in CACHES if (data / name).is_dir()]
+        if not found and not snaps:
+            print(f"nothing to clean: {os.path.relpath(data)} has no renders or caches ({fmt.size(tree_size(data))})")
+            return
+        for folder, size in found:
+            if not args.dry_run:
+                shutil.rmtree(folder)
+            print(f"{did} {os.path.relpath(folder)}/ ({fmt.size(size)})")
+        if not found:
+            print(f"no renders or caches in {os.path.relpath(data)}")
+        freed += sum(size for _, size in found)
+    if snaps:
+        done = store.prune(data, keep, args.dry_run)
+        freed += done["bytes"]
+        edits = f", the newest {min(keep, done['edits'])} of {done['edits']} edits and " if keep else " and "
+        if done["removed"] or done["chunks"]:
+            print(
+                f"{did} {done['removed']} of {done['snapshots']} snapshots and {done['chunks']} track state{'' if done['chunks'] == 1 else 's'} "
+                f"({fmt.size(done['bytes'])}): kept {done['named']} named{edits}the latest state"
+            )
+        else:
+            print(f"no snapshots to remove: {done['snapshots']} snapshots, {done['named']} named, {done['edits']} edits (the newest {keep} are kept)")
     kept = tree_size(data) - (freed if args.dry_run else 0)
-    print(
-        f"{'would free' if args.dry_run else 'freed'} {fmt.size(freed)} · "
-        f"kept {fmt.size(kept)}: snapshots, the edit log, layouts and rides"
-    )
+    newest = f"the newest {keep} edits" if keep else "the latest state"
+    what = "snapshots" if not snaps else ("" if caches else "renders and caches, ") + f"named snapshots, {newest}"
+    print(f"{'would free' if args.dry_run else 'freed'} {fmt.size(freed)} · kept {fmt.size(kept)}: {what}, the edit log, layouts and rides")
+
+
+def clean_hint(data: Path, total: int, caches: int) -> str:
+    """Above CLEAN_HINT: the reamix clean that frees the most; both parts worth it — clean --all."""
+    if total <= CLEAN_HINT:
+        return ""
+    snaps = store.prune(data, SNAPSHOTS_KEPT, dry_run=True)["bytes"]
+    worth = CLEAN_HINT / 10
+    if caches >= worth and snaps >= worth:
+        return f" — reamix clean --all frees {fmt.size(caches + snaps)}"
+    if caches >= snaps and caches:
+        return f" — reamix clean frees {fmt.size(caches)} (renders and caches)"
+    if snaps:
+        return f" — reamix clean --snapshots frees {fmt.size(snaps)} (snapshots of older edits)"
+    return ""
 
 
 # ── Setup ────────────────────────────────────────────────────────────────────
@@ -1154,8 +1200,35 @@ def cmd_setup(args):
     print("\n" + hand_over(old) + "\nCheck with: reamix doctor")
 
 
+def stop_bridge() -> None:
+    """A bridge whose folder vanished would fail on its next heartbeat: it is stopped first
+    (a bridge stops when the instance mark in ExtState is no longer its own)."""
+    if fresh(client.alive()):
+        try:
+            client.call("reaper.SetExtState('reamix', 'instance', 'stopped', false)", sync=False, timeout=5)
+            time.sleep(0.5)
+        except client.BridgeError:
+            pass
+
+
+def remove(path: Path) -> None:
+    if path.is_dir() and not path.is_symlink():
+        shutil.rmtree(path)
+    elif path.exists() or path.is_symlink():
+        path.unlink()
+    else:
+        return
+    print(f"removed: {tilde(path)}")
+
+
 def cmd_uninstall(args):
-    """Removes the autostart and reamix's links. User data and .reamix folders in songs stay."""
+    """Removes the autostart and reamix's links; --purge also stops the bridge and removes the runtime
+    files in ~/.reamix, --all removes ~/.reamix whole and the permission rules. Songs keep their .reamix."""
+    if args.keep_permissions and not args.all:
+        print("--keep-permissions goes with --all", file=sys.stderr)
+        return 1
+    purge = args.purge or args.all
+    rules = args.all and not args.keep_permissions
     foreign, _ = read_startup()
     if write_startup(foreign, False):
         print(f"autostart removed: {tilde(paths.STARTUP)}")
@@ -1165,25 +1238,39 @@ def cmd_uninstall(args):
         if root is not None and (not root.exists() or root.resolve() == here):
             link.unlink()
             print(f"link removed: {tilde(link)}")
-    if args.purge:
-        if fresh(client.alive()):
-            # A bridge whose folder vanished would fail on its next heartbeat: it is stopped first
-            # (a bridge stops when the instance mark in ExtState is no longer its own).
-            try:
-                client.call("reaper.SetExtState('reamix', 'instance', 'stopped', false)", sync=False, timeout=5)
-                time.sleep(0.5)
-            except client.BridgeError:
-                pass
-        for folder in (paths.BRIDGE.parent, paths.IPC, paths.VENV):
-            if folder.exists():
-                shutil.rmtree(folder)
-                print(f"removed: {tilde(folder)}")
-    print("the bridge is stopped" if args.purge else "the bridge stops at the next REAPER start")
-    print(f"your data stays in {tilde(paths.USER)}: plugin catalog, defaults, preferences; songs keep their .reamix folders")
-    if not args.purge:
-        print("runtime files stay there too (bridge/, .ipc/, venv/): reamix uninstall --purge removes them")
+    code = 0
+    if purge:
+        stop_bridge()
+    if rules:
+        code = remove_permissions()
+    # The Python environment goes last: this very command runs from it in a plugin install.
+    for path in ((paths.CATALOG, paths.DEFAULTS, paths.PREFERENCES) if args.all else ()) + ((paths.BRIDGE.parent, paths.IPC, paths.VENV) if purge else ()):
+        remove(path)
+    if args.all and paths.USER.is_dir():
+        (paths.USER / ".DS_Store").unlink(missing_ok=True)
+        left = sorted(p.name for p in paths.USER.iterdir())
+        if left:  # files reamix did not make are not its to delete
+            print(f"left in {tilde(paths.USER)}, not made by reamix: {', '.join(left)}")
+        else:
+            paths.USER.rmdir()
+            print(f"removed: {tilde(paths.USER)}")
+
+    print("the bridge is stopped" if purge else "the bridge stops at the next REAPER start")
+    if args.all:
+        print("songs keep their .reamix folders (snapshots, the edit log, renders) and their notes: delete them by hand if you want them gone")
+    else:
+        print(f"your data stays in {tilde(paths.USER)}: plugin catalog, defaults, preferences; songs keep their .reamix folders")
+        if not purge:
+            print("runtime files stay there too (bridge/, .ipc/, venv/): reamix uninstall --purge removes them")
+        print(f"reamix uninstall --all removes {tilde(paths.USER)} entirely, and the permission rules")
+    if not rules and reamix_rules_allowed():
+        print(f"the rules for reamix's read-only commands stay in {tilde(paths.CLAUDE_SETTINGS)}: reamix permissions --remove takes them out")
     if not paths.IS_CHECKOUT:
-        print("the plugin itself is removed in Claude Code: /plugin")
+        print(
+            "now remove the plugin itself: the plugin manager in Claude Code (/plugin), or claude plugin uninstall reamix@reamix; "
+            "until then the next reamix command sets ~/.reamix up again"
+        )
+    return code
 
 
 # ── Claude Code permissions ──────────────────────────────────────────────────
@@ -1203,28 +1290,80 @@ def permission_rules() -> list[str]:
     return [f"Bash(reamix {name}:*)" for name in READ_ONLY]
 
 
+def read_settings(path: Path) -> tuple[str, dict]:
+    """Claude Code's settings: the file's text and its JSON. ValueError when reamix cannot change it safely."""
+    text = path.read_text() if path.exists() else ""
+    settings = json.loads(text) if text.strip() else {}
+    if not isinstance(settings, dict):
+        raise ValueError("the file is not a JSON object")
+    permissions = settings.get("permissions", {})
+    if not isinstance(permissions, dict):
+        raise ValueError('"permissions" is not an object')
+    if not isinstance(permissions.get("allow", []), list):
+        raise ValueError('"permissions.allow" is not a list')
+    return text, settings
+
+
+def write_settings(path: Path, text: str, settings: dict) -> None:
+    """Other keys and their order stay; the indentation is the file's own; settings kept in a dotfiles
+    repo (the file is a symlink) stay there."""
+    found = re.search(r'^([ \t]+)"', text, re.M)
+    target = path.resolve() if path.is_symlink() else path
+    target.parent.mkdir(parents=True, exist_ok=True)
+    out = json.dumps(settings, indent=found.group(1) if found else 2, ensure_ascii=False) + "\n"
+    runtime.write_atomic(target, out.encode())
+
+
+def settings_refused(error: Exception, by_hand: str) -> int:
+    print(
+        f"{tilde(paths.CLAUDE_SETTINGS)} is not valid Claude Code settings ({error}). Nothing was changed: fix the file, or {by_hand}",
+        file=sys.stderr,
+    )
+    return 1
+
+
+def reamix_rules_allowed() -> bool:
+    try:
+        _, settings = read_settings(paths.CLAUDE_SETTINGS)
+    except (OSError, ValueError):
+        return False
+    allow = settings.get("permissions", {}).get("allow", [])
+    return any(rule in allow for rule in permission_rules())
+
+
+def remove_permissions() -> int:
+    """Takes reamix's rules out of permissions.allow; everything else in the file stays as it was."""
+    path = paths.CLAUDE_SETTINGS
+    try:
+        text, settings = read_settings(path)
+    except (OSError, ValueError) as e:
+        return settings_refused(e, "remove the Bash(reamix …) rules from permissions.allow by hand")
+    rules = permission_rules()
+    allow = settings.get("permissions", {}).get("allow", [])
+    left = [rule for rule in allow if rule not in rules]
+    if len(left) == len(allow):
+        print(f"no reamix rules in {tilde(path)}: nothing changed")
+        return 0
+    settings["permissions"]["allow"] = left
+    write_settings(path, text, settings)
+    print(f"removed from permissions.allow in {tilde(path)}: {len(allow) - len(left)} reamix rules; everything else stays")
+    backup = path.with_name(path.name + ".reamix-backup")
+    if backup.exists():
+        print(f"the copy saved before reamix first changed the file stays: {tilde(backup)}")
+    return 0
+
+
 def cmd_permissions(args):
-    """The rules for the read-only commands; --apply adds them to permissions.allow in ~/.claude/settings.json."""
+    """The rules for the read-only commands; --apply adds them to permissions.allow in ~/.claude/settings.json, --remove takes them out."""
+    if args.remove:
+        return remove_permissions()
     rules, path = permission_rules(), paths.CLAUDE_SETTINGS
     shown = tilde(path)
     try:
-        text = path.read_text() if path.exists() else ""
-        settings = json.loads(text) if text.strip() else {}
-        if not isinstance(settings, dict):
-            raise ValueError("the file is not a JSON object")
-        allow = settings.setdefault("permissions", {})
-        if not isinstance(allow, dict):
-            raise ValueError('"permissions" is not an object')
-        allow = allow.setdefault("allow", [])
-        if not isinstance(allow, list):
-            raise ValueError('"permissions.allow" is not a list')
+        text, settings = read_settings(path)
     except (OSError, ValueError) as e:
-        print(
-            f"{shown} is not valid Claude Code settings ({e}). Nothing was changed: fix the file, "
-            "or add the rules from reamix permissions to permissions.allow by hand",
-            file=sys.stderr,
-        )
-        return 1
+        return settings_refused(e, "add the rules from reamix permissions to permissions.allow by hand")
+    allow = settings.get("permissions", {}).get("allow", [])
     missing = [rule for rule in rules if rule not in allow]
     if not args.apply:
         print("reamix commands that never change the REAPER project, as Claude Code rules:")
@@ -1232,7 +1371,7 @@ def cmd_permissions(args):
         if missing:
             print(f"not in {shown}: {len(missing)} of {len(rules)} — reamix permissions --apply adds them")
         else:
-            print(f"all of them are allowed in {shown}")
+            print(f"all of them are allowed in {shown} · reamix permissions --remove takes them out")
         return
     if not missing:
         print(f"already allowed in {shown}: nothing changed")
@@ -1241,12 +1380,8 @@ def cmd_permissions(args):
     backup = path.with_name(path.name + ".reamix-backup")
     if path.exists() and not backup.exists():
         shutil.copy2(path, backup)
-    allow.extend(missing)
-    found = re.search(r'^([ \t]+)"', text, re.M)
-    target = path.resolve() if path.is_symlink() else path  # settings kept in a dotfiles repo stay there
-    target.parent.mkdir(parents=True, exist_ok=True)
-    out = json.dumps(settings, indent=found.group(1) if found else 2, ensure_ascii=False) + "\n"
-    runtime.write_atomic(target, out.encode())
+    settings.setdefault("permissions", {}).setdefault("allow", []).extend(missing)
+    write_settings(path, text, settings)
     print(f"added to permissions.allow in {shown}: {len(missing)} rules" + (f" · backup: {tilde(backup)}" if backup.exists() else ""))
     print("new Claude Code sessions run these commands without asking; do, eval, undo and the other edits still ask")
 
@@ -1363,10 +1498,13 @@ def cmd_doctor(args):
     check(paths.CATALOG.is_file(), f"plugin catalog: {paths.CATALOG}", "no plugin catalog: reamix plugins scan")
     data = song_data()
     if data.is_dir():
-        total, hint = tree_size(data), ""
-        if total > CLEAN_HINT:
-            hint = f" — reamix clean frees {fmt.size(sum(tree_size(data / name) for name in CACHES))} (renders and caches)"
-        say(f"  info this song's {os.path.relpath(data)} folder: {fmt.size(total)}{hint}")
+        total = tree_size(data)
+        caches = sum(tree_size(data / name) for name in CACHES)
+        snaps = sum(tree_size(data / name) for name in SNAPSHOT_DIRS)
+        say(
+            f"  info this song's {os.path.relpath(data)} folder: {fmt.size(total)} "
+            f"(renders and caches {fmt.size(caches)}, snapshots {fmt.size(snaps)}){clean_hint(data, total, caches)}"
+        )
 
     if not fresh(beat):
         _, bridges = read_startup()
@@ -1503,13 +1641,20 @@ def main(argv=None) -> int:
     p.add_argument("--ignore-freeze", action="store_true", help="for frozen tracks, use the source clips and live plugins instead of the freeze audio")
     add("init", cmd_init, "set up documentation and reamix's data folder in the song folder")
     add("setup", cmd_setup, "set up or update: bridge autostart in REAPER, user data, plugin catalog; moves over an older install")
-    p = add("uninstall", cmd_uninstall, "remove the bridge autostart and reamix's links (data stays)")
-    p.add_argument("--purge", action="store_true", help="also remove the runtime files in ~/.reamix: bridge/, .ipc/, venv/")
+    p = add("uninstall", cmd_uninstall, "remove the bridge autostart and reamix's links; --purge, --all remove more")
+    p.add_argument("--purge", action="store_true", help="also stop the bridge and remove the runtime files in ~/.reamix: bridge/, .ipc/, venv/")
+    p.add_argument("--all", action="store_true", help="everything --purge does, plus your data in ~/.reamix (plugin catalog, defaults, preferences) and the permission rules")
+    p.add_argument("--keep-permissions", action="store_true", help="with --all: leave the permission rules in ~/.claude/settings.json")
     add("doctor", cmd_doctor, "check the environment and the connection to REAPER")
     p = add("clean", cmd_clean, "remove renders and caches from the song's .reamix folder (snapshots and the edit log stay)")
+    p.add_argument("--snapshots", action="store_true", help="remove the snapshots of older edits instead (named ones stay)")
+    p.add_argument("--all", action="store_true", help="renders, caches and the snapshots of older edits")
+    p.add_argument("--keep", type=count, metavar="N", help=f"with --snapshots or --all: the newest edits whose snapshots stay (default {SNAPSHOTS_KEPT})")
     p.add_argument("--dry-run", action="store_true", help="only show what would be removed")
     p = add("permissions", cmd_permissions, "Claude Code rules that let reamix's read-only commands run without asking")
-    p.add_argument("--apply", action="store_true", help="add them to permissions.allow in ~/.claude/settings.json")
+    which = p.add_mutually_exclusive_group()
+    which.add_argument("--apply", action="store_true", help="add them to permissions.allow in ~/.claude/settings.json")
+    which.add_argument("--remove", action="store_true", help="take reamix's rules out of permissions.allow (nothing else)")
     p = add("prefs", cmd_prefs, "user preferences shared by all songs")
     p.add_argument("--path", action="store_true", help="only the file path")
 

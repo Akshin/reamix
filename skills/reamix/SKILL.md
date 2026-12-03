@@ -144,9 +144,10 @@ Rules for all stages:
 - **At the end of a stage — a report:** what was done (a few lines), what to listen to and where,
   a question about the verdict. After the verdict: `reamix snapshot "stage N done"`, the number of
   the next stage — into `docs/CURRENT.md`, decisions — into `docs/DECISIONS.md`. A snapshot is a
-  return point: `rx.restore_track` brings back the state of any track from it (the snapshot
-  files are in `.reamix/snapshots/` next to the project, `reaper/.reamix/` for a project built from a
-  multitrack; each track there has the `sha` of its chunk).
+  return point, and a named one outlives `reamix clean --snapshots`: `rx.restore_track` brings back
+  the state of any track from it (the snapshot files are in `.reamix/snapshots/` next to the
+  project, `reaper/.reamix/` for a project built from a multitrack; each track there has the `sha`
+  of its chunk).
 - **Headroom for mastering — always.** Keep master peaks around −6 dBFS (`TP` of the mix in
   `reamix analyze`) from stage 3 to the end. Headroom is made with track and bus levels:
   the master fader stays at zero, there is no limiter on the master.
@@ -483,6 +484,8 @@ The difference is there in the numbers but the transition isn't audible — tell
 | `reamix prefs` | user preferences shared by all songs (`--path` — the file's path) |
 | `reamix doctor` | check the environment and the connection to REAPER |
 | `reamix clean [--dry-run]` | remove renders and caches from the song's `.reamix` (snapshots and the edit log stay); `reference` then needs a new `analyze` |
+| `reamix clean --snapshots [--keep N] [--dry-run]` | remove the snapshots of older edits and the track states only they used; named snapshots, the newest N edits (20) and the latest state stay |
+| `reamix clean --all` | both: renders and caches, and the snapshots of older edits |
 
 A track and a plugin are given by number (from 1) or by part of the name; a parameter — by number (from 0) or by part of the
 name. An ambiguous name is an error with a list of candidates. Pass code longer than a couple of lines

@@ -1,5 +1,6 @@
 """Setup and uninstall touch only their own things, lose nothing of anyone else's, and move an older
-install (a git clone with its own startup line and links) over to the runtime home."""
+install (a git clone with its own startup line and links) over to the runtime home. reamix permissions
+adds and removes its own rules in Claude Code's settings and nothing else."""
 
 import json
 import threading
@@ -262,6 +263,76 @@ def test_purge_stops_a_running_bridge_before_removing_its_files(machine, lua_rea
     assert lua_reaper.eval("reaper._fake.ext['reamix/instance']") == "stopped"
 
 
+def test_uninstall_all_leaves_nothing_of_reamix(machine, mode, lua_reaper, capsys):
+    """--all: the bridge is stopped before its files go, then ~/.reamix goes whole, the startup line,
+    reamix's links and its permission rules with it. Other scripts' lines, links and settings stay."""
+    own_script = 'print("my script")\n'
+    paths.STARTUP.write_text(own_script)
+    foreign = machine / "elsewhere"
+    foreign.write_text("")
+    paths.CLAUDE_SKILLS.mkdir(parents=True)
+    (paths.CLAUDE_SKILLS / "mine").symlink_to(foreign)
+    paths.CLAUDE_SETTINGS.write_text(SETTINGS)
+    assert cli.main(["setup"]) == 0
+    assert cli.main(["permissions", "--apply"]) == 0
+    paths.PREFERENCES.write_text("my edits")
+    (paths.DEFAULTS / "ReaEQ.json").parent.mkdir(parents=True, exist_ok=True)
+    (paths.DEFAULTS / "ReaEQ.json").write_text("{}")
+    (paths.USER / ".DS_Store").write_text("")
+    lua_reaper.execute(f'dofile("{paths.BRIDGE}")')
+    assert client.call("return 1") == 1
+    capsys.readouterr()
+
+    assert cli.main(["uninstall", "--all"]) == 0
+    out = capsys.readouterr().out
+    assert not paths.USER.exists()
+    assert paths.STARTUP.read_text() == own_script and bridges_in_startup() == []
+    assert not any(link.is_symlink() for link, _ in cli.own_links())
+    assert (paths.CLAUDE_SKILLS / "mine").resolve() == foreign.resolve()
+    assert json.loads(paths.CLAUDE_SETTINGS.read_text()) == json.loads(SETTINGS)
+    assert paths.CLAUDE_SETTINGS.with_name("settings.json.reamix-backup").read_text() == SETTINGS
+    lua_reaper.execute("reaper._fake.clock = reaper._fake.clock + 10")
+    time.sleep(0.1)
+    assert lua_reaper.eval("reaper._fake.ext['reamix/instance']") == "stopped"
+    assert "the bridge is stopped" in out and "songs keep their .reamix folders" in out
+    assert "your data stays" not in out and "stay in" not in out
+
+    # Nothing left to remove: a second run changes nothing and does not fail.
+    assert cli.main(["uninstall", "--all"]) == 0
+    assert not paths.USER.exists() and json.loads(paths.CLAUDE_SETTINGS.read_text()) == json.loads(SETTINGS)
+
+
+def test_uninstall_all_can_keep_the_permission_rules(machine, capsys):
+    assert cli.main(["setup"]) == 0
+    assert cli.main(["permissions", "--apply"]) == 0
+    assert cli.main(["uninstall", "--keep-permissions"]) == 1
+    assert "--keep-permissions goes with --all" in capsys.readouterr().err
+    assert paths.BRIDGE.is_file()
+    assert cli.main(["uninstall", "--all", "--keep-permissions"]) == 0
+    assert not paths.USER.exists()
+    assert json.loads(paths.CLAUDE_SETTINGS.read_text())["permissions"]["allow"] == cli.permission_rules()
+    assert "reamix permissions --remove takes them out" in capsys.readouterr().out
+
+
+def test_uninstall_all_keeps_files_reamix_did_not_make(machine, capsys):
+    assert cli.main(["setup"]) == 0
+    (paths.USER / "my notes.txt").write_text("mine")
+    assert cli.main(["uninstall", "--all"]) == 0
+    assert [p.name for p in paths.USER.iterdir()] == ["my notes.txt"]
+    assert "not made by reamix: my notes.txt" in capsys.readouterr().out
+
+
+def test_uninstall_says_the_permission_rules_stay(machine, capsys):
+    assert cli.main(["setup"]) == 0
+    assert cli.main(["uninstall", "--purge"]) == 0
+    assert "reamix permissions --remove" not in capsys.readouterr().out
+    assert cli.main(["permissions", "--apply"]) == 0
+    assert cli.main(["uninstall", "--purge"]) == 0
+    out = capsys.readouterr().out
+    assert "the rules for reamix's read-only commands stay in" in out and "reamix uninstall --all removes" in out
+    assert paths.PREFERENCES.is_file() and paths.CATALOG.is_file()
+
+
 def test_doctor_report_has_versions_and_no_home_paths(machine, monkeypatch, capsys):
     monkeypatch.setenv("HOME", str(machine))  # every test folder is now under "home"
     assert cli.main(["setup"]) == 0
@@ -326,11 +397,61 @@ def test_permissions_apply_keeps_the_rest_of_settings_and_backs_up_once():
     assert json.loads(paths.CLAUDE_SETTINGS.read_text())["permissions"]["allow"] == ["Bash(git status:*)"] + cli.permission_rules()
 
 
-@pytest.mark.parametrize("text", ['{"permissions": {"allow": [}', "[]", '{"permissions": {"allow": "Bash(ls)"}}'])
-def test_permissions_refuse_settings_they_cannot_read(text, capsys):
+@pytest.mark.parametrize("flag", ["--apply", "--remove"])
+@pytest.mark.parametrize("text", ['{"permissions": {"allow": [}', "[]", '{"permissions": {"allow": "Bash(ls)"}}', '{"permissions": []}'])
+def test_permissions_refuse_settings_they_cannot_read(text, flag, capsys):
     paths.CLAUDE_SETTINGS.parent.mkdir(parents=True)
     paths.CLAUDE_SETTINGS.write_text(text)
-    assert cli.main(["permissions", "--apply"]) == 1
+    assert cli.main(["permissions", flag]) == 1
     assert "Nothing was changed" in capsys.readouterr().err
     assert paths.CLAUDE_SETTINGS.read_text() == text
     assert not paths.CLAUDE_SETTINGS.with_name("settings.json.reamix-backup").exists()
+
+
+SETTINGS = (
+    '{\n    "model": "opus",\n    "permissions": {\n        "deny": ["Bash(rm:*)"],\n'
+    '        "allow": ["Bash(git status:*)", "Bash(reamix:*)"]\n    },\n    "env": {"A": "ж"}\n}\n'
+)
+
+
+def test_permissions_remove_takes_out_only_reamix_rules(capsys):
+    """Only the rules reamix adds: a rule the user wrote for reamix by hand stays, so do the order, the
+    other keys and the file's indentation."""
+    paths.CLAUDE_SETTINGS.parent.mkdir(parents=True)
+    paths.CLAUDE_SETTINGS.write_text(SETTINGS)
+    assert cli.main(["permissions", "--apply"]) == 0
+    settings = json.loads(paths.CLAUDE_SETTINGS.read_text())
+    settings["permissions"]["allow"].insert(3, "Bash(ls:*)")  # the user added one in between
+    paths.CLAUDE_SETTINGS.write_text(json.dumps(settings, indent=4, ensure_ascii=False) + "\n")
+    capsys.readouterr()
+
+    assert cli.main(["permissions", "--remove"]) == 0
+    text = paths.CLAUDE_SETTINGS.read_text()
+    settings = json.loads(text)
+    assert list(settings) == ["model", "permissions", "env"] and list(settings["permissions"]) == ["deny", "allow"]
+    assert settings["permissions"]["allow"] == ["Bash(git status:*)", "Bash(reamix:*)", "Bash(ls:*)"]
+    assert settings["model"] == "opus" and settings["env"] == {"A": "ж"} and settings["permissions"]["deny"] == ["Bash(rm:*)"]
+    assert text.startswith('{\n    "model"')
+    out = capsys.readouterr().out
+    assert "16 reamix rules" in out and "settings.json.reamix-backup" in out
+
+    assert cli.main(["permissions", "--remove"]) == 0
+    assert paths.CLAUDE_SETTINGS.read_text() == text and "nothing changed" in capsys.readouterr().out
+    assert cli.main(["permissions"]) == 0
+    assert "16 of 16" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("text", [None, "", '{"model": "opus"}', '{"permissions": {"deny": []}}', '{"permissions": {"allow": ["Bash(ls:*)"]}}'])
+def test_permissions_remove_without_reamix_rules_writes_nothing(text, capsys):
+    if text is not None:
+        paths.CLAUDE_SETTINGS.parent.mkdir(parents=True)
+        paths.CLAUDE_SETTINGS.write_text(text)
+    assert cli.main(["permissions", "--remove"]) == 0
+    assert "no reamix rules" in capsys.readouterr().out
+    assert (paths.CLAUDE_SETTINGS.read_text() if paths.CLAUDE_SETTINGS.exists() else None) == text
+
+
+def test_permissions_apply_and_remove_are_one_or_the_other():
+    with pytest.raises(SystemExit):
+        cli.main(["permissions", "--apply", "--remove"])
+    assert not paths.CLAUDE_SETTINGS.exists()

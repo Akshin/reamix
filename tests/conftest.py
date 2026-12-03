@@ -1,8 +1,15 @@
 """Every test gets its own machine: tests never touch the real ~/.reamix, REAPER folder or links."""
 
-import pytest
+import threading
+import time
+from pathlib import Path
 
-from reamix import paths
+import pytest
+from lupa import LuaRuntime
+
+from reamix import paths, runtime
+
+REPO = Path(__file__).resolve().parents[1]
 
 
 @pytest.fixture(autouse=True)
@@ -26,3 +33,38 @@ def home(tmp_path, monkeypatch):
     }.items():
         monkeypatch.setattr(paths, name, value)
     return user
+
+
+@pytest.fixture
+def lua():
+    return LuaRuntime(unpack_returned_tuples=True)
+
+
+@pytest.fixture
+def fake(tmp_path, monkeypatch, lua):
+    """A running bridge: a fake REAPER whose defer loop is driven by a background thread.
+    As in REAPER, it runs the runtime copy in the (test) ~/.reamix/bridge and exchanges through ~/.reamix/.ipc.
+    The song folder (the current one) is tmp_path/song, its project main.rpp."""
+    runtime.sync()
+    song = tmp_path / "song"
+    song.mkdir()
+    monkeypatch.chdir(song)
+
+    lua.globals().reaper = lua.execute(f'return dofile("{REPO}/tests/fake_reaper.lua")')
+    state = lua.globals().reaper._fake
+    state.now = time.monotonic
+    state.path = str(song / "main.rpp")
+    lua.execute(f'dofile("{paths.BRIDGE}")')
+
+    stop = threading.Event()
+
+    def pump():
+        while not stop.is_set():
+            state.deferred()
+            time.sleep(0.002)
+
+    thread = threading.Thread(target=pump, daemon=True)
+    thread.start()
+    yield state
+    stop.set()
+    thread.join()

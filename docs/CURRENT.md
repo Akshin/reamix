@@ -10,12 +10,12 @@
   `snapshot`, `changes`, `analyze`, `ride`, `groove`, `phase`, `trim`, `gain`, `reference`, `plugins scan|find`, `prefs`, `init`,
   `multitrack`, `import-als`, `setup`, `uninstall`, `clean`, `permissions`.
 - **Plugin catalog** and other user data — in `~/.reamix/`.
-- **Installation** — a Claude Code plugin since 0.2.0: `/reamix:setup` (`reamix setup`), `uninstall`, `doctor`
-  (see "Plugin" below). Public docs: README, CHANGELOG, issue template, CI (see "Public docs" below).
+- **Installation** — a Claude Code plugin since 0.2.0: `/reamix:setup` (`reamix setup`), `/reamix:uninstall`
+  (`reamix uninstall`), `doctor` (see "Plugin" and "Uninstall and snapshot pruning" below). Public docs: README, CHANGELOG, issue template, CI (see "Public docs" below).
 - **Analysis** `src/reamix/analysis.py` — render metrics and masking detection.
-- **Tests** — 186: the bridge against a fake REAPER API (including what a request cannot reach),
-  accuracy of analysis and groove measurement, catalog, import, multitrack, setup, permissions and the
-  runtime copy, what stays on disk, the release (`uv run pytest`).
+- **Tests** — 210: the bridge against a fake REAPER API (including what a request cannot reach),
+  accuracy of analysis and groove measurement, catalog, import, multitrack, setup, uninstall, permissions
+  and the runtime copy, what stays on disk and snapshot pruning, the release (`uv run pytest`).
 
 ## Verified in live REAPER (2026-10-01, REAPER 7.81, test project)
 - Bridge via Load ReaScript; a request round trip — about 50 ms; `reamix reload` restarts
@@ -392,6 +392,42 @@ Found live (REAPER 7.84):
 Not verified: the point-dropping path of `rx.scratch` live (`gain` with two plugins made no point in the run;
 `rx.drop_last` itself was checked through the failed `do` and the defaults cleanup); a forced 48 kHz
 project while the audio interface is locked to another rate.
+
+## Uninstall and snapshot pruning (2026-12-03)
+Done (why — [DECISIONS.md](DECISIONS.md), how — [architecture.md](architecture.md)):
+- `/reamix:uninstall` (`commands/uninstall.md`): explains what goes and what stays, asks about the
+  permission rules (only when there are some) and the user data, one question at a time, runs
+  `uninstall --purge`, `permissions --remove` then `--purge`, `--all` or `--all --keep-permissions`,
+  tells how to remove a song's `.reamix`, and sends the user to remove the plugin last;
+- `reamix uninstall --all [--keep-permissions]`: `--purge` plus the user data, the rules and `~/.reamix`
+  itself (files reamix did not make stay and are named); plain `uninstall` and `--purge` say when the
+  rules stay;
+- `reamix permissions --remove`: exactly reamix's rules out of `permissions.allow`, the rest of the file as
+  it was, nothing written when there is nothing to remove, invalid JSON refused;
+- `reamix clean --snapshots [--keep N]` and `clean --all` (`store.prune`, default 20 edits); `.lock` around
+  storing and pruning; snapshot numbers go on from the last one, not from the count;
+- `doctor` in a song folder: the size of `.reamix` split into renders and caches and snapshots; above
+  1 GB, the `clean` that frees the most.
+
+Verified: tests — pruning keeps named snapshots, the newest edits with the state each was compared
+with, the latest state and unreadable files, and removes only chunks nothing refers to; `clean` output
+and dry runs; against the fake REAPER, after pruning `changes`, `undo`, the next edit's change list and
+`rx.restore_track` from the stage snapshot work; `uninstall --all` stops a running bridge before its
+files go and leaves no `~/.reamix`, startup line, links or rules, while other scripts' lines, links and
+settings stay; `permissions --remove` keeps a hand-written `Bash(reamix:*)`, key order and indentation.
+Live (REAPER 7.84, the end-to-end test song, 9 tracks and the master): 10 `reamix do` edits (volume, pan,
+width, ReaEQ added and a band moved, ReaComp added and its threshold set) added 12 snapshot files
+(69,846 B) and 15 chunk files (11,527 B) — 8.1 KB per edit; the 10 `reamix undo` after them 6.2 KB each;
+the project came back chunk for chunk. `doctor`: 721 KB, snapshots 713 KB. `clean --snapshots` removed
+92 of 115 snapshots and 19 track states (556 KB) and kept 23; after it `changes`, a `do`, `undo` and
+`rx.restore_track` of a track from the named snapshot (undone) worked, numbering went on from 115. The
+song's `.reamix` was put back from a copy afterwards.
+
+Not verified: `/reamix:uninstall` in a real conversation, and `uninstall --all` and `permissions --remove`
+on a real `~/.reamix` and `~/.claude/settings.json` (tests only: the owner's machine was not touched);
+whether Claude Code takes an exact rule such as `Bash(reamix uninstall --purge)` in a command's
+`allowed-tools`; bytes per edit on a large song and with sampler states; the doctor hint above 1 GB on a
+real song.
 
 ## Not verified
 1. Installing from scratch on someone else's machine as a plugin (see "Plugin" above); the old

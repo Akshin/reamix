@@ -65,9 +65,11 @@ Set up reamix on this Mac. Talk to the user in their language; keep it short and
    - `reamix multitrack`, `reamix import-als` — read track files or an Ableton set and build a new
      REAPER project from them;
    - `reamix init` — writes the song notes (`CLAUDE.md`, `docs/`) into the song folder;
-   - `reamix clean` — deletes renders and caches in the song's `.reamix` folder;
-   - `reamix setup`, `uninstall`, `reload`, `permissions --apply` — install or remove reamix, restart
-     the bridge, change these permissions.
+   - `reamix clean` — deletes renders and caches in the song's `.reamix` folder (with `--snapshots` or
+     `--all`, also the snapshots of older edits);
+   - `reamix setup`, `uninstall`, `reload`, `permissions --apply`, `permissions --remove` — install or
+     remove reamix, restart the bridge, change these permissions.
 
 7. **Next.** Tell the user how to start: open a Claude Code session in a song's folder (a folder
    with the multitrack, or with a REAPER project) and ask to build the project or to start mixing.
+   To remove reamix later: `/reamix:uninstall`, before removing the plugin.

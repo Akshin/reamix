@@ -13,7 +13,7 @@ user in the user's language), nothing personal in the repository.
 ## Layout
 ```
 .claude-plugin/           plugin.json and marketplace.json (version = pyproject.toml's)
-commands/                 /reamix:setup and /reamix:doctor
+commands/                 /reamix:setup, /reamix:doctor and /reamix:uninstall
 .github/                  CI (tests on macOS) and the bug report template
 bin/reamix                launcher: finds uv, picks the Python environment; Claude Code puts it on PATH
 bridge/reamix_bridge.lua  background loop in REAPER: take a request, run it, respond

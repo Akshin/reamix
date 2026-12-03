@@ -49,11 +49,21 @@ def test_skill_names_match_their_folders():
 
 
 def test_commands_have_frontmatter():
+    """Each command pre-approves what it runs, except what changes the user's settings or deletes their data:
+    Claude Code asks for those once more (permissions --apply in setup, uninstall --all and permissions --remove)."""
     commands = sorted((REPO / "commands").glob("*.md"))
-    assert [c.stem for c in commands] == ["doctor", "setup"]
+    assert [c.stem for c in commands] == ["doctor", "setup", "uninstall"]
+    runs = {"doctor": "Bash(reamix doctor:*)", "setup": "Bash(reamix setup:*)", "uninstall": "Bash(reamix uninstall --purge)"}
     for command in commands:
         meta = frontmatter(command)
-        assert meta.get("description") and "Bash(reamix doctor:*)" in meta.get("allowed-tools", "")
+        tools = meta.get("allowed-tools", "").split(", ")
+        assert meta.get("description") and runs[command.stem] in tools
+        broad = [rule for rule in tools if rule.startswith(("Bash(reamix uninstall:", "Bash(reamix permissions:"))]
+        flagged = [rule for rule in tools if "--" in rule and rule != "Bash(reamix uninstall --purge)"]
+        assert not broad and not flagged
+    uninstall = (REPO / "commands" / "uninstall.md").read_text()
+    for run in ("reamix uninstall --purge", "reamix permissions --remove", "reamix uninstall --all", "reamix uninstall --all --keep-permissions"):
+        assert f"`{run}`" in uninstall
 
 
 def test_bridge_version_matches_the_client():

@@ -179,10 +179,12 @@ prompt is about.
 | `reamix import-als <file.als>` | move an Ableton Live project into a REAPER project |
 | `reamix init` | create the song notes (`CLAUDE.md`, `docs/`) in the song folder |
 | `reamix clean [--dry-run]` | remove renders and caches from the song's `.reamix` (snapshots and the edit log stay) |
+| `reamix clean --snapshots [--keep N]` | remove the snapshots of older edits: named ones, the newest 20 edits and the latest state stay |
+| `reamix clean --all` | both: renders, caches and the snapshots of older edits (the edit log and song notes stay) |
 | `reamix doctor` | check the setup and the connection to REAPER |
 | `reamix status` / `reamix reload` | is the bridge alive; restart it |
-| `reamix permissions [--apply]` | the Claude Code rules for the read-only commands; `--apply` adds them to your settings |
-| `reamix setup` / `reamix uninstall [--purge]` | set up or remove reamix on this Mac |
+| `reamix permissions [--apply\|--remove]` | the Claude Code rules for the read-only commands; `--apply` adds them to your settings, `--remove` takes them out |
+| `reamix setup` / `reamix uninstall [--purge\|--all]` | set up or remove reamix on this Mac ([Uninstalling](#uninstalling)) |
 
 Ranges: `--region <name>`, or `--range` in seconds (`16-32`) or minutes (`1:04-1:36`). Full list:
 `reamix --help`. Claude's reference: [skills/reamix/SKILL.md](skills/reamix/SKILL.md).
@@ -193,15 +195,28 @@ Ranges: `--region <name>`, or `--range` in seconds (`16-32`) or minutes (`1:04-1
 |---|---|
 | `~/.reamix/` | `bridge/` (the copy REAPER runs), `.ipc/` (request exchange), `venv/` (Python), `plugins.tsv` (your plugin catalog), `defaults/` (plugin defaults), `preferences.md` (how you like to mix) |
 | `REAPER/Scripts/__startup.lua` | one line that starts the bridge |
-| `~/.claude/settings.json` | rules for the read-only commands, only if you allowed them |
+| `~/.claude/settings.json` | rules for the read-only commands, only if you allowed them (`reamix permissions --remove` takes them out) |
 | `<song>/CLAUDE.md`, `<song>/docs/` | the song notes: vision, decisions, current stage |
 | `<song>/reaper/` | the REAPER project built from the multitrack |
 | `<song>/references/` | reference tracks: put them here and Claude compares the mix with them |
 | `.reamix/` next to the REAPER project | snapshots, edit log, renders, analysis reports |
 
 A snapshot holds the full state of every track in REAPER's own format, so any track can be
-brought back to an earlier state even when undo no longer reaches it. Renders take about 23 MB
-per minute per stem; the two latest sets are kept, and `reamix clean` removes them.
+brought back to an earlier state even when undo no longer reaches it.
+
+**Disk usage.** `/reamix:doctor` in a Claude Code session opened in a song folder shows how big the
+song's `.reamix` is, how much of it is renders and caches and how much is snapshots, and above 1 GB
+which `reamix clean` frees the most:
+
+- **Renders and caches** take most of the space: about 23 MB per minute per stem. The two latest
+  sets are kept; `reamix clean` removes them, and commands render again when they need to.
+- **Snapshots** grow with every edit: each edit adds a snapshot (two when the project changed since
+  the last one) and the states of the tracks it changed. On a 10-track song that is about 8 KB per edit; a
+  bigger song costs more per edit, and so does a track whose plugin keeps a large state (a sampler),
+  since its whole state is stored again. `reamix clean --snapshots` removes the snapshots of older
+  edits and keeps named ones (the stage snapshots Claude takes, or `reamix snapshot "label"`), the
+  newest 20 edits (`--keep N` for another number) and the latest state. `reamix clean --all` does
+  both. The edit log and song notes always stay.
 
 ## Privacy
 
@@ -224,8 +239,8 @@ Claude Code asks before each command Claude runs. reamix splits its commands in 
   so only if you say yes.
 - **Always ask:** `do` and `eval` (Lua code in REAPER), `undo`, `ab`, `ride` (writes a volume
   envelope), `trim` (adds a plugin), `multitrack` and `import-als` (build a project), `init`
-  (writes the song notes), `clean` (deletes renders), `setup`, `uninstall`, `reload`,
-  `permissions --apply`.
+  (writes the song notes), `clean` (deletes renders and caches, or old snapshots), `setup`,
+  `uninstall`, `reload`, `permissions --apply` and `--remove`.
 
 Why the prompt matters: the bridge runs Lua code that Claude writes, inside REAPER. Since bridge
 version 5 a request cannot run shell commands or open files directly: `io`, `os.execute`,
@@ -268,16 +283,33 @@ run `/reamix:setup` again.
 
 ## Uninstalling
 
-1. Ask Claude to run **`reamix uninstall`**. It removes the startup line from REAPER; the bridge
-   stops at the next REAPER start. `reamix uninstall --purge` also stops the bridge now and
-   deletes the runtime files in `~/.reamix`: `bridge/`, `.ipc/`, `venv/`. Do this before removing
-   the plugin: the `reamix` command comes with it.
-2. Remove the plugin in the plugin manager (`/plugin`), or
-   `claude plugin uninstall reamix@reamix` and `claude plugin marketplace remove reamix`.
+The `reamix` command comes with the plugin, so remove reamix from your Mac first and the plugin
+after that:
 
-What stays, even with `--purge`: your data in `~/.reamix` (plugin catalog, defaults,
-preferences), the songs' `.reamix` folders and notes, and the `Bash(reamix …)` rules in
-`~/.claude/settings.json` if you allowed them. Delete those by hand if you want them gone.
+1. In a Claude Code session (any folder), run **`/reamix:uninstall`**. Claude says what will be
+   removed and what stays, asks whether to remove the permission rules and whether to delete your
+   data, and runs the matching command:
+
+   | Command | Removes |
+   |---|---|
+   | `reamix uninstall` | the startup line in REAPER (the bridge stops at the next REAPER start) and reamix's skill and command links, if any |
+   | `reamix uninstall --purge` | the above, stops the bridge now, and deletes the runtime files in `~/.reamix`: `bridge/`, `.ipc/`, `venv/` |
+   | `reamix uninstall --all` | the above, your data in `~/.reamix` (plugin catalog, defaults, `preferences.md`) and the `Bash(reamix …)` rules in `~/.claude/settings.json`: `~/.reamix` is gone. `--keep-permissions` leaves the rules |
+   | `reamix permissions --remove` | only reamix's rules in `~/.claude/settings.json`; everything else in the file stays |
+
+2. Remove the plugin: in the Claude app, the Code tab → plugins (**+** next to the prompt box →
+   **Plugins**), or `claude plugin uninstall reamix@reamix` and `claude plugin marketplace remove reamix`.
+   Don't run reamix commands in between: each one sets `~/.reamix` up again.
+
+REAPER needs no restart: the bridge is already stopped and REAPER no longer starts it.
+
+What stays, whatever you choose: your songs — their REAPER projects, notes (`CLAUDE.md`, `docs/`) and
+`.reamix` folders; REAPER and its other startup lines; uv and the Python it downloaded; and
+`~/.claude/settings.json.reamix-backup`, your settings as they were before reamix first changed
+them, if `reamix permissions --apply` made one. To free a song's space, delete its `.reamix` folder
+(next to the REAPER project, `reaper/.reamix` for a song built from a multitrack; Finder shows hidden
+folders with Cmd+Shift+.), or, before uninstalling, ask Claude to run `reamix clean --all` in that
+song's folder.
 
 ## Moving from the old `git clone` install
 

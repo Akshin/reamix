@@ -121,8 +121,17 @@ An old install's bridge of version 5 or newer is not asked to run the new file �
 longer `dofile` — so setup asks to restart REAPER instead.
 
 `reamix uninstall` removes the startup line and the links pointing into this reamix (or into folders
-that are gone); `--purge` also stops the bridge and removes `bridge/`, `.ipc/` and `venv/`. User
-data stays. `reamix doctor` starts with a header for bug reports — versions of reamix, the
+that are gone); `--purge` also stops the bridge and removes `bridge/`, `.ipc/` and `venv/`, user data
+stays. `--all` is `--purge` plus the user data (`plugins.tsv`, `defaults/`, `preferences.md`) and
+reamix's permission rules (`--keep-permissions` leaves those), and then `~/.reamix` itself: a
+`.DS_Store` goes with it, any other file stays and is named (reamix does not delete what it did not
+make). The order: the bridge is stopped first (its `reamix/instance` ExtState mark is replaced, a
+request without `runtime.sync`, so the copy is not written back), then the settings, the user data,
+the runtime folders — `venv/` last, a plugin install runs this very command from it. Songs keep their
+`.reamix`. `/reamix:uninstall` (`commands/uninstall.md`) explains what goes and what stays, asks
+about the rules and the data one question at a time and runs the matching command; it has to run
+before the plugin is removed, and no reamix command after it — the launcher would create `venv/`
+again and any request would sync `bridge/` back. `reamix doctor` starts with a header for bug reports — versions of reamix, the
 bridge files, the running bridge, REAPER, macOS, Python and uv, and plugin or checkout with its
 commit — and prints paths with `~` instead of the home folder.
 
@@ -139,11 +148,18 @@ into the song's `.reamix`, play and stop, or touch reamix's own data). As rules 
   their order stay, the indentation is the file's own, a symlinked file is written at its target, the
   first change saves `settings.json.reamix-backup`; a file that is not valid JSON (or whose
   `permissions.allow` is not a list) is left alone with an explanation and exit code 1;
-- `/reamix:setup` explains them after setup and runs `--apply` only if the user says yes.
+- `/reamix:setup` explains them after setup and runs `--apply` only if the user says yes;
+- `--remove` takes exactly `cli.permission_rules()` out of `permissions.allow` — a rule the user wrote
+  for reamix by hand (`Bash(reamix:*)`) stays — with the same care: other keys, their order and the
+  file's indentation stay, a missing file or one without reamix's rules is not written, invalid JSON is
+  refused; the backup stays. `uninstall --all` does the same.
 
 Everything else asks every time: `do`, `eval`, `undo`, `ab`, `ride`, `trim`, `multitrack`, `import-als`,
-`init`, `setup`, `uninstall`, `clean`, `reload`, `permissions --apply`. A test keeps the skill's
-`allowed-tools`, `cli.READ_ONLY` and the list in `commands/setup.md` in step.
+`init`, `setup`, `uninstall`, `clean`, `reload`, `permissions --apply` and `--remove`. A test keeps the
+skill's `allowed-tools`, `cli.READ_ONLY` and the list in `commands/setup.md` in step. The slash commands
+pre-approve what they run, except what changes the user's settings or deletes their data:
+`/reamix:setup` leaves `permissions --apply` to a prompt, `/reamix:uninstall` pre-approves only
+`reamix permissions` and `reamix uninstall --purge`.
 
 ## Three levels of data
 
@@ -168,12 +184,30 @@ chunks/<sha1>.params     plugin parameter values of the track in this state: one
                          an active envelope); a track without plugins has no such file
 snapshots/<time>-<N>-<kind>.json   snapshot contents: track → chunk hash, plus the skeleton
 edits.tsv                edit log: "after" snapshot, description, "before" snapshot, rev
+.lock                    taken while a snapshot is stored or the store is pruned
 ```
 
-Snapshot kind: `before` and `after` (around `reamix do`), `manual` (`reamix snapshot`),
-`check` (`reamix changes`). Identical states are stored once: an edit to one track
+Snapshot kind: `before` and `after` (around `reamix do` and `reamix undo`), `manual` (`reamix snapshot`;
+with a label it is a named snapshot, as the skill's stage snapshots are), `check` (`reamix changes`),
+`analysis` (`reamix analyze`, the cache key). Identical states are stored once: an edit to one track
 adds one chunk. If `rev` hasn't moved since the last "after" snapshot, no "before" snapshot
-is taken — the previous one serves as it.
+is taken — the previous one serves as it. `<N>` orders snapshots taken in the same second: it is
+the last snapshot's number plus one (not the count, which pruning lowers).
+
+A snapshot JSON carries the whole skeleton, so it grows with the track count: about 0.6 KB per track
+(5.8 KB for 9 tracks and the master). An edit adds one or two of them and the chunks of the tracks it
+changed — measured live, 8 KB per edit on that song, 6 KB per `reamix undo`. A changed track is stored
+whole, its plugin state included: an edit to a track with a sampler stores the sampler's state again.
+
+`store.prune(data, keep)` (`reamix clean --snapshots [--keep N]`, default `cli.SNAPSHOTS_KEPT` = 20) keeps
+named snapshots; the newest `keep` "after" snapshots (an undo's count) with the snapshot right before
+each — the state the edit was compared with, its "before" or whatever served as one; the latest
+snapshot, which `reamix changes` and the next edit compare with; files it cannot read. The rest go,
+then every chunk (`.rtrack` and `.params`) no remaining snapshot refers to. `edits.tsv` is not touched:
+lines of removed snapshots keep their ids. Pruning and storing take `.lock`, so pruning never takes a
+chunk a snapshot being written is about to use. Undo and `ab` don't read snapshots (they go through
+REAPER's undo history); returning a track to a stage uses the stage's named snapshot and its chunks,
+which stay.
 
 `store.diff` compares two snapshots: skeleton changes line by line, per track. Plugin state
 in a chunk is opaque, so moved parameters are found via the `.params` files
@@ -225,8 +259,11 @@ reference in a temporary folder that goes away by itself.
 
 `reamix clean [--dry-run]` removes the caches from the song's `.reamix` (next to the `.rpp`): `renders/`,
 `analysis/`, `groove/`, `reference/`, and prints what it removed and how much it freed. Snapshots,
-chunks, `edits.tsv`, `multitrack/`, `import/`, `chains/` and `rides/` stay. `reamix doctor` run in a
-song folder shows the size of its `.reamix`, and above 1 GB how much `clean` would free.
+chunks, `edits.tsv`, `multitrack/`, `import/`, `chains/` and `rides/` stay. `--snapshots [--keep N]`
+prunes the snapshots instead (see "Snapshots"), `--all` does both. `reamix doctor` run in a song
+folder shows the size of its `.reamix`, split into renders and caches and snapshots (`snapshots/` and
+`chunks/`), and above 1 GB the `clean` that frees the most: `--all` when each part would free at least
+a tenth of that, otherwise plain `clean` or `--snapshots` (a dry run of the prune with the default).
 
 Problems are tied to project time: places above 0 dBFS in the mix (how many, and the
 strongest ones) and ranges where at least half of the bands in the frequency range are masked (the three longest).

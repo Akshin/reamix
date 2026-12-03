@@ -1,4 +1,4 @@
-# Решения по миксу
+# Mix decisions
 
-<!-- Запись: «## дата — что сделано», ниже — почему и что отвергнуто.
-     Отвергнутое записывать обязательно: иначе в новой сессии это предложат снова. -->
+<!-- Entry: "## date — what was done", below it — why and what was rejected.
+     Always record what was rejected: otherwise a new session will suggest it again. -->

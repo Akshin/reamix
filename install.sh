@@ -1,29 +1,29 @@
 #!/bin/sh
-# Установка reamix из скачанного репозитория: ставит uv, если его нет, и запускает
-# reamix install. Запускать можно повторно — уже сделанное не трогается.
+# Installs reamix from a downloaded repository: installs uv if it is missing and runs
+# reamix install. Safe to run again: what is already done is left alone.
 set -e
 
 root=$(cd "$(dirname "$0")" && pwd)
 
 if [ "$(uname)" != "Darwin" ]; then
-  echo "reamix работает только на macOS"
+  echo "reamix runs on macOS only"
   exit 1
 fi
 
 if [ ! -d "${REAPER_RESOURCE_PATH:-$HOME/Library/Application Support/REAPER}" ]; then
-  echo "REAPER не найден: установи его и запусти один раз, потом повтори установку"
+  echo "REAPER not found: install it and run it once, then run the installation again"
   exit 1
 fi
 
 if ! command -v uv >/dev/null 2>&1; then
   if command -v brew >/dev/null 2>&1; then
-    echo "ставлю uv через Homebrew"
+    echo "installing uv with Homebrew"
     brew install uv
   else
-    echo "ставлю uv установщиком с astral.sh"
+    echo "installing uv with the installer from astral.sh"
     curl -LsSf https://astral.sh/uv/install.sh | sh
-    # Установщик кладёт uv в ~/.local/bin и прописывает его в профиль оболочки;
-    # в текущем процессе PATH надо дополнить самим.
+    # The installer puts uv in ~/.local/bin and adds it to the shell profile;
+    # the current process has to extend PATH itself.
     PATH="$HOME/.local/bin:$PATH"
     export PATH
   fi

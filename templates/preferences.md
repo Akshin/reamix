@@ -1,13 +1,13 @@
-# Мои предпочтения — общие для всех треков
+# My preferences — shared by all songs
 
-Claude читает этот файл перед выбором плагинов и дописывает сюда, когда ты формулируешь
-предпочтение («для вокала всегда бери…», «этот плагин не люблю»).
+Claude reads this file before choosing plugins and adds to it when you state a preference
+("for vocals always use…", "I don't like this plugin").
 
-## Плагины по задачам
-<!-- «Хирургический эквалайзер — Pro-Q», «клей на шине — SSL-компрессор». -->
+## Plugins by task
+<!-- "Surgical EQ — Pro-Q", "glue on the bus — SSL compressor". -->
 
-## Не использовать
-<!-- Плагины, которые стоят, но без лицензии или не нравятся. -->
+## Don't use
+<!-- Plugins that are installed but unlicensed or disliked. -->
 
-## Мониторинг и громкость
-<!-- На чём слушаю, привычная громкость мастера, куда обычно идут релизы. -->
+## Monitoring and loudness
+<!-- What I listen on, my usual master loudness, where releases usually go. -->

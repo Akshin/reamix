@@ -1,14 +1,14 @@
-# Текущий статус
+# Current status
 
-<!-- Переписывается, а не дополняется. Закрытая проблема уходит одной записью в DECISIONS.md. -->
+<!-- Rewritten, not appended to. A closed problem moves to DECISIONS.md as one entry. -->
 
-## Этап
-<!-- Номер и название этапа сведения (скилл reamix, «Этапы сведения») и что в нём уже
-     сделано: «3. Монтаж — фаза и баланс готовы, панорамы и фильтров нет». -->
-1. Замысел
+## Stage
+<!-- Number and name of the mixing stage (reamix skill, "Mixing stages") and what is already
+     done in it: "3. Editing — phase and balance done, no panning or filters yet". -->
+1. Vision
 
-## Открытые проблемы
+## Open problems
 
-## Ждёт прослушивания
+## Waiting to be listened to
 
-## Дальше
+## Next

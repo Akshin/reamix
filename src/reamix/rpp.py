@@ -1,29 +1,29 @@
-"""Запись проекта REAPER (.rpp) текстом: дорожки, папки, айтемы, посылы, огибающие, темп, регионы.
+"""Writes a REAPER project (.rpp) as text: tracks, folders, items, sends, envelopes, tempo, regions.
 
-Пишется только то, что отличается от умолчаний REAPER: недостающие строки он дополняет сам.
-Блоки плагинов (fxchain) сюда приходят готовыми: их собирает живой REAPER
-(bridge/import.lua) — заголовок блока плагина знает только он. Формат строк сверен с
-чанками REAPER 7.81.
+Only what differs from REAPER's defaults is written: REAPER fills in the missing lines itself.
+Plugin blocks (fxchain) arrive here ready-made: a running REAPER builds them
+(bridge/import.lua), since only REAPER knows the plugin block header. The line format is
+checked against REAPER 7.81 chunks.
 """
 
 import uuid
 from dataclasses import dataclass, field
 
-# Закон панорамы Ableton: 0 дБ в центре, +3 дБ на краях, синусная кривая. В REAPER это
-# −3 дБ с компенсацией усиления (число больше 1) и синусная кривая (умолчание без PANLAWFLAGS).
+# Ableton's pan law: 0 dB at center, +3 dB at the edges, sine curve. In REAPER this is
+# −3 dB with gain compensation (a number above 1) and a sine curve (the default without PANLAWFLAGS).
 ABLETON_PAN_LAW = 1.4142135623731
 
 SOURCES = {
     ".wav": "WAVE", ".aif": "WAVE", ".aiff": "WAVE", ".w64": "WAVE", ".bwf": "WAVE", ".mp3": "MP3", ".flac": "FLAC",
     ".ogg": "VORBIS", ".opus": "OPUS", ".m4a": "VIDEO", ".mp4": "VIDEO", ".mov": "VIDEO", ".aac": "VIDEO",
 }
-PPQ = 960  # тиков MIDI на четверть
+PPQ = 960  # MIDI ticks per quarter note
 
 
 @dataclass
 class Envelope:
     tag: str  # VOLENV2 | PANENV2 | MUTEENV | AUXVOLENV
-    points: list[tuple[float, float, int]]  # время, значение, форма (0 — линия, 1 — ступень)
+    points: list[tuple[float, float, int]]  # time, value, shape (0 is linear, 1 is square)
 
 
 @dataclass
@@ -34,27 +34,27 @@ class Item:
     mute: bool = False
     fade_in: float = 0.0
     fade_out: float = 0.0
-    # аудио
-    file: str | None = None  # путь, как он будет записан: относительно папки проекта или полный
-    offset: float = 0.0  # с какого места файла играть, секунды
+    # audio
+    file: str | None = None  # path as it will be written: relative to the project folder or absolute
+    offset: float = 0.0  # where in the file to start playing, seconds
     rate: float = 1.0
     preserve_pitch: bool = True
-    pitch: float = 0.0  # полутоны
+    pitch: float = 0.0  # semitones
     gain: float = 1.0
-    stretch: list[tuple[float, float]] = field(default_factory=list)  # (секунды от начала айтема, секунды файла)
-    # MIDI: (тик от начала айтема, статус, байт 1, байт 2, заглушено) — ноты, контроллеры,
-    # pitch bend; ticks — длина в тиках
+    stretch: list[tuple[float, float]] = field(default_factory=list)  # (seconds from item start, seconds of the file)
+    # MIDI: (tick from item start, status, byte 1, byte 2, muted): notes, controllers,
+    # pitch bend; ticks is the length in ticks
     events: list[tuple[int, int, int, int, bool]] | None = None
     ticks: int = 0
 
 
 @dataclass
 class Receive:
-    src: int  # номер трека-источника с 0
-    mode: int = 0  # 0 — после фейдера, 1 — до плагинов, 3 — после плагинов до фейдера
+    src: int  # source track index, from 0
+    mode: int = 0  # 0 post-fader, 1 pre-FX, 3 post-FX pre-fader
     vol: float = 1.0
     mute: bool = False
-    dst_chan: int = 0  # 2 — каналы 3/4 (сайдчейн)
+    dst_chan: int = 0  # 2 means channels 3/4 (sidechain)
     envelope: Envelope | None = None
 
 
@@ -65,23 +65,23 @@ class Track:
     vol: float = 1.0
     pan: float = 0.0
     mute: bool = False
-    folder: tuple[int, int] = (0, 0)  # (1, 1) — открывает папку; (2, −n) — закрывает n папок
-    pan_law: float = -1.0  # −1 — закон панорамы проекта
+    folder: tuple[int, int] = (0, 0)  # (1, 1) opens a folder; (2, −n) closes n folders
+    pan_law: float = -1.0  # −1 means the project pan law
     channels: int = 2
     main_send: bool = True
     receives: list[Receive] = field(default_factory=list)
     envelopes: list[Envelope] = field(default_factory=list)
     items: list[Item] = field(default_factory=list)
-    fxchain: str | None = None  # блок <FXCHAIN ... > как его отдал REAPER
+    fxchain: str | None = None  # the <FXCHAIN ... > block as REAPER returned it
 
 
 @dataclass
 class Project:
     tempo: float = 120.0
     timesig: tuple[int, int] = (4, 4)
-    tempo_points: list[tuple[float, float]] = field(default_factory=list)  # (время, темп) — ступенями
+    tempo_points: list[tuple[float, float]] = field(default_factory=list)  # (time, tempo), as steps
     markers: list[tuple[float, str]] = field(default_factory=list)
-    regions: list[tuple[float, float, str]] = field(default_factory=list)  # начало, конец, имя
+    regions: list[tuple[float, float, str]] = field(default_factory=list)  # start, end, name
     master_vol: float = 1.0
     master_pan: float = 0.0
     master_envelopes: list[Envelope] = field(default_factory=list)
@@ -103,7 +103,7 @@ def quote(text: str) -> str:
 
 
 def guid(seed: str) -> str:
-    """GUID, который зависит только от seed: повторный импорт даёт тот же файл."""
+    """GUID that depends only on seed: a repeated import produces the same file."""
     return "{" + str(uuid.uuid5(uuid.NAMESPACE_URL, "reamix:" + seed)).upper() + "}"
 
 
@@ -116,7 +116,7 @@ def _envelope(env: Envelope, seed: str) -> list[str]:
     step = all(shape == 1 for _, _, shape in env.points)
     lines = [f"<{env.tag}", f"EGUID {guid(seed)}", "ACT 1 -1", "VIS 1 1 1", "LANEHEIGHT 0 0", "ARM 1", f"DEFSHAPE {1 if step else 0} -1 -1"]
     if "VOL" in env.tag:
-        lines.append("VOLTYPE 1")  # шкала фейдера на экране; значения в файле — усиление
+        lines.append("VOLTYPE 1")  # fader scaling on screen; values in the file are gain
     lines += [f"PT {num(t)} {num(v)} {shape}" for t, v, shape in env.points]
     return lines + [">"]
 
@@ -124,20 +124,20 @@ def _envelope(env: Envelope, seed: str) -> list[str]:
 def _midi_source(item: Item) -> list[str]:
     lines = ["<SOURCE MIDI", f"HASDATA 1 {PPQ} QN"]
     last = 0
-    # В одном тике сначала снимаются ноты, затем идут контроллеры (педаль — до нот), затем
-    # берутся ноты: иначе повтор той же ноты склеится.
+    # Within one tick: note-offs first, then controllers (pedal before notes), then
+    # note-ons; otherwise a repeated note would merge with the previous one.
     order = {0x80: 0, 0x90: 2}
     for tick, status, d1, d2, muted in sorted(item.events, key=lambda e: (e[0], order.get(e[1] & 0xF0, 1))):
         lines.append(f"{'Em' if muted else 'E'} {tick - last} {status:02x} {d1:02x} {d2:02x}")
         last = tick
-    # Событие «все ноты сняты» отмечает конец источника.
+    # An "all notes off" event marks the end of the source.
     return lines + [f"E {max(item.ticks - last, 0)} b0 7b 00", "IGNTEMPO 0 120 4 4", ">"]
 
 
 def _item(item: Item, seed: str) -> list[str]:
     lines = [
         "<ITEM", f"POSITION {num(item.position)}", "SNAPOFFS 0", f"LENGTH {num(item.length)}",
-        "LOOP 0",  # за краями файла — тишина, а не повтор
+        "LOOP 0",  # silence beyond the ends of the file, not a loop
         "ALLTAKES 0", f"FADEIN 1 {num(item.fade_in)} 0 1 0 0 0", f"FADEOUT 1 {num(item.fade_out)} 0 1 0 0 0",
         f"MUTE {int(item.mute)} 0", f"IGUID {guid(seed + '/item')}", f"NAME {quote(item.name)}",
         f"VOLPAN 1 0 {num(item.gain)} -1", f"SOFFS {num(item.offset)}",
@@ -184,8 +184,8 @@ def render(project: Project) -> str:
     num_, den = project.timesig
     lines = [
         '<REAPER_PROJECT 0.1 "7.0/reamix" 0', "RIPPLE 0 0", "PANMODE 3",
-        'RECORD_PATH "media" ""',  # склейки и записи — в свою папку, а не рядом с проектом
-        "DEFPITCHMODE 589824 0",  # растяжение — élastique Pro, ближе всего к Complex в Ableton
+        'RECORD_PATH "media" ""',  # glued items and recordings go to their own folder, not next to the project
+        "DEFPITCHMODE 589824 0",  # stretching: élastique Pro, closest to Complex in Ableton
         f"TEMPO {num(project.tempo)} {num_} {den}", f"MASTER_VOLUME {num(project.master_vol)} {num(project.master_pan)} -1 -1 1",
     ]
     if project.tempo_points:

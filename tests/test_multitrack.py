@@ -1,4 +1,4 @@
-"""Проект из мультитрека: осмотр папки, темп и регионы из .als, раскладка, сборка .rpp."""
+"""Project from a multitrack: folder scan, tempo and regions from the .als, layout, building the .rpp."""
 
 import gzip
 import json
@@ -23,7 +23,7 @@ def write(path, left, right=None, sr=SR):
 
 
 def als(folder, tempo=92.0, locators=((8, "Verse"), (24, "Chorus"))):
-    """Проект Ableton с группой DRUMS (в ней KICK) и дорожкой VOX — столько, сколько читает осмотр."""
+    """Ableton project with a DRUMS group (KICK inside) and a VOX track — as much as the scan reads."""
 
     def track(tag, tid, name, group=-1):
         return (
@@ -47,15 +47,15 @@ def als(folder, tempo=92.0, locators=((8, "Verse"), (24, "Chorus"))):
 @pytest.fixture
 def stems(tmp_path):
     folder = tmp_path / "My Song"
-    write(folder / "Song KICK.wav", tone(60), tone(60))  # оба канала одинаковы
+    write(folder / "Song KICK.wav", tone(60), tone(60))  # both channels identical
     write(folder / "Song VOX.wav", tone(440, start=2.0), tone(440, start=2.0) * 0.5)
-    write(folder / "Song HAT.wav", tone(9000, level=0.1))  # моно
+    write(folder / "Song HAT.wav", tone(9000, level=0.1))  # mono
     write(folder / "Song muted.wav", np.zeros(SR * 4))
     write(folder / "gtr" / "Song GTR.wav", tone(330, seconds=2.0), tone(660, seconds=2.0), sr=44100)
     (folder / "reaper" / "media").mkdir(parents=True)
     write(folder / "reaper" / "media" / "render.wav", tone(100))
     write(folder / "Backup" / "old.wav", tone(100))
-    write(folder / "references" / "ref.wav", tone(100))  # референсы — не мультитрек
+    write(folder / "references" / "ref.wav", tone(100))  # references are not part of the multitrack
     write(folder / "Samples" / "sample.wav", tone(100, seconds=4.0))
     return folder
 
@@ -67,7 +67,7 @@ def by_name(result):
 def test_scan_measures_files_and_skips_own_folders(stems):
     result = multitrack.scan(stems)
     files = by_name(result)
-    # Общее начало имён («Song ») убрано; свои и служебные папки не осматриваются, Samples без .als — обычная папка.
+    # The shared name prefix ("Song ") is removed; our own and service folders are not scanned, Samples without an .als is an ordinary folder.
     assert sorted(files) == ["GTR", "HAT", "KICK", "VOX", "muted", "sample"]
     kick, vox, hat = files["KICK"], files["VOX"], files["HAT"]
     assert kick["dual_mono"] and not vox["dual_mono"] and hat["channels"] == 1
@@ -76,7 +76,7 @@ def test_scan_measures_files_and_skips_own_folders(stems):
     assert kick["peak_db"] == pytest.approx(-12.04, abs=0.05) and kick["crest"] == pytest.approx(3.0, abs=0.1)
     assert files["muted"]["silent"] and files["GTR"]["sr"] == 44100 and files["GTR"]["path"] == "gtr/Song GTR.wav"
     assert result["als"] is None
-    # Повторный осмотр берёт измерения из кэша: файл не перечитывается, пока не изменился.
+    # A repeat scan takes measurements from the cache: a file is not re-read until it changes.
     cached = json.loads((stems / "reaper/.reamix/multitrack/scan.json").read_text())
     cached["files"][0]["peak_db"] = 123.0
     (stems / "reaper/.reamix/multitrack/scan.json").write_text(json.dumps(cached))
@@ -90,14 +90,14 @@ def test_als_gives_tempo_regions_and_groups(stems):
     assert (info["file"], info["tempo"], info["timesig"], info["tempo_changes"]) == ("Song.als", 92.0, [3, 4], False)
     assert [(round(m["time"], 3), m["name"]) for m in info["locators"]] == [(5.217, "Verse"), (15.652, "Chorus")]
     files = by_name(result)
-    assert "sample" not in files  # рядом с .als папка Samples — сэмплы проекта Ableton, а не мультитрек
+    assert "sample" not in files  # next to an .als, Samples holds the Ableton project's samples, not the multitrack
     assert files["KICK"]["als"]["groups"] == ["DRUMS"]
-    assert "als" not in files["VOX"]  # в проекте две дорожки VOX: по имени файла их не различить
+    assert "als" not in files["VOX"]  # the project has two VOX tracks: the file name cannot tell them apart
 
     draft = multitrack.draft(result).splitlines()
-    assert draft[2:4] == ["темп 92", "размер 3/4"]
-    # Локатор — точка: регион идёт от него до следующего, последний — до конца записи.
-    assert draft[4:7] == ["регион 0:00.000 0:05.217 начало", "регион 0:05.217 0:15.652 Verse", ""]
+    assert draft[2:4] == ["tempo 92", "timesig 3/4"]
+    # A locator is a point: a region runs from it to the next one, the last one to the end of the recording.
+    assert draft[4:7] == ["region 0:00.000 0:05.217 start", "region 0:05.217 0:15.652 Verse", ""]
     body = draft[7:]
     assert body == ["HAT <- Song HAT.wav", "VOX <- Song VOX.wav", "gtr", "  GTR <- gtr/Song GTR.wav", "DRUMS", "  KICK <- Song KICK.wav"]
 
@@ -106,19 +106,19 @@ def test_report_is_compact_and_flags_problems(stems):
     result = multitrack.scan(stems)
     text = multitrack.report(result, stems / "layout.txt")
     lines = text.splitlines()
-    assert lines[0].endswith("My Song · файлов 6 · 0:04.0 · 44100/48000 Гц") and ".als в папке нет" in lines[1]
-    assert any("Song KICK.wav" in line and "стерео=моно" in line and "100/0" in line for line in lines)
-    assert "пустые, в раскладку не вошли (1): Song muted.wav" in text
-    assert "частота дискретизации разная: 44100 Гц — 1, 48000 Гц — 4" in text
-    assert "короче остальных (1)" in text and "gtr/Song GTR.wav 0:02.2" in text
+    assert lines[0].endswith("My Song · files 6 · 0:04.0 · 44100/48000 Hz") and "no .als in the folder" in lines[1]
+    assert any("Song KICK.wav" in line and "stereo=mono" in line and "100/0" in line for line in lines)
+    assert "empty, left out of the layout (1): Song muted.wav" in text
+    assert "sample rates differ: 44100 Hz — 1, 48000 Hz — 4" in text
+    assert "shorter than the rest (1)" in text and "gtr/Song GTR.wav 0:02.2" in text
 
 
 LAYOUT = """\
-# комментарий
-темп 92,5
-размер 6/8
-регион 0:00 0:05.217 Intro
-регион 5.217 1:02 Verse 1
+# comment
+tempo 92.5
+timesig 6/8
+region 0:00 0:05.217 Intro
+region 5.217 1:02 Verse 1
 
 DRUMS
   Kick <- Song KICK.wav
@@ -133,11 +133,19 @@ def test_layout_is_parsed():
     assert (layout.tempo, layout.timesig) == (92.5, (6, 8))
     assert layout.regions == [(0.0, 5.217, "Intro"), (5.217, 62.0, "Verse 1")]
     assert layout.rows == [(0, "DRUMS", None), (1, "Kick", "Song KICK.wav"), (1, "CYMBALS", None), (2, "Song HAT", "Song HAT.wav"), (0, "Lead Vox", "Song VOX.wav")]
-    assert multitrack.parse_layout("темп ?\nA <- a.wav\n").tempo is None
-    with pytest.raises(multitrack.MultitrackError, match="строка 2: отступ не под папкой"):
+    assert multitrack.parse_layout("tempo ?\nA <- a.wav\n").tempo is None
+    with pytest.raises(multitrack.MultitrackError, match="line 2: indent is not under a folder"):
         multitrack.parse_layout("A <- a.wav\n  B <- b.wav\n")
-    with pytest.raises(multitrack.MultitrackError, match="строка 1: не разобрать"):
-        multitrack.parse_layout("регион начало конец\n")
+    with pytest.raises(multitrack.MultitrackError, match="line 1: cannot parse"):
+        multitrack.parse_layout("region start end\n")
+
+
+def test_layout_with_legacy_russian_keywords_still_parses():
+    # Layouts written by older versions use Russian keywords and a decimal comma.
+    layout = multitrack.parse_layout("темп 92,5\nразмер 6/8\nрегион 0:00 0:05.217 Intro\nA <- a.wav\n")
+    assert (layout.tempo, layout.timesig, layout.regions) == (92.5, (6, 8), [(0.0, 5.217, "Intro")])
+    assert layout.rows == [(0, "A", "a.wav")]
+    assert multitrack.parse_layout("темп ?\nA <- a.wav\n").tempo is None
 
 
 def test_project_is_assembled_from_layout(stems):
@@ -147,34 +155,34 @@ def test_project_is_assembled_from_layout(stems):
     drums, kick, _, hat, vox = project.tracks
     assert drums.color == kick.color == hat.color == multitrack.COLORS[0] and vox.color is None
     assert (kick.items[0].file, kick.items[0].position, kick.items[0].length) == ("../Song KICK.wav", 0.0, 4.0)
-    assert kick.vol == 1.0 and kick.pan_law == -1.0  # баланс уже в файлах, закон панорамы — как в REAPER
-    assert notes == ["не вошли в раскладку (2): gtr/Song GTR.wav, Samples/sample.wav"]
+    assert kick.vol == 1.0 and kick.pan_law == -1.0  # the balance is already in the files, pan law as in REAPER
+    assert notes == ["not in the layout (2): gtr/Song GTR.wav, Samples/sample.wav"]
 
     text = rpp.render(project)
     assert "TEMPO 92.5 6 8" in text and 'MARKER 2 5.217 "Verse 1" 1' in text and 'MARKER 2 62 "" 1' in text
 
-    fail = lambda body: multitrack.assemble(multitrack.parse_layout("темп 90\n" + body), result, stems / "reaper")  # noqa: E731
-    with pytest.raises(multitrack.MultitrackError, match="файла из раскладки нет в папке: nope.wav"):
+    fail = lambda body: multitrack.assemble(multitrack.parse_layout("tempo 90\n" + body), result, stems / "reaper")  # noqa: E731
+    with pytest.raises(multitrack.MultitrackError, match="file from the layout is not in the folder: nope.wav"):
         fail("X <- nope.wav\n")
-    with pytest.raises(multitrack.MultitrackError, match="стоит в раскладке дважды"):
+    with pytest.raises(multitrack.MultitrackError, match="appears twice in the layout"):
         fail("A <- Song KICK.wav\nB <- Song KICK.wav\n")
-    with pytest.raises(multitrack.MultitrackError, match="пустой или не читается"):
+    with pytest.raises(multitrack.MultitrackError, match="empty or unreadable"):
         fail("A <- Song muted.wav\n")
-    with pytest.raises(multitrack.MultitrackError, match="не задан темп"):
-        multitrack.assemble(multitrack.parse_layout("темп ?\nA <- Song KICK.wav\n"), result, stems / "reaper")
+    with pytest.raises(multitrack.MultitrackError, match="has no tempo"):
+        multitrack.assemble(multitrack.parse_layout("tempo ?\nA <- Song KICK.wav\n"), result, stems / "reaper")
 
 
 def test_cli_scan_then_build(stems, monkeypatch, capsys):
-    monkeypatch.setattr(paths, "IPC", stems.parent / ".ipc")  # моста нет
+    monkeypatch.setattr(paths, "IPC", stems.parent / ".ipc")  # no bridge
     monkeypatch.setattr(multitrack, "reaper_running", lambda: True)
     monkeypatch.chdir(stems)
     layout = stems / "reaper/.reamix/multitrack/layout.txt"
     assert cli.main(["multitrack"]) == 0
-    assert f"черновик раскладки: {layout.resolve()}" in capsys.readouterr().out and "темп ?" in layout.read_text()
+    assert f"draft layout: {layout.resolve()}" in capsys.readouterr().out and "tempo ?" in layout.read_text()
 
-    # Темпа ещё нет — сборка объясняет, что делать; раскладку, поправленную руками, осмотр не затирает.
+    # No tempo yet: the build explains what to do; a scan does not overwrite a hand-edited layout.
     assert cli.main(["multitrack", "--build"]) == 1
-    assert "не задан темп" in capsys.readouterr().err
+    assert "has no tempo" in capsys.readouterr().err
     layout.write_text(LAYOUT)
     assert cli.main(["multitrack"]) == 0 and layout.read_text() == LAYOUT
     capsys.readouterr()
@@ -182,14 +190,14 @@ def test_cli_scan_then_build(stems, monkeypatch, capsys):
     assert cli.main(["multitrack", "--build"]) == 0
     out = capsys.readouterr().out
     project = stems / "reaper" / "My Song.rpp"
-    assert str(project.resolve()) in out and "дорожек 3 · папок 2 · темп 92.5 · размер 6/8 · регионов 2" in out
-    assert "в REAPER проект не открыт: REAPER открыт, но мост не запущен" in out
+    assert str(project.resolve()) in out and "tracks 3 · folders 2 · tempo 92.5 · timesig 6/8 · regions 2" in out
+    assert "project not opened in REAPER: REAPER is open, but the bridge is not running" in out
     text = project.read_text()
     assert text.count("<TRACK") == 5 and text.count("<ITEM") == 3 and 'FILE "../Song VOX.wav"' in text
-    assert (stems / "references").is_dir() and f"референсы клади в {(stems / 'references').resolve()}" in out
+    assert (stems / "references").is_dir() and f"put reference tracks in {(stems / 'references').resolve()}" in out
 
-    project.write_text("мой микс")
-    assert cli.main(["multitrack", "--build"]) == 1 and project.read_text() == "мой микс"
+    project.write_text("my mix")
+    assert cli.main(["multitrack", "--build"]) == 1 and project.read_text() == "my mix"
     assert cli.main(["multitrack", "--build", "--force"]) == 0 and project.read_text() == text
 
 
@@ -207,14 +215,14 @@ def test_built_project_opens_in_blank_reaper_tab(stems, monkeypatch, capsys):
     monkeypatch.setattr(client, "alive", lambda: {"project": "", "age": 0})
     monkeypatch.setattr(client, "call", call)
     assert cli.main(["multitrack", "--build"]) == 0
-    assert calls == ["workbench", "open"] and "проект открыт в REAPER и сохранён: дорожек 5, айтемов 3" in capsys.readouterr().out
+    assert calls == ["workbench", "open"] and "project opened in REAPER and saved: tracks 5, items 3" in capsys.readouterr().out
 
     def busy(code, **kwargs):
-        raise client.BridgeError("активная вкладка REAPER не пустая")
+        raise client.BridgeError("REAPER's active tab is not blank")
 
     monkeypatch.setattr(client, "call", busy)
     assert cli.main(["multitrack", "--build", "--force"]) == 0
-    assert "в активной вкладке REAPER другой проект" in capsys.readouterr().out
+    assert "another project is in REAPER's active tab" in capsys.readouterr().out
 
 
 def test_closed_reaper_is_launched_with_the_project(stems, monkeypatch, capsys):
@@ -225,7 +233,7 @@ def test_closed_reaper_is_launched_with_the_project(stems, monkeypatch, capsys):
     launched, calls = [], []
     monkeypatch.setattr(multitrack, "reaper_running", lambda: False)
     monkeypatch.setattr(multitrack.subprocess, "run", lambda cmd, **kw: launched.append(cmd) or type("Done", (), {"returncode": 0})())
-    # Мост стартует вместе с REAPER и сообщает, что активен именно собранный проект.
+    # The bridge starts with REAPER and reports that the built project is the active one.
     monkeypatch.setattr(client, "alive", lambda: {"project": str(project), "age": 0} if launched else None)
 
     def call(code, **kwargs):
@@ -235,15 +243,15 @@ def test_closed_reaper_is_launched_with_the_project(stems, monkeypatch, capsys):
     monkeypatch.setattr(client, "call", call)
     assert cli.main(["multitrack", "--build"]) == 0
     assert launched == [["open", "-a", "REAPER", str(project)]] and calls == [("settle", project.parent)]
-    assert "REAPER запущен, проект открыт и сохранён: дорожек 5, айтемов 3" in capsys.readouterr().out
+    assert "REAPER launched, project opened and saved: tracks 5, items 3" in capsys.readouterr().out
 
 
 def test_session_in_multitrack_folder_works_with_project_in_reaper(stems, monkeypatch, capsys):
     monkeypatch.chdir(stems)
-    assert cli.main(["init"]) == 1  # проекта ещё нет
+    assert cli.main(["init"]) == 1  # no project yet
     assert cli.track_dir() == stems.resolve()
     (stems / "reaper" / "My Song.rpp").write_text("<REAPER_PROJECT\n>\n")
-    # Защита «проект лежит в папке, откуда вызвана команда» принимает reaper/ внутри папки трека.
+    # The "project is in the folder the command runs from" guard accepts reaper/ inside the song folder.
     assert cli.track_dir() == (stems / "reaper").resolve()
     capsys.readouterr()
     assert cli.main(["init"]) == 0
@@ -256,14 +264,14 @@ def test_reference_is_found_in_references_folder(stems, monkeypatch):
     (stems / "reaper" / "My Song.rpp").write_text("<REAPER_PROJECT\n>\n")
     refs = stems / "references"
     (refs / "ref.wav").unlink()
-    with pytest.raises(client.BridgeError, match="референсов нет: положи файл в"):
+    with pytest.raises(client.BridgeError, match="no references: put a file in"):
         cli.reference_file(None)
     write(refs / "Daft Punk.wav", tone(100))
-    assert cli.reference_file(None) == refs / "Daft Punk.wav"  # один файл — берётся без имени
+    assert cli.reference_file(None) == refs / "Daft Punk.wav"  # a single file is taken without a name
     write(refs / "Other.wav", tone(100))
-    with pytest.raises(client.BridgeError, match="несколько файлов, укажи какой: Daft Punk.wav, Other.wav"):
+    with pytest.raises(client.BridgeError, match="references/ has several files, name one: Daft Punk.wav, Other.wav"):
         cli.reference_file(None)
     assert cli.reference_file("daft") == refs / "Daft Punk.wav" and cli.reference_file("Other.wav") == refs / "Other.wav"
     assert cli.reference_file(str(refs / "Other.wav")) == refs / "Other.wav"
-    with pytest.raises(client.BridgeError, match=r"файла нет: nope \(в references/: Daft Punk.wav, Other.wav\)"):
+    with pytest.raises(client.BridgeError, match=r"no such file: nope \(in references/: Daft Punk.wav, Other.wav\)"):
         cli.reference_file("nope")

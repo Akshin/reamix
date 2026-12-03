@@ -1,16 +1,16 @@
-# Замысел микса
+# Mix plan
 
-<!-- Зачем микс устроен так, а не как именно: сам роутинг читается из REAPER. -->
+<!-- Why the mix is built this way, not how exactly: the routing itself is read from REAPER. -->
 
-## Группы и шины
-<!-- Какие шины есть и зачем каждая («параллельная компрессия барабанов для плотности»). -->
+## Groups and buses
+<!-- Which buses exist and why each one ("parallel drum compression for density"). -->
 
-## Пространство
-<!-- Какие реверы и задержки общие, что на них посылается и почему. -->
+## Space
+<!-- Which reverbs and delays are shared, what is sent to them and why. -->
 
-## Роли
-<!-- Что в центре внимания по частям трека: куплет, припев, бридж. -->
+## Roles
+<!-- What is in focus in each section of the song: verse, chorus, bridge. -->
 
-## Части и переходы
-<!-- План частей из этапа «Замысел»: чем каждая часть отличается от соседних по ширине,
-     АЧХ, плотности и пространству, и какими должны быть переходы — резкими или плавными. -->
+## Sections and transitions
+<!-- The section plan from the "Vision" stage: how each section differs from its neighbours in width,
+     frequency balance, density and space, and what the transitions should be — abrupt or smooth. -->

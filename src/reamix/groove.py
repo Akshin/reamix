@@ -1,8 +1,8 @@
-"""Грув: где у дорожки атаки и как они ложатся на сетку проекта или на другую дорожку.
+"""Groove: where a track's hits are and how they sit on the project grid or on another track.
 
-Атака ставится там, где огибающая транзиента прошла треть пути от уровня перед ударом до
-его пика. У ударных это доли миллисекунды от начала звука; у звуков с медленной атакой
-«начало» — вопрос определения, и цифрам там верить с допуском.
+A hit is placed where the transient envelope has covered a third of the way from the level
+before the hit to its peak. For drums that is a fraction of a millisecond from the start of the
+sound; for slow-attack sounds the "start" is a matter of definition, so take the numbers with a margin.
 """
 
 import numpy as np
@@ -11,52 +11,52 @@ from scipy import ndimage, signal
 from . import fmt
 from .analysis import SILENCE_DB, Audio
 
-HOLD = 0.015  # с: огибающая держит пик — полупериод низкой ноты не читается как удар
-LOOKBACK = 0.03  # с: отрезок, за который огибающая должна вырасти
-RISE = 2.0  # во сколько раз вырасти (6 дБ)
-NOISE_DB = 50.0  # ниже самого сильного удара на столько — уже не уровень, а шум
-GAP = 0.05  # с: атаки ближе этого — один удар (флэм, отскок)
-PEAK_WINDOW = 0.05  # с: пик удара ищется не дальше этого от начала роста
-ONSET_AT = 0.3  # доля пути от уровня перед ударом до пика, где ставится атака
-FLOOR_DB = 15.0  # удары тише сильных на столько не в счёт: пролезание, призвуки
-MIN_HITS = 4  # меньше — не ритмическая партия, статистике верить нельзя
-PREROLL = 0.25  # с: рендер начинается раньше участка, чтобы первый удар был виден целиком
+HOLD = 0.015  # s: the envelope holds the peak, so a half-cycle of a low note does not read as a hit
+LOOKBACK = 0.03  # s: the span over which the envelope must rise
+RISE = 2.0  # by how many times it must rise (6 dB)
+NOISE_DB = 50.0  # this far below the strongest hit is noise, not level
+GAP = 0.05  # s: hits closer than this are one hit (flam, bounce)
+PEAK_WINDOW = 0.05  # s: the hit peak is searched no further than this from the start of the rise
+ONSET_AT = 0.3  # share of the way from the pre-hit level to the peak where the hit is placed
+FLOOR_DB = 15.0  # hits this much quieter than the strong ones do not count: bleed, ghost sounds
+MIN_HITS = 4  # fewer: not a rhythmic part, the statistics cannot be trusted
+PREROLL = 0.25  # s: the render starts before the range so the first hit is seen whole
 SLOW_ATTACK_MS = 10.0
-LOOSE = 0.2  # разброс больше этой доли шага сетки — партия к сетке не привязана
-ANCHOR_WINDOW = 0.06  # с: удар дальше этого от удара опоры с ним не сравнивается
+LOOSE = 0.2  # spread above this share of the grid step: the part is not locked to the grid
+ANCHOR_WINDOW = 0.06  # s: a hit further than this from an anchor hit is not compared with it
 
-# Шаг сетки в 1/24 четверти: в этих единицах целые и прямые доли, и триоли.
+# Grid step in 1/24 of a quarter note: whole numbers for both straight and triplet divisions.
 GRIDS = {"4": 24, "8": 12, "16": 6, "32": 3, "8t": 8, "16t": 4}
-BEATS = "доли"
-LEVELS = [("1/4", 24), ("1/8", 12), ("1/8т", 8), ("1/16", 6), ("1/16т", 4), ("1/32", 3)]
+BEATS = "beats"
+LEVELS = [("1/4", 24), ("1/8", 12), ("1/8t", 8), ("1/16", 6), ("1/16t", 4), ("1/32", 3)]
 ORDER = [BEATS] + [label for label, _ in LEVELS]
 
 
 def grid_name(key: str) -> str:
-    return "1/" + key.replace("t", "т")
+    return "1/" + key
 
 
-# ── Атаки ────────────────────────────────────────────────────────────────────
+# ── Hits ─────────────────────────────────────────────────────────────────────
 
 
 def onsets(audio: Audio, floor_db: float = FLOOR_DB) -> dict[str, np.ndarray]:
-    """Атаки в записи: t — секунды от начала файла, level — сила удара относительно
-    сильных ударов дорожки (дБ), attack — время нарастания от 10 до 90 % (мс)."""
+    """Hits in a recording: t is seconds from the start of the file, level is the hit strength
+    relative to the track's strong hits (dB), attack is the 10-90 % rise time (ms)."""
     empty = {key: np.array([]) for key in ("t", "level", "attack")}
     sr = audio.sr
     back = int(LOOKBACK * sr)
     if len(audio.data) <= back:
         return empty
-    # Фильтр первого порядка, в одну сторону: подчёркивает щелчок и не размазывает его назад.
+    # First-order, one-directional filter: emphasises the click and does not smear it backwards.
     sos = signal.butter(1, 1000, "highpass", fs=sr, output="sos")
     sharp = np.abs(signal.sosfilt(sos, audio.data, axis=0)).max(axis=1)
     top = float(sharp.max())
     if 20 * np.log10(max(top, 1e-10)) < SILENCE_DB:
         return empty
-    # Максимум за последние HOLD секунд: фронт остаётся на месте, спад запаздывает.
+    # Maximum over the last HOLD seconds: the rising edge stays in place, the decay lags.
     half = int(HOLD * sr / 2)
     env = ndimage.maximum_filter1d(np.concatenate([np.zeros(half), sharp]), 2 * half + 1, mode="constant")[: len(sharp)]
-    before = np.full(len(env), np.inf)  # в первые LOOKBACK секунд сравнивать не с чем
+    before = np.full(len(env), np.inf)  # nothing to compare with in the first LOOKBACK seconds
     before[back:] = np.maximum(env[:-back], top * 10 ** (-NOISE_DB / 20))
     rising = env >= RISE * before
     starts = []
@@ -84,34 +84,34 @@ def onsets(audio: Audio, floor_db: float = FLOOR_DB) -> dict[str, np.ndarray]:
 
 
 def read_onsets(path, start: float, preroll: float, floor_db: float = FLOOR_DB) -> tuple[dict[str, np.ndarray], bool]:
-    """Атаки рендера во времени проекта и молчит ли он. start — время проекта в начале
-    файла, preroll — сколько секунд файла записано до участка."""
+    """Hits of a render in project time, and whether it is silent. start is the project time at
+    the start of the file, preroll is how many seconds of the file precede the range."""
     audio = Audio.read(path)
     silent = not len(audio.data) or bool(20 * np.log10(max(np.abs(audio.data).max(), 1e-10)) < SILENCE_DB)
     hits = onsets(audio, floor_db)
     hits["t"] = hits["t"] + start
-    # Рендер, начатый посреди звука, читает свой край как атаку: в начале захода ей не верим.
+    # A render started mid-sound reads its own edge as a hit: hits early in the preroll are not trusted.
     keep = hits["t"] >= start + preroll / 2
     return {key: value[keep] for key, value in hits.items()}, silent
 
 
-# ── Сетка ────────────────────────────────────────────────────────────────────
+# ── Grid ─────────────────────────────────────────────────────────────────────
 
 
 def tempo(lines: np.ndarray, step: int) -> str:
-    """Темп и шаг сетки для заголовка: «120 bpm · сетка 1/16 = 125 мс»."""
+    """Tempo and grid step for the header: "120 bpm · grid 1/16 = 125 ms"."""
     gaps = np.diff(lines) * 1000
     lo, hi = float(gaps.min()), float(gaps.max())
     name = next(grid_name(key) for key, units in GRIDS.items() if units == step)
     if hi - lo < 0.005 * hi:
-        return f"{60000 * step / 24 / np.median(gaps):.4g} bpm · сетка {name} = {np.median(gaps):.4g} мс"
-    return f"{60000 * step / 24 / hi:.4g}–{60000 * step / 24 / lo:.4g} bpm · сетка {name} = {lo:.4g}–{hi:.4g} мс"
+        return f"{60000 * step / 24 / np.median(gaps):.4g} bpm · grid {name} = {np.median(gaps):.4g} ms"
+    return f"{60000 * step / 24 / hi:.4g}–{60000 * step / 24 / lo:.4g} bpm · grid {name} = {lo:.4g}–{hi:.4g} ms"
 
 
 
 def line_levels(k, beat, step: int) -> list[str]:
-    """Место каждой линии сетки в такте: «доли» или самая крупная длительность, на которую
-    она попадает. k — номер шага от начала такта, beat — длина доли в четвертях."""
+    """Place of each grid line in the bar: "beats" or the largest note value it falls on.
+    k is the step number from the start of the bar, beat is the beat length in quarter notes."""
     out = []
     for i, b in zip(k, beat):
         pos = int(i) * step
@@ -123,20 +123,20 @@ def line_levels(k, beat, step: int) -> list[str]:
 
 
 def nearest(t: np.ndarray, marks: np.ndarray) -> np.ndarray:
-    """Номер ближайшей отметки для каждого времени; отметок — не меньше двух."""
+    """Index of the nearest mark for each time; there must be at least two marks."""
     i = np.clip(np.searchsorted(marks, t), 1, len(marks) - 1)
     return np.where(t - marks[i - 1] <= marks[i] - t, i - 1, i)
 
 
 def spread(values: np.ndarray) -> float:
-    """Половина интервала, в который ложатся две трети значений: выбросы его не раздувают."""
+    """Half the interval holding two thirds of the values: outliers do not inflate it."""
     lo, hi = np.percentile(values, [16, 84])
     return float(hi - lo) / 2
 
 
 def swing(levels: dict, total: int, step: int, quarter_ms: float) -> tuple[str, float] | None:
-    """Свинг самой мелкой прямой длительности: где в паре «сильная — слабая» стоит слабая,
-    в процентах длины пары. 50 — ровно, 67 — триольный шаффл."""
+    """Swing of the smallest straight note value: where the weak note of a "strong-weak" pair
+    sits, as a percentage of the pair length. 50 is straight, 67 is a triplet shuffle."""
     if step not in (12, 6, 3):
         return None
     found = [(label, units) for label, units in LEVELS if units in (12, 6, 3) and label in levels]
@@ -146,15 +146,16 @@ def swing(levels: dict, total: int, step: int, quarter_ms: float) -> tuple[str, 
     weak = levels[label]
     if weak["hits"] < max(MIN_HITS, 0.15 * total):
         return None
-    strong = [levels[name] for name in ORDER[: ORDER.index(label)] if name in levels and "т" not in name]
+    # Triplet places ("1/8t", "1/16t") are not part of a straight pair.
+    strong = [levels[name] for name in ORDER[: ORDER.index(label)] if name in levels and not name.endswith("t")]
     hits = sum(s["hits"] for s in strong)
     on = sum(s["hits"] * s["offset"] for s in strong) / hits if hits else 0.0
     return label, 50 + 100 * (weak["offset"] - on) / (2 * units / 24 * quarter_ms)
 
 
 def against_grid(hits: dict, lines: np.ndarray, labels: list[str], step: int) -> dict:
-    """Попадание атак в сетку. Смещения — в мс, плюс — позже линии. Среднее собрано из
-    медиан по местам в такте, разброс считается вокруг них: свинг — не неровность."""
+    """How hits land on the grid. Offsets are in ms, plus is later than the line. The mean is built
+    from medians per place in the bar and the spread is measured around them: swing is not sloppiness."""
     row = {"hits": 0, "at": []}
     if not len(hits["t"]):
         return row
@@ -162,7 +163,7 @@ def against_grid(hits: dict, lines: np.ndarray, labels: list[str], step: int) ->
     offset = (hits["t"] - lines[j]) * 1000
     gaps = np.diff(lines)
     room = np.minimum(np.concatenate([[np.inf], gaps]), np.concatenate([gaps, [np.inf]]))[j] * 500
-    inside = np.abs(offset) <= room  # остальные — удары за краями участка
+    inside = np.abs(offset) <= room  # the rest are hits beyond the edges of the range
     j, offset = j[inside], offset[inside]
     place = np.array(labels)[j]
     row |= {
@@ -190,7 +191,7 @@ def against_grid(hits: dict, lines: np.ndarray, labels: list[str], step: int) ->
 
 
 def against_anchor(hits: dict, anchor: np.ndarray) -> dict:
-    """Атаки дорожки относительно ближайших атак опорной: для записи, где сетке верить нельзя."""
+    """Track hits relative to the nearest hits of the anchor track: for recordings where the grid cannot be trusted."""
     row = {"hits": len(hits["t"]), "matched": 0, "at": []}
     if not len(hits["t"]) or len(anchor) < 2:
         return row
@@ -207,28 +208,28 @@ def against_anchor(hits: dict, anchor: np.ndarray) -> dict:
     return row
 
 
-# ── Таблица ──────────────────────────────────────────────────────────────────
+# ── Table ────────────────────────────────────────────────────────────────────
 
 
 def _remarks(row: dict) -> list[str]:
     out = []
     if row.get("swing") and abs(row["swing"][1] - 50) >= 2 and not row.get("loose"):
-        out.append(f"свинг {row['swing'][0]} {row['swing'][1]:.0f}%")
+        out.append(f"swing {row['swing'][0]} {row['swing'][1]:.0f}%")
     if row["attack"] >= SLOW_ATTACK_MS:
-        out.append(f"атака медленная: точность ±{row['attack'] / 2:.0f} мс")
+        out.append(f"slow attack: accurate to ±{row['attack'] / 2:.0f} ms")
     if row.get("loose"):
-        out.append("к сетке не привязана")
+        out.append("not locked to the grid")
     if row.get("shift"):
-        out.append(f"дорожка сдвинута на {row['shift']:+g} мс")
+        out.append(f"track shifted by {row['shift']:+g} ms")
     return out
 
 
 def table(head: str, rows: list[dict], anchor: bool = False) -> str:
-    """Таблица грува — то, что читает Claude. rows — дорожки с полями n, name и замером
-    against_grid или against_anchor; дорожки без цифр уходят в строку под таблицей."""
+    """Groove table, the part Claude reads. rows are tracks with fields n, name and the result of
+    against_grid or against_anchor; tracks without numbers go to a line below the table."""
     measured = [r for r in rows if "offset" in r]
     levels = [label for label in ORDER if any(label in r["levels"] for r in measured)] if not anchor else []
-    columns = ["ударов"] + (["с опорой", "сдвиг", "разброс"] if anchor else ["среднее", "разброс", *levels]) + ["атака"]
+    columns = ["hits"] + (["matched", "offset", "spread"] if anchor else ["mean", "spread", *levels]) + ["attack"]
     widths = [max(7, len(c)) for c in columns]
     names = [f"{r['n']} {r['name']}" for r in measured]
     indent = max(map(len, names), default=0)
@@ -241,8 +242,8 @@ def table(head: str, rows: list[dict], anchor: bool = False) -> str:
             cells += [str(r["matched"]), f"{r['offset']:+.1f}", f"±{r['spread']:.1f}"]
         else:
             cells += [f"{r['offset']:+.1f}", f"±{r['spread']:.1f}"]
-            # Пара ударов на месте, где партия обычно не играет, — сбивка, а не грув.
-            # У партии, не привязанной к сетке, места в такте — случайность.
+            # A couple of hits on a place where the part usually does not play is a fill, not groove.
+            # For a part not locked to the grid, places in the bar are random.
             shown = float("inf") if r["loose"] else max(MIN_HITS, 0.05 * r["hits"])
             cells += [f"{r['levels'][l]['offset']:+.1f}" if l in r["levels"] and r["levels"][l]["hits"] >= shown else "—" for l in levels]
         cells.append("<1" if r["attack"] < 1 else f"{r['attack']:.0f}")
@@ -250,10 +251,10 @@ def table(head: str, rows: list[dict], anchor: bool = False) -> str:
         lines.append("  " + name.ljust(indent) + "".join(f"  {c:>{w}}" for c, w in zip(cells, widths)) + ("  · " + " · ".join(remarks) if remarks else ""))
     rest = [f"{r['n']} {r['name']}" for r in rows if "offset" not in r and not r.get("silent")]
     if rest:
-        lines.append((f"с опорой совпало меньше {MIN_HITS} ударов: " if anchor else f"атак меньше {MIN_HITS} — не в таблице: ") + ", ".join(rest))
+        lines.append((f"fewer than {MIN_HITS} hits matched the anchor: " if anchor else f"fewer than {MIN_HITS} hits, not in the table: ") + ", ".join(rest))
     silent = [f"{r['n']} {r['name']}" for r in rows if r.get("silent")]
     if silent:
-        lines.append("молчат на участке: " + ", ".join(silent))
+        lines.append("silent in the range: " + ", ".join(silent))
     if len(measured) > 1 and sum(bool(r.get("loose")) for r in measured) > len(measured) / 2:
-        lines.append("большинство дорожек к сетке не привязаны: запись без клика или темп проекта не тот — мерь относительно дорожки (--anchor)")
+        lines.append("most tracks are not locked to the grid: recorded without a click or the project tempo is wrong — measure against a track (--anchor)")
     return "\n".join(lines)

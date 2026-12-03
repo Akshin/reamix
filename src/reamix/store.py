@@ -1,6 +1,6 @@
-"""Снимки состояния в папке трека: .reamix/chunks (состояния треков по хешу, рядом —
-значения параметров плагинов) и .reamix/snapshots (что входило в снимок). Одинаковые
-состояния хранятся один раз."""
+"""State snapshots in the song folder: .reamix/chunks (track states by hash, with plugin
+parameter values next to them) and .reamix/snapshots (what each snapshot contained).
+Identical states are stored once."""
 
 import hashlib
 import json
@@ -21,7 +21,7 @@ def staging(data: Path) -> Path:
 
 
 def ingest(result: dict, data: Path, kind: str, label: str) -> dict:
-    """Переносит снимок, который мост сложил в папку, в хранилище. Возвращает запись снимка."""
+    """Moves a snapshot the bridge left in a folder into the store. Returns the snapshot record."""
     src = Path(result["dir"])
     chunks = data / "chunks"
     chunks.mkdir(parents=True, exist_ok=True)
@@ -40,7 +40,7 @@ def ingest(result: dict, data: Path, kind: str, label: str) -> dict:
         tracks.append({"n": t["n"], "guid": t["guid"], "name": t["name"], "sha": sha, "bytes": t["bytes"]})
     out = data / "snapshots"
     out.mkdir(exist_ok=True)
-    # Порядковый номер разводит снимки «до» и «после», снятые в одну секунду.
+    # The sequence number tells apart "before" and "after" snapshots taken in the same second.
     name = f"{time.strftime('%Y%m%d-%H%M%S')}-{len(snapshots(data)) + 1:05d}-{kind}"
     record = {
         "id": name,
@@ -75,7 +75,7 @@ def latest(data: Path) -> dict | None:
 
 
 def log_edit(data: Path, label: str, before: dict | None, after: dict | None) -> None:
-    """Строка журнала правок: когда, что, снимки до и после (если снимались)."""
+    """An edit log line: when, what, snapshots before and after (if taken)."""
     data.mkdir(exist_ok=True)
     stamp = after["id"] if after else time.strftime("%Y%m%d-%H%M%S")
     line = "\t".join([stamp, label, before["id"] if before else "", str(after["rev"]) if after else ""])
@@ -83,13 +83,13 @@ def log_edit(data: Path, label: str, before: dict | None, after: dict | None) ->
         f.write(line + "\n")
 
 
-# ── Сравнение снимков ────────────────────────────────────────────────────────
+# ── Comparing snapshots ──────────────────────────────────────────────────────
 
 
 def _track_changes(old: dict, new: dict) -> list[str]:
     out = []
     if old["name"] != new["name"]:
-        out.append(f"имя «{old['name']}» → «{new['name']}»")
+        out.append(f"name \"{old['name']}\" → \"{new['name']}\"")
     if abs(old["vol"] - new["vol"]) > 1e-6:
         out.append(f"vol {fmt.db(old['vol'])} → {fmt.db(new['vol'])}dB")
     if abs(old["pan"] - new["pan"]) > 1e-6:
@@ -98,9 +98,9 @@ def _track_changes(old: dict, new: dict) -> list[str]:
         if old[key] != new[key]:
             out.append(f"{key} {old[key]} → {new[key]}")
 
-    # В снимках, сделанных до появления сдвига, его нет: там он нулевой.
+    # Snapshots taken before the offset existed don't have it: there it is zero.
     if abs(old.get("offset_ms", 0) - new.get("offset_ms", 0)) > 1e-6:
-        out.append(f"сдвиг {old.get('offset_ms', 0):+g} → {new.get('offset_ms', 0):+g} мс")
+        out.append(f"offset {old.get('offset_ms', 0):+g} → {new.get('offset_ms', 0):+g} ms")
 
     old_fx = {fx["guid"]: fx for fx in old["fx"]}
     new_fx = {fx["guid"]: fx for fx in new["fx"]}
@@ -112,17 +112,17 @@ def _track_changes(old: dict, new: dict) -> list[str]:
             if fmt.fx_label(was) != fmt.fx_label(fx):
                 out.append(f"fx {fmt.fx_label(was)} → {fmt.fx_label(fx)}")
             if was.get("preset") != fx.get("preset"):
-                out.append(f"fx {fmt.fx_short(fx['name'])}: пресет «{fx.get('preset') or ''}»")
+                out.append(f"fx {fmt.fx_short(fx['name'])}: preset \"{fx.get('preset') or ''}\"")
     for guid, fx in old_fx.items():
         if guid not in new_fx:
             out.append(f"-fx {fmt.fx_short(fx['name'])}")
     kept_old = [g for g in old_fx if g in new_fx]
     kept_new = [g for g in new_fx if g in old_fx]
     if kept_old != kept_new:
-        out.append("порядок плагинов изменён")
+        out.append("FX order changed")
 
     def send_key(s):
-        # Номер получателя меняется при перестановке треков, GUID — нет.
+        # The receiver's number changes when tracks are reordered, its GUID does not.
         return s.get("dest_guid") or s.get("dest", s["dest_name"]), s.get("dst_chan", 0)
 
     old_sends = {send_key(s): s for s in old["sends"]}
@@ -144,7 +144,7 @@ def _track_changes(old: dict, new: dict) -> list[str]:
         if was is None:
             out.append(f"+env {name}({e['points']})")
         elif was["points"] != e["points"] or was["active"] != e["active"]:
-            out.append(f"env {name} {was['points']} → {e['points']} точек")
+            out.append(f"env {name} {was['points']} → {e['points']} points")
     for name in old_env:
         if name not in new_env:
             out.append(f"-env {name}")
@@ -158,8 +158,8 @@ def _track_changes(old: dict, new: dict) -> list[str]:
 
 
 def _params(data: Path, sha: str) -> dict[str, list[float | None]]:
-    """Значения параметров плагинов трека в этом состоянии: GUID плагина → числа в родных
-    единицах параметра; None — параметр под автоматизацией."""
+    """Plugin parameter values of the track in this state: plugin GUID → numbers in the
+    parameter's native units; None means the parameter is automated."""
     path = data / "chunks" / f"{sha}.params"
     if not path.is_file():
         return {}
@@ -168,8 +168,8 @@ def _params(data: Path, sha: str) -> dict[str, list[float | None]]:
 
 
 def param_moves(data: Path, old: dict, new: dict) -> dict[str, dict[str, list[tuple[int, float, float]]]]:
-    """Параметры плагинов, сдвинувшиеся между снимками: трек → плагин → (номер, было, стало).
-    Параметры под автоматизацией не считаются: их двигает огибающая."""
+    """Plugin parameters that moved between snapshots: track → plugin → (index, was, now).
+    Automated parameters don't count: the envelope moves them."""
     was = {t["guid"]: t["sha"] for t in old["tracks"]}
     moves = {}
     for t in new["tracks"]:
@@ -192,14 +192,14 @@ def param_moves(data: Path, old: dict, new: dict) -> dict[str, dict[str, list[tu
 
 
 def diff(old: dict, new: dict, params: dict[str, list[str]] | None = None) -> list[str]:
-    """Что изменилось между двумя снимками, по строке на трек. params — готовые строки о
-    сдвинувшихся параметрах плагинов по GUID трека (их имена знает только REAPER)."""
+    """What changed between two snapshots, one line per track. params — ready-made lines about
+    moved plugin parameters by track GUID (only REAPER knows their names)."""
     lines = []
     op, np_ = old["skeleton"]["project"], new["skeleton"]["project"]
     if op["bpm"] != np_["bpm"]:
-        lines.append(f"темп {op['bpm']:g} → {np_['bpm']:g}")
+        lines.append(f"tempo {op['bpm']:g} → {np_['bpm']:g}")
     if old["skeleton"]["markers"] != new["skeleton"]["markers"]:
-        lines.append("маркеры или регионы изменены")
+        lines.append("markers or regions changed")
 
     def tracks_of(snap):
         sk = snap["skeleton"]
@@ -210,19 +210,19 @@ def diff(old: dict, new: dict, params: dict[str, list[str]] | None = None) -> li
     for guid, (t, sha) in new_tracks.items():
         title = "MASTER" if t["n"] == 0 else f"{t['n']} {t['name']}"
         if guid not in old_tracks:
-            lines.append(f"+трек {title}")
+            lines.append(f"+track {title}")
             continue
         was, was_sha = old_tracks[guid]
         changes = _track_changes(was, t) + (params or {}).get(guid, [])
         if not changes and sha != was_sha:
-            changes = ["внутреннее состояние (огибающие, айтемы или состояние плагина мимо параметров)"]
+            changes = ["internal state (envelopes, items, or plugin state outside its parameters)"]
         if changes:
             lines.append(f"{title}: " + "; ".join(changes))
     for guid, (t, _) in old_tracks.items():
         if guid not in new_tracks:
-            lines.append(f"-трек {t['n']} {t['name']}")
+            lines.append(f"-track {t['n']} {t['name']}")
     order_old = [g for g in old_tracks if g in new_tracks]
     order_new = [g for g in new_tracks if g in old_tracks]
     if order_old != order_new:
-        lines.append("порядок треков изменён")
+        lines.append("track order changed")
     return lines

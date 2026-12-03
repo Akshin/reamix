@@ -1,4 +1,4 @@
-"""Командная строка reamix. Справка по командам для Claude — skills/reamix/SKILL.md."""
+"""reamix command line. Command reference for Claude: skills/reamix/SKILL.md."""
 
 import argparse
 import hashlib
@@ -14,7 +14,7 @@ from pathlib import Path
 from . import client, fmt, paths, plugins, store
 
 def lua(value) -> str:
-    """Литерал Lua: число как есть, остальное — строка в кавычках."""
+    """A Lua literal: a number as is, anything else as a quoted string."""
     if isinstance(value, (int, float)):
         return repr(value)
     escaped = value.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\r", "\\r")
@@ -22,7 +22,7 @@ def lua(value) -> str:
 
 
 def ref(text: str):
-    """Ссылка на трек или плагин из командной строки: номер или имя."""
+    """A track or plugin reference from the command line: number or name."""
     return int(text) if text.isdigit() else text
 
 
@@ -35,7 +35,7 @@ def read_code(arg: str) -> str:
 
 
 def track_dir() -> Path:
-    """Папка с проектом REAPER этого трека: текущая, а у трека из мультитрека — reaper/ в ней."""
+    """Folder with this song's REAPER project: the current one, or reaper/ inside it for a song built from a multitrack."""
     cwd = Path.cwd().resolve()
     nested = cwd / "reaper"
     has_project = lambda folder: folder.is_dir() and any(p.suffix.lower() == ".rpp" for p in folder.iterdir())  # noqa: E731
@@ -43,7 +43,7 @@ def track_dir() -> Path:
 
 
 def guard(args) -> Path | None:
-    """Папка, в которой обязан лежать активный проект REAPER."""
+    """Folder the active REAPER project must be in."""
     return None if args.any_project else track_dir()
 
 
@@ -55,32 +55,32 @@ def show(value) -> None:
 def project_data(args) -> Path:
     path = client.call("return rx.project().path", project=guard(args), timeout=args.timeout)
     if not path:
-        raise client.BridgeError("проект в REAPER не сохранён — снимки класть некуда")
+        raise client.BridgeError("the project in REAPER is not saved: nowhere to put snapshots")
     return store.data_dir(path)
 
 
-# ── Команды ──────────────────────────────────────────────────────────────────
+# ── Commands ─────────────────────────────────────────────────────────────────
 
 
 def cmd_status(args):
     beat = client.alive()
     if beat is None:
-        print("мост не запущен")
+        print("bridge is not running")
         return 1
     try:
         client.call("return true", timeout=3)
-        state = "отвечает"
+        state = "responding"
     except client.BridgeError:
-        state = f"не отвечает, последний сигнал {beat['age']:.0f} с назад"
-    print(f"мост {state} · {beat['project'] or '(проект не сохранён)'} · rev {beat['rev']}")
+        state = f"not responding, last heartbeat {beat['age']:.0f} s ago"
+    print(f"bridge {state} · {beat['project'] or '(project not saved)'} · rev {beat['rev']}")
     if beat.get("version", 1) < client.BRIDGE_VERSION:
-        print("запущен мост старой версии — reamix reload")
+        print("an old bridge version is running — reamix reload")
 
 
 def cmd_reload(args):
-    """Перезапускает мост из самого моста: новый экземпляр вытесняет старый."""
+    """Restarts the bridge from within the bridge: the new instance displaces the old one."""
     client.call(f"dofile({lua(str(paths.BRIDGE))})", timeout=args.timeout)
-    print("мост перезапущен")
+    print("bridge restarted")
 
 
 def cmd_state(args):
@@ -92,7 +92,7 @@ def cmd_fx(args):
     if args.fx is None:
         info = client.call(f"return rx.track_info({lua(ref(args.track))})", project=guard(args), timeout=args.timeout)
         for fx in info["fx"]:
-            print(f"{fx['i']:>2}  {fmt.fx_label(fx)}  · {fx['name']} · параметров {fx['params']}" + (f" · пресет «{fx['preset']}»" if fx.get("preset") else ""))
+            print(f"{fx['i']:>2}  {fmt.fx_label(fx)}  · {fx['name']} · params {fx['params']}" + (f" · preset \"{fx['preset']}\"" if fx.get("preset") else ""))
         return
     match = lua(args.match) if args.match else "nil"
     target = f"{lua(ref(args.track))}, {lua(ref(args.fx))}"
@@ -100,20 +100,20 @@ def cmd_fx(args):
     if args.all or args.match:
         print(fmt.fx_params(info))
         return
-    # По умолчанию — только то, что кто-то крутил: у плагина бывают сотни параметров.
+    # By default only what someone has touched: plugins can have hundreds of parameters.
     defaults = fx_defaults(args, target, info)
     if defaults is None or len(defaults) != info["total"]:
-        print(fmt.fx_params(info, " (значения по умолчанию неизвестны — показаны все)"))
+        print(fmt.fx_params(info, " (defaults unknown, showing all)"))
         return
     info["params"] = [p for p in info["params"] if abs(p["norm"] - defaults[p["p"]]) > 1e-6]
-    print(fmt.fx_params(info, f", отличаются от умолчания {len(info['params'])} (все — с --all)"))
+    print(fmt.fx_params(info, f", {len(info['params'])} differ from defaults (all with --all)"))
 
 
-TEMP_TRACK_DELAY = 1.0  # с: сколько живёт временный экземпляр плагина до удаления
+TEMP_TRACK_DELAY = 1.0  # s: how long the temporary plugin instance lives before removal
 
 
 def fx_defaults(args, target: str, info: dict) -> list[float] | None:
-    """Значения параметров по умолчанию; один раз на плагин, дальше из catalog/defaults."""
+    """Default parameter values: read once per plugin, then taken from the defaults cache."""
     name = re.sub(r"[^A-Za-z0-9.]+", "_", info["ident"].rsplit("/", 1)[-1]) or "unknown"
     cache = paths.DEFAULTS / f"{name}.json"
     if cache.is_file():
@@ -122,13 +122,13 @@ def fx_defaults(args, target: str, info: dict) -> list[float] | None:
         found = client.call(f"return rx.fx_defaults({target})", project=guard(args), timeout=max(args.timeout, 60))
     except client.BridgeError:
         found = None
-    # Временный трек с чистым экземпляром убирается отдельным запросом и не сразу: плагин,
-    # удалённый в том же вызове, что создан, может уронить REAPER (docs/DECISIONS.md).
+    # The temporary track with the clean instance is removed by a separate request, and not at once:
+    # a plugin deleted in the same call that created it can crash REAPER (docs/DECISIONS.md).
     time.sleep(TEMP_TRACK_DELAY)
     try:
         client.call("return rx.temp_cleanup()", project=guard(args), timeout=args.timeout)
     except client.BridgeError as e:
-        print(f"предупреждение: временный трек «reamix temp» не убран: {e}", file=sys.stderr)
+        print(f"warning: temporary track \"reamix temp\" not removed: {e}", file=sys.stderr)
     if found is None:
         return None
     paths.DEFAULTS.mkdir(parents=True, exist_ok=True)
@@ -141,7 +141,7 @@ def cmd_eval(args):
 
 
 def apply_edit(args, data: Path, label: str, code: str, snapshot: bool = True):
-    """Правка одним undo-блоком со снимками до и после. Возвращает результат и список изменений."""
+    """An edit as one undo block with snapshots before and after. Returns the result and the change list."""
     snap = store.staging(data) if snapshot else None
     resp = client.request(code, undo=label, project=guard(args), snap=snap, timeout=args.timeout)
     client.warn(resp)
@@ -151,7 +151,7 @@ def apply_edit(args, data: Path, label: str, code: str, snapshot: bool = True):
     if not resp.get("ok"):
         if snap:
             store.cleanup_staging(data)
-        note = " (правка откатана)" if resp.get("rolled_back") else ""
+        note = " (edit rolled back)" if resp.get("rolled_back") else ""
         raise client.BridgeError(str(resp.get("error")) + note)
     changes, after = None, None
     if snap:
@@ -162,12 +162,12 @@ def apply_edit(args, data: Path, label: str, code: str, snapshot: bool = True):
     return resp.get("result"), changes
 
 
-PARAMS_SHOWN = 6  # сдвинувшихся параметров на плагин в списке изменений
+PARAMS_SHOWN = 6  # moved parameters per plugin in the change list
 
 
 def changes_between(args, data: Path, old: dict, new: dict) -> list[str]:
-    """Список изменений между снимками; new — текущее состояние: показания параметров
-    («было» и «стало», как их пишет плагин) спрашиваются у живого плагина."""
+    """Change list between snapshots; new is the current state: parameter display values
+    ("was" and "now", as the plugin writes them) are asked from the live plugin."""
     moves = [(track, fx, moved) for track, per_fx in store.param_moves(data, old, new).items() for fx, moved in per_fx.items()]
     lines: dict[str, list[str]] = {}
     if moves:
@@ -179,12 +179,12 @@ def changes_between(args, data: Path, old: dict, new: dict) -> list[str]:
         try:
             found = client.call(f"return rx.params_describe({{{ask}}})", project=guard(args), timeout=args.timeout)
         except client.BridgeError:
-            found = []  # правка уже применена: без имён параметров список изменений всё равно нужен
+            found = []  # the edit is already applied: the change list is needed even without parameter names
         for (track, _, moved), entry in zip(moves, found):
             if "name" not in entry:
                 continue
             shown = [f"{p['name']} {p['was']} → {p['now']}" for p in entry["params"]]
-            more = f" … и ещё {len(moved) - len(shown)}" if len(moved) > len(shown) else ""
+            more = f" … and {len(moved) - len(shown)} more" if len(moved) > len(shown) else ""
             lines.setdefault(track, []).append(f"fx {entry['i']} {fmt.fx_short(entry['name'])}: " + ", ".join(shown) + more)
     return store.diff(old, new, lines)
 
@@ -193,15 +193,15 @@ def cmd_do(args):
     result, changes = apply_edit(args, project_data(args), args.label, read_code(args.code), not args.no_snapshot)
     show(result)
     if changes is not None:
-        print("изменено:\n  " + "\n  ".join(changes) if changes else "изменений в состоянии нет")
+        print("changed:\n  " + "\n  ".join(changes) if changes else "no changes in state")
 
 
 def cmd_undo(args):
     data = project_data(args)
     label = client.call("return rx.undo_edit()", project=guard(args), timeout=args.timeout)
-    # Журнал только дополняется: откат — отдельная запись, а не удаление правки.
-    store.log_edit(data, f"откат: {label.removeprefix('reamix: ')}", None, None)
-    print(f"откатано: {label}")
+    # The log is append-only: an undo is a separate entry, not the removal of the edit.
+    store.log_edit(data, f"undo: {label.removeprefix('reamix: ')}", None, None)
+    print(f"undone: {label}")
 
 
 def play_code(sk: dict, args) -> str:
@@ -212,7 +212,7 @@ def play_code(sk: dict, args) -> str:
 
 
 def cmd_ab(args):
-    """Переключает последнюю правку между «до» и «после»; с участком — сразу запускает его по кругу."""
+    """Toggles the last edit between "before" and "after"; with a range, starts looping it right away."""
     want = lua(args.state) if args.state else "nil"
     code = f"local res = rx.ab({want})"
     if args.region or args.range:
@@ -220,20 +220,20 @@ def cmd_ab(args):
         code += " " + play_code(sk, args)
     res = client.call(code + " return res", project=guard(args), timeout=args.timeout)
     name = res["label"].removeprefix("reamix: ")
-    print(f"сейчас: {'ДО правки' if res['state'] == 'before' else 'ПОСЛЕ правки'} «{name}»")
+    print(f"now: {'BEFORE the edit' if res['state'] == 'before' else 'AFTER the edit'} \"{name}\"")
     if res["state"] == "before":
-        print("пока включено «до», правки заблокированы: reamix ab after — оставить, reamix undo — откатить")
+        print("while \"before\" is on, edits are blocked: reamix ab after to keep the edit, reamix undo to undo it")
 
 
 def cmd_play(args):
     sk = client.call("return rx.skeleton()", project=guard(args), timeout=args.timeout) if (args.region or args.range) else {}
     client.call(play_code(sk, args), project=guard(args), timeout=args.timeout)
-    print("играет" + (f" по кругу {args.region or args.range}" if (args.region or args.range) and not args.once else ""))
+    print("playing" + (f", looping {args.region or args.range}" if (args.region or args.range) and not args.once else ""))
 
 
 def cmd_stop(args):
     client.call("rx.stop()", project=guard(args), timeout=args.timeout)
-    print("остановлено")
+    print("stopped")
 
 
 def take_snapshot(args, kind: str, label: str) -> tuple[Path, dict]:
@@ -247,25 +247,25 @@ def take_snapshot(args, kind: str, label: str) -> tuple[Path, dict]:
 def cmd_snapshot(args):
     _, record = take_snapshot(args, "manual", args.label)
     size = sum(t["bytes"] for t in record["tracks"])
-    print(f"снимок {record['id']} · треков {len(record['tracks'])} · {size / 1e3:.0f} КБ")
+    print(f"snapshot {record['id']} · tracks {len(record['tracks'])} · {size / 1e3:.0f} KB")
 
 
 def cmd_changes(args):
     data = project_data(args)
     previous = store.latest(data)
     if previous is None:
-        print("снимков ещё нет — сравнивать не с чем")
+        print("no snapshots yet: nothing to compare with")
         return
     if client.call("return rx.project().rev", project=guard(args), timeout=args.timeout) == previous["rev"]:
-        print(f"без изменений с {previous['id']}")
+        print(f"no changes since {previous['id']}")
         return
     _, now = take_snapshot(args, "check", "")
     changes = changes_between(args, data, previous, now)
-    print(f"с {previous['id']}:\n  " + "\n  ".join(changes) if changes else "изменений в состоянии треков нет")
+    print(f"since {previous['id']}:\n  " + "\n  ".join(changes) if changes else "no changes in track state")
 
 
 def pick_tracks(sk: dict, spec: str | None) -> list[dict]:
-    """Треки для стемов: по умолчанию верхнего уровня, «all» — все, иначе список номеров и имён."""
+    """Tracks for stems: top-level ones by default, "all" for all, otherwise a list of numbers and names."""
     tracks = sk["tracks"]
     if spec is None:
         return [t for t in tracks if t["depth"] == 0]
@@ -278,19 +278,19 @@ def pick_tracks(sk: dict, spec: str | None) -> list[dict]:
         else:
             found = [t for t in tracks if t["name"] == item] or [t for t in tracks if item.lower() in t["name"].lower()]
         if len(found) != 1:
-            raise client.BridgeError(f"трек «{item}»: найдено {len(found)}")
+            raise client.BridgeError(f"track \"{item}\": {len(found)} found")
         chosen += found
     return chosen
 
 
 def parse_span(text: str) -> tuple[float, float]:
-    """Участок «начало-конец»: в секундах (16-32) или минутах (1:04-1:36.5)."""
+    """A range "start-end": in seconds (16-32) or minutes (1:04-1:36.5)."""
     m = re.fullmatch(r"(?:(\d+):)?(\d+(?:\.\d+)?)-(?:(\d+):)?(\d+(?:\.\d+)?)", text.strip())
     if not m:
-        raise client.BridgeError(f"участок задаётся как начало-конец, в секундах или минутах: 16-32, 1:04-1:36 (получено «{text}»)")
+        raise client.BridgeError(f"a range is start-end, in seconds or minutes: 16-32, 1:04-1:36 (got \"{text}\")")
     a, b = int(m.group(1) or 0) * 60 + float(m.group(2)), int(m.group(3) or 0) * 60 + float(m.group(4))
     if b <= a:
-        raise client.BridgeError(f"конец участка не позже начала: {text}")
+        raise client.BridgeError(f"range end is not after its start: {text}")
     return a, b
 
 
@@ -301,13 +301,13 @@ def pick_range(sk: dict, args) -> tuple[float, float]:
         regions = [m for m in sk["markers"] if m["region"]]
         found = [m for m in regions if str(m["n"]) == args.region] or [m for m in regions if args.region.lower() in m["name"].lower()]
         if not found:
-            raise client.BridgeError(f"региона «{args.region}» нет")
+            raise client.BridgeError(f"no region \"{args.region}\"")
         return found[0]["pos"], found[0]["end"]
     return 0.0, sk["project"]["length"]
 
 
 def unrelated_pairs(sk: dict, label: dict) -> set[frozenset]:
-    """Пары треков, чьё перекрытие — не конфликт: папка и её дорожки, посыл и получатель."""
+    """Track pairs whose overlap is not a conflict: a folder and its tracks, a send and its receiver."""
     skip, parents = set(), []
     for t in sk["tracks"]:
         del parents[t["depth"]:]
@@ -320,9 +320,9 @@ def unrelated_pairs(sk: dict, label: dict) -> set[frozenset]:
 
 
 def bus_gains(sk: dict) -> dict[int, float]:
-    """На сколько дБ шины двигают дорожку по пути в микс: её стем снят до них. Шина — папка
-    или трек, куда дорожка уходит посылом вместо мастера. Считаются только фейдеры шин и
-    уровень посыла: обработка на шине и её автоматизация в поправку не входят."""
+    """How many dB buses move a track on its way into the mix: its stem is taken before them. A bus
+    is a folder, or a track the track is sent to instead of the master. Only bus faders and the send
+    level count: processing on the bus and its automation are not part of the correction."""
     by_n = {t["n"]: t for t in sk["tracks"]}
     parent, stack = {}, []
     for t in sk["tracks"]:
@@ -350,21 +350,21 @@ def bus_gains(sk: dict) -> dict[int, float]:
 
 
 def cmd_analyze(args):
-    """Рендерит микс и стемы, считает метрики, печатает сводку; полные данные — в .reamix/analysis."""
-    from . import analysis  # numpy и scipy нужны только здесь
+    """Renders the mix and stems, computes metrics, prints a summary; full data goes to .reamix/analysis."""
+    from . import analysis  # numpy and scipy are only needed here
 
     data = project_data(args)
     sk = client.call("return rx.skeleton()", project=guard(args), timeout=args.timeout)
     t0, t1 = pick_range(sk, args)
     if t1 - t0 < 0.5:
-        raise client.BridgeError("участок короче 0,5 с — анализировать нечего")
+        raise client.BridgeError("range shorter than 0.5 s: nothing to analyze")
     wanted = pick_tracks(sk, args.tracks)
     tracks = [t for t in wanted if not t["mute"]]
     notes = []
     if len(tracks) < len(wanted):
-        notes.append("пропущены (mute): " + ", ".join(f"{t['n']} {t['name']}" for t in wanted if t["mute"]))
+        notes.append("skipped (mute): " + ", ".join(f"{t['n']} {t['name']}" for t in wanted if t["mute"]))
 
-    # Тот же участок тех же треков в том же состоянии уже считали — берём готовый отчёт.
+    # The same range of the same tracks in the same state was already measured: reuse that report.
     def state_key() -> tuple[str, dict]:
         _, snap = take_snapshot(args, "analysis", "")
         state = sorted(t["sha"] for t in snap["tracks"])
@@ -374,7 +374,7 @@ def cmd_analyze(args):
     for path in sorted((data / "analysis").glob("*/report.json")):
         report = json.loads(path.read_text())
         if key in report.get("keys", []) and not args.fresh:
-            print(analysis.summary(report) + "\n(из кэша: состояние не менялось)")
+            print(analysis.summary(report) + "\n(from cache: state unchanged)")
             return
 
     run = f"{time.strftime('%Y%m%d-%H%M%S')}-rev{sk['project']['rev']}"
@@ -385,14 +385,14 @@ def cmd_analyze(args):
         project=guard(args), timeout=max(args.timeout, 1800),
     )
     if result["offline"]:
-        notes.append("источники не открылись (в рендере их нет): " + ", ".join(sorted(set(result["offline"]))))
+        notes.append("sources that did not open (missing from the render): " + ", ".join(sorted(set(result["offline"]))))
     if result.get("unsoloed"):
-        notes.append("solo на время рендера снят (в проекте остался): " + ", ".join(result["unsoloed"]))
+        notes.append("solo lifted for the render (still on in the project): " + ", ".join(result["unsoloed"]))
     label = {t["n"]: f"{t['n']} {t['name']}" for t in tracks}
     files = {}
     for path in map(Path, result["files"]):
         if not path.is_file():
-            raise client.BridgeError(f"REAPER не записал {path.name} — рендер отменён?")
+            raise client.BridgeError(f"REAPER did not write {path.name}: render cancelled?")
         m = re.fullmatch(r"stem-(\d+)", path.stem)
         files[label[int(m.group(1))] if m else "mix"] = path
 
@@ -404,11 +404,11 @@ def cmd_analyze(args):
             name = m["name"] if seen[m["name"]] == 1 else f"{m['name']} {seen[m['name']]}"
             regions.append({"name": name, "start": start, "end": end})
 
-    # Рендер сам меняет внутреннее состояние части плагинов (измерители, задержки):
-    # состояние «после» — то же самое для кэша, что и «до».
+    # Rendering itself changes the internal state of some plugins (meters, delays):
+    # for the cache, the "after" state is the same as "before".
     offsets = {label[n]: gain for n, gain in bus_gains(sk).items() if n in label}
     if offsets:
-        notes.append("в маскировании учтены фейдеры шин (обработка и автоматизация на шинах — нет)")
+        notes.append("masking accounts for bus faders (not for processing and automation on buses)")
     meta = {"id": run, "keys": [key, state_key()[0]], "range": [t0, t1], "snapshot": snap["id"], "notes": notes}
     report = analysis.analyze(files, regions, unrelated_pairs(sk, label), data / "analysis" / run, meta, offsets)
     print(analysis.summary(report))
@@ -416,7 +416,7 @@ def cmd_analyze(args):
 
 
 def render_stems(args, data: Path, tracks: list[dict], t0: float, t1: float, tag: str) -> dict[int, Path]:
-    """Стемы треков за участок: номер трека → файл."""
+    """Track stems over a range: track number → file."""
     render_dir = data / "renders" / f"{time.strftime('%Y%m%d-%H%M%S')}-{tag}"
     numbers = ", ".join(str(t["n"]) for t in tracks)
     result = client.call(
@@ -426,7 +426,7 @@ def render_stems(args, data: Path, tracks: list[dict], t0: float, t1: float, tag
     files = {}
     for path in map(Path, result["files"]):
         if not path.is_file():
-            raise client.BridgeError(f"REAPER не записал {path.name} — рендер отменён?")
+            raise client.BridgeError(f"REAPER did not write {path.name}: render cancelled?")
         files[int(re.fullmatch(r"stem-(\d+)", path.stem).group(1))] = path
     return files
 
@@ -436,7 +436,7 @@ def render_stem(args, data: Path, track: dict, t0: float, t1: float, tag: str) -
 
 
 def render_rest(args, data: Path, track: dict, t0: float, t1: float, tag: str) -> Path:
-    """Микс без одного трека: трек глушится на время рендера, след стирается."""
+    """The mix without one track: the track is muted for the render, leaving no trace."""
     render_dir = data / "renders" / f"{time.strftime('%Y%m%d-%H%M%S')}-{tag}"
     code = (
         "return rx.scratch(function() "
@@ -446,18 +446,18 @@ def render_rest(args, data: Path, track: dict, t0: float, t1: float, tag: str) -
     result = client.call(code, project=guard(args), timeout=max(args.timeout, 1800))
     path = Path(result["files"][0])
     if not path.is_file():
-        raise client.BridgeError("REAPER не записал микс — рендер отменён?")
+        raise client.BridgeError("REAPER did not write the mix: render cancelled?")
     return path
 
 
 def prune_renders(data: Path, keep: int = 2) -> None:
-    """Рендеры — кэш: остаются последние наборы, метрики лежат отдельно."""
+    """Renders are a cache: the latest sets stay, metrics are stored separately."""
     for old in sorted((data / "renders").iterdir())[:-keep]:
         shutil.rmtree(old)
 
 
 def cmd_ride(args):
-    """Выравнивает громкость трека огибающей: рендер → кривая поправки → запись точек."""
+    """Levels a track's loudness with an envelope: render → correction curve → writing points."""
     from . import analysis
 
     data = project_data(args)
@@ -473,16 +473,16 @@ def cmd_ride(args):
     before, lufs_before = momentary(render_stem(args, data, track, t0, t1, "ride-before"))
     rest = None
     if args.vs_mix:
-        # Остальной микс от правки трека не меняется — рендерим его один раз.
+        # The rest of the mix does not change with the track's edit: render it once.
         rest, _ = momentary(render_rest(args, data, track, t0, t1, "ride-rest"))
         curve = analysis.ride_curve_vs(before, rest, args.max, args.offset, args.smooth) if len(before) else []
     else:
         curve = analysis.ride_curve(before, args.max, args.smooth) if len(before) else []
     if not curve or max(abs(v) for _, v in curve) < 0.5:
-        print(f"райдинг {title}: поправка меньше 0,5 дБ — трек и так ровный, ничего не записано")
+        print(f"riding {title}: correction under 0.5 dB, the track is already even, nothing written")
         prune_renders(data)
         return
-    # Края участка — без поправки, чтобы кривая за его пределами не сдвинулась.
+    # The range edges get no correction, so the curve outside the range does not move.
     points = [(t0, 0.0)] + [(t0 + t, v) for t, v in curve if 0 < t < t1 - t0] + [(t1, 0.0)]
     rides = data / "rides"
     rides.mkdir(exist_ok=True)
@@ -490,39 +490,39 @@ def cmd_ride(args):
     table.write_text("t\tv\n" + "".join(f"{t!r}\t{v!r}\n" for t, v in points))
 
     lo, hi = min(v for _, v in points), max(v for _, v in points)
-    kind = "райдинг относительно микса" if args.vs_mix else "райдинг громкости"
-    label = f"{kind}: {track['name']} {lo:+.1f}…{hi:+.1f} дБ"
+    kind = "riding against the mix" if args.vs_mix else "loudness riding"
+    label = f"{kind}: {track['name']} {lo:+.1f}…{hi:+.1f} dB"
     code = f"return rx.env_write({track['n']}, 'volume', {lua(str(table))}, {{db = true, add = true, clear = {{{t0!r}, {t1!r}}}}})"
     result, _ = apply_edit(args, data, label, code)
-    print(f"{kind} {title} · {fmt.clock(t0)}–{fmt.clock(t1)} · точек {len(points)} (в огибающей {result['points']}) · поправка {lo:+.1f}…{hi:+.1f} дБ")
+    print(f"{kind} {title} · {fmt.clock(t0)}–{fmt.clock(t1)} · points {len(points)} (in the envelope {result['points']}) · correction {lo:+.1f}…{hi:+.1f} dB")
     if not args.no_verify:
         after, lufs_after = momentary(render_stem(args, data, track, t0, t1, "ride-after"))
         if args.vs_mix:
             print(
-                f"расстояние до остального микса гуляет на {analysis.distance_spread(before, rest):.1f} → "
-                f"{analysis.distance_spread(after, rest):.1f} LU · LUFS трека {analysis._num(lufs_before)} → {analysis._num(lufs_after)}"
+                f"distance to the rest of the mix varies by {analysis.distance_spread(before, rest):.1f} → "
+                f"{analysis.distance_spread(after, rest):.1f} LU · track LUFS {analysis._num(lufs_before)} → {analysis._num(lufs_after)}"
             )
         else:
             print(
-                f"разброс громкости {analysis.spread(before):.1f} → {analysis.spread(after):.1f} LU · "
+                f"loudness spread {analysis.spread(before):.1f} → {analysis.spread(after):.1f} LU · "
                 f"LUFS {analysis._num(lufs_before)} → {analysis._num(lufs_after)}"
             )
     prune_renders(data)
 
 
 def cmd_phase(args):
-    """Фаза между дорожками одного источника: корреляция, сдвиг по времени, потеря низа."""
+    """Phase between tracks of one source: correlation, time offset, low-end loss."""
     from . import analysis
 
     data = project_data(args)
     sk = client.call("return rx.skeleton()", project=guard(args), timeout=args.timeout)
     tracks = pick_tracks(sk, ",".join(args.tracks))
     if len(tracks) < 2:
-        raise client.BridgeError("нужно минимум две дорожки")
+        raise client.BridgeError("need at least two tracks")
     t0, t1 = pick_range(sk, args)
     files = render_stems(args, data, tracks, t0, t1, "phase")
     audio = {t["n"]: analysis.Audio.read(files[t["n"]]) for t in tracks}
-    print(f"фаза · {fmt.clock(t0)}–{fmt.clock(t1)}")
+    print(f"phase · {fmt.clock(t0)}–{fmt.clock(t1)}")
     for i, a in enumerate(tracks):
         for b in tracks[i + 1 :]:
             p = analysis.phase(audio[a["n"]], audio[b["n"]])
@@ -531,14 +531,14 @@ def cmd_phase(args):
                 print(f"{head}: {analysis.phase_verdict(p)}")
                 continue
             print(
-                f"{head}: корреляция {p['correlation']:+.2f} · лучший сдвиг {p['best_lag_ms']:+.2f} мс → {p['best_correlation']:+.2f} · "
-                f"низ в сумме {analysis._num(p['low_sum_db'], '{:+.1f}')} dB · {analysis.phase_verdict(p)}"
+                f"{head}: correlation {p['correlation']:+.2f} · best offset {p['best_lag_ms']:+.2f} ms → {p['best_correlation']:+.2f} · "
+                f"low end in the sum {analysis._num(p['low_sum_db'], '{:+.1f}')} dB · {analysis.phase_verdict(p)}"
             )
     prune_renders(data)
 
 
 def chain_levels(args, data: Path, track: dict, t0: float, t1: float) -> dict:
-    """Уровень трека до фейдера на каждой ступени цепочки плагинов."""
+    """Pre-fader track level at each stage of the FX chain."""
     from . import analysis
 
     render_dir = data / "renders" / f"{time.strftime('%Y%m%d-%H%M%S')}-gain"
@@ -549,13 +549,13 @@ def chain_levels(args, data: Path, track: dict, t0: float, t1: float) -> dict:
     for step in result["steps"]:
         path = Path(step.pop("file"))
         if not path.is_file():
-            raise client.BridgeError(f"REAPER не записал {path.name} — рендер отменён?")
+            raise client.BridgeError(f"REAPER did not write {path.name}: render cancelled?")
         step |= analysis.level(analysis.Audio.read(path))
     return result
 
 
 def cmd_gain(args):
-    """Гейн-стейджинг трека: уровень на входе цепочки и после каждого плагина."""
+    """Gain staging of a track: level at the chain input and after each plugin."""
     from . import analysis
 
     data = project_data(args)
@@ -574,11 +574,11 @@ def cmd_gain(args):
 
 
 def input_levels(args, data: Path, tracks: list[dict], t0: float, t1: float) -> dict[int, dict]:
-    """Уровень источника (до плагинов и фейдера) по трекам: номер → уровень, стоящий трим, прочие плагины."""
+    """Source level (before plugins and fader) per track: number → level, existing trim, other plugins."""
     from . import analysis
 
-    # Источники не влияют на вход друг друга — их меряем одним рендером. Шина получает
-    # звук других треков, уже обработанный их плагинами: каждую — отдельным проходом.
+    # Sources don't affect each other's input, so they are measured in one render. A bus receives
+    # other tracks' sound already processed by their plugins: each bus gets its own pass.
     buses = [t for t in tracks if t["folder"] or t["receives"]]
     passes = [[t for t in tracks if t not in buses]] + [[t] for t in buses]
     out = {}
@@ -592,15 +592,15 @@ def input_levels(args, data: Path, tracks: list[dict], t0: float, t1: float) -> 
         info = {t["n"]: t for t in result["tracks"]}
         for path in map(Path, result["files"]):
             if not path.is_file():
-                raise client.BridgeError(f"REAPER не записал {path.name} — рендер отменён?")
+                raise client.BridgeError(f"REAPER did not write {path.name}: render cancelled?")
             n = int(re.fullmatch(r"stem-(\d+)", path.stem).group(1))
             out[n] = info[n] | analysis.level(analysis.Audio.read(path))
-        shutil.rmtree(render_dir, ignore_errors=True)  # стемы всех дорожек за весь трек — гигабайты
+        shutil.rmtree(render_dir, ignore_errors=True)  # stems of all tracks for the whole song: gigabytes
     return out
 
 
 def cmd_trim(args):
-    """Ставит трим первым плагином: источник приводится к рабочему уровню плагинов."""
+    """Puts a trim as the first plugin: brings the source to the plugins' working level."""
     from . import analysis
 
     data = project_data(args)
@@ -611,7 +611,7 @@ def cmd_trim(args):
         wanted = [t for t in sk["tracks"] if t["items"] and not t["folder"]]
     tracks = [t for t in wanted if not t["mute"]]
     if not tracks:
-        raise client.BridgeError("дорожек для трима нет")
+        raise client.BridgeError("no tracks to trim")
     t0, t1 = pick_range(sk, args)
     levels = input_levels(args, data, tracks, t0, t1)
 
@@ -621,7 +621,7 @@ def cmd_trim(args):
         row = {"n": t["n"], "name": t["name"], "avg": m["avg"], "peak": m["peak"], "old": m.get("trim")}
         rows.append(row)
         if m["avg"] is None:
-            row["note"] = "молчит на участке"
+            row["note"] = "silent in the range"
             continue
         gain, row["by_peak"] = analysis.trim_gain(m["avg"], m["peak"], args.target, args.peak)
         if row["old"] is not None and abs(gain - row["old"]) < analysis.TRIM_STEP_DB:
@@ -629,7 +629,7 @@ def cmd_trim(args):
             continue
         row["new"] = 0.0 if abs(gain) < analysis.TRIM_STEP_DB else gain
         if m["others"] and not args.with_fx:
-            row["note"] = "не тронут — после трима стоят плагины, он изменит их работу: --with-fx"
+            row["note"] = "left alone — the trim would change how the plugins after it work: --with-fx"
         else:
             edits.append(row)
 
@@ -638,12 +638,12 @@ def cmd_trim(args):
     if args.dry_run or not edits:
         return
     code = "\n".join(f"rx.trim({row['n']}, {row['new']!r})" for row in edits)
-    _, changes = apply_edit(args, data, f"трим: дорожек {len(edits)} к {args.target:g} dBFS", code)
-    print("изменено:\n  " + "\n  ".join(changes) if changes else "изменений в состоянии нет")
+    _, changes = apply_edit(args, data, f"trim: {len(edits)} tracks to {args.target:g} dBFS", code)
+    print("changed:\n  " + "\n  ".join(changes) if changes else "no changes in state")
 
 
 def cmd_groove(args):
-    """Грув: атаки дорожек и их попадание в сетку проекта или в удары опорной дорожки."""
+    """Groove: track attacks and how they land on the project grid or on an anchor track's hits."""
     import numpy as np
 
     from . import groove
@@ -653,24 +653,24 @@ def cmd_groove(args):
     wanted = pick_tracks(sk, ",".join(args.tracks)) if args.tracks else [t for t in sk["tracks"] if t["items"] and not t["folder"]]
     anchor = pick_tracks(sk, args.anchor)[0] if args.anchor else None
     if anchor and anchor["mute"]:
-        raise client.BridgeError(f"опорная дорожка {anchor['n']} {anchor['name']} заглушена (mute)")
+        raise client.BridgeError(f"anchor track {anchor['n']} {anchor['name']} is muted")
     tracks = [t for t in wanted if not t["mute"] and t is not anchor]
     if not tracks:
-        raise client.BridgeError("дорожек для замера нет")
+        raise client.BridgeError("no tracks to measure")
     t0, t1 = pick_range(sk, args)
     step = groove.GRIDS[args.grid]
     grid = client.call(f"return rx.grid({t0!r}, {t1!r}, {step / 24!r})", project=guard(args), timeout=args.timeout)
     if len(grid["t"]) < 2:
-        raise client.BridgeError("участок короче двух шагов сетки — мерить нечего")
+        raise client.BridgeError("range shorter than two grid steps: nothing to measure")
     lines, labels = np.array(grid["t"]), groove.line_levels(grid["k"], grid["beat"], step)
 
     pre = min(groove.PREROLL, t0)
     files = render_stems(args, data, tracks + ([anchor] if anchor else []), t0 - pre, t1, "groove")
     onsets = {n: groove.read_onsets(path, t0 - pre, pre, args.floor) for n, path in files.items()}
-    shutil.rmtree(next(iter(files.values())).parent, ignore_errors=True)  # стемы всех дорожек — гигабайты
+    shutil.rmtree(next(iter(files.values())).parent, ignore_errors=True)  # stems of all tracks: gigabytes
 
     if anchor and len(onsets[anchor["n"]][0]["t"]) < 2:
-        raise client.BridgeError(f"у опорной дорожки {anchor['n']} {anchor['name']} на участке меньше двух атак")
+        raise client.BridgeError(f"anchor track {anchor['n']} {anchor['name']} has fewer than two attacks in the range")
     rows = []
     for t in tracks:
         hits, silent = onsets[t["n"]]
@@ -679,26 +679,26 @@ def cmd_groove(args):
 
     span = f"{fmt.clock(t0)}–{fmt.clock(t1)}"
     if anchor:
-        head = f"грув · {span} · относительно {anchor['n']} {anchor['name']} (ударов {len(onsets[anchor['n']][0]['t'])}) · «+» позже опоры, «−» раньше, мс"
+        head = f"groove · {span} · against {anchor['n']} {anchor['name']} ({len(onsets[anchor['n']][0]['t'])} hits) · \"+\" later than the anchor, \"−\" earlier, ms"
     else:
-        head = f"грув · {span} · {groove.tempo(lines, step)} · «+» позже сетки, «−» раньше, мс"
+        head = f"groove · {span} · {groove.tempo(lines, step)} · \"+\" later than the grid, \"−\" earlier, ms"
     print(groove.table(head, rows, anchor is not None))
     if len(tracks) < len(wanted) - (anchor in wanted):
-        print("пропущены (mute): " + ", ".join(f"{t['n']} {t['name']}" for t in wanted if t["mute"]))
+        print("skipped (mute): " + ", ".join(f"{t['n']} {t['name']}" for t in wanted if t["mute"]))
     if any(t["solo"] for t in sk["tracks"]):
-        print("в проекте включён solo — стемы остальных треков пустые")
+        print("solo is on in the project: the other tracks' stems are empty")
 
     run = data / "groove" / f"{time.strftime('%Y%m%d-%H%M%S')}-rev{sk['project']['rev']}"
     run.mkdir(parents=True)
     report = {
         "id": run.name, "range": [t0, t1], "grid": args.grid, "anchor": anchor and anchor["n"], "floor_db": args.floor,
-        "hit": ["время, с", "смещение, мс", "место в такте", "сила, дБ от сильных", "атака, мс"], "tracks": rows,
+        "hit": ["time, s", "offset, ms", "position in bar", "strength, dB below the strong hits", "attack, ms"], "tracks": rows,
     }
     (run / "report.json").write_text(json.dumps(report, ensure_ascii=False))
 
 
 def reference_file(name: str | None) -> Path:
-    """Референс: путь как есть, имя файла из references/ в папке трека, а без имени — единственный файл там."""
+    """Reference: a path as is, a file name from references/ in the song folder, or with no name the only file there."""
     if name and Path(name).expanduser().is_file():
         return Path(name).expanduser()
     project = track_dir()
@@ -708,16 +708,16 @@ def reference_file(name: str | None) -> Path:
         match = [p for p in found if p.name == name or p.stem == name] or [p for p in found if name.lower() in p.name.lower()]
         if len(match) == 1:
             return match[0]
-        raise client.BridgeError(f"файла нет: {name}" + (f" (в references/: {', '.join(p.name for p in found)})" if found else ""))
+        raise client.BridgeError(f"no such file: {name}" + (f" (in references/: {', '.join(p.name for p in found)})" if found else ""))
     if len(found) == 1:
         return found[0]
     if not found:
-        raise client.BridgeError(f"референсов нет: положи файл в {folder} или укажи путь")
-    raise client.BridgeError("в references/ несколько файлов, укажи какой: " + ", ".join(p.name for p in found))
+        raise client.BridgeError(f"no references: put a file in {folder} or give a path")
+    raise client.BridgeError("references/ has several files, name one: " + ", ".join(p.name for p in found))
 
 
 def cmd_reference(args):
-    """Сравнивает анализ микса с референсным файлом — целиком или часть с частью."""
+    """Compares the mix analysis with a reference file: whole, or part against part."""
     import subprocess
     import tempfile
 
@@ -727,20 +727,20 @@ def cmd_reference(args):
     reports = sorted((data / "analysis").glob("*/report.json"))
     mixes = [r for r in (json.loads(p.read_text()) for p in reports) if "mix" in r["files"] and not r["files"]["mix"]["silent"]]
     if not mixes:
-        raise client.BridgeError("анализа микса ещё нет — сначала reamix analyze")
+        raise client.BridgeError("no mix analysis yet: run reamix analyze first")
     if args.region or args.range:
         sk = client.call("return rx.skeleton()", project=guard(args), timeout=args.timeout)
         t0, t1 = pick_range(sk, args)
         mixes = [r for r in mixes if abs(r["range"][0] - t0) < 0.01 and abs(r["range"][1] - t1) < 0.01]
         if not mixes:
-            raise client.BridgeError(f"анализа участка {fmt.clock(t0)}–{fmt.clock(t1)} нет — сначала reamix analyze с тем же участком")
+            raise client.BridgeError(f"no analysis of the range {fmt.clock(t0)}–{fmt.clock(t1)}: run reamix analyze with the same range first")
     span = parse_span(args.ref_range) if args.ref_range else None
     source = reference_file(args.file)
     cache = data / "reference" / (source.stem + (f"-{span[0]:g}-{span[1]:g}" if span else "") + ".json")
     if cache.is_file() and not args.fresh:
         ref = json.loads(cache.read_text())
     else:
-        # ffmpeg читает любой формат (mp3, m4a, flac) и приводит к float WAV.
+        # ffmpeg reads any format (mp3, m4a, flac) and converts it to float WAV.
         with tempfile.TemporaryDirectory() as tmp:
             wav = Path(tmp) / "ref.wav"
             cut = ["-ss", f"{span[0]:g}", "-to", f"{span[1]:g}"] if span else []
@@ -749,25 +749,25 @@ def cmd_reference(args):
                 capture_output=True, text=True,
             )
             if done.returncode != 0:
-                raise client.BridgeError(f"ffmpeg не прочитал файл: {done.stderr.strip()[:200]}")
+                raise client.BridgeError(f"ffmpeg could not read the file: {done.stderr.strip()[:200]}")
             audio = analysis.Audio.read(wav)
             if audio.seconds < 0.5:
-                raise client.BridgeError(f"в референсе на этом участке нет звука: {args.ref_range} (файл короче?)")
+                raise client.BridgeError(f"the reference has no sound in this range: {args.ref_range} (file shorter?)")
             ref, _ = analysis.measure(audio, [])
         cache.parent.mkdir(exist_ok=True)
         cache.write_text(json.dumps(ref, ensure_ascii=False))
     if ref["silent"]:
-        raise client.BridgeError("референс — тишина")
+        raise client.BridgeError("the reference is silence")
     latest = mixes[-1]
     mix_len = latest["range"][1] - latest["range"][0]
-    ref_part = f"{fmt.clock(span[0])}–{fmt.clock(span[1])}" if span else f"целиком, {fmt.clock(ref['seconds'])}"
-    print(f"анализ {latest['id']} · {fmt.clock(latest['range'][0])}–{fmt.clock(latest['range'][1])} против {source.name} ({ref_part})")
+    ref_part = f"{fmt.clock(span[0])}–{fmt.clock(span[1])}" if span else f"whole, {fmt.clock(ref['seconds'])}"
+    print(f"analysis {latest['id']} · {fmt.clock(latest['range'][0])}–{fmt.clock(latest['range'][1])} vs {source.name} ({ref_part})")
     print(analysis.compare(latest["files"]["mix"], ref, source.stem[:24]))
-    # Участок против целого трека — разные вещи: тихое вступление референса сдвигает и баланс, и LRA.
+    # A range and a whole song are different things: a quiet reference intro shifts both the balance and LRA.
     if max(mix_len, ref["seconds"]) > 2 * min(mix_len, ref["seconds"]):
         print(
-            f"длины различаются ({fmt.clock(mix_len)} и {fmt.clock(ref['seconds'])}): часть с частью — "
-            "--region/--range для микса и --ref-range для референса"
+            f"lengths differ ({fmt.clock(mix_len)} and {fmt.clock(ref['seconds'])}): for part against part use "
+            "--region/--range for the mix and --ref-range for the reference"
         )
 
 
@@ -776,56 +776,61 @@ def cmd_plugins(args):
         print(scan_plugins())
         return
     if not paths.CATALOG.is_file():
-        print("каталога нет — сначала reamix plugins scan")
+        print("no catalog: run reamix plugins scan first")
         return 1
     rows = plugins.find(plugins.load(), args.terms, args.inst)
     for row in rows:
         print(plugins.line(row))
-    print(f"найдено {len(rows)}" + (" · * — использовался недавно" if rows else ""))
+    print(f"found {len(rows)}" + (" · * — used recently" if rows else ""))
 
 
 def cmd_import_als(args):
-    """Переносит проект Ableton Live в проект REAPER; плагины ставит мост."""
+    """Moves an Ableton Live project into a REAPER project; the bridge loads the plugins."""
     from . import importer
 
     return importer.run(args)
 
 
 def cmd_multitrack(args):
-    """Проект REAPER из папки с мультитреком: осмотр файлов, затем сборка по раскладке."""
+    """A REAPER project from a multitrack folder: inspect the files, then build by the layout."""
     from . import multitrack
 
     return multitrack.run(args)
 
 
 def cmd_init(args):
-    """Заводит в папке трека документацию для Claude и служебную папку."""
+    """Sets up documentation for Claude and reamix's data folder in the song folder."""
     cwd, project = Path.cwd().resolve(), track_dir()
     if not any(p.suffix.lower() == ".rpp" for p in project.iterdir()):
-        print("в этой папке нет проекта REAPER (.rpp) — ни здесь, ни в reaper/")
+        print("no REAPER project (.rpp) in this folder: neither here nor in reaper/")
         return 1
     for src in sorted((paths.TEMPLATES / "track").rglob("*")):
         dst = cwd / src.relative_to(paths.TEMPLATES / "track")
         if src.is_dir():
             dst.mkdir(exist_ok=True)
         elif dst.exists():
-            print(f"есть, не трогаю: {dst.relative_to(cwd)}")
+            print(f"exists, leaving it alone: {dst.relative_to(cwd)}")
         else:
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(src, dst)
-            print(f"создан: {dst.relative_to(cwd)}")
+            print(f"created: {dst.relative_to(cwd)}")
     (project / paths.TRACK_DATA).mkdir(exist_ok=True)
 
 
 def scan_plugins() -> str:
     found, summary = plugins.scan()
     plugins.save(found)
-    lines = [f"плагинов {summary['plugins']} → {paths.CATALOG}"]
+    lines = [f"plugins {summary['plugins']} → {paths.CATALOG}"]
     if summary["missing"]:
-        lines.append(f"в списках REAPER, но файла нет ({len(summary['missing'])}): " + ", ".join(summary["missing"]))
+        lines.append(f"in REAPER's lists but the file is missing ({len(summary['missing'])}): " + ", ".join(summary["missing"]))
     if summary["unscanned"]:
-        lines.append(f"лежат на диске, но REAPER их не видит ({len(summary['unscanned'])}): " + ", ".join(summary["unscanned"]))
+        lines.append(f"on disk but REAPER does not see them ({len(summary['unscanned'])}): " + ", ".join(summary["unscanned"]))
     return "\n".join(lines)
+
+
+STARTUP_COMMENT = "-- reamix: bridge for mixing with Claude"
+# Older versions wrote this comment above the startup line; uninstall still removes it.
+LEGACY_STARTUP_COMMENT = "-- reamix: мост для сведения с Claude"
 
 
 def startup_line() -> str:
@@ -836,7 +841,7 @@ def startup_line() -> str:
 
 
 def bin_link() -> Path | None:
-    """Где лежит (или может лежать) ссылка на команду reamix."""
+    """Where the reamix command link is (or can be)."""
     on_path = os.environ.get("PATH", "").split(os.pathsep)
     for folder in paths.BIN_DIRS:
         if (folder / "reamix").is_symlink():
@@ -848,98 +853,98 @@ def bin_link() -> Path | None:
 
 
 def skills() -> list[tuple[Path, Path]]:
-    """Скиллы для Claude Code: ссылка в ~/.claude/skills → папка в репозитории."""
+    """Skills for Claude Code: a link in ~/.claude/skills → a folder in the repository."""
     return [(paths.SKILL_LINK, paths.SKILL), (paths.SKILL_ABLETON_LINK, paths.SKILL_ABLETON)]
 
 
 def cmd_install(args):
-    """Автозапуск моста в REAPER, скилл для Claude Code, команда в PATH, данные пользователя."""
+    """Bridge autostart in REAPER, skills for Claude Code, the command on PATH, user data."""
     if not paths.REAPER.is_dir():
-        print(f"папка REAPER не найдена: {paths.REAPER}\nесли REAPER стоит в другом месте, задай REAPER_RESOURCE_PATH")
+        print(f"REAPER folder not found: {paths.REAPER}\nif REAPER lives elsewhere, set REAPER_RESOURCE_PATH")
         return 1
     text = paths.STARTUP.read_text() if paths.STARTUP.exists() else ""
     if str(paths.BRIDGE) in text:
-        print(f"автозапуск уже есть: {paths.STARTUP}")
+        print(f"autostart already set up: {paths.STARTUP}")
     else:
         paths.STARTUP.parent.mkdir(parents=True, exist_ok=True)
         tail = "" if not text or text.endswith("\n") else "\n"
-        paths.STARTUP.write_text(text + tail + "-- reamix: мост для сведения с Claude\n" + startup_line() + "\n")
-        print(f"автозапуск добавлен: {paths.STARTUP}")
+        paths.STARTUP.write_text(text + tail + STARTUP_COMMENT + "\n" + startup_line() + "\n")
+        print(f"autostart added: {paths.STARTUP}")
 
     for link, folder in skills():
-        # Ссылка в никуда, ведущая в этот репозиторий, — скилл, который переехал (skill/ → skills/reamix/).
+        # A dangling link into this repository is a skill that moved (skill/ → skills/reamix/).
         if link.is_symlink() and not link.exists() and Path(os.readlink(link)).parent in (paths.ROOT, paths.ROOT / "skills"):
             link.unlink()
         if link.is_symlink() or link.exists():
-            print(f"скилл уже есть: {link}")
+            print(f"skill already present: {link}")
         else:
             link.parent.mkdir(parents=True, exist_ok=True)
             link.symlink_to(folder)
-            print(f"скилл подключён: {link} → {folder}")
+            print(f"skill linked: {link} → {folder}")
 
     link = bin_link()
     if link is None:
-        print(f"в PATH нет папки с правом записи — вызывай {paths.LAUNCHER} по полному пути")
+        print(f"no writable folder on PATH: call {paths.LAUNCHER} by its full path")
     elif link.is_symlink() or link.exists():
-        print(f"команда уже есть: {link}")
+        print(f"command already present: {link}")
     else:
         link.symlink_to(paths.LAUNCHER)
-        print(f"команда в PATH: {link} → {paths.LAUNCHER}")
+        print(f"command on PATH: {link} → {paths.LAUNCHER}")
 
     paths.USER.mkdir(parents=True, exist_ok=True)
     if not paths.PREFERENCES.exists():
         shutil.copy(paths.TEMPLATES / "preferences.md", paths.PREFERENCES)
-        print(f"предпочтения: {paths.PREFERENCES} (пока пустой шаблон)")
+        print(f"preferences: {paths.PREFERENCES} (an empty template for now)")
     print(scan_plugins())
     if not shutil.which("ffmpeg"):
-        print("ffmpeg не найден — нужен только для reamix reference (brew install ffmpeg)")
-    print("\nПерезапусти REAPER: мост стартует вместе с ним. Проверка — reamix doctor")
+        print("ffmpeg not found: only needed for reamix reference (brew install ffmpeg)")
+    print("\nRestart REAPER: the bridge starts with it. Check with reamix doctor")
 
 
 def cmd_uninstall(args):
-    """Убирает автозапуск, скилл и команду. Данные пользователя и папки .reamix в треках остаются."""
+    """Removes the autostart, skills and command. User data and .reamix folders in songs stay."""
     if paths.STARTUP.exists():
         lines = paths.STARTUP.read_text().splitlines()
-        kept = [l for l in lines if str(paths.BRIDGE) not in l and l.strip() != "-- reamix: мост для сведения с Claude"]
+        kept = [l for l in lines if str(paths.BRIDGE) not in l and l.strip() not in (STARTUP_COMMENT, LEGACY_STARTUP_COMMENT)]
         if len(kept) != len(lines):
             if any(l.strip() for l in kept):
                 paths.STARTUP.write_text("\n".join(kept) + "\n")
             else:
                 paths.STARTUP.unlink()
-            print(f"автозапуск убран: {paths.STARTUP}")
+            print(f"autostart removed: {paths.STARTUP}")
     for link, folder in skills():
         if link.is_symlink() and link.resolve() == folder.resolve():
             link.unlink()
-            print(f"скилл отключён: {link}")
+            print(f"skill unlinked: {link}")
     for folder in paths.BIN_DIRS:
         link = folder / "reamix"
         if link.is_symlink() and link.resolve() == paths.LAUNCHER.resolve():
             link.unlink()
-            print(f"команда убрана: {link}")
-    print(f"мост остановится при следующем запуске REAPER; твои данные остались в {paths.USER}")
+            print(f"command removed: {link}")
+    print(f"the bridge stops at the next REAPER start; your data stays in {paths.USER}")
 
 
 def cmd_doctor(args):
-    """Проверка окружения: что установлено, что запущено, чего не хватает."""
+    """Environment check: what is installed, what is running, what is missing."""
     problems = 0
 
     def check(ok: bool, good: str, bad: str):
         nonlocal problems
         problems += not ok
-        print(("  ок   " if ok else "  НЕТ  ") + (good if ok else bad))
+        print(("  ok   " if ok else "  FAIL ") + (good if ok else bad))
 
-    check(paths.REAPER.is_dir(), f"папка REAPER: {paths.REAPER}", f"папка REAPER не найдена: {paths.REAPER}")
+    check(paths.REAPER.is_dir(), f"REAPER folder: {paths.REAPER}", f"REAPER folder not found: {paths.REAPER}")
     startup = paths.STARTUP.exists() and str(paths.BRIDGE) in paths.STARTUP.read_text()
-    check(startup, "автозапуск моста прописан", "автозапуска нет — reamix install")
+    check(startup, "bridge autostart is set up", "no autostart: reamix install")
     for link, _ in skills():
-        check(link.exists(), f"скилл подключён: {link}", f"скилл {link.name} не подключён — reamix install")
-    check(shutil.which("reamix") is not None, "команда reamix в PATH", f"команды нет в PATH — вызывай {paths.LAUNCHER}")
-    check(shutil.which("ffmpeg") is not None, "ffmpeg найден", "ffmpeg не найден — нужен для reamix reference")
-    check(paths.CATALOG.is_file(), f"каталог плагинов: {paths.CATALOG}", "каталога плагинов нет — reamix plugins scan")
+        check(link.exists(), f"skill linked: {link}", f"skill {link.name} not linked: reamix install")
+    check(shutil.which("reamix") is not None, "reamix command on PATH", f"command not on PATH: call {paths.LAUNCHER}")
+    check(shutil.which("ffmpeg") is not None, "ffmpeg found", "ffmpeg not found: needed for reamix reference")
+    check(paths.CATALOG.is_file(), f"plugin catalog: {paths.CATALOG}", "no plugin catalog: reamix plugins scan")
 
     beat = client.alive()
     if beat is None:
-        check(False, "", "мост не запущен — открой REAPER (или перезапусти после установки)")
+        check(False, "", "bridge is not running: open REAPER (or restart it after installing)")
     else:
         try:
             info = client.call(
@@ -947,19 +952,19 @@ def cmd_doctor(args):
                 timeout=3,
             )
             version = info["version"]
-            check(True, f"мост отвечает · REAPER {version} · {beat['project'] or 'проект не сохранён'}", "")
+            check(True, f"bridge is responding · REAPER {version} · {beat['project'] or 'project not saved'}", "")
             major = int(re.match(r"\d+", version).group())
-            check(major >= 7, "версия REAPER подходит", f"REAPER {version}: проверено только на 7 и новее")
-            check(beat.get("version", 1) >= client.BRIDGE_VERSION, "мост свежий", "запущен мост старой версии — reamix reload")
+            check(major >= 7, "REAPER version is supported", f"REAPER {version}: verified only on 7 and newer")
+            check(beat.get("version", 1) >= client.BRIDGE_VERSION, "bridge is up to date", "an old bridge version is running — reamix reload")
             if info.get("offline") == "1":
-                print("  инфо REAPER отключает медиа, когда неактивен — рендер сам включает их обратно")
+                print("  info REAPER sets media offline when inactive; rendering brings it back online")
         except client.BridgeError as e:
-            check(False, "", f"мост запущен, но не отвечает: {e}")
+            check(False, "", f"bridge is running but not responding: {e}")
     return 1 if problems else 0
 
 
 def cmd_prefs(args):
-    """Предпочтения пользователя, общие для всех треков."""
+    """User preferences shared by all songs."""
     if not paths.PREFERENCES.exists():
         paths.USER.mkdir(parents=True, exist_ok=True)
         shutil.copy(paths.TEMPLATES / "preferences.md", paths.PREFERENCES)
@@ -968,10 +973,10 @@ def cmd_prefs(args):
 
 def main(argv=None) -> int:
     common = argparse.ArgumentParser(add_help=False)
-    common.add_argument("--any-project", action="store_true", help="не сверять активный проект REAPER с текущей папкой")
-    common.add_argument("--timeout", type=float, default=15.0, help="сколько секунд ждать ответа моста")
+    common.add_argument("--any-project", action="store_true", help="don't check that the active REAPER project is in the current folder")
+    common.add_argument("--timeout", type=float, default=15.0, help="seconds to wait for the bridge's response")
 
-    parser = argparse.ArgumentParser(prog="reamix", description="Сведение в REAPER руками Claude")
+    parser = argparse.ArgumentParser(prog="reamix", description="Mixing in REAPER with Claude")
     sub = parser.add_subparsers(dest="command", required=True)
 
     def add(name, func, help):
@@ -979,108 +984,108 @@ def main(argv=None) -> int:
         p.set_defaults(func=func)
         return p
 
-    add("status", cmd_status, "жив ли мост и какой проект открыт")
-    add("reload", cmd_reload, "перезапустить мост после правки reamix_bridge.lua")
-    p = add("state", cmd_state, "скелет проекта: треки, плагины, посылы, огибающие, маркеры")
-    p.add_argument("--json", action="store_true", help="полные данные вместо компактного вида")
-    p = add("fx", cmd_fx, "цепочка плагинов трека или параметры одного плагина")
+    add("status", cmd_status, "is the bridge alive and which project is open")
+    add("reload", cmd_reload, "restart the bridge after editing reamix_bridge.lua")
+    p = add("state", cmd_state, "project skeleton: tracks, plugins, sends, envelopes, markers")
+    p.add_argument("--json", action="store_true", help="full data instead of the compact view")
+    p = add("fx", cmd_fx, "a track's FX chain or one plugin's parameters")
     p.add_argument("track")
     p.add_argument("fx", nargs="?")
-    p.add_argument("--match", help="только параметры с этой подстрокой в имени")
-    p.add_argument("--all", action="store_true", help="все параметры, а не только отличающиеся от умолчания")
-    p = add("eval", cmd_eval, "выполнить Lua в REAPER без undo-блока (чтение)")
-    p.add_argument("code", help="код, @файл или - (stdin)")
-    p = add("do", cmd_do, "правка: Lua одним undo-блоком, со снимками до и после")
-    p.add_argument("label", help="описание правки — попадёт в историю undo и журнал")
-    p.add_argument("code", help="код, @файл или - (stdin)")
+    p.add_argument("--match", help="only parameters with this substring in the name")
+    p.add_argument("--all", action="store_true", help="all parameters, not only those that differ from defaults")
+    p = add("eval", cmd_eval, "run Lua in REAPER without an undo block (for reading)")
+    p.add_argument("code", help="code, @file or - (stdin)")
+    p = add("do", cmd_do, "edit: Lua as one undo block, with snapshots before and after")
+    p.add_argument("label", help="edit description: goes into the undo history and the edit log")
+    p.add_argument("code", help="code, @file or - (stdin)")
     p.add_argument("--no-snapshot", action="store_true")
-    add("undo", cmd_undo, "откатить последнюю правку, если она сделана через reamix")
-    p = add("ab", cmd_ab, "переключить последнюю правку: до / после (для сравнения на слух)")
-    p.add_argument("state", nargs="?", choices=["before", "after"], help="без аргумента — в другое состояние")
-    p.add_argument("--region", help="запустить этот регион по кругу")
-    p.add_argument("--range", help="запустить участок по кругу: 16-32 или 1:04-1:36")
-    p = add("play", cmd_play, "воспроизведение; с участком — по кругу")
+    add("undo", cmd_undo, "undo the last edit if it was made through reamix")
+    p = add("ab", cmd_ab, "toggle the last edit: before / after (to compare by ear)")
+    p.add_argument("state", nargs="?", choices=["before", "after"], help="without an argument, switch to the other state")
+    p.add_argument("--region", help="loop this region")
+    p.add_argument("--range", help="loop a range: 16-32 or 1:04-1:36")
+    p = add("play", cmd_play, "playback; with a range, in a loop")
     p.add_argument("--region")
     p.add_argument("--range")
-    p.add_argument("--once", action="store_true", help="участок один раз, без повтора")
-    add("stop", cmd_stop, "остановить воспроизведение")
-    p = add("snapshot", cmd_snapshot, "сохранить полное состояние треков")
+    p.add_argument("--once", action="store_true", help="play the range once, without looping")
+    add("stop", cmd_stop, "stop playback")
+    p = add("snapshot", cmd_snapshot, "save the full state of the tracks")
     p.add_argument("label", nargs="?", default="")
-    add("changes", cmd_changes, "что изменилось с последнего снимка")
-    p = add("analyze", cmd_analyze, "рендер микса и стемов + метрики: громкость, пики, спектр, стерео, конфликты")
-    p.add_argument("--tracks", help="номера и имена через запятую или all; по умолчанию треки верхнего уровня")
-    p.add_argument("--region", help="имя или номер региона")
-    p.add_argument("--range", help="участок: 16-32 (секунды) или 1:04-1:36")
-    p.add_argument("--fresh", action="store_true", help="не брать отчёт из кэша")
-    p = add("ride", cmd_ride, "выровнять громкость трека огибающей по его же кривой громкости")
-    p.add_argument("track", help="номер или имя трека")
-    p.add_argument("--region", help="имя или номер региона")
-    p.add_argument("--range", help="участок: 16-32 (секунды) или 1:04-1:36")
-    p.add_argument("--max", type=float, default=4.0, help="предел поправки, дБ (по умолчанию 4)")
-    p.add_argument("--smooth", type=float, default=0.6, help="сглаживание, с (по умолчанию 0,6)")
-    p.add_argument("--no-verify", action="store_true", help="не рендерить повторно для проверки")
-    p.add_argument("--vs-mix", action="store_true", help="держать трек на постоянном расстоянии от остального микса")
-    p.add_argument("--offset", type=float, default=0.0, help="с --vs-mix: сдвинуть расстояние, дБ (плюс — трек громче)")
-    p = add("phase", cmd_phase, "фаза между дорожками одного источника")
-    p.add_argument("tracks", nargs="+", help="две или больше дорожек: номера или имена")
-    p.add_argument("--region", help="имя или номер региона")
-    p.add_argument("--range", help="участок: 16-32 (секунды) или 1:04-1:36")
-    p = add("gain", cmd_gain, "уровень трека на входе цепочки и после каждого плагина")
-    p.add_argument("track", help="номер или имя трека")
-    p.add_argument("--region", help="имя или номер региона")
-    p.add_argument("--range", help="участок: 16-32 (секунды) или 1:04-1:36")
-    p = add("trim", cmd_trim, "трим первым плагином: привести источник к рабочему уровню плагинов")
-    p.add_argument("tracks", nargs="*", help="номера или имена; без них — все дорожки со звуком, кроме папок")
-    p.add_argument("--region", help="имя или номер региона")
-    p.add_argument("--range", help="участок: 16-32 (секунды) или 1:04-1:36")
-    p.add_argument("--target", type=float, default=-18.0, help="средний уровень, dBFS (по умолчанию −18)")
-    p.add_argument("--peak", type=float, default=-6.0, help="предел пиков, dBFS (по умолчанию −6)")
-    p.add_argument("--with-fx", action="store_true", help="ставить и там, где после трима уже стоят плагины")
-    p.add_argument("--dry-run", action="store_true", help="только показать поправки")
-    p = add("groove", cmd_groove, "грув: попадание атак дорожек в сетку проекта или в удары опорной дорожки, мс")
-    p.add_argument("tracks", nargs="*", help="номера или имена; без них — все дорожки со звуком, кроме папок")
-    p.add_argument("--region", help="имя или номер региона")
-    p.add_argument("--range", help="участок: 16-32 (секунды) или 1:04-1:36")
-    p.add_argument("--grid", choices=["4", "8", "16", "32", "8t", "16t"], default="16", help="шаг сетки: 16 — шестнадцатые (по умолчанию), 8t — триольные восьмые")
-    p.add_argument("--anchor", help="мерить относительно ударов этой дорожки, а не сетки (запись без клика)")
-    p.add_argument("--floor", type=float, default=15.0, help="не считать удары тише сильных на столько дБ (по умолчанию 15)")
-    p = add("reference", cmd_reference, "сравнить анализ микса с референсным файлом: целиком или часть с частью")
-    p.add_argument("file", nargs="?", help="путь или имя файла из references/; без него — единственный файл в references/")
-    p.add_argument("--region", help="взять анализ этого региона микса, а не последний")
-    p.add_argument("--range", help="взять анализ этого участка микса: 16-32 или 1:04-1:36")
-    p.add_argument("--ref-range", help="участок референса: 62-93 или 1:02-1:33; без него — весь файл")
-    p.add_argument("--fresh", action="store_true", help="пересчитать референс заново")
-    p = add("plugins", cmd_plugins, "каталог установленных плагинов")
+    add("changes", cmd_changes, "what changed since the last snapshot")
+    p = add("analyze", cmd_analyze, "render the mix and stems + metrics: loudness, peaks, spectrum, stereo, conflicts")
+    p.add_argument("--tracks", help="numbers and names, comma-separated, or all; top-level tracks by default")
+    p.add_argument("--region", help="region name or number")
+    p.add_argument("--range", help="range: 16-32 (seconds) or 1:04-1:36")
+    p.add_argument("--fresh", action="store_true", help="don't take the report from the cache")
+    p = add("ride", cmd_ride, "level a track's loudness with an envelope that follows its own loudness curve")
+    p.add_argument("track", help="track number or name")
+    p.add_argument("--region", help="region name or number")
+    p.add_argument("--range", help="range: 16-32 (seconds) or 1:04-1:36")
+    p.add_argument("--max", type=float, default=4.0, help="correction limit, dB (default 4)")
+    p.add_argument("--smooth", type=float, default=0.6, help="smoothing, s (default 0.6)")
+    p.add_argument("--no-verify", action="store_true", help="don't render again to verify")
+    p.add_argument("--vs-mix", action="store_true", help="keep the track at a constant distance from the rest of the mix")
+    p.add_argument("--offset", type=float, default=0.0, help="with --vs-mix: shift the distance, dB (plus makes the track louder)")
+    p = add("phase", cmd_phase, "phase between tracks of one source")
+    p.add_argument("tracks", nargs="+", help="two or more tracks: numbers or names")
+    p.add_argument("--region", help="region name or number")
+    p.add_argument("--range", help="range: 16-32 (seconds) or 1:04-1:36")
+    p = add("gain", cmd_gain, "track level at the chain input and after each plugin")
+    p.add_argument("track", help="track number or name")
+    p.add_argument("--region", help="region name or number")
+    p.add_argument("--range", help="range: 16-32 (seconds) or 1:04-1:36")
+    p = add("trim", cmd_trim, "trim as the first plugin: bring the source to the plugins' working level")
+    p.add_argument("tracks", nargs="*", help="numbers or names; without them, all tracks with audio except folders")
+    p.add_argument("--region", help="region name or number")
+    p.add_argument("--range", help="range: 16-32 (seconds) or 1:04-1:36")
+    p.add_argument("--target", type=float, default=-18.0, help="average level, dBFS (default −18)")
+    p.add_argument("--peak", type=float, default=-6.0, help="peak limit, dBFS (default −6)")
+    p.add_argument("--with-fx", action="store_true", help="also add it where plugins already follow the trim")
+    p.add_argument("--dry-run", action="store_true", help="only show the corrections")
+    p = add("groove", cmd_groove, "groove: how track attacks land on the project grid or an anchor track's hits, ms")
+    p.add_argument("tracks", nargs="*", help="numbers or names; without them, all tracks with audio except folders")
+    p.add_argument("--region", help="region name or number")
+    p.add_argument("--range", help="range: 16-32 (seconds) or 1:04-1:36")
+    p.add_argument("--grid", choices=["4", "8", "16", "32", "8t", "16t"], default="16", help="grid step: 16 is sixteenths (default), 8t is eighth-note triplets")
+    p.add_argument("--anchor", help="measure against this track's hits instead of the grid (recorded without a click)")
+    p.add_argument("--floor", type=float, default=15.0, help="ignore hits this many dB quieter than the strong ones (default 15)")
+    p = add("reference", cmd_reference, "compare the mix analysis with a reference file: whole, or part against part")
+    p.add_argument("file", nargs="?", help="path or file name from references/; without it, the only file in references/")
+    p.add_argument("--region", help="use the analysis of this mix region, not the latest one")
+    p.add_argument("--range", help="use the analysis of this mix range: 16-32 or 1:04-1:36")
+    p.add_argument("--ref-range", help="reference range: 62-93 or 1:02-1:33; without it, the whole file")
+    p.add_argument("--fresh", action="store_true", help="measure the reference again")
+    p = add("plugins", cmd_plugins, "catalog of installed plugins")
     p.add_argument("action", choices=["scan", "find"])
     p.add_argument("terms", nargs="*")
-    p.add_argument("--inst", action="store_true", help="включая инструменты")
-    p = add("multitrack", cmd_multitrack, "проект REAPER из папки с мультитреком: осмотр, с --build — сборка по раскладке")
-    p.add_argument("folder", nargs="?", default=".", help="папка с мультитреком (по умолчанию текущая)")
-    p.add_argument("--build", action="store_true", help="собрать проект по раскладке")
-    p.add_argument("--layout", help="файл раскладки (по умолчанию reaper/.reamix/multitrack/layout.txt)")
-    p.add_argument("--force", action="store_true", help="осмотр: пересоздать черновик раскладки; сборка: перезаписать .rpp")
-    p.add_argument("--no-open", action="store_true", help="не открывать готовый проект в REAPER")
-    p = add("import-als", cmd_import_als, "перенести проект Ableton Live (.als) в проект REAPER")
-    p.add_argument("file", help="путь к .als")
-    p.add_argument("--out", help="папка для проекта REAPER (по умолчанию reaper/ рядом с .als)")
-    p.add_argument("--force", action="store_true", help="перезаписать уже существующий .rpp")
-    p.add_argument("--no-plugins", action="store_true", help="только дорожки, клипы и автоматизация микшера — REAPER не нужен")
-    p.add_argument("--unsaved-ok", action="store_true", help="грузить плагины, даже если в REAPER есть несохранённые изменения")
-    p.add_argument("--no-open", action="store_true", help="не открывать готовый проект в REAPER")
-    p.add_argument("--copy-media", action="store_true", help="скопировать в проект файлы, лежащие вне папки проекта Ableton")
-    p.add_argument("--ignore-freeze", action="store_true", help="у замороженных дорожек брать исходные клипы и живые плагины, а не звук заморозки")
-    add("init", cmd_init, "завести в папке трека документацию и служебную папку")
-    add("install", cmd_install, "автозапуск моста, скилл, команда в PATH, каталог плагинов")
-    add("uninstall", cmd_uninstall, "убрать автозапуск, скилл и команду (данные остаются)")
-    add("doctor", cmd_doctor, "проверить окружение и связь с REAPER")
-    p = add("prefs", cmd_prefs, "предпочтения пользователя, общие для всех треков")
-    p.add_argument("--path", action="store_true", help="только путь к файлу")
+    p.add_argument("--inst", action="store_true", help="include instruments")
+    p = add("multitrack", cmd_multitrack, "REAPER project from a multitrack folder: inspect; with --build, build by the layout")
+    p.add_argument("folder", nargs="?", default=".", help="multitrack folder (default: the current one)")
+    p.add_argument("--build", action="store_true", help="build the project by the layout")
+    p.add_argument("--layout", help="layout file (default reaper/.reamix/multitrack/layout.txt)")
+    p.add_argument("--force", action="store_true", help="inspect: recreate the draft layout; build: overwrite the .rpp")
+    p.add_argument("--no-open", action="store_true", help="don't open the finished project in REAPER")
+    p = add("import-als", cmd_import_als, "move an Ableton Live project (.als) into a REAPER project")
+    p.add_argument("file", help="path to the .als")
+    p.add_argument("--out", help="folder for the REAPER project (default reaper/ next to the .als)")
+    p.add_argument("--force", action="store_true", help="overwrite an existing .rpp")
+    p.add_argument("--no-plugins", action="store_true", help="only tracks, clips and mixer automation; REAPER not needed")
+    p.add_argument("--unsaved-ok", action="store_true", help="load plugins even if REAPER has unsaved changes")
+    p.add_argument("--no-open", action="store_true", help="don't open the finished project in REAPER")
+    p.add_argument("--copy-media", action="store_true", help="copy files that lie outside the Ableton project folder into the project")
+    p.add_argument("--ignore-freeze", action="store_true", help="for frozen tracks, use the source clips and live plugins instead of the freeze audio")
+    add("init", cmd_init, "set up documentation and reamix's data folder in the song folder")
+    add("install", cmd_install, "bridge autostart, skills, command on PATH, plugin catalog")
+    add("uninstall", cmd_uninstall, "remove the autostart, skills and command (data stays)")
+    add("doctor", cmd_doctor, "check the environment and the connection to REAPER")
+    p = add("prefs", cmd_prefs, "user preferences shared by all songs")
+    p.add_argument("--path", action="store_true", help="only the file path")
 
     args = parser.parse_args(argv)
     try:
         return args.func(args) or 0
     except client.BridgeError as e:
-        print(f"ошибка: {e}", file=sys.stderr)
+        print(f"error: {e}", file=sys.stderr)
         return 1
 
 

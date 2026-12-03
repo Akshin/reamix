@@ -1,28 +1,28 @@
-# <название трека>
+# <song title>
 
-<!-- Заполняется вместе с владельцем в первой сессии. Не более 30–40 строк.
-     Сюда — только то, чего нет в REAPER: замысел и вкус. Уровни и цепочки читает reamix. -->
+<!-- Filled in together with the owner in the first session. No more than 30–40 lines.
+     Only what REAPER does not hold goes here: the vision and taste. reamix reads levels and chains. -->
 
-## О треке
-<!-- Ответы этапов «Замысел» и «Грув». -->
-- Жанр, настроение:
-- Темп, тональность:
-- Референсы (файлы в `references/`):
-- Что главное в самой громкой части, что сзади:
-- Вокал (впереди или в стене, сухой или с пространством):
-- Характер и текстура (плотно или раздельно, тёплая или холодная, сжато или с динамикой):
-- Грув (в сетку, с оттяжкой или с напором; у кого свинг):
-- Что уже обработано (баунсы, стемы с эффектами):
-- Куда пойдёт микс и на чём слушает владелец:
+## About the song
+<!-- Answers from the "Vision" and "Groove" stages. -->
+- Genre, mood:
+- Tempo, key:
+- References (files in `references/`):
+- What matters most in the loudest section, what sits behind:
+- Vocal (up front or inside the wall, dry or with space):
+- Character and texture (dense or separated, warm or cold, compressed or dynamic):
+- Groove (on the grid, laid back or pushing; who swings):
+- What is already processed (bounces, stems with effects):
+- Where the mix will go and what the owner listens on:
 
-## Правила вкуса
-<!-- Что для этого трека верно всегда: «вокал сухой», «бочка не громче баса».
-     Сюда же — что нельзя трогать. -->
+## Rules of taste
+<!-- What always holds for this song: "dry vocal", "kick no louder than the bass".
+     Also what must not be touched. -->
 
-## Работа
-Сведение — через `reamix` (скилл reamix). Снимки состояния и журнал правок — в `.reamix/`.
+## Work
+Mixing goes through `reamix` (the reamix skill). Snapshots and the edit log are in `.reamix/`.
 
-## Документация
-- [docs/CURRENT.md](docs/CURRENT.md) — открытые проблемы и что ждёт прослушивания
-- [docs/DECISIONS.md](docs/DECISIONS.md) — что решили и что отвергли
-- [docs/architecture.md](docs/architecture.md) — замысел микса: шины, роли, посылы
+## Documentation
+- [docs/CURRENT.md](docs/CURRENT.md) — open problems and what is waiting to be listened to
+- [docs/DECISIONS.md](docs/DECISIONS.md) — what was decided and what was rejected
+- [docs/architecture.md](docs/architecture.md) — the mix plan: buses, roles, sends

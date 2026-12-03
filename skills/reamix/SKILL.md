@@ -1,60 +1,66 @@
 ---
 name: reamix
-description: Сведение музыки в REAPER — проект из папки с мультитреком, чтение состояния проекта, плагины, параметры, автоматизация через команду reamix. Использовать, когда сессия открыта в папке трека (есть .rpp или лежат аудиофайлы дорожек, из которых надо собрать проект) или пользователь говорит о сведении, миксе, мультитреке, треках, плагинах, автоматизации в REAPER.
+description: Mixing music in REAPER — a project from a multitrack folder, reading the project state, plugins, parameters, automation through the reamix command. Use when the session is opened in a song folder (it has an .rpp, or the tracks' audio files lie there and a project has to be built from them) or the user talks about mixing, a mix, a multitrack, tracks, plugins or automation in REAPER (in any language).
 ---
 
-# Сведение в REAPER через reamix
+# Mixing in REAPER with reamix
 
-Ты работаешь с живым проектом REAPER через команду `reamix`. Слышать звук ты не можешь:
-правку оценивает пользователь на слух. Твоя часть — точные, обратимые действия и память о
-том, что уже пробовали.
+You work with a live REAPER project through the `reamix` command. You cannot hear the sound:
+the user judges each edit by ear. Your part is precise, reversible actions and remembering
+what has already been tried.
 
-## Начало сессии
+**Language.** Talk to the user in the language they write in, and write the song docs this
+skill tells you to fill in (`CLAUDE.md`, `docs/`) in that same language.
 
-Папка трека — та, где открыта сессия. Проект REAPER лежит в ней самой или в `reaper/`
-внутри неё; команды `reamix` работают из папки трека в обоих случаях.
+## Session start
 
-0. Проекта ещё нет (`.rpp` нет ни здесь, ни в `reaper/`), а в папке лежат аудиофайлы
-   дорожек — сначала раздел «Новый трек из мультитрека».
-1. `reamix status` — мост жив, открыт нужный проект. Если «мост не запущен» — попроси
-   открыть проект в REAPER (мост стартует сам) и не продолжай вслепую.
-2. Документация трека: `CLAUDE.md` уже в контексте, прочитай `docs/CURRENT.md`.
-   Документации нет — `reamix init`, затем заполни её вместе с пользователем.
-3. `reamix changes` — что пользователь менял сам с прошлого раза.
-4. `reamix state` — скелет проекта.
-5. Этап сведения — в `docs/CURRENT.md`: продолжай с него (раздел «Этапы сведения»).
+The song folder is the one the session is opened in. The REAPER project lies in it or in
+`reaper/` inside it; `reamix` commands work from the song folder in both cases.
 
-## Новый трек из мультитрека
+0. There is no project yet (no `.rpp` here or in `reaper/`), and the folder holds the tracks'
+   audio files — start with the section "New song from a multitrack".
+1. `reamix status` — the bridge is alive and the right project is open. If it says "bridge is
+   not running", ask the user to open the project in REAPER (the bridge starts by itself) and
+   don't go on blind.
+2. Song docs: `CLAUDE.md` is already in context; read `docs/CURRENT.md`.
+   No docs — `reamix init`, then fill them in together with the user.
+3. `reamix changes` — what the user changed by hand since last time.
+4. `reamix state` — the project skeleton.
+5. The mixing stage is in `docs/CURRENT.md`: continue from it (section "Mixing stages").
 
-Человек кладёт в папку файлы дорожек (иногда по подпапкам). Из них собирается проект
-`reaper/<имя папки>.rpp`: дорожки по папкам-шинам, файлы остаются на месте, плагинов нет.
+## New song from a multitrack
 
-1. **Осмотр:** `reamix multitrack`. Таблица — по строке на файл:
+The user puts the tracks' files into the folder (sometimes in subfolders). From them a project
+`reaper/<folder name>.rpp` is built: tracks grouped into folder buses, the files stay where they
+are, no plugins.
 
-   ```
-    №  файл            длина  каналы        пик    RMS  crest  звучит        низ/верх %  в Ableton
-     5 Song KICK.wav   3:02.4 стерео=моно   -6.5  -20.0   13.5  0:08.0–2:58.1 100/0       DRUMS › audio
-   ```
-
-   - `стерео=моно` — оба канала одинаковы: источник моно.
-   - `crest` (пик минус RMS): больше 15 — ударное или редкие звуки, меньше 8 — ровный звук
-     (бас, пэд, плотная гитара).
-   - `низ/верх` — доля энергии ниже 250 Гц и выше 4 кГц: 90/0 — бочка или бас, 0/60 —
-     хэт, тарелки, шейкер; середина — вокал, гитары, клавиши.
-   - `звучит` — где в треке дорожка есть: вступление, только припевы, весь трек.
-   - `в Ableton` — группа дорожки, если рядом лежит `.als` и имя файла совпало с именем дорожки.
-   - Блок «внимание»: пустые файлы (в раскладку не идут), разная частота, файлы короче
-     остальных — про них скажи человеку до сборки.
-2. **Темп и размер.** Лежит `.als` — они уже в черновике раскладки вместе с регионами. Нет —
-   спроси у человека одним вопросом и впиши. Не угадывай: от темпа зависит сетка.
-3. **Раскладка.** Черновик — `reaper/.reamix/multitrack/layout.txt` (путь в конце осмотра).
-   Перепиши его под сведение:
+1. **Inspection:** `reamix multitrack`. A table, one row per file:
 
    ```
-   темп 92
-   размер 4/4
-   регион 0:00.000 0:20.870 Intro
-   регион 0:20.870 1:02.609 Verse 1
+    #  file           length  channels      peak    RMS  crest  audible       low/high %  in Ableton
+     5 Song KICK.wav  3:02.4  stereo=mono   -6.5  -20.0   13.5  0:08.0–2:58.1 100/0    DRUMS › audio
+   ```
+
+   - `stereo=mono` — both channels are identical: the source is mono.
+   - `crest` (peak minus RMS): above 15 — percussive or sparse sounds, below 8 — a steady sound
+     (bass, pad, dense guitar).
+   - `low/high` — the share of energy below 250 Hz and above 4 kHz: 90/0 — kick or bass, 0/60 —
+     hi-hat, cymbals, shaker; the middle — vocals, guitars, keys.
+   - `audible` — where in the song the track is present: the intro, only the choruses, the whole song.
+   - `in Ableton` — the track's group, if there is an `.als` next to it and the file name matched a track name.
+   - The `attention:` block: empty files (they don't go into the layout), different sample rates,
+     files shorter than the rest — tell the user about them before building.
+2. **Tempo and time signature.** If there is an `.als`, they are already in the draft layout
+   together with the regions. If not, ask the user in one question and write them in. Don't
+   guess: the grid depends on the tempo.
+3. **Layout.** The draft is `reaper/.reamix/multitrack/layout.txt` (the path is at the end of
+   the inspection). Rewrite it for mixing:
+
+   ```
+   tempo 92
+   timesig 4/4
+   region 0:00.000 0:20.870 Intro
+   region 0:20.870 1:02.609 Verse 1
 
    DRUMS
      Kick <- Song KICK.wav
@@ -65,553 +71,556 @@ description: Сведение музыки в REAPER — проект из па�
        Lead Vox <- Song new.wav
    ```
 
-   - Строка без `<-` — папка, отступ в два пробела — вложенность, `Имя <- файл` — дорожка.
-   - Папки верхнего уровня — шины микса, в таком порядке, только те, что есть: DRUMS, PERC,
-     BASS, GUITARS, KEYS, SYNTHS, VOCALS, FX. Внутри — подгруппы, если дорожек много: у
-     барабанов микрофоны одного инструмента (KICK: In, Out), у вокала LEAD, DOUBLES, BACKS,
-     ADLIBS. Папку ради одной дорожки не заводи; один бас — дорожка без папки.
-   - Подпапки человека и группы из Ableton — подсказка, как он сам делит материал; если
-     они годятся для сведения, оставь их.
-   - Дорожки называй коротко и понятно: что это и чем отличается от соседей («Gtr Rhythm L»,
-     «Vox Double 2»). Имя файла при этом не меняется.
-   - Что за файл, пойми по имени, а где имя ничего не говорит (`new`, `Audio 12`) — по цифрам
-     осмотра. Не уверен — спроси, а не клади наугад.
-   - Регионы — части песни: на них опираются анализ и прослушивание по кругу. Из `.als` они
-     приходят с именами локаторов; безымянные и номерные имена уточни у человека. Нет `.als` —
-     спроси, хочет ли он продиктовать части (время начала каждой), либо разметит позже.
-   - Покажи человеку дерево раскладки и дождись согласия: структуру папок потом менять дороже.
-4. **Сборка:** `reamix multitrack --build`. Команда пишет проект и открывает его сама:
-   - REAPER закрыт — запускает его сразу с этим проектом;
-   - REAPER открыт, активная вкладка пустая — проект встаёт в неё;
-   - в активной вкладке другой проект — команда его не трогает и говорит об этом. Попроси
-     открыть пустую вкладку (File → New project tab) и повтори с `--force`; либо человек
-     открывает файл сам, а ты сохраняешь: `reamix eval 'reaper.Main_SaveProject(0, false)'`.
+   - A line without `<-` is a folder, a two-space indent is nesting, `Name <- file` is a track.
+   - Top-level folders are the mix buses, in this order, only those that exist: DRUMS, PERC,
+     BASS, GUITARS, KEYS, SYNTHS, VOCALS, FX. Inside them — subgroups, if there are many tracks:
+     for drums, the mics of one instrument (KICK: In, Out); for vocals, LEAD, DOUBLES, BACKS,
+     ADLIBS. Don't make a folder for a single track; a single bass is a track without a folder.
+   - The user's subfolders and the groups from Ableton hint at how they divide the material
+     themselves; if they suit mixing, keep them.
+   - Name tracks short and clear: what it is and how it differs from its neighbours ("Gtr Rhythm L",
+     "Vox Double 2"). The file name does not change.
+   - Work out what a file is from its name, and where the name says nothing (`new`, `Audio 12`) —
+     from the inspection numbers. Not sure — ask, don't place it at random.
+   - Regions are the song's sections: analysis and loop playback rely on them. From an `.als` they
+     come with the locator names; check unnamed and numbered names with the user. No `.als` —
+     ask whether they want to dictate the sections (the start time of each) or will mark them later.
+   - Show the user the layout tree and wait for agreement: changing the folder structure later costs more.
+4. **Building:** `reamix multitrack --build`. The command writes the project and opens it itself:
+   - REAPER is closed — it launches REAPER right away with this project;
+   - REAPER is open and the active tab is blank — the project goes into it;
+   - another project is in the active tab — the command leaves it alone and says so. Ask the user
+     to open a blank tab (File → New project tab) and rerun with `--force`; or the user
+     opens the file themselves and you save it: `reamix eval 'reaper.Main_SaveProject(0, false)'`.
 
-   Открытый проект команда сразу сохраняет и пишет «открыт и сохранён». Заодно в папке
-   трека появляется `references/` — туда человек кладёт референсные треки; в мультитрек
-   эта папка не попадает.
-   «проект уже есть» — в `reaper/` лежит прежний проект, возможно с миксом: `--force`
-   только с согласия человека.
-5. **Первый анализ — для себя:** `reamix init` (документация трека ляжет в папку трека),
-   затем `reamix analyze`. Результаты не пересказывай и проблемы не перечисляй: материал
-   сырой, несведённый, «проблемы» в нём повсюду и ничего не значат. Анализ нужен тебе как
-   точка отсчёта и ляжет в кэш. Скажи одной строкой, что проект собран, открыт и сохранён,
-   упомяни папку `references/` для рефов и переходи к этапу 1 (раздел «Этапы сведения»):
-   сразу задай первый вопрос о замысле.
+   The command saves the opened project right away and says so ("project opened in REAPER and
+   saved"). Along the way a `references/` folder appears in the song folder — the user puts
+   reference songs there; this folder does not go into the multitrack.
+   "the project already exists" — there is an earlier project in `reaper/`, possibly with a mix:
+   `--force` only with the user's agreement.
+5. **First analysis — for yourself:** `reamix init` (the song docs go into the song folder),
+   then `reamix analyze`. Don't retell the results or list problems: the material is raw and
+   unmixed, "problems" are everywhere in it and mean nothing. You need the analysis as a
+   starting point, and it goes into the cache. Say in one line that the project is built, opened
+   and saved, mention the `references/` folder for references, and go to stage 1 (section
+   "Mixing stages"): ask the first question about the vision right away.
 
-## Этапы сведения
+## Mixing stages
 
-Трек сводится по этапам, по порядку. Номер этапа записан в `docs/CURRENT.md` трека.
+The song is mixed in stages, in order. The stage number is written in the song's `docs/CURRENT.md`.
 
-| Этап | Что делается |
+| Stage | What is done |
 |---|---|
-| 0. Сборка | проект из файлов, темп, раскладка по шинам, регионы |
-| 1. Замысел | стиль, главные инструменты, референсы, текстура, что нельзя трогать |
-| 2. Грув | кто играет в сетку, кто с оттяжкой: замер атак, решения по партиям, сдвиг дорожек |
-| 3. Монтаж | чистка и выравнивание → фаза → гейн-стейджинг → баланс с запасом → панорама → обрезные фильтры |
-| 4. Тембр и динамика | эквалайзер, компрессия, сатурация, бас с бочкой, обработка шин |
-| 5. Пространство | ревер, дилей, ширина, глубина |
-| 6. Автоматизация | райды, контраст частей, акценты |
-| 7. Проверка и финал | референс, моно, премастер с запасом; мастеринг — если попросят |
+| 0. Setup | project from the files, tempo, layout by buses, regions |
+| 1. Vision | style, main instruments, references, texture, what must not be touched |
+| 2. Groove | who plays on the grid, who lays back: measuring attacks, decisions per part, shifting tracks |
+| 3. Editing | cleanup and alignment → phase → gain staging → balance with headroom → panning → cut filters |
+| 4. Tone & dynamics | EQ, compression, saturation, bass with kick, bus processing |
+| 5. Space | reverb, delay, width, depth |
+| 6. Automation | rides, contrast between sections, accents |
+| 7. Check & premaster | reference, mono, premaster with headroom; mastering — if asked |
 
-Правила для всех этапов:
+Rules for all stages:
 
-- **Перед этапом — от 3 до 5 вопросов о нём, по одному.** Задал вопрос — дождись ответа —
-  задай следующий, уже с учётом ответа. Списком в одном сообщении не спрашивай. Порядок —
-  от важного к менее важному. Темы вопросов в описании этапа — не анкета: бери из них то,
-  что ещё не ясно.
-- **Следующий вопрос и его варианты строятся из прошлых ответов.** Что человек уже отверг —
-  не предлагай снова; что выбрал — уточняй. Вопрос, на который предыдущий ответ уже
-  ответил, не задавай. Пример: на «вокал впереди и сухой» следующий вопрос — не «сколько
-  ревера», а «совсем сухой или короткая комната, чтобы не торчал из микса».
-- **У каждого вопроса — варианты ответа,** от двух до четырёх, чтобы отвечать выбором, а
-  не сочинением. Задавай инструментом вопросов с вариантами (AskUserQuestion), один вопрос
-  за вызов; свой ответ вместо варианта человек там может вписать всегда. Инструмента нет —
-  текстом, с пронумерованными вариантами. Вариант, который советуешь сам, ставь первым и
-  помечай. Варианты — про этот трек, с коротким пояснением, что каждый значит для звука.
-  Исключение — свободный вопрос в конце этапа 1: он без вариантов.
-- **Вопросы — про этот трек:** опирайся на анализ и на уже записанное («Snare Add громче
-  живого малого — так задумано?»), а не на анкету. Что записано в документации трека, не
-  спрашивай снова. Человек пропустил вопрос — реши по умолчанию, скажи как и поправь по ходу.
-- **В конце этапа — отчёт:** что сделано (несколько строк), что и где слушать, вопрос о
-  вердикте. После вердикта: `reamix snapshot "этап N готов"`, номер следующего этапа — в
-  `docs/CURRENT.md`, решения — в `docs/DECISIONS.md`. Снимок — точка возврата: состояние
-  любого трека из него возвращает `rx.restore_track` (файлы снимка — в
-  `.reamix/snapshots/`, там у каждого трека `sha` его чанка).
-- **Запас под мастеринг — всегда.** Пики мастера держи около −6 dBFS (`TP` микса в
-  `reamix analyze`) с этапа 3 и до конца. Запас делается уровнями дорожек и шин:
-  мастер-фейдер стоит в нуле, лимитера на мастере нет.
-- **Гейн-стейджинг — всегда.** Первым плагином на дорожке стоит трим, он приводит звук к
-  рабочему уровню плагинов (`reamix trim`); каждый следующий плагин отдаёт столько же,
-  сколько получил (`reamix gain`). Как — в этапах 3 и 4.
-- **Не забегай вперёд.** Ревер на этапе монтажа или автоматизация до компрессии потом
-  переделываются. Просьбу человека вне очереди выполни, скажи, к какому этапу она
-  относится, и вернись к текущему.
-- **Этап не записан** (трек начат раньше или не через reamix) — определи его по проекту и
-  документации, скажи человеку, где трек находится и почему, и продолжай оттуда.
-- **Номер и название этапа расходятся** («2. Монтаж») — трек начат до появления этапа
-  «Грув»: верь названию, поправь номер и спроси, нужен ли замер грува сейчас.
+- **Before a stage — 3 to 5 questions about it, one at a time.** Ask a question — wait for the
+  answer — ask the next one, already taking the answer into account. Don't ask a list in one
+  message. Order — from the most important to the least. The question topics in a stage's
+  description are not a questionnaire: take from them what is still unclear.
+- **The next question and its options are built from the previous answers.** What the user has
+  already rejected — don't offer again; what they chose — refine. Don't ask a question that a
+  previous answer has already answered. Example: after "vocal up front and dry" the next
+  question is not "how much reverb" but "completely dry or a short room, so it doesn't stick
+  out of the mix".
+- **Each question has answer options,** two to four, so the user answers by choosing, not by
+  composing. Ask with the multiple-choice question tool (AskUserQuestion), one question per
+  call; the user can always type their own answer there instead of an option. No such tool —
+  as text, with numbered options. Put the option you recommend first and mark it. Options are
+  about this song, each with a short note on what it means for the sound.
+  The exception is the open question at the end of stage 1: it has no options.
+- **Questions are about this song:** build on the analysis and on what is already written ("Snare
+  Add louder than the live snare — intended?"), not on a questionnaire. Don't ask again what is
+  written in the song docs. The user skipped a question — decide by default, say how, and adjust as you go.
+- **At the end of a stage — a report:** what was done (a few lines), what to listen to and where,
+  a question about the verdict. After the verdict: `reamix snapshot "stage N done"`, the number of
+  the next stage — into `docs/CURRENT.md`, decisions — into `docs/DECISIONS.md`. A snapshot is a
+  return point: `rx.restore_track` brings back the state of any track from it (the snapshot
+  files are in `.reamix/snapshots/`, where each track has the `sha` of its chunk).
+- **Headroom for mastering — always.** Keep master peaks around −6 dBFS (`TP` of the mix in
+  `reamix analyze`) from stage 3 to the end. Headroom is made with track and bus levels:
+  the master fader stays at zero, there is no limiter on the master.
+- **Gain staging — always.** The first plugin on a track is a trim; it brings the sound to the
+  plugins' working level (`reamix trim`); each following plugin outputs as much as it
+  received (`reamix gain`). How — in stages 3 and 4.
+- **Don't run ahead.** Reverb at the editing stage or automation before compression get
+  redone later. Do what the user asks out of turn, say which stage it belongs to, and
+  return to the current one.
+- **The stage is not written down** (the song was started earlier or not through reamix) —
+  determine it from the project and the docs, tell the user where the song is and why, and
+  continue from there.
+- **The stage number and name disagree** ("2. Editing") — the song was started before the
+  "Groove" stage existed: trust the name, fix the number, and ask whether a groove measurement
+  is needed now.
 
-### 0. Сборка
+### 0. Setup
 
-Готово, когда проект открыт в REAPER, дорожки разложены по шинам, темп верный и есть
-регионы с названиями частей (интро, куплет, припев…). Без регионов дальше не иди: на них
-опираются анализ, прослушивание по кругу и вопросы следующих этапов.
+Done when the project is open in REAPER, the tracks are laid out by buses, the tempo is right
+and there are regions named after the sections (intro, verse, chorus…). Don't go further without
+regions: analysis, loop playback and the questions of the next stages rely on them.
 
-Регионов нет:
-- проект ещё не собран и рядом лежит `.als` — попроси расставить локаторы в Ableton в
-  начале каждой части и сохранить; сборка возьмёт их сама;
-- проект уже в REAPER — попроси поставить маркеры в начале каждой части (клавиша M) и
-  сказать, что из них что. Затем преврати маркеры в регионы одной правкой:
-  `reaper.AddProjectMarker2(0, true, начало, конец, "Verse 1", -1, 0)`, конец части —
-  начало следующей, у последней — конец проекта; маркеры после этого убери.
+No regions:
+- the project is not built yet and there is an `.als` next to it — ask the user to place
+  locators in Ableton at the start of each section and save; the build will pick them up itself;
+- the project is already in REAPER — ask the user to place markers at the start of each section
+  (the M key) and say which is which. Then turn the markers into regions in one edit:
+  `reaper.AddProjectMarker2(0, true, start_time, end_time, "Verse 1", -1, 0)`, a section ends
+  where the next one starts, the last one at the end of the project; remove the markers afterwards.
 
-Безымянные и номерные части всегда уточняй: где куплет, где припев, где интро.
+Always check unnamed and numbered sections: which is the verse, which is the chorus, which is the intro.
 
-### 1. Замысел
+### 1. Vision
 
-Разговор, а не правки: цель — узнать, каким должен быть микс. Вопросы — по одному, с
-вариантами. Первые четыре — без них трек сведётся «никак»:
+A conversation, not edits: the goal is to learn what the mix should be like. Questions — one at
+a time, with options. The first four — without them the song gets mixed "somehow":
 
-1. Референсы: один–три трека, на которые должно быть похоже, файлами в `references/`. По
-   ним сверяются баланс полос, ширина и плотность. Человек не может назвать — помоги найти:
-   спроси жанр и близких по звуку артистов, предложи несколько вариантов на выбор.
-2. Что главное в самой громкой части: что бьёт в лицо, а что сидит сзади.
-3. Вокал: впереди и разборчивый или в стене звука, как ещё один инструмент; сухой или с
-   пространством.
-4. Характер и текстура: плотно и грязно или чисто и раздельно; тёплая «аналоговая» или
-   холодная и точная; сжатый «кирпич» или с динамикой и воздухом.
+1. References: one to three songs it should sound like, as files in `references/`. Band
+   balance, width and density are checked against them. The user can't name any — help find
+   them: ask the genre and artists close in sound, offer a few options to choose from.
+2. What matters most in the loudest section: what hits you in the face and what sits behind.
+3. Vocal: up front and intelligible, or inside the wall of sound as one more instrument; dry or
+   with space.
+4. Character and texture: dense and dirty or clean and separated; warm "analog" or
+   cold and precise; a squashed "brick" or with dynamics and air.
 
-Пример вопроса с вариантами — про вокал: «впереди и сухой — каждое слово разборчиво,
-звучит близко», «впереди, с пространством — разборчиво, но с хвостом ревера», «в стене
-звука — как ещё один инструмент, слова не главное». Про референсы: «положу файлы в
-`references/`», «назову треки», «помоги подобрать».
+Example of a question with options — about the vocal: "up front and dry — every word intelligible,
+sounds close", "up front, with space — intelligible, but with a reverb tail", "inside the wall
+of sound — like one more instrument, the words are not the point". About references: "I'll put
+files in `references/`", "I'll name the songs", "help me pick".
 
-Дальше — по тому, что видно в материале и что ещё не ясно:
-- обработаны ли уже дорожки: баунсы из прошлого микса, стемы с эффектами. От этого
-  зависит, сколько вообще нужно делать;
-- что нельзя трогать — звук, который уже нравится как есть;
-- странности из осмотра и анализа: одинаковые дубли, часть без вокала, дорожка намного
-  тише остальных — так задумано?
-- чем работать: любимые плагины и те, что не использовать (`reamix prefs`);
-- на чём человек слушает и нужна ли, кроме премастера, громкая версия.
+Then — based on what you see in the material and what is still unclear:
+- whether the tracks are already processed: bounces from a previous mix, stems with effects. How
+  much needs doing at all depends on it;
+- what must not be touched — sound the user already likes as it is;
+- oddities from the inspection and the analysis: identical takes, a section without vocals, a
+  track much quieter than the rest — intended?
+- what to work with: favourite plugins and ones not to use (`reamix prefs`);
+- what the user listens on and whether a loud version is needed besides the premaster.
 
-Последний вопрос этапа — всегда свободный: «Расскажите о треке своими словами: о чём он,
-какое в нём настроение, что должно случиться со слушателем в припеве, что для вас в нём
-главное». Обычным сообщением, без вариантов ответа и без подсказок. Из рассказа берутся
-слова для правил вкуса и то, о чём ты не догадался спросить.
+The last question of the stage is always open: "Tell me about the song in your own words: what
+it is about, what mood it has, what should happen to the listener in the chorus, what matters
+most in it for you." As an ordinary message, without answer options and without hints. From
+the story come the words for the rules of taste and what you didn't think to ask about.
 
-Ответы запиши в `CLAUDE.md` трека («О треке», «Правила вкуса») и в `docs/architecture.md`
-(роли по частям). Референсы сразу прогони через `reamix reference`.
+Write the answers into the song's `CLAUDE.md` ("About the song", "Rules of taste") and into
+`docs/architecture.md` (roles by section). Run the references through `reamix reference` right away.
 
-**План частей.** Когда замысел ясен, предложи сам, чем части песни будут отличаться друг
-от друга: на этом держатся переходы. Опирайся на регионы, на то, какие дорожки в какой
-части звучат (`reamix analyze`), и на рассказ человека. По строке на часть:
-
-```
-часть     ширина             АЧХ                          плотность и пространство
-Verse 1   узко, всё в центре без суба, верх приглушён     сухо, близко, вокал один
-Pre       сужается к концу   низ срезается за такт до     ревер растёт, барабаны тише
-Chorus 1  широко, дубли      полный низ, открытый верх    +1,5 дБ, длинный хвост
-          по краям
-Verse 2   чуть шире, чем 1   как Verse 1 + подклад        суше припева
-```
-
-- Чем отличать: шириной (панорама дублей, стерео-ревер, ширина шин), АЧХ (сколько низа и
-  верха открыто), громкостью и плотностью (сколько партий, насколько сжато), пространством
-  (сухо и близко — мокро и далеко).
-- Приёмы для перехода — на выбор, а не правило: «маленькое перед большим» (за такт до
-  припева сузить, убрать низ или оставить один хвост ревера), резкая смена без подготовки,
-  нарастание через всю предыдущую часть, пауза. Предлагай тот, что подходит этому треку и
-  этому переходу, и не один и тот же на каждый припев.
-- Сильные переходы нужны не всегда: гипнотичному и ровному треку подойдут едва заметные.
-  Какими им быть — из рассказа человека; не ясно — спроси.
-- Второй припев и финал — больше первого: оставь, чем их прибавить.
-- Покажи план человеку, поправь по его словам и запиши в `docs/architecture.md` («Части и
-  переходы»). Это замысел, а не правка: делается он на этапах 3–6 — панорама и ширина,
-  эквалайзер шин, пространство, автоматизация.
-
-### 2. Грув
-
-Кто играет в сетку, кто с оттяжкой, кто впереди — и так ли это задумано. Делается до
-монтажа: сдвиг дорожки меняет то, как складываются атаки и низ, а после компрессии,
-сайдчейна и автоматизации его пришлось бы переделывать вместе с ними.
-
-**Замер.** `reamix groove --region <самая плотная часть>` — дорожки с атаками, смещение от
-сетки проекта в миллисекундах:
+**Section plan.** When the vision is clear, propose yourself how the song's sections will differ
+from each other: the transitions rest on this. Build on the regions, on which tracks play in
+which section (`reamix analyze`), and on the user's story. One row per section:
 
 ```
-грув · 0:48.0–1:20.0 · 120 bpm · сетка 1/16 = 125 мс · «+» позже сетки, «−» раньше, мс
-           ударов  среднее  разброс     доли      1/8     1/16    атака
-  2 Kick       64     +0.4     ±1.1     +0.4        —        —       <1
-  3 Snare      32    +11.8     ±3.9    +11.8        —        —        3
-  5 Hat       256     +8.0     ±7.5     +0.8     +1.0    +15.0        1  · свинг 1/16 56%
-  4 Bass       96     -3.5     ±9.0     -4.0     -2.5        —       18  · атака медленная: точность ±9 мс
-атак меньше 4 — не в таблице: 7 Pad, 9 Strings
+section   width               frequency balance          density and space
+Verse 1   narrow, all centred no sub, top subdued        dry, close, vocal alone
+Pre       narrows to the end  low end cut a bar before   reverb grows, drums quieter
+Chorus 1  wide, doubles       full low end, open top     +1.5 dB, long tail
+          at the sides
+Verse 2   a bit wider than 1  as Verse 1 + backing layer drier than the chorus
 ```
 
-- `среднее` — оттяжка («+») или опережение («−») партии целиком. Это правится сдвигом дорожки.
-- `разброс` — насколько ровно сыграно: две трети ударов лежат в этих пределах от своего
-  места. Сдвигом не правится.
-- `доли`, `1/8`, `1/16` — смещение по местам в такте: на долях, на слабых восьмых, на
-  слабых шестнадцатых. Слабые стабильно позже — это свинг, а не неровность; `свинг 56%` —
-  где в паре стоит слабая нота (50 — ровно, 67 — триольный шаффл). Прочерк — на этом месте
-  партия не играет.
-- `атака` — время нарастания удара, мс. Больше 10 — «начало» звука размыто (бас, синты,
-  гитары): цифрам верить с допуском из пометки.
-- `к сетке не привязана` — вокал и свободные партии: такую строку не читай. Так помечено
-  большинство дорожек — запись без клика или темп проекта не тот. Тогда мерь относительно
-  дорожки, которая играет чаще всех (хэт, райд, оверхеды): `reamix groove --anchor Hat`;
-  сравниваются только удары, совпавшие по времени с ударами опоры.
-- Все дорожки показывают одно и то же смещение — файлы лежат мимо сетки, это не грув:
-  скажи человеку.
-- Шаффл и триоли — `--grid 8t` или `16t`: на прямой сетке триольные ноты уходят к соседним
-  линиям. Сетка крупнее — `--grid 8`.
-- Удары тише сильных на 15 дБ не считаются: в живых микрофонах это пролезание соседних
-  барабанов. Партии с тихими нотами (гост-ноты малого) — `--floor 25`.
-- Меряй часть, а не всю песню: грув куплета и припева бывает разным; сравни две части.
-- Каждый удар (время, смещение, место в такте) — в `.reamix/groove/<запуск>/report.json`;
-  в контекст его не тяни.
+- What to set them apart by: width (panning of the doubles, stereo reverb, bus width),
+  frequency balance (how much low end and top is open), loudness and density (how many parts,
+  how compressed), space (dry and close — wet and far).
+- Transition techniques — to choose from, not a rule: "small before big" (a bar before the
+  chorus narrow the mix, remove the low end or leave only a reverb tail), an abrupt change without
+  preparation, a build-up through the whole previous section, a pause. Offer the one that suits
+  this song and this transition, and not the same one for every chorus.
+- Strong transitions are not always needed: a hypnotic, even song suits barely noticeable ones.
+  What they should be — from the user's story; if unclear — ask.
+- The second chorus and the finale are bigger than the first: leave something to add to them.
+- Show the plan to the user, adjust it to their words and write it into `docs/architecture.md`
+  ("Sections and transitions"). This is the vision, not an edit: it is carried out in stages 3–6 —
+  panning and width, bus EQ, space, automation.
 
-Перескажи таблицу человеку словами: кто в сетке, кто сзади, кто впереди, у кого свинг, кто
-неровный. На слух (ориентиры, не закон): до 5 мс — это не тайминг, а тембр: меняется, как
-складываются атаки слоёв; 10–25 мс — характер, «сзади» или «впереди»; больше 30–40 мс —
-флэм, слышно как ошибку.
+### 2. Groove
 
-**Вопросы** — по тому, что показала таблица; первый ответ меняет остальные. Выбрано «ровно
-в сетку» — про малый с оттяжкой 12 мс спрашивай «убрать или оставить как сыграно», а не
-«усилить»; выбрано «с оттяжкой» — «оставить 12 мс, усилить до 20 или убрать». Темы:
-- общий характер: ровно в сетку, с оттяжкой или с напором. Первым вариантом ставь то, что
-  обычно для жанра из этапа 1;
-- каждая партия с заметным смещением: «Малый в среднем на 12 мс позже сетки — оставить,
-  убрать или усилить?»;
-- свинг: «хэты свингуют на 56 % — так задумано?»;
-- бас к бочке: вместе, чуть позже или как сыграно;
-- неровные партии (разброс больше 10 мс): оставить живыми или человек подровняет сам.
+Who plays on the grid, who lays back, who pushes ahead — and whether that is intended. Done
+before editing: shifting a track changes how the attacks and the low end add up, and after
+compression, sidechain and automation it would have to be redone along with them.
 
-**Что обычно для жанра** — откуда брать варианты, а не норма: решают референс и ухо.
+**Measurement.** `reamix groove --region <the densest section>` — tracks with attacks, offset from
+the project grid in milliseconds:
 
-| Жанр | Обычно |
+```
+groove · 0:48.0–1:20.0 · 120 bpm · grid 1/16 = 125 ms · "+" later than the grid, "−" earlier, ms
+              hits     mean   spread    beats      1/8     1/16   attack
+  2 Kick        64     +0.4     ±1.1     +0.4        —        —       <1
+  3 Snare       32    +11.8     ±3.9    +11.8        —        —        3
+  5 Hat        256     +8.0     ±7.5     +0.8     +1.0    +15.0        1  · swing 1/16 56%
+  4 Bass        96     -3.5     ±9.0     -4.0     -2.5        —       18  · slow attack: accurate to ±9 ms
+fewer than 4 hits, not in the table: 7 Pad, 9 Strings
+```
+
+- `mean` — how far the whole part lags ("+") or leads ("−"). This is fixed by shifting the track.
+- `spread` — how evenly it is played: two thirds of the hits lie within these limits of their
+  place. Shifting does not fix it.
+- `beats`, `1/8`, `1/16` — the offset by place in the bar: on the beats, on the offbeat eighths, on
+  the offbeat sixteenths. Offbeats that are consistently later are swing, not unevenness; `swing 1/16 56%` —
+  where in the pair the weak note sits (50 — straight, 67 — triplet shuffle). A dash — the
+  part does not play at this place.
+- `attack` — the hit's rise time, ms. Above 10, the "start" of the sound is blurred (bass, synths,
+  guitars): trust the numbers with the tolerance from the remark.
+- `not locked to the grid` — vocals and free parts: don't read such a row. If most tracks are
+  marked so, it was recorded without a click or the project tempo is wrong. Then measure relative
+  to the track that plays most often (hi-hat, ride, overheads): `reamix groove --anchor Hat`;
+  only hits that coincide in time with the anchor's hits are compared.
+- All tracks show the same offset — the files sit off the grid, that is not groove:
+  tell the user.
+- Shuffle and triplets — `--grid 8t` or `16t`: on a straight grid triplet notes drift to the
+  neighbouring lines. A coarser grid — `--grid 8`.
+- Hits 15 dB quieter than the strong ones don't count: in live mics that is bleed from the
+  neighbouring drums. Parts with quiet notes (snare ghost notes) — `--floor 25`.
+- Measure a section, not the whole song: the groove of the verse and of the chorus can differ; compare two sections.
+- Every hit (time, offset, place in the bar) is in `.reamix/groove/<run>/report.json`;
+  don't pull it into context.
+
+Retell the table to the user in words: who is on the grid, who is behind, who is ahead, who
+swings, who is uneven. By ear (guidelines, not law): up to 5 ms is not timing but tone: it
+changes how the attacks of the layers add up; 10–25 ms — character, "behind" or "ahead"; above
+30–40 ms — a flam, heard as a mistake.
+
+**Questions** — based on what the table showed; the first answer changes the rest. If "tight on
+the grid" is chosen — about a snare lagging 12 ms ask "remove it or keep it as played", not
+"increase it"; if "laid back" is chosen — "keep 12 ms, increase to 20 or remove". Topics:
+- the overall character: tight on the grid, laid back or pushing. Put first what is usual
+  for the genre from stage 1;
+- each part with a noticeable offset: "The snare is on average 12 ms behind the grid — keep,
+  remove or increase?";
+- swing: "the hats swing at 56% — intended?";
+- bass to kick: together, slightly later, or as played;
+- uneven parts (spread above 10 ms): keep them live, or the user tightens them up themselves.
+
+**What is usual for the genre** — where to take options from, not a norm: the reference and the ear decide.
+
+| Genre | Usually |
 |---|---|
-| Хип-хоп, бум-бэп, нео-соул, лоу-фай | малый и хлопок позже на 10–30 мс; хэты со свингом 54–62 % или нарочно неровные; бочка в сетке |
-| Хаус, техно, диско | бочка строго в сетке; грув — свинг слабых шестнадцатых у хэтов и перкуссии, 54–58 %; хлопок на 5–15 мс раньше или позже бочки, чтобы атаки не слипались |
-| Трэп, поп, EDM | всё в сетке; оттяжка — приём на одной партии, а не общий характер |
-| Фанк, соул, R&B | барабаны плотно, малый чуть сзади, бас на 5–15 мс позже бочки |
-| Рок, инди | малый на 5–15 мс позже — тяжелее и шире; бас вместе с бочкой |
-| Панк, метал, драм-н-бейс | в сетку или на 5–10 мс вперёд — напор; оттяжка звучит вяло |
-| Регги, даб | всё, кроме хэта, заметно сзади: 15–30 мс |
-| Джаз, свинг, блюз-шаффл | райд ведёт — в сетку или чуть впереди; свинг 60–67 %; мерить сеткой `8t` |
+| Hip-hop, boom bap, neo-soul, lo-fi | snare and clap 10–30 ms late; hats with 54–62% swing or deliberately uneven; kick on the grid |
+| House, techno, disco | kick strictly on the grid; the groove is swing of the offbeat sixteenths in hats and percussion, 54–58%; clap 5–15 ms earlier or later than the kick so the attacks don't stick together |
+| Trap, pop, EDM | everything on the grid; laying back is a technique on one part, not the overall character |
+| Funk, soul, R&B | drums tight, snare slightly behind, bass 5–15 ms after the kick |
+| Rock, indie | snare 5–15 ms late — heavier and wider; bass together with the kick |
+| Punk, metal, drum and bass | on the grid or 5–10 ms ahead — drive; laying back sounds sluggish |
+| Reggae, dub | everything except the hat noticeably behind: 15–30 ms |
+| Jazz, swing, blues shuffle | the ride leads — on the grid or slightly ahead; swing 60–67%; measure with the `8t` grid |
 
-**Правка** — сдвиг дорожки целиком; айтемы остаются на месте:
+**Edit** — shifting the whole track; the items stay in place:
 
 ```bash
-reamix do "малый позже на 12 мс" 'rx.track_set("Snare", {offset_ms = 12})'
+reamix do "snare 12 ms later" 'rx.track_set("Snare", {offset_ms = 12})'
 ```
 
-- `offset_ms` — итоговый сдвиг дорожки, а не добавка: плюс — позже, минус — раньше, 0 —
-  убрать. В `reamix state` он виден как `+12ms`.
-- Одна партия — одна правка: человек сравнивает через `reamix ab --region …` и говорит
-  «оставить» или «откатить». После вердикта запусти `reamix groove` снова: среднее должно
-  сойтись с задуманным.
-- **Микрофоны одного источника двигаются только вместе** и на одну величину: Kick In и
-  Kick Out, верх и низ малого, DI и комбик. Иначе развалится фаза.
-- **Живую установку по одному микрофону не двигай:** малый слышен в оверхедах и комнате,
-  сдвиг его дорожки даст флэм. Двигать можно всю установку целиком относительно остальных
-  инструментов; иначе — только показать цифры.
-- У папки сдвиг ставится на её дорожки: он действует на айтемы самой дорожки.
-- Сдвиг меньше 5 мс не делай: как тайминг он не слышен.
-- Разброс и свинг сдвигом не правятся — это правка отдельных ударов. reamix её не делает:
-  скажи, что показала таблица, и человек подровняет сам (stretch-маркеры, quantize в REAPER).
+- `offset_ms` is the resulting shift of the track, not an increment: plus — later, minus — earlier, 0 —
+  remove. In `reamix state` it shows as `+12ms`.
+- One part — one edit: the user compares with `reamix ab --region …` and says
+  "keep" or "undo". After the verdict run `reamix groove` again: the mean should
+  match the intent.
+- **Mics of one source move only together** and by the same amount: Kick In and
+  Kick Out, snare top and bottom, DI and amp. Otherwise the phase falls apart.
+- **Don't move a live kit one mic at a time:** the snare is heard in the overheads and the room,
+  shifting its track gives a flam. You can move the whole kit relative to the other
+  instruments; otherwise — only show the numbers.
+- For a folder, set the shift on its tracks: it acts on the items of the track itself.
+- Don't make a shift under 5 ms: as timing it is not audible.
+- Spread and swing are not fixed by shifting — that is editing individual hits. reamix doesn't do it:
+  say what the table showed, and the user tightens it up themselves (stretch markers, quantize in REAPER).
 
-**Быстрый выход.** Всё в сетке (программные барабаны, смещения в пределах 2–3 мс) — один
-вопрос: оставить ровно или оживить, вариант — по жанру. Живая запись, которую человек
-трогать не хочет, — покажи таблицу, запиши вердикт и иди дальше.
+**Quick exit.** Everything on the grid (programmed drums, offsets within 2–3 ms) — one
+question: keep it straight or liven it up, the option — by genre. A live recording the user
+doesn't want touched — show the table, write down the verdict and move on.
 
-Характер грува — в `CLAUDE.md` трека («О треке»); в `docs/DECISIONS.md` — что сдвинуто, на
-сколько и зачем, и что решено не трогать.
+The groove character goes into the song's `CLAUDE.md` ("About the song"); into `docs/DECISIONS.md` — what
+was shifted, by how much and why, and what was decided not to touch.
 
-### 3. Монтаж
+### 3. Editing
 
-Техническая основа без художественной обработки. Порядок важен: полярность и сдвиги меняют
-уровень низа в сумме, поэтому баланс — после фазы.
+The technical base, without artistic processing. The order matters: polarity and shifts change
+the low-end level in the sum, so balance comes after phase.
 
-1. **Чистка и выравнивание.** Пустые и одинаковые дорожки (дубль, выданный за вторую
-   партию) — покажи человеку. Сэмплы подложки — к живым ударам. Микрофоны одного источника
-   (Kick In и Out, DI и комбик баса) — по транзиентам: сдвиг показывает `reamix phase`.
-2. **Фаза.** `reamix phase` по всем парам дорожек одного источника; противофаза —
-   `rx.track_set(track, {phase = true})`, сдвиг — смещением айтемов, затем проверь снова.
-3. **Гейн-стейджинг.** Рабочий уровень плагинов — около −18 dBFS по среднему (это «0 VU»,
-   под него откалиброваны эмуляции аналога), пики не выше −6 dBFS. `reamix trim` меряет
-   каждую дорожку со звуком до плагинов и фейдера и ставит первым плагином трим с
-   поправкой:
+1. **Cleanup and alignment.** Empty and identical tracks (a take passed off as a second
+   part) — show them to the user. Layered samples — to the live hits. Mics of one source
+   (Kick In and Out, bass DI and amp) — by transients: `reamix phase` shows the shift.
+2. **Phase.** `reamix phase` on all pairs of tracks of one source; inverted polarity —
+   `rx.track_set(track, {phase = true})`, a shift — by moving the items, then check again.
+3. **Gain staging.** The plugins' working level is around −18 dBFS average (this is "0 VU",
+   analog emulations are calibrated to it), peaks no higher than −6 dBFS. `reamix trim` measures
+   each track with audio before plugins and fader and puts a trim with the correction as the
+   first plugin:
 
    ```
-   трим · 0:00.0–3:02.4 · средний уровень к -18 dBFS, пики не выше -6
-     2 Kick       вход  -24.1  пик   -8.0  трим +2.0 (по пикам)
-     5 Lead Vox   вход  -25.3  пик  -14.2  трим +7.3
-     7 Pad        вход  -18.4  пик   -9.9  трим +0.0
-     4 Bass       вход   -8.8  пик   -4.9  трим -9.2 · не тронут — после трима стоят плагины…
+   trim · 0:00.0–3:02.4 · average level to -18 dBFS, peaks no higher than -6
+     2 Kick      input  -24.1  peak   -8.0  trim +2.0 (by peaks)
+     5 Lead Vox  input  -25.3  peak  -14.2  trim +7.3
+     7 Pad       input  -18.4  peak   -9.9  trim +0.0
+     4 Bass      input   -8.8  peak   -4.9  trim -9.2 · left alone — the trim would change how the plugins after it work: --with-fx
    ```
 
-   - `вход` — средний уровень звучащих мест (паузы не в счёт), без частотного взвешивания:
-     синус с пиком −18 dBFS даёт −18. С LUFS из `reamix analyze` не совпадает — у бочки и
-     баса LUFS ниже на несколько дБ.
-   - `(по пикам)` — поднять до −18 по среднему нельзя: пики ушли бы выше −6. Так у ударных.
-   - Поправка меньше 1 дБ — трим в нуле: рабочий уровень — зона, а не точка.
-   - Без участка меряется вся песня: пики видны все. `--region` быстрее и легче по диску;
-     дорожку, которая на участке молчит, команда назовёт — запусти для неё другой участок.
-   - Вся команда — одна правка: `reamix undo` снимает все тримы разом. `--dry-run` — только
-     показать.
-   - После трима уже стоят плагины — он изменит работу компрессоров и сатурации. Такие
-     дорожки команда не трогает; с согласия человека — `--with-fx`. Баланс уже выставлен —
-     сдвинь фейдер на ту же величину в обратную сторону.
-   - Повторный запуск правит стоящий трим, второго не ставит.
-4. **Баланс.** Только фейдеры. Начинай с самой громкой части и с главного инструмента из
-   этапа 1, остальное выставляй вокруг него. Здесь же закладывается запас: пики мастера
-   около −6 dBFS.
-5. **Панорама** — по замыслу; низ (бочка, бас) в центре. Искусственную ширину здесь не
-   делай: это этап 5.
-6. **Обрезные фильтры низа** — там, где ниже полезного диапазона инструмента есть мусор
-   (смотри `bands` стема в анализе), а не на всех подряд. Бочку и бас по умолчанию не режь.
+   - `input` — the average level of the sounding parts (pauses don't count), without frequency weighting:
+     a sine with a −18 dBFS peak gives −18. It does not match LUFS from `reamix analyze` — for kick and
+     bass LUFS is a few dB lower.
+   - `(by peaks)` — it can't be raised to −18 average: the peaks would go above −6. Typical for percussion.
+   - A correction under 1 dB — the trim stays at zero: the working level is a zone, not a point.
+   - Without a range the whole song is measured: all the peaks are seen. `--region` is faster and lighter on disk;
+     the command names a track that is silent in the range — run another range for it.
+   - The whole command is one edit: `reamix undo` removes all the trims at once. `--dry-run` — only
+     show.
+   - If plugins already follow the trim, it will change how compressors and saturation work. The command
+     leaves such tracks alone; with the user's agreement — `--with-fx`. If the balance is already set —
+     move the fader by the same amount in the opposite direction.
+   - Running it again adjusts the existing trim, it doesn't add a second one.
+4. **Balance.** Faders only. Start with the loudest section and with the main instrument from
+   stage 1, set the rest around it. Headroom is laid down here as well: master peaks
+   around −6 dBFS.
+5. **Panning** — according to the vision; the low end (kick, bass) in the centre. Don't create
+   artificial width here: that is stage 5.
+6. **Low-cut filters** — where there is junk below the instrument's useful range
+   (see the stem's `bands` in the analysis), not on everything. Don't cut the kick and the bass by default.
 
-Тайминг партий относительно друг друга решён на этапе 2. Здесь выравниваются только
-микрофоны одного источника и сэмплы к живым ударам; бас к бочке по транзиентам не двигай —
-их конфликт в низу решается на этапе 4 эквалайзером и сайдчейном.
+The timing of the parts relative to each other was decided at stage 2. Here only mics of one source
+and samples to live hits are aligned; don't move the bass to the kick by transients —
+their low-end conflict is solved at stage 4 with EQ and sidechain.
 
-### 4. Тембр и динамика
+### 4. Tone & dynamics
 
-Эквалайзер, компрессия, сатурация, бас с бочкой, обработка шин. Работай с самой громкой
-части и с главного инструмента. Текстура из этапа 1 выбирает средства: тёплая — сатурация
-и мягкая компрессия, холодная и точная — чистые эквалайзеры и быстрые компрессоры. Уже
-обработанные дорожки трогай минимально.
+EQ, compression, saturation, bass with kick, bus processing. Work from the loudest
+section and the main instrument. The texture from stage 1 chooses the means: warm — saturation
+and gentle compression, cold and precise — clean EQs and fast compressors. Touch already
+processed tracks minimally.
 
-Гейн-стейджинг внутри цепочки: каждый плагин отдаёт тот же уровень, что получил.
-Проверка — `reamix gain <трек> --region <часть>` после правки:
+Gain staging inside the chain: each plugin outputs the same level it received.
+Check — `reamix gain <track> --region <section>` after an edit:
 
 ```
-уровни по цепочке · 5 Lead Vox · 0:16.0–0:32.0 · до фейдера, dBFS: средний / пик / LUFS и его сдвиг на плагине
-  вход                  -25.3  пик  -14.2   -26.0 LUFS
-  1 Volume Adjustment   -18.0  пик   -6.9   -18.7 LUFS   +7.3  трим
-  2 ReaEQ               -16.8  пик   -5.5   -17.5 LUFS   +1.2 !
-  3 ReaComp             -19.9  пик   -9.8   -20.6 LUFS   -3.1 !
-вход в плагины на рабочем уровне
-увели уровень больше чем на 1 дБ: 2 ReaEQ, 3 ReaComp
+levels along the chain · 5 Lead Vox · 0:16.0–0:32.0 · pre-fader, dBFS: average / peak / LUFS and its change at the plugin
+  input                 -25.3  peak  -14.2   -26.0 LUFS
+  1 Volume Adjustment   -18.0  peak   -6.9   -18.7 LUFS   +7.3  trim
+  2 ReaEQ               -16.8  peak   -5.5   -17.5 LUFS   +1.2 !
+  3 ReaComp             -19.9  peak   -9.8   -20.6 LUFS   -3.1 !
+plugin input is at working level
+moved the level by more than 1 dB: 2 ReaEQ, 3 ReaComp
 ```
 
-- Последний столбец — насколько плагин изменил громкость (LUFS). `!` — больше 1 дБ: верни
-  эту величину выходным уровнем плагина, одной правкой. Компрессор — make-up; эквалайзер и
-  сатурация — Output, Gain или Trim; выходного уровня у плагина нет — `JS:utility/volume`
-  сразу после него. Затем запусти `reamix gain` ещё раз.
-- Заодно сравнение «до и после» выходит честным: иначе человек выберет то, что громче.
-- Громче или тише в миксе дорожку делает фейдер, а не плагины.
-- Перед обработкой шины — `reamix trim <шина>`, после баланса: сумма дорожек на шине
-  горячее, чем каждая из них. Шины команда берёт, только если их назвать.
-- Чистым цифровым плагинам (ReaEQ, Pro-Q) уровень на входе безразличен; правило важно для
-  всего с порогом и насыщением: компрессоров, сатурации, эмуляций лент, консолей и ламп.
-- Выключенные плагины в лестницу не входят и перечислены отдельной строкой.
+- The last column is how much the plugin changed the loudness (LUFS). `!` — more than 1 dB: give
+  this amount back with the plugin's output level, in one edit. Compressor — make-up; EQ and
+  saturation — Output, Gain or Trim; the plugin has no output level — `JS:utility/volume`
+  right after it. Then run `reamix gain` again.
+- This also makes a "before and after" comparison fair: otherwise the user picks whichever is louder.
+- A track gets louder or quieter in the mix by its fader, not by plugins.
+- Before bus processing — `reamix trim <bus>`, after the balance: the sum of the tracks on a bus is
+  hotter than each of them. The command takes buses only if you name them.
+- Clean digital plugins (ReaEQ, Pro-Q) don't care about the input level; the rule matters for
+  everything with a threshold and saturation: compressors, saturation, tape, console and tube emulations.
+- Disabled plugins are not in the ladder and are listed on a separate line.
 
-### 5. Пространство
+### 5. Space
 
-Ревер, дилей, ширина, глубина. Общие пространства — отдельными дорожками-возвратами с
-посылами (`rx.track_add`, `rx.send_add`), их немного: два-три на трек, а не свой ревер на
-каждой дорожке. Сколько пространства и какого — из ответов этапа 1, а чем части отличаются
-по ширине и глубине — из плана частей. После правок ширины
-проверяй моно: `corr` и `width` в анализе. Зачем какое пространство — в
+Reverb, delay, width, depth. Shared spaces — as separate return tracks with
+sends (`rx.track_add`, `rx.send_add`), and few of them: two or three per song, not a reverb of its
+own on every track. How much space and of what kind — from the answers of stage 1, and how the sections
+differ in width and depth — from the section plan. After width edits
+check mono: `corr` and `width` in the analysis. Why each space is there — in
 `docs/architecture.md`.
 
-### 6. Автоматизация
+### 6. Automation
 
-Без неё микс статичный; именно она делает припев «больше». Райды вокала (`reamix ride`,
-`--vs-mix`), эффекты на отдельные слова и переходы. Делается после компрессии и
-пространства: иначе огибающие придётся рисовать заново.
+Without it the mix is static; it is what makes the chorus "bigger". Vocal rides (`reamix ride`,
+`--vs-mix`), effects on single words and transitions. Done after compression and
+space: otherwise the envelopes would have to be drawn again.
 
-Здесь доводится план частей из этапа 1: уровни шин и посылов по частям, ширина
-(`rx.env_write`: панорама дублей или параметр ширины плагина — `{fx = …, param = …}`),
-фильтры на шинах (срез низа и верха в
-куплете, открытие в припеве), провал перед припевом. Проверка — `reamix analyze --region`
-для соседних частей: `LUFS`, `width` и `bands` должны различаться так, как записано в плане.
-Различие есть в цифрах, а переход не слышен — скажи человеку и предложи усилить.
+This is where the section plan from stage 1 is carried through: bus and send levels by section, width
+(`rx.env_write`: panning of the doubles or a plugin's width parameter — `{fx = …, param = …}`),
+filters on buses (cutting the lows and highs in the
+verse, opening up in the chorus), a dip before the chorus. Check — `reamix analyze --region`
+for neighbouring sections: `LUFS`, `width` and `bands` should differ the way the plan says.
+The difference is there in the numbers but the transition isn't audible — tell the user and offer to strengthen it.
 
-### 7. Проверка и финал
+### 7. Check & premaster
 
-- `reamix reference` — баланс полос, ширина и плотность рядом с референсом.
-- План частей: части различаются так, как договорились (`reamix analyze --region`).
-- Моно: `corr` микса и стемов; что пропадает в моно — назови.
-- Человеку: послушать тихо, на маленьких колонках или телефоне и после паузы для ушей.
-- Итог — **премастер**: без лимитера на мастере, пики около −6 dBFS. Выгружает человек:
-  File → Render, 24 бита или 32 float, без нормализации и дизера.
-- Громкая версия для прослушивания или мастеринг — только если человек попросил. Сделать
-  можно техническую часть: громкость, лимитер, баланс полос по референсу. Скажи прямо,
-  что этот шаг сильнее всех зависит от ушей и комнаты, и сохрани премастер отдельно.
+- `reamix reference` — band balance, width and density next to the reference.
+- Section plan: the sections differ the way you agreed (`reamix analyze --region`).
+- Mono: `corr` of the mix and the stems; name what disappears in mono.
+- To the user: listen quietly, on small speakers or a phone, and after a break for the ears.
+- The result is a **premaster**: no limiter on the master, peaks around −6 dBFS. The user exports it:
+  File → Render, 24 bit or 32 float, no normalization and no dither.
+- A loud version for listening, or mastering — only if the user asked. You can do the
+  technical part: loudness, limiter, band balance by the reference. Say plainly
+  that this step depends on ears and room more than any other, and keep the premaster separately.
 
-## Команды
+## Commands
 
-| Команда | Что делает |
+| Command | What it does |
 |---|---|
-| `reamix multitrack [папка] [--build]` | осмотр мультитрека и черновик раскладки; с `--build` — сборка проекта по раскладке |
-| `reamix state` | скелет: треки, уровни, плагины, посылы, огибающие, маркеры (только отличия от дефолта) |
-| `reamix fx <трек>` | цепочка плагинов трека |
-| `reamix fx <трек> <плагин>` | параметры плагина, которые отличаются от умолчания: номер, имя, показание, значение 0..1 |
-| `reamix fx <трек> <плагин> --match подстрока` / `--all` | параметры по имени / все подряд |
-| `reamix do "<описание>" '<lua>'` | правка: один undo-блок, откат при ошибке, снимки до и после, список изменений |
-| `reamix undo` | откатить последнюю правку (только если она сделана через reamix) |
-| `reamix ab [before\|after] [--region имя]` | переключить последнюю правку: до / после; с участком — сразу играть его по кругу |
-| `reamix play [--region имя \| --range 16-32]` / `reamix stop` | воспроизведение; участок играет по кругу. Участок везде — в секундах (`16-32`) или минутах (`1:04-1:36`) |
-| `reamix eval '<lua>'` | чтение произвольным Lua, без undo-блока |
-| `reamix changes` | что изменилось с последнего снимка, в том числе руками человека: у плагинов — какая ручка и с какого показания на какое |
-| `reamix analyze [--tracks …] [--region имя \| --range 16-32] [--fresh]` | рендер микса и стемов + метрики; без `--tracks` — треки верхнего уровня |
-| `reamix snapshot [метка]` | сохранить полное состояние треков |
-| `reamix ride <трек> [--region имя \| --range 16-32] [--max 4] [--smooth 0.6]` | выровнять громкость трека огибающей; печатает разброс до и после |
-| `reamix ride <трек> --vs-mix [--offset 2]` | держать трек на постоянном расстоянии от остального микса |
-| `reamix trim [треки] [--region имя] [--with-fx] [--dry-run]` | трим первым плагином: источник — к рабочему уровню плагинов (−18 dBFS по среднему, пики до −6); без треков — все дорожки со звуком, кроме папок |
-| `reamix gain <трек> [--region имя \| --range 16-32]` | уровень трека на входе цепочки и после каждого плагина: кто из плагинов увёл громкость |
-| `reamix groove [треки] [--region имя] [--grid 16] [--anchor трек] [--floor 15]` | грув: попадание атак дорожек в сетку, мс — среднее, разброс, по местам в такте, свинг; с `--anchor` — относительно ударов другой дорожки |
-| `reamix phase <трек> <трек> [...] [--region имя]` | фаза между дорожками одного источника: корреляция, сдвиг, потеря низа |
-| `reamix reference [файл] [--region имя \| --range 16-32] [--ref-range 1:02-1:33]` | анализ микса рядом с референсом: громкость, пики, стерео, баланс полос. Файл — путь или имя из `references/`; без него берётся единственный файл оттуда. Без участков — последний анализ против всего файла; часть с частью — участок микса (его анализ уже должен быть) и `--ref-range` |
-| `reamix plugins find <слова>` | поиск в каталоге плагинов; `*` — использовался недавно; `--inst` — с инструментами |
-| `reamix prefs` | предпочтения пользователя, общие для всех треков (`--path` — путь к файлу) |
-| `reamix doctor` | проверка окружения и связи с REAPER |
+| `reamix multitrack [folder] [--build]` | inspect a multitrack and draft the layout; with `--build` — build the project by the layout |
+| `reamix state` | skeleton: tracks, levels, plugins, sends, envelopes, markers (only what differs from the default) |
+| `reamix fx <track>` | the track's FX chain |
+| `reamix fx <track> <plugin>` | plugin parameters that differ from the defaults: index, name, display value, value 0..1 |
+| `reamix fx <track> <plugin> --match substring` / `--all` | parameters by name / all of them |
+| `reamix do "<description>" '<lua>'` | edit: one undo block, rolled back on error, snapshots before and after, change list |
+| `reamix undo` | undo the last edit (only if it was made through reamix) |
+| `reamix ab [before\|after] [--region name]` | toggle the last edit: before / after; with a range — loop it right away |
+| `reamix play [--region name \| --range 16-32]` / `reamix stop` | playback; a range plays in a loop. A range is given everywhere in seconds (`16-32`) or minutes (`1:04-1:36`) |
+| `reamix eval '<lua>'` | read with arbitrary Lua, without an undo block |
+| `reamix changes` | what changed since the last snapshot, including by the user's hand: for plugins — which knob and from which display value to which |
+| `reamix analyze [--tracks …] [--region name \| --range 16-32] [--fresh]` | render of the mix and stems + metrics; without `--tracks` — top-level tracks |
+| `reamix snapshot [label]` | save the full state of the tracks |
+| `reamix ride <track> [--region name \| --range 16-32] [--max 4] [--smooth 0.6]` | level the track's loudness with an envelope; prints the spread before and after |
+| `reamix ride <track> --vs-mix [--offset 2]` | keep the track at a constant distance from the rest of the mix |
+| `reamix trim [tracks] [--region name] [--with-fx] [--dry-run]` | trim as the first plugin: the source to the plugins' working level (−18 dBFS average, peaks up to −6); without tracks — all tracks with audio except folders |
+| `reamix gain <track> [--region name \| --range 16-32]` | the track's level at the chain input and after each plugin: which plugin moved the loudness |
+| `reamix groove [tracks] [--region name] [--grid 16] [--anchor track] [--floor 15]` | groove: how the tracks' attacks land on the grid, ms — mean, spread, by place in the bar, swing; with `--anchor` — relative to another track's hits |
+| `reamix phase <track> <track> [...] [--region name]` | phase between tracks of one source: correlation, shift, low-end loss |
+| `reamix reference [file] [--region name \| --range 16-32] [--ref-range 1:02-1:33]` | mix analysis next to a reference: loudness, peaks, stereo, band balance. File — a path or a name from `references/`; without it, the only file there is taken. Without ranges — the latest analysis against the whole file; section against section — a mix range (its analysis must already exist) and `--ref-range` |
+| `reamix plugins find <words>` | search the plugin catalog; `*` — used recently; `--inst` — include instruments |
+| `reamix prefs` | user preferences shared by all songs (`--path` — the file's path) |
+| `reamix doctor` | check the environment and the connection to REAPER |
 
-Трек и плагин задаются номером (с 1) или частью имени; параметр — номером (с 0) или частью
-имени. Неоднозначное имя — ошибка со списком кандидатов. Код длиннее пары строк передавай
-через `-` (stdin) или `@файл`.
+A track and a plugin are given by number (from 1) or by part of the name; a parameter — by number (from 0) or by part of the
+name. An ambiguous name is an error with a list of candidates. Pass code longer than a couple of lines
+through `-` (stdin) or `@file`.
 
-## Как читать `reamix analyze`
+## Reading `reamix analyze`
 
 ```
 5 Vocal Lead  -13.3 LUFS  LRA 9.0  TP -3.3  crest 12.3  corr 1.00  width mono
               bands -103 | -107 | -17 | -23 | -29 | -100 | -36 | -126 | -149
               Verse -13.4 · Chorus -13.3
-маскирование (кто накрыт кем, в полосах, важных для накрытого; dB — перевес):
-  2 Kick накрыт 4 Bass  44-70 Hz  88% времени  +21 dB  · дольше всего: 0:16.0–0:31.6
-предупреждения:
-  mix: true peak +2.1 dBTP — клиппинг на выходе · мест выше 0 dBFS: 3, сильнейшие: 1:02.0 (+2.1)
+masking (who is masked by whom, in bands that matter to the masked track; dB — masker's excess):
+  2 Kick masked by 4 Bass  44-70 Hz  88% of time  +21 dB  · longest: 0:16.0–0:31.6
+warnings:
+  mix: true peak +2.1 dBTP — clipping at the output · spots above 0 dBFS: 3, strongest: 1:02.0 (+2.1)
 ```
 
-- `LUFS` — интегральная громкость, `LRA` — разброс громкости, `TP` — true peak в dBTP,
-  `crest` — пик минус RMS (малый — пережато), `corr` — корреляция каналов (ниже 0 —
-  противофаза), `width` — боковая составляющая относительно центральной в дБ.
-- `bands` — RMS в дБFS по полосам из первой строки вывода.
-- Строка с регионами — громкость по частям трека. «Вокал тонет в припеве» видно как
-  разницу между вокалом и миксом по регионам: сравни их дельты.
-- Времена в сводке — время проекта: туда можно сразу поставить курсор (`reamix play --range`).
-- Стемы сняты после плагинов и фейдера дорожки, но до шины, в которую она идёт. В поиске
-  маскирования фейдеры шин учтены, обработка и автоматизация на шинах — нет.
-- Solo на рендер не влияет: на время любого рендера оно снимается и возвращается, в сводке
-  об этом строка. Mute — часть микса: заглушённые дорожки в рендер не идут.
-- Сначала анализируй треки верхнего уровня, потом углубляйся в конкретные через
-  `--tracks` и `--region`: стем весит около 23 МБ на минуту.
-- Повтор без изменений в проекте отдаётся из кэша. Полные данные — в
-  `.reamix/analysis/<запуск>/` (`report.json`, `series.npz`); в контекст их не тяни.
-- Пороги маскирования эвристические: это подсказка, где слушать, а не диагноз.
+- `LUFS` — integrated loudness, `LRA` — loudness range, `TP` — true peak in dBTP,
+  `crest` — peak minus RMS (low — over-compressed), `corr` — channel correlation (below 0 —
+  out of phase), `width` — the side component relative to the mid, in dB.
+- `bands` — RMS in dBFS per band, the bands from the first line of the output.
+- The line with regions — loudness by section of the song. "The vocal drowns in the chorus" shows as
+  the difference between the vocal and the mix by region: compare their deltas.
+- Times in the summary are project time: you can put the cursor there right away (`reamix play --range`).
+- Stems are taken after the track's plugins and fader, but before the bus it goes into. Masking
+  detection accounts for bus faders, but not for processing and automation on buses.
+- Solo does not affect the render: for any render it is lifted and then restored, and the summary
+  has a line about it. Mute is part of the mix: muted tracks don't go into the render.
+- Analyze the top-level tracks first, then drill into specific ones with
+  `--tracks` and `--region`: a stem weighs about 23 MB per minute.
+- A repeat with no changes in the project is served from the cache. The full data is in
+  `.reamix/analysis/<run>/` (`report.json`, `series.npz`); don't pull it into context.
+- The masking thresholds are heuristic: a hint where to listen, not a diagnosis.
 
-## Функции rx.* для `do` и `eval`
+## rx.* functions for `do` and `eval`
 
 ```lua
-rx.track_set(track, {vol_db=, pan=, width=, mute=, solo=, phase=, name=, offset_ms=})   -- offset_ms: сдвиг дорожки во времени, плюс — позже
-rx.fx_add(track, add_name [, pos])      -- add_name — колонка add из каталога
+rx.track_set(track, {vol_db=, pan=, width=, mute=, solo=, phase=, name=, offset_ms=})   -- offset_ms: time shift of the track, plus is later
+rx.fx_add(track, add_name [, pos])      -- add_name: the add column of the catalog
 rx.fx_remove(track, fx)   rx.fx_enable(track, fx, on)
-rx.trim(track, db)                              -- трим первым плагином: поставить или поправить
-rx.fx_set(track, fx, param, 0.5)                -- нормализованное 0..1
-rx.fx_set(track, fx, param, {fmt = '2.5 kHz'})  -- число, как его показывает плагин (подбор); единицу пиши, как у плагина: '12 ms', '1.5 s'
-rx.fx_set(track, fx, param, {text = 'Low Cut'}) -- вариант переключателя по названию
-rx.fx_set(track, fx, param, {raw = x})          -- в родных единицах параметра
-rx.fx_options(track, fx, param)                 -- варианты переключателя: текст и значение 0..1
-rx.track_add(name [, {after = track}])          -- новый трек
-rx.folder(name, {track, ...})                   -- папка: треки переезжают под нового родителя
-rx.bus(name, {track, ...})                      -- шина посылами: треки перестают идти в мастер
-rx.sidechain(src, dst [, fx])                   -- сигнал src на каналы 3/4 трека dst для плагина fx
-rx.send_add(src, dst, {vol_db=, pan=, mute=, mode=})   -- mode: 0 после фейдера, 1 до плагинов, 3 до фейдера
-rx.env_write(track, target, points [, {db = true, clear = {t0, t1}, add = true}])   -- add: поправка к уже нарисованной кривой
-rx.env_read(track, target [, path])     -- с path точки пишутся в файл, в ответе сводка
+rx.trim(track, db)                              -- trim as the first plugin: add it or adjust it
+rx.fx_set(track, fx, param, 0.5)                -- normalized 0..1
+rx.fx_set(track, fx, param, {fmt = '2.5 kHz'})  -- a number as the plugin displays it (searched for); write the unit as the plugin does: '12 ms', '1.5 s'
+rx.fx_set(track, fx, param, {text = 'Low Cut'}) -- a switch option by its name
+rx.fx_set(track, fx, param, {raw = x})          -- in the parameter's native units
+rx.fx_options(track, fx, param)                 -- switch options: text and value 0..1
+rx.track_add(name [, {after = track}])          -- new track
+rx.folder(name, {track, ...})                   -- folder: the tracks move under a new parent
+rx.bus(name, {track, ...})                      -- bus via sends: the tracks stop going to the master
+rx.sidechain(src, dst [, fx])                   -- the src signal to channels 3/4 of track dst for plugin fx
+rx.send_add(src, dst, {vol_db=, pan=, mute=, mode=})   -- mode: 0 post-fader, 1 pre-FX, 3 pre-fader
+rx.env_write(track, target, points [, {db = true, clear = {t0, t1}, add = true}])   -- add: a correction on top of the curve already drawn
+rx.env_read(track, target [, path])     -- with path the points go to a file, the response has a summary
 rx.track_info(track)  rx.fx_params(track, fx [, match])  rx.skeleton()  rx.markers()
-rx.restore_track(track, path)           -- вернуть состояние из .reamix/chunks/<sha>.rtrack
+rx.restore_track(track, path)           -- restore the state from .reamix/chunks/<sha>.rtrack
 ```
 
-`target` огибающей: `'volume'`, `'pan'`, `'mute'` или `{fx = ..., param = ...}`.
-`points` — список `{t = сек, v = значение, shape?, tension?}` либо путь к TSV-файлу.
-Чего нет в `rx` — доступно напрямую как `reaper.*` (весь ReaScript API).
+The envelope `target`: `'volume'`, `'pan'`, `'mute'` or `{fx = ..., param = ...}`.
+`points` — a list of `{t = sec, v = value, shape?, tension?}` or a path to a TSV file.
+What `rx` doesn't have is available directly as `reaper.*` (the whole ReaScript API).
 
-Пример:
+Example:
 
 ```bash
-reamix do "срез низа и компрессия на вокале" '
+reamix do "low cut and compression on the vocal" '
   local eq = rx.fx_add("Vocal", "VST:ReaEQ (Cockos)")
   rx.fx_set("Vocal", eq.fx, "Freq-Band 1", {fmt = 90})
   return rx.fx_add("Vocal", "VST:ReaComp (Cockos)")'
 ```
 
-## Как работать
+## How to work
 
-- **Применяй сразу.** Одной-двумя строками скажи, что делаешь и зачем, сделай, попроси
-  послушать. Заранее спрашивай только про перестройку роутинга, удаление чего-либо и
-  изменения на мастер-шине.
-- **Помоги сравнить.** После правки запусти нужное место: `reamix play --region Chorus`.
-  Для сравнения — `reamix ab before --region Chorus`, затем `reamix ab after`. Пока включено
-  «до», правки заблокированы: вердикт «оставить» — `reamix ab after`, «откатить» —
-  `reamix undo`. Пользователь может сравнивать и сам: Cmd+Z и Cmd+Shift+Z.
-- **Одна правка — одна проблема.** Иначе пользователь не поймёт, что именно он услышал, и
-  откат снесёт лишнее.
-- **Выбор плагина:** сначала то, что уже стоит на дорожке; если подходящего нет —
-  `reamix plugins find`, с оглядкой на предпочтения пользователя (`reamix prefs`).
-- **`fx_set` с `fmt` — в единицах плагина.** Цель за краем шкалы — ошибка с показом шкалы
-  («от 0.0 ms до 500 ms»), а не молчаливый упор в край: почти всегда это не та единица
-  (проценты вместо дБ, секунды вместо миллисекунд). Число без единицы читается в единицах
-  шкалы (12 на шкале в миллисекундах — 12 мс, 8 на шкале в килогерцах — 8 кГц); если
-  прочтений два, ошибка попросит единицу — пиши её, как плагин: `'12 ms'`, `'1.5 s'`.
-  Что параметр получил на самом деле, видно в списке изменений после `reamix do`:
-  `fx 2 ReaComp: Attack 15.0 ms → 30.0 ms`. Переключатели («Bell», «External Input») ставь
-  через `{text = ...}`; если названия варианта не знаешь — ошибка или `rx.fx_options`
-  покажут список.
-- **Читай список изменений после каждой правки.** В нём всё, что сдвинулось с прошлого
-  снимка, а не только твоя правка: чужая строка — человек подкрутил что-то сам, спроси или
-  учти. Строки измерителей (`(output)`, показания громкости) — шум: они двигаются при
-  воспроизведении. Параметры под автоматизацией в список не попадают.
-- **Перед работой после паузы — `reamix changes`**: человек мог крутить ручки сам.
-- **«предупреждение: … в сохраняемое состояние плагина не попал»** — параметр записан, но
-  плагин не сохранил его в своё состояние: откат, снимки и сохранённый проект его не увидят.
-  Так ведут себя ручки, общие для нескольких экземпляров (VCA-группы у Waves NLS).
-  Проверь, изменился ли звук (`reamix gain <трек>` до и после), и скажи человеку: такую
-  ручку надёжнее повернуть в окне плагина.
-- **Сайдчейн:** `rx.sidechain(src, dst, fx)` делает роутинг (каналы 3/4, посыл до фейдера).
-  У ReaComp, ReaXcomp и ReaGate вход детектора включается сам; у остальных плагинов включи
-  внешний вход сам — кандидаты в ответе (`switch_candidates`), например
-  `rx.fx_set(dst, fx, "Side Chain Input", {text = "Ext"})`. Потом проверь результат анализом.
-- **Плагины бери в VST3**, если формат есть (колонка `add` в каталоге уже такая).
-- **Огибающая громкости — абсолютная.** При её включении REAPER переносит уровень фейдера
-  в огибающую и ставит фейдер в 0 дБ; дальше фейдер работает как трим. Точки `env_write`
-  с `db = true` — итоговый уровень, а не добавка к фейдеру.
-- **Параметры по точному имени:** у многополосных плагинов (Pro-Q) имена полос совпадают
-  по началу — пиши `"Band 1 Gain"`, а не `"Band 1"`.
-- **Райдинг — после компрессии и эквализации, не вместо них.** `reamix ride` подтягивает
-  звучащие места к их медианной громкости, паузы не трогает, существующую автоматизацию
-  сохраняет и добавляет к ней поправку. Задавай участок (`--region`), если трек звучит не
-  всю песню. Разброс до и после — в LU; на слух проверяет пользователь.
-- **«Тонет в припеве» — это `ride --vs-mix`,** а не обычный райдинг: он подтягивает трек
-  вслед за остальным миксом, а не к собственной середине. `--offset` сдвигает трек вперёд
-  или назад целиком.
-- **Фазу проверяй у дорожек одного источника** (микрофоны барабанов, DI и комбик баса):
-  `reamix phase`. Противофаза лечится `rx.track_set(track, {phase = true})`, сдвиг —
-  смещением айтемов; после правки запусти проверку ещё раз.
-- **Референс сравнивай по балансу, а не по цифрам громкости:** референс отмастерен, микс
-  нет. Строка «баланс полос» уже выровнена по общему уровню.
-- **Часть сравнивай с частью:** дроп с дропом, куплет с куплетом — весь трек против всего
-  трека усредняет то, что человеку важно. `reamix analyze --region Drop`, затем
-  `reamix reference --region Drop --ref-range 1:02-1:33`; где в референсе нужная часть —
-  спроси у человека.
-- **Не тяни в контекст тяжёлое:** точки огибающих и рендеры — в файлы, себе — сводку.
-- **Ошибка «активный проект — другой»:** не обходи через `--any-project`, а скажи
-  пользователю, какая вкладка активна в REAPER.
+- **Apply right away.** In one or two lines say what you are doing and why, do it, ask the user to
+  listen. Ask beforehand only about rebuilding the routing, deleting anything and
+  changes on the master bus.
+- **Help compare.** After an edit play the relevant place: `reamix play --region Chorus`.
+  To compare — `reamix ab before --region Chorus`, then `reamix ab after`. While "before" is
+  on, edits are blocked: the verdict "keep" — `reamix ab after`, "undo" —
+  `reamix undo`. The user can also compare on their own: Cmd+Z and Cmd+Shift+Z.
+- **One edit — one problem.** Otherwise the user won't understand what exactly they heard, and
+  an undo will take out too much.
+- **Choosing a plugin:** first what is already on the track; if nothing there fits —
+  `reamix plugins find`, with an eye on the user's preferences (`reamix prefs`).
+- **`fx_set` with `fmt` — in the plugin's units.** A target beyond the edge of the scale is an error that shows the scale
+  (`runs from "0.0 ms" to "500 ms"`), not a silent stop at the edge: almost always it is the wrong unit
+  (percent instead of dB, seconds instead of milliseconds). A number without a unit is read in the units of
+  the scale (12 on a scale in milliseconds is 12 ms, 8 on a scale in kilohertz is 8 kHz); if
+  there are two readings, the error asks for a unit — write it as the plugin does: `'12 ms'`, `'1.5 s'`.
+  What the parameter actually got shows in the change list after `reamix do`:
+  `fx 2 ReaComp: Attack 15.0 ms → 30.0 ms`. Set switches ("Bell", "External Input")
+  with `{text = ...}`; if you don't know the option's name, the error or `rx.fx_options`
+  shows the list.
+- **Read the change list after every edit.** It has everything that moved since the last
+  snapshot, not only your edit: a line that isn't yours — the user tweaked something themselves; ask or
+  take it into account. Meter lines (`(output)`, loudness readings) are noise: they move during
+  playback. Automated parameters don't get into the list.
+- **Before working after a break — `reamix changes`**: the user may have turned knobs themselves.
+- **"warning: … did not reach the saved plugin state"** — the parameter was written, but the
+  plugin did not save it into its state: undo, snapshots and the saved project won't see it.
+  Knobs shared by several instances behave like this (VCA groups in Waves NLS).
+  Check whether the sound changed (`reamix gain <track>` before and after), and tell the user: such a
+  knob is more reliably turned in the plugin window.
+- **Sidechain:** `rx.sidechain(src, dst, fx)` does the routing (channels 3/4, pre-fader send).
+  On ReaComp, ReaXcomp and ReaGate the detector input is switched on automatically; on other plugins switch on
+  the external input yourself — the candidates are in the response (`switch_candidates`), for example
+  `rx.fx_set(dst, fx, "Side Chain Input", {text = "Ext"})`. Then check the result with an analysis.
+- **Take plugins as VST3** if that format exists (the `add` column in the catalog already is).
+- **The volume envelope is absolute.** When it is enabled, REAPER moves the fader level
+  into the envelope and sets the fader to 0 dB; after that the fader works as a trim. `env_write` points
+  with `db = true` are the resulting level, not an addition to the fader.
+- **Parameters by exact name:** in multiband plugins (Pro-Q) the band names share
+  a beginning — write `"Band 1 Gain"`, not `"Band 1"`.
+- **Riding — after compression and EQ, not instead of them.** `reamix ride` pulls the
+  sounding parts to their median loudness, leaves pauses alone, keeps existing automation
+  and adds its correction to it. Give a range (`--region`) if the track doesn't play through
+  the whole song. The spread before and after is in LU; the user checks by ear.
+- **"Drowns in the chorus" is `ride --vs-mix`,** not ordinary riding: it pulls the track
+  along with the rest of the mix, not to its own middle. `--offset` moves the whole track forward
+  or back.
+- **Check phase on tracks of one source** (drum mics, bass DI and amp):
+  `reamix phase`. Inverted polarity is fixed with `rx.track_set(track, {phase = true})`, a shift —
+  by moving the items; after the edit run the check again.
+- **Compare with the reference by balance, not by loudness numbers:** the reference is mastered, the mix
+  is not. The "band balance" line is already aligned by the overall level.
+- **Compare section with section:** drop with drop, verse with verse — the whole song against the whole
+  song averages away what matters to the user. `reamix analyze --region Drop`, then
+  `reamix reference --region Drop --ref-range 1:02-1:33`; ask the user where the needed section is
+  in the reference.
+- **Don't pull heavy data into context:** envelope points and renders go to files, a summary to you.
+- **Error "the active project in REAPER is …, but the command was called from …":** don't bypass it with
+  `--any-project`; tell the user which tab is active in REAPER.
 
-## Документация трека
+## Song docs
 
-После каждого вердикта пользователя («оставить», «откатить») обнови:
-- `docs/CURRENT.md` — открытые проблемы и что ждёт прослушивания. Переписывай, не дополняй;
-  держи в пределах экрана.
-- `docs/DECISIONS.md` — решение одной записью: дата, что сделано, почему. Отвергнутое
-  записывай обязательно («пробовали X — убило атаку, откатили»).
-- `CLAUDE.md` — правила вкуса для этого трека, когда пользователь их формулирует.
+After each verdict of the user ("keep", "undo") update:
+- `docs/CURRENT.md` — open problems and what is waiting to be listened to. Rewrite it, don't append;
+  keep it within one screen.
+- `docs/DECISIONS.md` — a decision as one entry: date, what was done, why. Always record what was
+  rejected ("tried X — it killed the attack, undone").
+- `CLAUDE.md` — rules of taste for this song, when the user formulates them.
 
-Не записывай то, что читается из REAPER (уровни, параметры, цепочки): это устареет.
-Предпочтения, общие для всех треков («для вокала всегда бери…», «этот плагин не люблю»), —
-в файле, путь к которому даёт `reamix prefs --path`.
+Don't write down what can be read from REAPER (levels, parameters, chains): it goes stale.
+Preferences shared by all songs ("for vocals always use…", "I don't like this plugin") go
+into the file whose path `reamix prefs --path` gives.

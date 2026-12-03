@@ -1,7 +1,7 @@
 [project]
 name = "reamix"
 version = "0.1.0"
-description = "Сведение в REAPER руками Claude: мост, снимки состояния, каталог плагинов"
+description = "Mixing in REAPER with Claude: bridge, state snapshots, plugin catalog"
 requires-python = ">=3.11"
 license = "MIT"
 dependencies = [

@@ -1,4 +1,4 @@
-"""Обмен с мостом в REAPER через файлы в .ipc/ (протокол — docs/architecture.md)."""
+"""Talks to the bridge in REAPER through files in .ipc/ (protocol: docs/architecture.md)."""
 
 import fcntl
 import json
@@ -15,11 +15,11 @@ class BridgeError(Exception):
     pass
 
 
-BRIDGE_VERSION = 3  # VERSION в bridge/reamix_bridge.lua: запущенный мост может быть старше кода
+BRIDGE_VERSION = 3  # VERSION in bridge/reamix_bridge.lua: the running bridge may be older than the code
 
 
 def alive() -> dict | None:
-    """Последний сигнал моста или None, если мост не запущен."""
+    """The bridge's last heartbeat, or None if the bridge is not running."""
     try:
         data = json.loads((paths.IPC / "alive.json").read_text(errors="replace"))
     except (OSError, ValueError):
@@ -36,14 +36,14 @@ def request(
     snap: Path | None = None,
     timeout: float = 15.0,
 ) -> dict:
-    """Выполняет Lua-код в REAPER и возвращает ответ моста целиком.
+    """Runs Lua code in REAPER and returns the bridge's whole response.
 
-    undo — описание правки: код выполняется одним undo-блоком и откатывается при ошибке.
-    project — папка, в которой должен лежать активный проект (иначе мост откажет).
-    snap — папка, куда мост сложит снимки состояния до и после правки.
+    undo — edit description: the code runs as one undo block and is rolled back on error.
+    project — folder the active project must be in (otherwise the bridge refuses).
+    snap — folder where the bridge puts state snapshots taken before and after the edit.
     """
     if alive() is None:
-        raise BridgeError("мост не запущен: открой REAPER (мост стартует сам) или выполни в нём reamix_bridge.lua")
+        raise BridgeError("bridge is not running: open REAPER (the bridge starts by itself) or run reamix_bridge.lua in it")
     req, resp = paths.IPC / "request.lua", paths.IPC / "response.json"
     rid = uuid.uuid4().hex[:12]
     headers = [f"--@id {rid}"]
@@ -69,8 +69,8 @@ def request(
             if data.get("id") == rid:
                 return data
 
-        # Запрос, который мост так и не забрал, нельзя оставлять: его выполнит
-        # следующий запуск моста, когда правка уже никому не нужна.
+        # A request the bridge never picked up must not stay: the next bridge start
+        # would run it when nobody needs the edit any more.
         try:
             req.unlink()
             picked_up = False
@@ -79,25 +79,25 @@ def request(
 
     if picked_up:
         raise BridgeError(
-            f"мост принял запрос, но не ответил за {timeout:g} с — REAPER занят "
-            "(рендер, открытый диалог); результат неизвестен, проверь состояние"
+            f"the bridge took the request but did not answer within {timeout:g} s — REAPER is busy "
+            "(rendering, an open dialog); the result is unknown, check the state"
         )
     beat = alive()
-    ago = f"последний сигнал {beat['age']:.0f} с назад" if beat else "сигнала нет"
-    raise BridgeError(f"мост не отвечает ({ago}) — REAPER занят или закрыт")
+    ago = f"last heartbeat {beat['age']:.0f} s ago" if beat else "no heartbeat"
+    raise BridgeError(f"bridge is not responding ({ago}) — REAPER is busy or closed")
 
 
 def warn(data: dict) -> None:
-    """Печатает то, что мост хотел сказать помимо результата."""
+    """Prints what the bridge had to say besides the result."""
     for text in data.get("warnings", []):
-        print(f"предупреждение: {text}", file=sys.stderr)
+        print(f"warning: {text}", file=sys.stderr)
 
 
 def call(code: str, **kwargs):
-    """Как request, но возвращает только результат и бросает ошибку моста."""
+    """Like request, but returns only the result and raises the bridge's error."""
     data = request(code, **kwargs)
     warn(data)
     if not data.get("ok"):
-        note = " (правка откатана)" if data.get("rolled_back") else ""
+        note = " (edit rolled back)" if data.get("rolled_back") else ""
         raise BridgeError(str(data.get("error")) + note)
     return data.get("result")

@@ -1,149 +1,149 @@
-# Перенос проекта из Ableton Live
+# Importing a project from Ableton Live
 
-`reamix import-als <файл.als>` собирает проект REAPER из проекта Ableton: дорожки, группы,
-клипы, плагины с настройками, автоматизация. Для Claude — скилл `ableton-to-reaper`
+`reamix import-als <file.als>` builds a REAPER project from an Ableton project: tracks, groups,
+clips, plugins with their settings, automation. For Claude — the `ableton-to-reaper` skill
 (`skills/ableton-to-reaper/SKILL.md`).
 
-## Как это устроено
+## How it works
 
 ```
-.als (gzip с XML) ──▶ ableton.py: модель ──▶ importer.py: пересчёт ──▶ rpp.py: текст .rpp
+.als (gzipped XML) ──▶ ableton.py: model ──▶ importer.py: conversion ──▶ rpp.py: .rpp text
                                                    │                        ▲
                                                    ▼                        │
-                              bridge/import.lua в пустой вкладке REAPER: цепочки плагинов
+                              bridge/import.lua in an empty REAPER tab: FX chains
 ```
 
-1. **Разбор** (`src/reamix/ableton.py`). Файл читается целиком: в нём всё, что Ableton
-   сохраняет о проекте, включая состояние каждого плагина. Скрипт внутри Ableton дал бы
-   меньше: состояние плагинов и автоматизацию аранжировки его API не отдаёт.
-2. **Пересчёт** (`src/reamix/importer.py`). Доли → секунды по темповой карте, клипы → айтемы,
-   автоматизация → точки огибающих, посылы и сайдчейн → приёмы на дорожках.
-3. **Плагины** (`bridge/import.lua`). Блок плагина в `.rpp` — заголовок с раскладкой входов
-   плюс состояние; заголовок знает только REAPER. Поэтому цепочка каждой дорожки собирается
-   в живом REAPER на временном треке, а её блок `<FXCHAIN` забирается текстом.
-4. **Запись** (`src/reamix/rpp.py`). Проект пишется одним файлом и открывается на месте
-   верстака; REAPER сразу сохраняет его в своём полном виде.
+1. **Parsing** (`src/reamix/ableton.py`). The file is read in full: it holds everything Ableton
+   saves about the project, including the state of every plugin. A script inside Ableton would give
+   less: its API exposes neither plugin state nor arrangement automation.
+2. **Conversion** (`src/reamix/importer.py`). Beats → seconds via the tempo map, clips → items,
+   automation → envelope points, sends and sidechain → receives on tracks.
+3. **Plugins** (`bridge/import.lua`). A plugin block in `.rpp` is a header with the input layout
+   plus the state; only REAPER knows the header. So each track's chain is built
+   in a live REAPER on a temporary track, and its `<FXCHAIN` block is taken as text.
+4. **Writing** (`src/reamix/rpp.py`). The project is written as a single file and opened in place of the
+   workbench; REAPER immediately saves it in its full form.
 
-Проект кладётся в `<папка проекта Ableton>/reaper/<имя>.rpp`. Сэмплы не копируются: пути к
-ним относительные (`../Samples/...`), оба проекта читают одни файлы. Служебные данные
-импорта — в `reaper/.reamix/import/<имя>/`: `report.json`, `native.json` (параметры родных
-устройств), `plan.json`, состояния плагинов, точки огибающих, блоки цепочек.
+The project goes to `<Ableton project folder>/reaper/<name>.rpp`. Samples are not copied: the paths to
+them are relative (`../Samples/...`), and both projects read the same files. The import's service data
+is in `reaper/.reamix/import/<name>/`: `report.json`, `native.json` (parameters of native
+devices), `plan.json`, plugin states, envelope points, chain blocks.
 
-## Верстак
+## Workbench
 
-Плагины грузятся в REAPER пользователя, поэтому:
+Plugins are loaded into the user's REAPER, so:
 
-- нужна **пустая активная вкладка** — в ней создаются временные треки и в ней же потом
-  открывается готовый проект. Вкладку открывает человек: действие «New project tab»
-  показывает модальное окно свойств проекта, и мост на нём встаёт;
-- импорт не начинается, если в любой вкладке есть **несохранённые изменения**: упавший
-  плагин уносит весь REAPER (`--unsaved-ok` снимает запрет);
-- вкладка помечается меткой (`SetProjExtState`), каждый запрос сверяет её: если человек
-  переключил вкладку, плагины не встанут в чужой проект;
-- экземпляры плагинов **живут до конца импорта**. Создать и удалить плагин за один вызов
-  нельзя: Hammer Mk2 (Kush Audio) в таком случае роняет REAPER отложенным обработчиком,
-  который срабатывает уже после удаления.
+- an **empty active tab** is required — the temporary tracks are created in it, and the finished project
+  is later opened in it too. The user opens the tab: the "New project tab" action
+  shows the modal project settings window, and the bridge stalls on it;
+- the import doesn't start if any tab has **unsaved changes**: a crashing
+  plugin takes all of REAPER down with it (`--unsaved-ok` lifts this restriction);
+- the tab is tagged (`SetProjExtState`), and every request checks the tag: if the user
+  has switched tabs, the plugins won't land in someone else's project;
+- plugin instances **live until the end of the import**. Creating and deleting a plugin in one call
+  is not possible: Hammer Mk2 (Kush Audio) then crashes REAPER from a deferred handler
+  that fires after the deletion.
 
-## Соответствие
+## Mapping
 
-| Ableton | REAPER | Точность |
+| Ableton | REAPER | Accuracy |
 |---|---|---|
-| группа | папка (`ISBUS`) | точно |
-| возврат и посыл | дорожка и приём `AUXRECV`; «pre» у возврата → режим 3 | точно |
-| громкость, панорама, выключатель дорожки | `VOLPAN`, `MUTESOLO` | точно |
-| закон панорамы (0 дБ в центре, +3 дБ на краях) | −3 дБ с компенсацией, синусная кривая (`VOLPAN … 1.414`) | по документации Ableton |
-| цвет дорожки | `PEAKCOL` по палитре Live 10–12 | точно |
-| выход на другую дорожку | приём на ней, выход в мастер отключён | точно |
-| сайдчейн плагина | приём на каналы 3/4, дорожка в 4 канала | роутинг точно; вход в плагине включает его состояние |
-| клип без варпа | айтем: позиция, длина, смещение в файле | точно |
-| клип с варпом | скорость воспроизведения; при смене темпа или внутренних варп-маркерах — stretch-маркеры | позиции точно, звук — другой алгоритм |
-| зацикленный клип | по айтему на каждый проход цикла | точно |
-| усиление, транспонирование, фейды, выключение клипа | громкость и питч тейка, фейды, mute айтема | точно; форма фейда — стандартная |
-| MIDI-клип | MIDI-айтем: ноты, сила, выключенные ноты | точно |
-| огибающие контроллеров в MIDI-клипе (педаль, модуляция, pitch bend, давление) | сообщения MIDI в айтеме | плавные участки — до 32 сообщений на долю |
-| темп и его автоматизация | `TEMPO` и точки `TEMPOENVEX` | плавные участки — ступенями |
-| маркеры (локаторы) | `MARKER` | точно |
-| автоматизация громкости, панорамы, выключателя, посылов | `VOLENV2`, `PANENV2` (знак перевёрнут), `MUTEENV`, `AUXVOLENV` | кривые — восемью отрезками |
-| плагин VST3, VST2, AU | тот же плагин с тем же состоянием | точно |
-| автоматизация параметра плагина, выключателя плагина | огибающая параметра, огибающая bypass | точно; параметр ищется по имени |
-| замороженная дорожка | звук заморозки, плагины выключены | как в Ableton |
-| стойка с одной цепочкой | плагины подряд | громкость цепочки не переносится |
+| group | folder (`ISBUS`) | exact |
+| return and send | track and `AUXRECV` receive; "pre" on the return → mode 3 | exact |
+| track volume, pan, on/off switch | `VOLPAN`, `MUTESOLO` | exact |
+| pan law (0 dB in the center, +3 dB at the sides) | −3 dB with compensation, sine curve (`VOLPAN … 1.414`) | per Ableton's documentation |
+| track color | `PEAKCOL` from the Live 10–12 palette | exact |
+| output to another track | a receive on that track, master output disabled | exact |
+| plugin sidechain | a receive on channels 3/4, track widened to 4 channels | routing exact; the input inside the plugin is enabled by its state |
+| clip without warp | item: position, length, offset in the file | exact |
+| warped clip | playback rate; on tempo changes or with internal warp markers — stretch markers | positions exact, sound — a different algorithm |
+| looped clip | one item per loop pass | exact |
+| gain, transpose, fades, clip deactivation | take volume and pitch, fades, item mute | exact; fade shape is the default one |
+| MIDI clip | MIDI item: notes, velocity, muted notes | exact |
+| controller envelopes in a MIDI clip (sustain, modulation, pitch bend, pressure) | MIDI messages in the item | smooth sections — up to 32 messages per beat |
+| tempo and its automation | `TEMPO` and `TEMPOENVEX` points | smooth sections — as steps |
+| markers (locators) | `MARKER` | exact |
+| automation of volume, pan, on/off switch, sends | `VOLENV2`, `PANENV2` (sign inverted), `MUTEENV`, `AUXVOLENV` | curves — as eight segments |
+| VST3, VST2, AU plugin | the same plugin with the same state | exact |
+| automation of a plugin parameter, of a plugin's on/off switch | parameter envelope, bypass envelope | exact; the parameter is matched by name |
+| frozen track | the freeze audio, plugins bypassed | as in Ableton |
+| rack with one chain | plugins in series | chain volume is not carried over |
 
-Не переносится: родные устройства Ableton и их автоматизация (параметры — в `native.json`),
-стойки с параллельными цепочками (плагины ставятся выключенными), ARA-плагины, клипы Session
-view и дорожек дублей, огибающие внутри аудиоклипов (модуляция громкости и питча), смена
-размера внутри трека, задержка дорожки, выходы на внешние каналы, раздельная панорама
-каналов, кроссфейдер.
+Not carried over: Ableton's native devices and their automation (parameters — in `native.json`),
+racks with parallel chains (the plugins are placed bypassed), ARA plugins, Session
+view clips and take lane clips, envelopes inside audio clips (volume and pitch modulation), time signature
+changes within the song, track delay, outputs to external channels, split stereo
+panning, the crossfader.
 
-## Формат Ableton: что важно знать
+## The Ableton format: what matters
 
-- Время в аранжировке — в долях (четвертях). У клипа с варпом границы цикла (`Loop/*`) и
-  фейды — в долях клипа, у клипа без варпа — в секундах файла.
-- Варп-маркеры — пары «секунда файла ↔ доля клипа»; между ними линейно, за краями — по
-  крайнему отрезку. Последний маркер Ableton ставит сам, он продолжает наклон.
-- Первая точка любой автоматизации стоит во времени `-63072000` — значение до начала.
-  Кривизна записана в точке, с которой отрезок начинается (`CurveControl*` — опорные
-  точки Безье в долях отрезка).
-- Автоматизация привязана к цели по номеру (`PointeeId` ↔ `AutomationTarget Id`).
-- Огибающая контроллера в MIDI-клипе указывает на `MidiControllers/ControllerTargets.N`
-  дорожки: `N = 0` — pitch bend (−8192…8191), `1` — давление канала, дальше — контроллер
-  `N − 2` (так `ControllerTargets.66` — педаль, CC 64).
-- Громкость — линейное усиление; `0.0003162` (−70 дБ) значит «закрыто».
-- Параметр плагина записан в диапазоне `LastUserRange`, а не 0..1; значение `0.1234567687`
-  — заглушка «неизвестно».
-- Состояние VST3 — `ProcessorState` и `ControllerState`; AU — plist `ClassInfo`; VST2 — чанк.
-- Размер записан одним числом: `числитель − 1 + 99 × степень двойки знаменателя` (201 — 4/4).
-- Путь к сэмплу надёжнее брать относительный (`RelativePath` при `RelativePathType` 3):
-  проект могли перенести на другую машину.
+- Time in the arrangement is in beats (quarter notes). For a warped clip the loop bounds (`Loop/*`) and
+  fades are in clip beats; for a clip without warp — in seconds of the file.
+- Warp markers are pairs "file second ↔ clip beat"; linear between them, beyond the ends — by the
+  outermost segment. Ableton places the last marker itself; it continues the slope.
+- The first point of any automation sits at time `-63072000` — the value before the start.
+  Curvature is stored in the point where the segment starts (`CurveControl*` — Bézier control
+  points as fractions of the segment).
+- Automation is bound to its target by number (`PointeeId` ↔ `AutomationTarget Id`).
+- A controller envelope in a MIDI clip points to the track's `MidiControllers/ControllerTargets.N`:
+  `N = 0` — pitch bend (−8192…8191), `1` — channel pressure, then — controller
+  `N − 2` (so `ControllerTargets.66` is sustain, CC 64).
+- Volume is linear gain; `0.0003162` (−70 dB) means "off".
+- A plugin parameter is stored in the `LastUserRange` range, not 0..1; the value `0.1234567687`
+  is a placeholder for "unknown".
+- VST3 state is `ProcessorState` and `ControllerState`; AU — the `ClassInfo` plist; VST2 — a chunk.
+- The time signature is stored as one number: `numerator − 1 + 99 × denominator's power of two` (201 — 4/4).
+- The relative sample path is the more reliable one (`RelativePath` with `RelativePathType` 3):
+  the project may have been moved to another machine.
 
-## Формат REAPER: что выяснено вживую (REAPER 7.81)
+## The REAPER format: what was found out live (REAPER 7.81)
 
-- **Состояние VST3** REAPER принимает через `TrackFX_SetNamedConfigParm(…, 'vst_chunk', base64)`.
-  Раскладка: `длина, 1, состояние процессора, длина, 0, состояние контроллера` (длины —
-  uint32). Это ровно то, что хранит Ableton. Проверено на UADx 175-B, Pro-Q 4, Hammer Mk2:
-  параметры после загрузки совпали со значениями из `.als`.
-- **Состояние AU** через `vst_chunk` не читается и не пишется. Оно лежит в чанке трека:
-  `версия (1001), 0, число входов, по 8 байт на вход, число выходов, по 8 байт на выход,
-  длина plist, plist, 10 байт хвоста`. Меняется только plist и его длина
-  (`import.lua: au_with_state`). Проверено на Pro-Q 4, UADx API 2500, MHB Green.
-- **AU → VST3**, когда AU-версии нет, а VST3 есть (`importer.au_state_for_vst3`). Переводится
-  только там, где оба формата хранят внутри одно и то же:
-  - FabFilter: plist-ключ `FabFilterPluginState` = блок `FFBS` (`'FFBS', 1, N, N × float32`) и
-    следом то, что VST3 держит в контроллере (`FQ4p…`, `FS2a…`: имя пресета, метаданные). VST3
-    дописывает хвосты: к процессору `FFpr 01 00 00 00 00 00 00 00`, к контроллеру `FFed` и 8
-    нулей. Без хвоста контроллера `vst_chunk` возвращает true и звук меняется, но параметры
-    остаются по умолчанию. Проверено на Pro-Q 4 (×19) и Saturn 2 из живого проекта: состояние,
-    прочитанное после загрузки, совпало с `.als` байт в байт.
-  - JUCE: plist-ключ `jucePluginState` — это состояние процессора VST3 как есть, контроллер
-    пустой; служебный блок `JUCEPrivateData` (байпас) плагин допишет сам. Проверено на
-    Addictive Drums 2. Ключ `data` в том же plist (параметры AU) не нужен.
-  Остальные AU-форматы непрозрачны — такой плагин ставится выключенным с настройками по умолчанию.
-- Имя AU в REAPER — «Производитель: Имя», оба есть в `.als`. У Waves имена другие — такие
-  ищутся по кодам компонента в `reaper-auplugins*-bc.ini`.
-- VST3 сопоставляется по GUID (`Uid/Fields.0–3` в `.als` ↔ `{…}` в `reaper-vstplugins*.ini`),
-  VST2 — по числовому идентификатору.
-- **ARA-плагины** (Vovious, Melodyne) REAPER грузит через ARA: состояние из Ableton к ним
-  не применяется, а второй такой плагин на дорожке он не вставляет и показывает модальное
-  окно. Поэтому они не ставятся вовсе; признак — строка `ARA Main Factory Class` в файле VST3.
-- Цепочка мастера в файле проекта — блок `<MASTERFXLIST`, содержимое то же, что у `<FXCHAIN`;
-  огибающие мастера — `<MASTERVOLENV2`, `<MASTERPANENV2`.
-- Огибающая панорамы перевёрнута: `−1` — вправо. Огибающая mute: `1` — звучит, `0` — заглушено.
-- С `VOLTYPE 1` огибающая громкости в файле хранит усиление, а не шкалу фейдера.
-- Цвет на macOS: `0x1000000 | R | G << 8 | B << 16`.
-- Относительные пути с `..` REAPER открывает; `.mp4` и `.m4a` — источник `VIDEO`.
-- Точки темпа в файле заданы временем. Ступени вместо плавных переходов дают полное
-  совпадение расчёта с картой REAPER: на проекте с 33 сменами темпа расхождение 0,000 мс.
-- Stretch-маркеры пишутся строкой `SM позиция источник + …`; при `SOFFS 0` и скорости 1
-  позиция — секунды от начала айтема.
+- REAPER accepts **VST3 state** via `TrackFX_SetNamedConfigParm(…, 'vst_chunk', base64)`.
+  Layout: `length, 1, processor state, length, 0, controller state` (lengths are
+  uint32). This is exactly what Ableton stores. Verified on UADx 175-B, Pro-Q 4, Hammer Mk2:
+  the parameters after loading matched the values from the `.als`.
+- **AU state** can't be read or written via `vst_chunk`. It lives in the track chunk:
+  `version (1001), 0, number of inputs, 8 bytes per input, number of outputs, 8 bytes per output,
+  plist length, plist, 10-byte tail`. Only the plist and its length change
+  (`import.lua: au_with_state`). Verified on Pro-Q 4, UADx API 2500, MHB Green.
+- **AU → VST3**, when there is no AU version but there is a VST3 one (`importer.au_state_for_vst3`). Converted
+  only where both formats store the same thing inside:
+  - FabFilter: the plist key `FabFilterPluginState` = an `FFBS` block (`'FFBS', 1, N, N × float32`), and
+    after it what VST3 keeps in the controller (`FQ4p…`, `FS2a…`: preset name, metadata). VST3
+    appends tails: `FFpr 01 00 00 00 00 00 00 00` to the processor, `FFed` and 8
+    zeros to the controller. Without the controller tail `vst_chunk` returns true and the sound changes, but the parameters
+    stay at their defaults. Verified on Pro-Q 4 (×19) and Saturn 2 from a real project: the state
+    read back after loading matched the `.als` byte for byte.
+  - JUCE: the plist key `jucePluginState` is the VST3 processor state as is, the controller
+    is empty; the plugin appends the service block `JUCEPrivateData` (bypass) itself. Verified on
+    Addictive Drums 2. The `data` key in the same plist (AU parameters) is not needed.
+  Other AU formats are opaque — such a plugin is placed bypassed with default settings.
+- An AU's name in REAPER is "Manufacturer: Name", and both are in the `.als`. Waves names differ — those
+  are looked up by component codes in `reaper-auplugins*-bc.ini`.
+- VST3 is matched by GUID (`Uid/Fields.0–3` in the `.als` ↔ `{…}` in `reaper-vstplugins*.ini`),
+  VST2 — by numeric ID.
+- REAPER loads **ARA plugins** (Vovious, Melodyne) through ARA: the state from Ableton isn't applied to them,
+  and a second such plugin on a track is not inserted — REAPER shows a modal
+  window instead. So they are not placed at all; the sign is the string `ARA Main Factory Class` in the VST3 file.
+- The master chain in the project file is the `<MASTERFXLIST` block, with the same content as `<FXCHAIN`;
+  master envelopes — `<MASTERVOLENV2`, `<MASTERPANENV2`.
+- The pan envelope is inverted: `−1` is right. The mute envelope: `1` — playing, `0` — muted.
+- With `VOLTYPE 1` the volume envelope in the file stores gain, not the fader scale.
+- Color on macOS: `0x1000000 | R | G << 8 | B << 16`.
+- REAPER opens relative paths with `..`; `.mp4` and `.m4a` are a `VIDEO` source.
+- Tempo points in the file are given by time. Steps instead of smooth transitions make the calculation
+  match REAPER's map exactly: on a project with 33 tempo changes the discrepancy is 0.000 ms.
+- Stretch markers are written as the line `SM position source + …`; with `SOFFS 0` and rate 1
+  the position is seconds from the start of the item.
 
-## Не проверено
+## Not verified
 
-- Звук клипов с варпом на слух: позиции маркеров сверены расчётом, сравнения с рендером
-  Ableton не было.
-- Единицы фейдов у клипов с варпом (доли) выведены из данных: четыре клипа с фейдом
-  `0.006` при 90 уд/мин — это стандартные 4 мс.
-- Закон панорамы — по документации Ableton, без измерения.
-- Проекты Live 11 и старше: в Live 10 пути к файлам записаны иначе.
-- AU → VST3 проверено только на FabFilter и одном JUCE-плагине; VST3 → AU и VST2 ↔ VST3 не переводятся.
-- AU-плагины с ARA не распознаются (признак ищется только в VST3).
-- VST2 без поддержки чанков: состояние хранится списком параметров и не переносится.
+- How warped clips sound by ear: marker positions were checked by calculation, there was no comparison with an
+  Ableton render.
+- The fade units of warped clips (beats) were inferred from data: four clips with a fade of
+  `0.006` at 90 BPM — that's the standard 4 ms.
+- Pan law — per Ableton's documentation, not measured.
+- Projects from Live 11 and older: in Live 10 file paths are stored differently.
+- AU → VST3 is verified only on FabFilter and one JUCE plugin; VST3 → AU and VST2 ↔ VST3 are not converted.
+- AU plugins with ARA are not recognized (the sign is looked for only in VST3).
+- VST2 without chunk support: the state is stored as a parameter list and is not carried over.

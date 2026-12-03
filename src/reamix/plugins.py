@@ -1,8 +1,8 @@
-"""Каталог установленных плагинов.
+"""Catalog of installed plugins.
 
-Источник — списки, которые REAPER сам собирает при сканировании папок плагинов
-(reaper-vstplugins, reaper-auplugins, reaper-clap, reaper-jsfx), сверенные с
-файлами на диске. Категории — из reaper-fxtags.ini.
+The source is the lists REAPER builds itself when scanning plugin folders
+(reaper-vstplugins, reaper-auplugins, reaper-clap, reaper-jsfx), checked against
+the files on disk. Categories come from reaper-fxtags.ini.
 """
 
 import configparser
@@ -13,7 +13,7 @@ from pathlib import Path
 
 from . import paths
 
-# Порядок предпочтения форматов, когда плагин стоит в нескольких.
+# Format preference order when a plugin is installed in several.
 FORMATS = ["VST3", "VST", "CLAP", "AU", "JS"]
 COLUMNS = ["category", "name", "vendor", "kind", "formats", "add", "recent"]
 
@@ -27,19 +27,19 @@ class Plugin:
     fmt: str
     add: str
     instrument: bool = False
-    key: str = ""  # ключ в файлах REAPER: имя файла или «Vendor: Name»
+    key: str = ""  # key in REAPER's files: the file name or "Vendor: Name"
     category: str = ""
     recent: int | None = None
     formats: list[str] = field(default_factory=list)
 
 
 def cache_key(filename: str) -> str:
-    """Имя файла плагина в том виде, в каком REAPER хранит его в своих списках."""
+    """Plugin file name in the form REAPER stores it in its lists."""
     return re.sub(r"[^A-Za-z0-9.]", "_", filename)
 
 
 def _first(pattern: str, skip: str = "") -> Path | None:
-    """Самый свежий из подходящих списков: на машине бывают списки от разных сборок REAPER."""
+    """The newest matching list: a machine can have lists from different REAPER builds."""
     found = [p for p in paths.REAPER.glob(pattern) if not skip or skip not in p.name]
     return max(found, key=lambda p: p.stat().st_mtime, default=None)
 
@@ -52,12 +52,12 @@ def _ini(path: Path) -> configparser.ConfigParser:
 
 
 def _split_name(text: str) -> tuple[str, str]:
-    """«Pro-C 2 (FabFilter) (8ch)» → («Pro-C 2», «FabFilter»)."""
+    """Splits "Pro-C 2 (FabFilter) (8ch)" into ("Pro-C 2", "FabFilter")."""
     while _CHANNELS.search(text):
         text = _CHANNELS.sub("", text)
     if not text.endswith(")"):
         return text, ""
-    # Производитель — последняя скобочная группа; внутри неё бывают свои скобки.
+    # The vendor is the last parenthesised group; it may contain parentheses of its own.
     depth = 0
     for i in range(len(text) - 1, -1, -1):
         depth += {")": 1, "(": -1}.get(text[i], 0)
@@ -130,7 +130,7 @@ def _jsfx() -> list[Plugin]:
 
 
 def _on_disk() -> set[str]:
-    """Ключи VST- и CLAP-плагинов, файлы которых реально лежат в папках плагинов."""
+    """Keys of VST and CLAP plugins whose files actually exist in the plugin folders."""
     roots = [base / "Audio/Plug-Ins" / kind for base in (Path("/Library"), Path.home() / "Library") for kind in ("VST", "VST3", "CLAP")]
     found = set()
 
@@ -151,7 +151,7 @@ def _on_disk() -> set[str]:
 
 
 def _recent() -> dict[str, int]:
-    """Недавно использованные плагины: ключ → место в списке (0 — самый свежий)."""
+    """Recently used plugins: key → position in the list (0 is the most recent)."""
     path = paths.REAPER / "reaper-recentfx.ini"
     if not path.is_file():
         return {}
@@ -168,7 +168,7 @@ def _recent() -> dict[str, int]:
 
 
 def scan() -> tuple[list[Plugin], dict]:
-    """Собирает каталог. Возвращает плагины (по одному на плагин, а не на формат) и сводку."""
+    """Builds the catalog. Returns the plugins (one per plugin, not per format) and a summary."""
     found = _vst() + _au() + _clap() + _jsfx()
     tags = _ini(paths.REAPER / "reaper-fxtags.ini") if (paths.REAPER / "reaper-fxtags.ini").is_file() else None
     categories = dict(tags["category"]) if tags and tags.has_section("category") else {}
@@ -185,8 +185,8 @@ def scan() -> tuple[list[Plugin], dict]:
         p.recent = recent.get(p.key.split("<")[0])
         present.append(p)
 
-    # Один и тот же плагин в разных форматах — одна запись. В VST2 и AU имя часто
-    # идёт с производителем в начале («FabFilter Pro-C 2»), в VST3 — без него.
+    # The same plugin in different formats is one entry. In VST2 and AU the name often
+    # starts with the vendor ("FabFilter Pro-C 2"), in VST3 it does not.
     groups: dict[tuple, list[Plugin]] = {}
     for p in present:
         base = p.name
@@ -233,7 +233,7 @@ def load(path: Path | None = None) -> list[dict]:
 
 
 def find(rows: list[dict], terms: list[str], instruments: bool = False) -> list[dict]:
-    """Строки каталога, где каждое слово запроса встречается в имени, производителе или категории."""
+    """Catalog rows where every query word appears in the name, vendor or category."""
     out = []
     for row in rows:
         if row["kind"] == "inst" and not instruments:
@@ -241,7 +241,7 @@ def find(rows: list[dict], terms: list[str], instruments: bool = False) -> list[
         text = f"{row['name']} {row['vendor']} {row['category']}".lower()
         if all(t.lower() in text for t in terms):
             out.append(row)
-    # Недавно использованные — первыми: это то, чем пользователь реально сводит.
+    # Recently used first: that is what the user actually mixes with.
     out.sort(key=lambda row: int(row["recent"]) if row["recent"] != "" else 10**6)
     return out
 

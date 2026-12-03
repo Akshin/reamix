@@ -1,145 +1,148 @@
 ---
 name: ableton-to-reaper
-description: Перенос проекта Ableton Live (.als) в проект REAPER командой reamix import-als — дорожки, группы, клипы с варпом, MIDI, плагины с настройками, автоматизация. Использовать, когда пользователь просит перенести, конвертировать, импортировать или открыть проект Ableton в REAPER, либо называет файл .als.
+description: Moves an Ableton Live project (.als) into a REAPER project with the command reamix import-als — tracks, groups, warped clips, MIDI, plugins with their settings, automation. Use when the user asks to move, convert, import, transfer or open an Ableton project in REAPER (in any language), or names an .als file.
 ---
 
-# Перенос проекта Ableton в REAPER
+# Moving an Ableton project into REAPER
 
-Команда `reamix import-als` читает файл `.als` и собирает рядом проект REAPER:
-`<папка проекта Ableton>/reaper/<имя>.rpp`. Аудио общее — оба проекта смотрят в одну папку
-`Samples/`, сэмплы не копируются. Перенос односторонний: это снимок `.als` на момент
-запуска, дальнейшие правки в Ableton в REAPER не попадут.
+The command `reamix import-als` reads an `.als` file and builds a REAPER project next to it:
+`<Ableton project folder>/reaper/<name>.rpp`. The audio is shared — both projects point at the same
+`Samples/` folder, samples are not copied. The import is one-way: it is a snapshot of the `.als` at
+the moment of the run; later edits in Ableton will not reach REAPER.
 
-Если человеку нужно только свести трек, этот перенос не нужен: проще и точнее экспортировать
-из Ableton дорожки файлами (мультитрек) и собрать проект по скиллу `reamix` — раздел «Новый
-трек из мультитрека». Перенос `.als` — когда в REAPER нужны живые плагины, клипы и MIDI.
+If the user only needs to mix the song, this import is not needed: it is simpler and more accurate
+to export the tracks from Ableton as files (a multitrack) and build the project with the `reamix`
+skill — section "New song from a multitrack". Import the `.als` when REAPER needs the live plugins,
+clips and MIDI.
 
-Звук ты не слышишь. Твоя часть — запустить перенос, честно пересказать, что легло точно, а
-что нет, и помочь закрыть пробелы.
+You cannot hear the sound. Your part is to run the import, report honestly what came across exactly
+and what did not, and help close the gaps.
 
-## Порядок
+## Steps
 
-1. **Найди `.als`.** Путь из сообщения пользователя; если его нет — `ls *.als` в текущей
-   папке. Папку `Backup/` не трогай. Файлов несколько — спроси, какой.
-2. **Проверь REAPER:** `reamix status`. «Мост не запущен» — попроси открыть REAPER. Команды
-   `reamix` нет — инструмент не установлен: его ставит `reamix install` из репозитория reamix.
-3. **Подготовь пользователя** одним сообщением, до запуска:
-   - в REAPER должна быть активна **пустая вкладка**: File → New project tab (окно Project
-     Settings, если появится, закрыть). В ней соберутся плагины и откроется готовый проект;
-   - открытые проекты REAPER должны быть **сохранены**: плагины грузятся в этом же REAPER, и
-     если один из них упадёт, несохранённое пропадёт;
-   - большой проект грузится минуты: REAPER в это время не отвечает — это нормально. Если
-     он покажет окно какого-нибудь плагина (лицензия, предупреждение) — окно надо закрыть,
-     перенос пойдёт дальше.
-4. **Запусти:** `reamix import-als "<файл.als>"`. Таймаут команды ставь с запасом (10 минут).
-   Отказы команда объясняет сама — передай причину пользователю и повтори после исправления:
+1. **Find the `.als`.** The path from the user's message; if there is none — `ls *.als` in the
+   current folder. Leave the `Backup/` folder alone. Several files — ask which one.
+2. **Check REAPER:** `reamix status`. "bridge is not running" — ask the user to open REAPER. No
+   `reamix` command — the tool is not installed: it is installed with `reamix install` from the
+   reamix repository.
+3. **Prepare the user** in one message, before the run:
+   - an **empty tab** must be active in REAPER: File → New project tab (close the Project Settings
+     window if it appears). The plugins are assembled there and the finished project opens in it;
+   - open REAPER projects must be **saved**: the plugins load into this same REAPER, and if one of
+     them crashes, unsaved work is lost;
+   - a large project takes minutes to load: REAPER does not respond meanwhile — that is normal. If
+     it shows a window from some plugin (licence, warning), the window has to be closed and the
+     import continues.
+4. **Run:** `reamix import-als "<file.als>"`. Give the command a generous timeout (10 minutes).
+   The command explains its own refusals — pass the reason to the user and retry after the fix:
 
-   | Отказ | Что делать |
+   | Refusal | What to do |
    |---|---|
-   | «нужна пустая вкладка» | пользователь открывает вкладку, ты повторяешь |
-   | «есть несохранённые изменения» | пользователь сохраняет; `--unsaved-ok` — только если он сам так решил |
-   | «проект уже есть» | в `reaper/` лежит прошлый перенос, возможно с начатым миксом: спроси. `--force` перезапишет, `--out <папка>` положит рядом |
-   | «перенос плагинов прерван на дорожке …» | REAPER не ответил: упал на плагине из списка или ждёт на его окне. Проект с дорожками, клипами и уже собранными плагинами записан. Назови плагины, попроси посмотреть на REAPER, предложи повторить с `--force`; не помогает — `--no-plugins` |
+   | "an empty project tab is needed in REAPER" | the user opens a tab, you retry |
+   | "REAPER has unsaved changes" | the user saves; `--unsaved-ok` — only if the user decided so themselves |
+   | "project already exists" | `reaper/` holds an earlier import, possibly with a mix in progress: ask. `--force` overwrites, `--out <folder>` puts it alongside |
+   | "plugin import interrupted on track …" | REAPER did not respond: it crashed on a plugin from the list or is waiting on its window. The project with tracks, clips and the plugins already assembled is written. Name the plugins, ask the user to look at REAPER, offer to retry with `--force`; if that does not help — `--no-plugins` |
 
-5. **Перескажи итог** своими словами, коротко: сколько дорожек, клипов и плагинов легло;
-   затем то, что из блока «не перенесено или требует внимания» влияет на звук. Пути и
-   длинные списки не цитируй. Что значат строки — в разделе ниже.
-6. **Проект уже открыт в REAPER** (в той пустой вкладке) и сохранён. Попроси пользователя
-   включить воспроизведение и сравнить с Ableton на слух.
-7. **Дальше — сведение.** Перейди в папку `reaper/` и работай по скиллу `reamix`: там
-   `reamix init` заведёт документацию трека, `reamix state` покажет проект.
+5. **Summarise the result** in your own words, briefly: how many tracks, items and plugins came
+   across; then whatever in the "not imported or needs attention" block affects the sound. Do not
+   quote paths or long lists. What the lines mean — in the section below.
+6. **The project is already open in REAPER** (in that empty tab) and saved. Ask the user to start
+   playback and compare it with Ableton by ear.
+7. **Next — mixing.** Go into the `reaper/` folder and work with the `reamix` skill: there
+   `reamix init` sets up the song docs, `reamix state` shows the project.
 
-## Ключи
+## Flags
 
-| Ключ | Когда |
+| Flag | When |
 |---|---|
-| `--out <папка>` | положить проект не в `reaper/` рядом с `.als` |
-| `--force` | перезаписать существующий `.rpp` (только с согласия пользователя) |
-| `--copy-media` | скопировать в проект файлы, лежащие вне папки проекта Ableton (Downloads, Splice): иначе ссылки на них полным путём, и проект сломается, когда файлы уберут |
-| `--ignore-freeze` | у замороженных дорожек взять исходные клипы и живые плагины, а не звук заморозки |
-| `--no-plugins` | только дорожки, клипы и автоматизация микшера; REAPER не нужен |
-| `--no-open` | не открывать готовый проект в REAPER |
-| `--unsaved-ok` | не останавливаться из-за несохранённых проектов в REAPER |
+| `--out <folder>` | put the project somewhere other than `reaper/` next to the `.als` |
+| `--force` | overwrite an existing `.rpp` (only with the user's consent) |
+| `--copy-media` | copy files that lie outside the Ableton project folder (Downloads, Splice) into the project: otherwise they are linked by full path, and the project breaks when the files are moved |
+| `--ignore-freeze` | for frozen tracks, take the source clips and live plugins rather than the freeze audio |
+| `--no-plugins` | only tracks, clips and mixer automation; REAPER not needed |
+| `--no-open` | don't open the finished project in REAPER |
+| `--unsaved-ok` | don't stop because of unsaved projects in REAPER |
 
-## Что переносится
+## What comes across
 
-| Точно | Приблизительно | Не переносится |
+| Exactly | Approximately | Not imported |
 |---|---|---|
-| дорожки, группы → папки, возвраты и посылы | варп: те же маркеры, но растягивает другой алгоритм (élastique Pro) | родные устройства Ableton и их автоматизация |
-| громкость, панорама, mute, цвета, имена | кривые автоматизации — короткими прямыми | стойки с параллельными цепочками (плагины ставятся выключенными) |
-| VST3, VST2 и AU с их настройками | плавное изменение темпа — мелкими ступенями | клипы Session view, дорожки дублей (take lanes) |
-| автоматизация микшера и параметров плагинов | закон панорамы (как в Ableton: +3 дБ на краях) | ARA-плагины (Melodyne, VocAlign, Vovious) |
-| | | огибающие громкости и питча внутри аудиоклипов |
-| клипы, фейды, усиление клипа, транспонирование | | смена размера внутри трека, задержка дорожки |
-| MIDI: ноты, педаль и другие контроллеры, pitch bend | | |
-| темп и его автоматизация, маркеры | | выходы на внешние каналы звуковой карты |
-| сайдчейн (посылом на каналы 3/4) | | |
+| tracks, groups → folders, returns and sends | warp: the same markers, but a different algorithm stretches (élastique Pro) | Ableton's native devices and their automation |
+| volume, pan, mute, colours, names | automation curves — as short straight lines | racks with parallel chains (plugins are added disabled) |
+| VST3, VST2 and AU with their settings | gradual tempo changes — as small steps | Session view clips, take lanes |
+| mixer and plugin parameter automation | pan law (as in Ableton: +3 dB at the edges) | ARA plugins (Melodyne, VocAlign, Vovious) |
+| | | volume and pitch envelopes inside audio clips |
+| clips, fades, clip gain, transposition | | time signature changes within the song, track delay |
+| MIDI: notes, sustain pedal and other controllers, pitch bend | | |
+| tempo and its automation, markers | | outputs to external audio interface channels |
+| sidechain (via a send to channels 3/4) | | |
 
-## Как читать итог и что с этим делать
+## How to read the result and what to do about it
 
-Полные данные — в `reaper/.reamix/import/<имя>/`: `report.json` (всё по дорожкам),
-`native.json` (параметры родных устройств), `plan.json` (какие плагины куда ставились).
-В контекст их целиком не тяни: бери нужную дорожку через `jq` или `grep`.
+The full data is in `reaper/.reamix/import/<name>/`: `report.json` (everything per track),
+`native.json` (parameters of native devices), `plan.json` (which plugins went where).
+Do not pull them into context whole: take the track you need with `jq` or `grep`.
 
-- **«родные устройства Ableton (N)»** — Echo, EQ Eight, Glue Compressor, Utility, Simpler и
-  прочие в REAPER не существуют. Варианты, от точного к простому:
-  1. *Заморозить дорожку в Ableton* (Freeze Track), сохранить и повторить перенос: конвертер
-     возьмёт звук заморозки — он уже со всеми устройствами. Плагины дорожки встанут
-     выключенными. Для инструментов (Simpler, Drum Rack, Operator) это единственный точный путь.
-  2. *Собрать замену в REAPER.* Параметры устройства есть в `native.json`
-     (`jq '.[] | select(.track == "5 Vocal")' native.json`): у EQ Eight — полосы
-     `Bands.N/ParameterA/{IsOn,Mode,Freq,Gain,Q}`, у Utility — `Gain`, `StereoWidth`, у
-     компрессоров — порог, отношение, атака, восстановление. Замену ставь через `reamix do`
-     плагином, который пользователь предпочитает (`reamix prefs`, `reamix plugins find`),
-     по одной дорожке за раз, и проси послушать. Utility проще заменить громкостью,
-     панорамой и шириной самой дорожки: `rx.track_set`.
-  3. *Оставить как есть*, если устройство было выключено или не влияет на звук.
-  Поле `automated` в `native.json` — параметры, у которых была автоматизация: она потеряна.
-- **«плагинов нет в REAPER»** — REAPER не видит плагин в том формате, что стоял в Ableton,
-  и ни в каком другом. Если плагин установлен: REAPER → Settings → Plug-ins → VST →
-  Re-scan, затем `reamix plugins scan` и повтор переноса. Если не установлен — назови его.
-- **«ARA-плагины не поставлены»** — Melodyne, VocAlign, Vovious и подобные в REAPER
-  работают через ARA: правки, сделанные в Ableton, они не подхватят. Точный путь —
-  заморозить дорожку в Ableton и повторить перенос; иначе пользователь ставит плагин в
-  REAPER сам и делает правки заново.
-- **«переложены из AU в VST3»** — в Ableton стоял AU, в REAPER есть только VST3. У FabFilter
-  и плагинов на JUCE (Addictive Drums и многие другие) внутри одни и те же настройки: плагин
-  поставлен включённым, с настройками из Ableton. Ничего делать не нужно.
-- **«плагин есть только в другом формате»** — в Ableton стоял, например, VST3, а REAPER
-  видит только AU (или AU, чьи настройки в VST3 не переводятся). Плагин поставлен на своё
-  место выключенным, с настройками по умолчанию. Точный путь — поставить недостающий формат
-  (установщики обычно дают выбрать AU и VST3), пересканировать плагины и повторить перенос.
-- **«плагин не принял настройки» / «REAPER не смог добавить»** — редкий случай; назови
-  плагины, их придётся настроить вручную.
-- **«стойки с параллельными цепочками»** — Audio Effect Rack с несколькими цепочками в
-  цепочку REAPER не раскладывается. Плагины стоят выключенными; предложи собрать параллель
-  вручную (посыл на отдельную дорожку) и включить.
-- **«MIDI-дорожки без инструмента»** — инструмент был родным устройством Ableton или
-  плагином, которого нет. Ноты на месте, звука нет: заморозка в Ableton либо другой инструмент.
-- **«замороженные дорожки»** — взят звук заморозки, исходные клипы и MIDI не перенесены,
-  плагины выключены. Нужны живые плагины — повтор с `--ignore-freeze`.
-- **«сайдчейн … на каналах 3/4»** — роутинг сделан; попроси пользователя проверить, что в
-  самом плагине включён внешний вход.
-- **«файлов не найдено»** — клипы этих файлов пропущены. В Ableton: File → Manage Files →
-  найти недостающее, затем Collect All and Save, и повторить перенос.
-- **«вне папки проекта»** — файлы из Downloads, Splice и т. п. Надёжнее всего
-  Collect All and Save в Ableton до переноса; либо повтор с `--copy-media`.
-- **«темповая карта REAPER расходится»** — не должно появляться; если появилось, позиции
-  после смен темпа неверны: сообщи пользователю и не продолжай сведение.
+- **"Ableton's native devices (N)"** — Echo, EQ Eight, Glue Compressor, Utility, Simpler and the
+  rest do not exist in REAPER. Options, from exact to simple:
+  1. *Freeze the track in Ableton* (Freeze Track), save and rerun the import: the converter takes
+     the freeze audio — it already has all the devices in it. The track's plugins are added
+     disabled. For instruments (Simpler, Drum Rack, Operator) this is the only exact way.
+  2. *Build a replacement in REAPER.* The device parameters are in `native.json`
+     (`jq '.[] | select(.track == "5 Vocal")' native.json`): EQ Eight has bands
+     `Bands.N/ParameterA/{IsOn,Mode,Freq,Gain,Q}`, Utility has `Gain`, `StereoWidth`,
+     compressors have threshold, ratio, attack, release. Add the replacement through `reamix do`
+     with a plugin the user prefers (`reamix prefs`, `reamix plugins find`), one track at a time,
+     and ask the user to listen. Utility is easier to replace with the track's own volume, pan and
+     width: `rx.track_set`.
+  3. *Leave it as is* if the device was off or does not affect the sound.
+  The `automated` field in `native.json` lists parameters that had automation: it is lost.
+- **"plugins not found in REAPER"** — REAPER does not see the plugin in the format used in Ableton,
+  nor in any other. If the plugin is installed: REAPER → Settings → Plug-ins → VST → Re-scan, then
+  `reamix plugins scan` and rerun the import. If it is not installed — name it.
+- **"ARA plugins not added"** — Melodyne, VocAlign, Vovious and the like work through ARA in
+  REAPER: they will not pick up edits made in Ableton. The exact way is to freeze the track in
+  Ableton and rerun the import; otherwise the user adds the plugin in REAPER themselves and redoes
+  the edits.
+- **"converted from AU to VST3"** — Ableton had an AU, REAPER has only the VST3. FabFilter and
+  JUCE-based plugins (Addictive Drums and many others) keep the same settings inside: the plugin is
+  added enabled, with the settings from Ableton. Nothing to do.
+- **"plugin available only in another format"** — Ableton had, say, a VST3, and REAPER sees only
+  the AU (or an AU whose settings do not convert to VST3). The plugin is added in its place,
+  disabled, with default settings. The exact way is to install the missing format (installers
+  usually let you choose AU and VST3), rescan plugins and rerun the import.
+- **"plugin did not accept its settings" / "REAPER could not add"** — a rare case; name the
+  plugins, they will have to be set up by hand.
+- **"racks with parallel chains"** — an Audio Effect Rack with several chains does not fit into a
+  REAPER FX chain. The plugins are added disabled; offer to build the parallel path by hand (a send
+  to a separate track) and enable them.
+- **"MIDI tracks without an instrument"** — the instrument was an Ableton native device or a plugin
+  that is not there. The notes are in place, there is no sound: freeze in Ableton or another
+  instrument.
+- **"frozen tracks"** — the freeze audio is used, the source clips and MIDI are not imported, the
+  plugins are disabled. If live plugins are needed — rerun with `--ignore-freeze`.
+- **"sidechain … on channels 3/4"** — the routing is done; ask the user to check that the external
+  input is enabled in the plugin itself.
+- **"files not found"** — clips of these files are skipped. In Ableton: File → Manage Files → find
+  what is missing, then Collect All and Save, and rerun the import.
+- **"outside the project folder"** — files from Downloads, Splice and the like. The most reliable
+  is Collect All and Save in Ableton before the import; or rerun with `--copy-media`.
+- **"REAPER tempo map differs"** — should not appear; if it does, positions after tempo changes
+  are wrong: tell the user and do not continue with the mix.
 
-## Чего ждать от звука
+## What to expect from the sound
 
-Одинаково зазвучит не всё. Причины расхождений, от частых к редким: родные устройства
-Ableton (их нет), варп (другой алгоритм растяжения — заметнее всего на ударных в режиме
-Beats), плагины с собственным случайным поведением. Проверить объективно можно так: попроси
-пользователя экспортировать микс из Ableton в файл, затем в папке `reaper/` выполни
-`reamix analyze` и `reamix reference <экспорт.wav>` — сравнение покажет разницу по
-громкости, пикам и балансу полос. Расхождение в отдельной полосе обычно указывает на
-дорожку с потерянным устройством.
+Not everything will sound the same. Causes of differences, from common to rare: Ableton's native
+devices (they are missing), warp (a different stretching algorithm — most noticeable on drums in
+Beats mode), plugins with their own random behaviour. To check objectively: ask the user to export
+the mix from Ableton to a file, then in the `reaper/` folder run `reamix analyze` and
+`reamix reference <export.wav>` — the comparison shows the difference in loudness, peaks and band
+balance. A difference in a single band usually points to a track with a lost device.
 
-## Чего не делать
+## What not to do
 
-- Не запускай повтор с `--force`, если пользователь уже работал в проекте REAPER: перенос
-  затрёт микс. Спроси и предложи `--out`.
-- Не обходи отказ про несохранённые проекты молча.
-- Не правь `.als` и ничего не меняй в папке проекта Ableton, кроме папки `reaper/`.
+- Do not rerun with `--force` if the user has already worked in the REAPER project: the import
+  wipes the mix. Ask and offer `--out`.
+- Do not get around the refusal about unsaved projects silently.
+- Do not edit the `.als` and do not change anything in the Ableton project folder except the
+  `reaper/` folder.

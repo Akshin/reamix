@@ -1,10 +1,10 @@
-"""Перенос проекта Ableton Live в проект REAPER: reamix import-als.
+"""Import an Ableton Live project into a REAPER project: reamix import-als.
 
-.als → модель → .rpp: дорожки, папки, клипы, посылы, огибающие микшера и темп пишутся
-текстом, без REAPER. Блоки плагинов с состоянием и автоматизацией параметров собирает
-живой REAPER в пустой вкладке-верстаке (bridge/import.lua) — они вставляются в тот же
-.rpp, и готовый проект открывается на месте верстака.
-Что переносится точно, что приблизительно и что нет — docs/features/ableton-import.md.
+.als → model → .rpp: tracks, folders, clips, sends, mixer envelopes and tempo are written
+as text, without REAPER. Plugin blocks with their state and parameter automation are built
+by a running REAPER in an empty tab, the import workbench (bridge/import.lua); they go into
+the same .rpp, and the finished project opens in place of the workbench.
+What imports exactly, what approximately and what not at all: docs/features/ableton-import.md.
 """
 
 import base64
@@ -25,12 +25,12 @@ from pathlib import Path
 
 from . import ableton, client, paths, plugins, rpp
 
-TEMPO_STEP = 0.25  # доли: мельче этого плавное изменение темпа на ступени не дробится
-TEMPO_JUMP = 0.25  # уд/мин: крупнее этого ступень не делается
-MAX_RUNS = 2000  # проходов зацикленного клипа, которые разворачиваются в айтемы
-CURVE_STEPS = 8  # отрезков, которыми заменяется кривая автоматизации
+TEMPO_STEP = 0.25  # beats: a tempo ramp is not split into steps finer than this
+TEMPO_JUMP = 0.25  # BPM: no step is larger than this
+MAX_RUNS = 2000  # passes of a looped clip that are unrolled into items
+CURVE_STEPS = 8  # line segments that replace an automation curve
 
-# Палитра цветов Live 10–12: номер цвета дорожки → RGB.
+# Live 10–12 color palette: track color index → RGB.
 PALETTE = [int(c, 16) for c in (
     "FF94A6 FFA529 CC9927 F7F47C BFFB00 1AFF2F 25FFA8 5CFFE8 8BC5FF 5480E4 92A7FF D86CE4 E553A0 FFFFFF "
     "FF3636 F66C03 99724B FFF034 87FF67 3DC300 00BFAF 19E9FF 10A4EE 007DC0 886CE4 B677C6 FF39D4 D0D0D0 "
@@ -41,15 +41,15 @@ PALETTE = [int(c, 16) for c in (
 
 
 class ImportFailed(client.BridgeError):
-    """Ошибка импорта, которую CLI показывает одной строкой."""
+    """Import error that the CLI shows as a single line."""
 
 
-# ── Темп ─────────────────────────────────────────────────────────────────────
+# ── Tempo ────────────────────────────────────────────────────────────────────
 
 
 class TempoMap:
-    """Доли ↔ секунды. Плавные изменения темпа заменены ступенями: тогда наш расчёт и
-    темповая карта REAPER совпадают точно, а не с точностью до формы кривой."""
+    """Beats ↔ seconds. Tempo ramps are replaced with steps: then our calculation and
+    REAPER's tempo map match exactly, not just up to the shape of the curve."""
 
     def __init__(self, bpm: float, points: list[ableton.Point] | None = None):
         segments = self._segments(bpm, points or [])
@@ -84,7 +84,7 @@ class TempoMap:
                 middle = lo + span * (k + 0.5) / steps
                 add(lo + span * k / steps, a.value + (b.value - a.value) * (middle - a.beat) / (b.beat - a.beat))
         add(max(points[-1].beat, 0.0), points[-1].value)
-        if out[0][0] > 0:  # до первой точки действует её значение
+        if out[0][0] > 0:  # before the first point, its value applies
             if out[0][1] == points[0].value:
                 out[0] = (0.0, out[0][1])
             else:
@@ -96,20 +96,20 @@ class TempoMap:
         return self.times[i] + (beat - self.beats[i]) * 60 / self.bpms[i]
 
     def boundaries(self, b0: float, b1: float) -> list[float]:
-        """Доли строго между b0 и b1, в которых меняется темп."""
+        """Beats strictly between b0 and b1 where the tempo changes."""
         return self.beats[bisect.bisect_right(self.beats, b0) : bisect.bisect_left(self.beats, b1)]
 
     def summary(self) -> str:
         if len(self.bpms) == 1:
             return f"{self.bpms[0]:.4g}"
-        return f"{min(self.bpms):.4g}–{max(self.bpms):.4g}, изменений {len(self.bpms) - 1}"
+        return f"{min(self.bpms):.4g}–{max(self.bpms):.4g}, changes {len(self.bpms) - 1}"
 
 
-# ── Автоматизация ────────────────────────────────────────────────────────────
+# ── Automation ───────────────────────────────────────────────────────────────
 
 
 def simplify(line: list[tuple[float, float]], eps: float) -> list[tuple[float, float]]:
-    """Убирает точки, лежащие на прямой между соседями (Рамер — Дуглас — Пекер)."""
+    """Drops points that lie on the straight line between their neighbours (Ramer–Douglas–Peucker)."""
     if len(line) < 3:
         return line
     keep = [False] * len(line)
@@ -143,7 +143,7 @@ def _bezier(a: ableton.Point, b: ableton.Point) -> list[tuple[float, float]]:
 
 
 def envelope(points: list[ableton.Point], tempo: TempoMap, *, step: bool = False, value=lambda v: v) -> list[tuple[float, float, int]]:
-    """Точки автоматизации Ableton (доли) → точки огибающей REAPER (секунды, значение, форма)."""
+    """Ableton automation points (beats) → REAPER envelope points (seconds, value, shape)."""
     if not points:
         return []
     if step:
@@ -156,7 +156,7 @@ def envelope(points: list[ableton.Point], tempo: TempoMap, *, step: bool = False
                 out.append((t, v, 1))
         return out
 
-    # Ломаная в долях; повтор доли — скачок значения.
+    # Polyline in beats; a repeated beat is a jump in value.
     line: list[tuple[float, float]] = []
     for a, b in zip(points, points[1:]):
         line.append((a.beat, a.value))
@@ -164,7 +164,7 @@ def envelope(points: list[ableton.Point], tempo: TempoMap, *, step: bool = False
             line += _bezier(a, b)
     line.append((points[-1].beat, points[-1].value))
 
-    # Всё, что до начала аранжировки, сводится к значению в нуле.
+    # Everything before the start of the arrangement collapses into the value at zero.
     before = [p for p in line if p[0] <= 0]
     after = [p for p in line if p[0] > 0]
     if before:
@@ -178,23 +178,23 @@ def envelope(points: list[ableton.Point], tempo: TempoMap, *, step: bool = False
     for (b0, v0), (b1, v1) in zip(line, line[1:] + [line[-1]]):
         t0 = tempo.time(b0)
         if out and t0 - out[-1][0] < 1e-9:
-            shift += 1  # вторая точка в то же время — скачок: сдвигаем на микросекунду, чтобы порядок не потерялся
+            shift += 1  # a second point at the same time is a jump: shift it by a microsecond so the order is kept
         else:
             shift = 0
         out.append((t0 + shift * 1e-6, value(v0), 0))
         knees = tempo.boundaries(b0, b1) if v1 != v0 else []
         if knees:
-            # Линия, прямая в долях, на смене темпа в секундах ломается.
+            # A line that is straight in beats bends in seconds where the tempo changes.
             segment = [(tempo.time(b0), value(v0))] + [(tempo.time(x), value(v0 + (v1 - v0) * (x - b0) / (b1 - b0))) for x in knees] + [(tempo.time(b1), value(v1))]
             out += [(t, v, 0) for t, v in simplify(segment, 1e-3 * abs(value(v1) - value(v0)))[1:-1]]
     return out
 
 
-# ── Клипы ────────────────────────────────────────────────────────────────────
+# ── Clips ────────────────────────────────────────────────────────────────────
 
 
 def warp(markers: list[tuple[float, float]], beat: float) -> float:
-    """Место в файле (секунды) для доли клипа: между варп-маркерами — линейно, за краями — по крайнему отрезку."""
+    """Position in the file (seconds) for a clip beat: linear between warp markers, beyond the ends along the outermost segment."""
     i = min(max(bisect.bisect_right([b for _, b in markers], beat) - 1, 0), len(markers) - 2)
     (s0, b0), (s1, b1) = markers[i], markers[i + 1]
     return s0 + (s1 - s0) * (beat - b0) / (b1 - b0)
@@ -207,7 +207,7 @@ def unwarp(markers: list[tuple[float, float]], sec: float) -> float:
 
 
 def runs(clip: ableton.Clip) -> tuple[list[tuple[float, float, float]], bool]:
-    """Проходы клипа: (начало в аранжировке, конец, место в клипе). Зацикленный клип — несколько проходов."""
+    """Clip passes: (start in the arrangement, end, position in the clip). A looped clip has several passes."""
     looped = clip.loop_on and clip.loop_end - clip.loop_start > 1e-9 and (clip.warped or clip.midi)
     if not looped:
         return [(clip.start, clip.end, clip.loop_start + clip.start_rel)], False
@@ -226,7 +226,7 @@ def audio_items(clip: ableton.Clip, tempo: TempoMap, file: str) -> tuple[list[rp
     t_start, t_end = tempo.time(clip.start), tempo.time(clip.end)
     if not clip.warped or len(clip.markers) < 2 or any(b1 <= b0 or s1 <= s0 for (s0, b0), (s1, b1) in zip(clip.markers, clip.markers[1:])):
         if clip.warped:
-            notes.append("варп-маркеры не читаются — клип поставлен без растяжения")
+            notes.append("warp markers unreadable — clip placed without stretching")
         length = t_end - t_start
         return [rpp.Item(
             t_start, length, clip.name, clip.disabled, min(clip.fade_in, length), min(clip.fade_out, length),
@@ -237,10 +237,10 @@ def audio_items(clip: ableton.Clip, tempo: TempoMap, file: str) -> tuple[list[rp
     file_start = unwarp(markers, 0.0)
     passes, cut = runs(clip)
     if cut:
-        notes.append(f"цикл клипа развёрнут только на первые {MAX_RUNS} повторов")
+        notes.append(f"clip loop unrolled for the first {MAX_RUNS} repeats only")
     items = []
     for a0, a1, pos in passes:
-        if pos < file_start:  # до начала файла Ableton играет тишину
+        if pos < file_start:  # before the start of the file Ableton plays silence
             skip = min(file_start - pos, a1 - a0)
             a0, pos = a0 + skip, pos + skip
         if a1 - a0 <= 1e-9:
@@ -265,11 +265,11 @@ def audio_items(clip: ableton.Clip, tempo: TempoMap, file: str) -> tuple[list[rp
     return items, notes
 
 
-CONTROLLER_STEPS = 32  # сообщений контроллера на долю при плавном изменении
+CONTROLLER_STEPS = 32  # controller messages per beat during a smooth change
 
 
 def controller_message(number: int, value: float) -> tuple[int, int, int]:
-    """Сообщение MIDI для цели огибающей клипа: 0 — pitch bend, 1 — давление канала, дальше — контроллер n − 2."""
+    """MIDI message for a clip envelope target: 0 is pitch bend, 1 is channel pressure, above that controller n − 2."""
     if number == 0:
         bend = min(max(round(value) + 8192, 0), 16383)
         return 0xE0, bend & 0x7F, bend >> 7
@@ -278,7 +278,7 @@ def controller_message(number: int, value: float) -> tuple[int, int, int]:
 
 
 def controller_events(number: int, points: list[ableton.Point], pos: float, span: float, tick) -> list[tuple]:
-    """Огибающая контроллера на одном проходе клипа [pos, pos + span) → сообщения MIDI. tick — тик для доли клипа."""
+    """Controller envelope over one clip pass [pos, pos + span) → MIDI messages. tick maps a clip beat to a tick."""
     beats = [p.beat for p in points]
 
     def value_at(beat: float) -> float:
@@ -313,7 +313,7 @@ def midi_item(clip: ableton.Clip, tempo: TempoMap) -> rpp.Item:
         for key, time, duration, velocity, enabled in clip.notes:
             if pos - 1e-9 <= time < pos + (a1 - a0) - 1e-9:
                 on = a0 + (time - pos)
-                off = min(on + duration, a1)  # нота не переживает конец прохода
+                off = min(on + duration, a1)  # a note does not outlive the end of its pass
                 tick = round((on - clip.start) * rpp.PPQ)
                 events.append((tick, 0x90, key, velocity, not enabled))
                 events.append((max(round((off - clip.start) * rpp.PPQ), tick + 1), 0x80, key, 0, not enabled))
@@ -321,19 +321,19 @@ def midi_item(clip: ableton.Clip, tempo: TempoMap) -> rpp.Item:
     return rpp.Item(t0, tempo.time(clip.end) - t0, clip.name, clip.disabled, events=events, ticks=round((clip.end - clip.start) * rpp.PPQ))
 
 
-# ── Плагины ──────────────────────────────────────────────────────────────────
+# ── Plugins ──────────────────────────────────────────────────────────────────
 
 
 class Resolver:
-    """Имена, под которыми REAPER добавит плагины проекта Ableton. Поиск — по точным
-    идентификаторам из списков REAPER; имя годится только чтобы найти плагин в другом формате."""
+    """Names under which REAPER will add the Ableton project's plugins. Lookup goes by exact
+    identifiers from REAPER's plugin lists; the name only serves to find a plugin in another format."""
 
     def __init__(self):
         self.vst3: dict[str, str] = {}
         self.vst2: dict[str, str] = {}
         self.au: dict[str, str] = {}
         self.au_codes: dict[str, str] = {}
-        self.files: dict[str, str] = {}  # имя для добавления → файл плагина, как его записал REAPER
+        self.files: dict[str, str] = {}  # name to add by → plugin file as REAPER recorded it
         self._ara: dict[str, bool] = {}
         path = plugins._first("reaper-vstplugins*.ini")
         ini = plugins._ini(path) if path else None
@@ -344,7 +344,7 @@ class Resolver:
             if len(parts) < 3 or parts[2] == "<SHELL>":
                 continue
             if not file.endswith(".dylib") and plugins.cache_key(file) not in disk:
-                continue  # REAPER помнит плагин, но файла уже нет
+                continue  # REAPER remembers the plugin, but its file is gone
             name, vendor = plugins._split_name(parts[2].removesuffix("!!!VSTi"))
             pinned = f"{name} ({vendor})" if vendor else name
             uid, _, guid = parts[1].partition("{")
@@ -365,7 +365,7 @@ class Resolver:
         self.by_name = {p.name.lower(): p.add for p in plugins.scan()[0]}
 
     def find(self, device: ableton.Device) -> tuple[str | None, bool]:
-        """(имя для добавления, тот же ли это формат). Другой формат состояние не примет."""
+        """(name to add by, whether it is the same format). Another format will not accept the state."""
         exact = {
             "VST3": lambda: self.vst3.get(device.uid),
             "VST": lambda: self.vst2.get(device.uid),
@@ -376,9 +376,9 @@ class Resolver:
         return self.by_name.get(device.name.lower()), False
 
     def may_be_ara(self, add: str) -> bool:
-        """Может ли плагин оказаться ARA-плагином (Melodyne, VocAlign, Vovious): в файле VST3 есть
-        класс ARA. Признак грубый — в общей оболочке (Waves) он есть у всех плагинов сразу;
-        окончательно решает REAPER (import.lua: probe_ara)."""
+        """Whether the plugin may turn out to be an ARA plugin (Melodyne, VocAlign, Vovious): its VST3
+        file has an ARA class. A rough sign: in a shared shell (Waves) every plugin has it at once;
+        REAPER makes the final call (import.lua: probe_ara)."""
         file = self.files.get(add)
         if file is None:
             return False
@@ -396,7 +396,7 @@ class Resolver:
 
 @functools.cache
 def _vst3_bundles() -> dict[str, list[Path]]:
-    """Плагины VST3 на диске по имени файла в том виде, в каком его хранит REAPER."""
+    """VST3 plugins on disk, keyed by file name in the form REAPER stores it."""
     found: dict[str, list[Path]] = {}
 
     def walk(folder: Path):
@@ -416,7 +416,7 @@ def _vst3_bundles() -> dict[str, list[Path]]:
 
 
 def state_file(device: ableton.Device, path: Path) -> Path | None:
-    """Состояние плагина в файл, который понимает bridge/import.lua."""
+    """Writes the plugin state to a file that bridge/import.lua understands."""
     if not device.state:
         return None
     if device.kind == "AU":
@@ -431,27 +431,27 @@ def state_file(device: ableton.Device, path: Path) -> Path | None:
 
 
 def vst3_state_file(processor: bytes, controller: bytes, path: Path) -> Path:
-    """Состояние VST3 в виде, в каком его хранит REAPER: длина и состояние процессора,
-    длина и состояние контроллера — base64 для vst_chunk."""
+    """VST3 state in the form REAPER stores it: processor state length and data, then
+    controller state length and data, as base64 for vst_chunk."""
     raw = struct.pack("<II", len(processor), 1) + processor + struct.pack("<II", len(controller), 0) + controller
     path = path.with_suffix(".b64")
     path.write_text(base64.b64encode(raw).decode())
     return path
 
 
-# Хвосты, которые VST3-версии FabFilter дописывают к своим половинам состояния. Без хвоста
-# контроллера плагин принимает звук, но его параметры остаются по умолчанию (проверено на Pro-Q 4).
+# Trailers that FabFilter's VST3 versions append to the two halves of their state. Without the
+# controller trailer the plugin passes audio, but its parameters stay at defaults (verified on Pro-Q 4).
 FABFILTER_PROCESSOR_END = b"FFpr" + struct.pack("<II", 1, 0)
 FABFILTER_CONTROLLER_END = b"FFed" + bytes(8)
 
 
 def au_state_for_vst3(device: ableton.Device) -> tuple[bytes, bytes] | None:
-    """Состояние AU-плагина для его VST3-версии: (процессор, контроллер) — там, где оба формата
-    хранят внутри одни и те же байты. Иначе None: тогда плагин встанет с настройками по умолчанию.
-    - FabFilter: в plist ключ FabFilterPluginState — блок FFBS (заголовок, число параметров,
-      значения float32), следом то, что во VST3 лежит в контроллере (имя пресета, метаданные);
-    - плагины на JUCE: в plist ключ jucePluginState — ровно то, что VST3-версия отдаёт как
-      состояние процессора; контроллер у них пустой."""
+    """AU plugin state for its VST3 version: (processor, controller), where both formats store
+    the same bytes inside. Otherwise None: the plugin is then added with default settings.
+    - FabFilter: the plist key FabFilterPluginState is an FFBS block (header, parameter count,
+      float32 values), followed by what VST3 keeps in the controller (preset name, metadata);
+    - JUCE plugins: the plist key jucePluginState is exactly what the VST3 version returns as
+      its processor state; their controller is empty."""
     if device.kind != "AU" or not device.state:
         return None
     try:
@@ -473,24 +473,24 @@ def au_state_for_vst3(device: ableton.Device) -> tuple[bytes, bytes] | None:
 
 
 def flatten(devices: list, forced_off: bool = False, where: str = ""):
-    """Устройства цепочки подряд, стойки раскрыты: (устройство, включено ли, где стояло, заметки)."""
+    """Chain devices in order, racks expanded: (device, whether it is enabled, where it sat, notes)."""
     for dev in devices:
         if not isinstance(dev, ableton.Rack):
             yield dev, dev.on and not forced_off, where, []
             continue
         parallel = len(dev.branches) > 1
-        inside = f"стойка «{dev.name}»"
+        inside = f'rack "{dev.name}"'
         for branch in dev.branches:
             notes = []
             if parallel:
-                notes.append("параллельная цепочка стойки — добавлен выключенным")
+                notes.append("parallel rack chain — added disabled")
             elif abs(branch.vol - 1) > 1e-3 or abs(branch.pan) > 1e-3:
-                notes.append("громкость и панорама цепочки стойки не перенесены")
+                notes.append("rack chain volume and pan not imported")
             for inner in flatten(branch.devices, forced_off or parallel or not dev.on or not branch.on, f"{where}, {inside}" if where else inside):
                 yield inner[0], inner[1], inner[2], notes + inner[3]
 
 
-# ── Сборка ───────────────────────────────────────────────────────────────────
+# ── Building the project ─────────────────────────────────────────────────────
 
 
 @dataclass
@@ -505,7 +505,7 @@ def write_points(path: Path, points: list[tuple[float, float, int]]) -> str:
 
 
 def build(project: ableton.Project, out_dir: Path, data: Path, resolver: Resolver, options: Options):
-    """Модель Ableton → проект REAPER, план для моста и отчёт. Файлы состояний и точек пишет в data."""
+    """Ableton model → REAPER project, a plan for the bridge, and a report. Writes state and point files to data."""
     (data / "states").mkdir(parents=True, exist_ok=True)
     (data / "envelopes").mkdir(exist_ok=True)
     als_dir = project.path.parent.resolve()
@@ -541,7 +541,7 @@ def build(project: ableton.Project, out_dir: Path, data: Path, resolver: Resolve
                 files[path] = None
             elif real.is_relative_to(als_dir):
                 report["media"]["inside"] += 1
-                # Относительный путь переживёт переезд папки проекта — если проект REAPER лежит в ней же.
+                # A relative path survives moving the project folder, if the REAPER project lives inside it.
                 files[path] = os.path.relpath(real, out_dir) if out_dir.is_relative_to(als_dir) else str(real)
             elif options.copy_media:
                 target = out_dir / "media" / real.name
@@ -580,18 +580,18 @@ def build(project: ableton.Project, out_dir: Path, data: Path, resolver: Resolve
         ))
         report["folders"] += change > 0
 
-    plan = []  # по треку с плагинами: {"track": номер с 1 (0 — мастер), "name", "channels", "fx": [...]}
+    plan = []  # one per track with plugins: {"track": number from 1 (0 is the master), "name", "channels", "fx": [...]}
 
     def convert(t: ableton.Track, i: int | None):
-        """Автоматизация, посылы, клипы и план плагинов одного трека. i — место в проекте, None — мастер."""
+        """Automation, sends, clips and plugin plan of one track. i is its index in the project, None for the master."""
         rt = out.tracks[i] if i is not None else None
         where = label(i) if i is not None else "Master"
         frozen = options.use_freeze and t.frozen and bool(t.freeze_clips)
         entry = {"track": i + 1 if i is not None else 0, "name": t.name, "fx": []}
 
-        # Плагины
-        slots: dict[int, dict] = {}  # id устройства → запись плана
-        natives: dict[int, dict] = {}  # id родного устройства → запись отчёта
+        # Plugins
+        slots: dict[int, dict] = {}  # device id → plan entry
+        natives: dict[int, dict] = {}  # native device id → report entry
         has_instrument = False
         for k, (dev, on, inside, notes) in enumerate(flatten(t.devices)):
             place = f"{where}" + (f" ({inside})" if inside else "")
@@ -617,14 +617,14 @@ def build(project: ableton.Project, out_dir: Path, data: Path, resolver: Resolve
                 else:
                     report["plugins"]["no_state"].append({"track": place, "plugin": title})
             elif moved:
-                # Ставится VST3: состояние в его формате, мост пишет его через vst_chunk.
+                # VST3 goes in: the state is in its format, the bridge writes it through vst_chunk.
                 fx["fmt"] = "VST3"
                 fx["state"] = str(vst3_state_file(*moved, data / "states" / f"{entry['track']:03d}-{k:02d}"))
-                fx["notes"].append(f"в REAPER нет формата {dev.kind} — поставлен VST3, настройки переложены из {dev.kind}")
+                fx["notes"].append(f"REAPER has no {dev.kind} version — added VST3 with settings converted from {dev.kind}")
                 report["plugins"]["translated"].append({"track": place, "plugin": title, "added": add})
             else:
                 fx["on"] = False
-                fx["notes"].append(f"в REAPER нет формата {dev.kind} — поставлен {add.split(':')[0]} с настройками по умолчанию, выключенным")
+                fx["notes"].append(f"REAPER has no {dev.kind} version — added {add.split(':')[0]} with default settings, disabled")
                 report["plugins"]["other_format"].append({"track": place, "plugin": title, "added": add})
             has_instrument |= dev.instrument and bool(exact or moved)
             slots[id(dev)] = fx
@@ -633,13 +633,13 @@ def build(project: ableton.Project, out_dir: Path, data: Path, resolver: Resolve
         if t.kind == "midi" and not has_instrument and not frozen and t.clips:
             report["no_instrument"].append({"track": where, "devices": [n["device"] for n in natives.values()]})
 
-        # Автоматизация
+        # Automation
         for tid, points in t.automation.items():
-            target = t.targets.get(tid, ("other", "неизвестная цель"))
+            target = t.targets.get(tid, ("other", "unknown target"))
             kind = target[0]
             if kind in ("tempo", "timesig"):
                 if kind == "timesig" and len({p.value for p in points}) > 1:
-                    report["automation"]["skipped"].append({"track": where, "what": "смена размера внутри трека"})
+                    report["automation"]["skipped"].append({"track": where, "what": "time signature change mid-song"})
                 continue
             if kind == "volume":
                 points_ = envelope(points, tempo, value=lambda v: 0.0 if v <= ableton.SILENCE else v)
@@ -650,7 +650,7 @@ def build(project: ableton.Project, out_dir: Path, data: Path, resolver: Resolve
                     out.master_envelopes.append(rpp.Envelope("VOLENV2", points_))
                     out.master_vol = 1.0
             elif kind == "pan":
-                # Огибающая панорамы в REAPER перевёрнута: +1 — влево.
+                # REAPER's pan envelope is inverted: +1 is left.
                 points_ = envelope(points, tempo, value=lambda v: -v)
                 if rt:
                     rt.envelopes.append(rpp.Envelope("PANENV2", points_))
@@ -662,7 +662,7 @@ def build(project: ableton.Project, out_dir: Path, data: Path, resolver: Resolve
                 rt.envelopes.append(rpp.Envelope("MUTEENV", envelope(points, tempo, step=True)))
                 rt.mute = False
             elif kind == "send" and rt:
-                continue  # посылы — ниже, вместе с получателем
+                continue  # sends are handled below, together with the receiving track
             elif kind == "param" and id(target[1]) in slots:
                 param: ableton.Param = target[2]
                 span = param.hi - param.lo
@@ -685,9 +685,9 @@ def build(project: ableton.Project, out_dir: Path, data: Path, resolver: Resolve
                         natives[id(target[1])]["automated"].append(target[2])
                     what = f"{target[1].name}: {target[2]}"
                 elif kind in ("on", "param"):
-                    what = f"{target[1].name}: " + ("вкл/выкл" if kind == "on" else target[2].name) + (" (родное устройство)" if target[1].kind == "native" else " (плагина нет в REAPER)")
+                    what = f"{target[1].name}: " + ("on/off" if kind == "on" else target[2].name) + (" (native device)" if target[1].kind == "native" else " (plugin not in REAPER)")
                 elif kind == "rack_on":
-                    what = f"вкл/выкл стойки «{target[1].name}»"
+                    what = f'rack "{target[1].name}" on/off'
                 else:
                     what = str(target[-1])
                 report["automation"]["skipped"].append({"track": where, "what": what})
@@ -699,7 +699,7 @@ def build(project: ableton.Project, out_dir: Path, data: Path, resolver: Resolve
                 plan.append(entry)
             return
 
-        # Посылы на возвраты
+        # Sends to returns
         targets_by_send = {target[1]: tid for tid, target in t.targets.items() if target[0] == "send"}
         for s, send in enumerate(t.sends[: len(project.returns)]):
             points = t.automation.get(targets_by_send.get(s))
@@ -712,21 +712,21 @@ def build(project: ableton.Project, out_dir: Path, data: Path, resolver: Resolve
                 report["automation"]["mixer"] += 1
             out.tracks[len(project.tracks) + s].receives.append(recv)
 
-        # Выход не в мастер и не в свою группу
+        # Output that goes neither to the master nor to the track's own group
         m = re.fullmatch(r"AudioOut/Track\.(\d+)/.*", t.output)
         if m and m.group(1) in index:
             rt.main_send = False
             out.tracks[index[m.group(1)]].receives.append(rpp.Receive(i))
-            report["routing"].append(f"{where}: выход на дорожку {label(index[m.group(1)])} — сделан посылом, выход в мастер отключён")
+            report["routing"].append(f"{where}: output to track {label(index[m.group(1)])} — made a send, master send disabled")
         elif t.output == "AudioOut/None":
             rt.main_send = False
-            report["routing"].append(f"{where}: выхода нет (только посылы)")
+            report["routing"].append(f"{where}: no output (sends only)")
         elif t.output == "AudioOut/Main" and t.group in by_id:
-            report["routing"].append(f"{where}: в Ableton идёт мимо группы прямо в мастер — в REAPER пойдёт через папку")
+            report["routing"].append(f"{where}: in Ableton goes past its group straight to the master — in REAPER it goes through the folder")
         elif t.output not in ("AudioOut/Main", "AudioOut/GroupTrack"):
-            report["routing"].append(f"{where}: выход {t.output} не перенесён — идёт в мастер")
+            report["routing"].append(f"{where}: output {t.output} not imported — goes to the master")
 
-        # Сайдчейн: источник приходит на каналы 3/4 дорожки с плагином
+        # Sidechain: the source arrives on channels 3/4 of the track with the plugin
         seen = set()
         for dev, _, _, _ in flatten(t.devices):
             m = re.fullmatch(r"AudioIn/Track\.(\d+)/(\w+)", getattr(dev, "sidechain", "") or "")
@@ -735,9 +735,9 @@ def build(project: ableton.Project, out_dir: Path, data: Path, resolver: Resolve
             seen.add(m.groups())
             rt.receives.append(rpp.Receive(index[m.group(1)], {"PreFxOut": 1, "PostFxOut": 3}.get(m.group(2), 0), dst_chan=2))
             rt.channels = 4
-            report["routing"].append(f"{where}: сайдчейн для {dev.name} от {label(index[m.group(1)])} — на каналах 3/4; внешний вход в плагине проверь")
+            report["routing"].append(f"{where}: sidechain for {dev.name} from {label(index[m.group(1)])} — on channels 3/4; check the external input in the plugin")
 
-        # Клипы
+        # Clips
         if t.frozen and t.freeze_clips:
             report["frozen"].append({"track": where, "used": frozen})
         for clip in t.freeze_clips if frozen else t.clips:
@@ -751,7 +751,7 @@ def build(project: ableton.Project, out_dir: Path, data: Path, resolver: Resolve
                 continue
             made, notes = audio_items(clip, tempo, file)
             rt.items += made
-            report["clips"] += [f"{where}, клип «{clip.name}»: {n}" for n in notes]
+            report["clips"] += [f'{where}, clip "{clip.name}": {n}' for n in notes]
         report["items"] += len(rt.items)
         report["skipped"]["take_lane_clips"] += t.take_lane_clips
         report["skipped"]["session_clips"] += t.session_clips
@@ -765,7 +765,7 @@ def build(project: ableton.Project, out_dir: Path, data: Path, resolver: Resolve
     return out, plan, report, tempo
 
 
-# ── Мост ─────────────────────────────────────────────────────────────────────
+# ── Bridge ───────────────────────────────────────────────────────────────────
 
 
 def to_lua(value) -> str:
@@ -788,23 +788,23 @@ def _load() -> str:
 
 
 def workbench(unsaved_ok: bool, timeout: float) -> str:
-    """Пустая вкладка REAPER, в которой собираются плагины. Возвращает метку, по которой мост её узнаёт.
+    """Empty REAPER tab where the plugins are assembled. Returns the token by which the bridge recognises it.
 
-    Плагины грузятся в том REAPER, что открыт у пользователя: упадёт плагин — пропадёт
-    несохранённая работа во всех вкладках, поэтому с ней импорт не начинается.
+    Plugins load in the REAPER the user has open: if a plugin crashes, unsaved work in every
+    tab is lost, so the import does not start while there is any.
     """
     host = client.call(_load() + "return imp.host()", timeout=timeout)
-    # Вкладка прерванного импорта не в счёт: в ней только временные треки.
-    unsaved = [p["path"] or "несохранённый проект" for p in host["projects"] if p["dirty"] and p["tracks"] > 0 and not p.get("workbench")]
+    # The tab of an interrupted import does not count: it holds only temporary tracks.
+    unsaved = [p["path"] or "unsaved project" for p in host["projects"] if p["dirty"] and p["tracks"] > 0 and not p.get("workbench")]
     if unsaved and not unsaved_ok:
         raise ImportFailed(
-            f"в REAPER есть несохранённые изменения ({', '.join(unsaved)}). Плагины из Ableton будут грузиться в этом же "
-            "REAPER: упадёт плагин — изменения пропадут. Сохрани проект и повтори (или --unsaved-ok)"
+            f"REAPER has unsaved changes ({', '.join(unsaved)}). Plugins from Ableton will load into this same "
+            "REAPER: if a plugin crashes, the changes are lost. Save the project and retry (or --unsaved-ok)"
         )
     if host["active_tracks"] > 0 and not host.get("workbench"):
         raise ImportFailed(
-            "нужна пустая вкладка в REAPER: открой её (File → New project tab; окно Project Settings, если появится, закрой) "
-            "и повтори. В ней соберутся плагины и откроется готовый проект"
+            "an empty project tab is needed in REAPER: open one (File → New project tab; close the Project Settings window "
+            "if it appears) and retry. The plugins are assembled there and the finished project opens in it"
         )
     token = uuid.uuid4().hex
     client.call(_load() + f"return imp.workbench({to_lua(token)})", timeout=timeout)
@@ -812,13 +812,13 @@ def workbench(unsaved_ok: bool, timeout: float) -> str:
 
 
 def chains(plan: list[dict], out: rpp.Project, data: Path, report: dict, token: str, timeout: float) -> None:
-    """Блоки плагинов: REAPER собирает цепочку каждого трека на временном треке и отдаёт её текстом."""
+    """Plugin blocks: REAPER builds each track's FX chain on a temporary track and returns it as text."""
     (data / "chains").mkdir(exist_ok=True)
     done = {"loaded": 0, "with_state": 0, "state_failed": [], "not_added": [], "no_param": [], "envelopes": 0, "notes": []}
     report["plugins"]["result"] = done
 
-    # ARA-плагины REAPER грузит по-своему: состояние из Ableton к ним не применяется, а второй
-    # на дорожке вызывает модальное окно. Кандидатов проверяем по одному и в цепочки не ставим.
+    # REAPER loads ARA plugins its own way: the state from Ableton does not apply to them, and a second
+    # one on a track brings up a modal window. Candidates are probed one at a time and kept out of the chains.
     candidates = sorted({fx["add"][0] for entry in plan for fx in entry["fx"] if fx.get("maybe_ara")})
     ara = set()
     if candidates:
@@ -837,7 +837,7 @@ def chains(plan: list[dict], out: rpp.Project, data: Path, report: dict, token: 
             result = client.call(_load() + code, timeout=max(timeout, 900))
         except client.BridgeError as e:
             names = ", ".join(fx["label"] for fx in entry["fx"])
-            raise ImportFailed(f"перенос плагинов прерван на дорожке «{where}» ({names}): {e}") from None
+            raise ImportFailed(f'plugin import interrupted on track "{where}" ({names}): {e}') from None
         if result["written"]:
             if entry["track"]:
                 out.tracks[entry["track"] - 1].fxchain = file.read_text()
@@ -860,7 +860,7 @@ def chains(plan: list[dict], out: rpp.Project, data: Path, report: dict, token: 
 
 
 def open_project(rpp_path: Path, tempo: TempoMap, report: dict, token: str, timeout: float) -> None:
-    """Готовый проект — на место верстака; заодно сверка: файлы открылись, темп лёг как рассчитан."""
+    """Opens the finished project in place of the workbench and checks that the files opened and the tempo matches the calculation."""
     probe = [tempo.beats[-1] + 64.0]
     opened = client.call(_load() + f"return imp.open({to_lua(token)}, {to_lua(str(rpp_path))}, {to_lua(probe)})", timeout=max(timeout, 900))
     report["reaper"] = {"tracks": opened["tracks"], "items": opened["items"], "fx": opened["fx"], "offline": list(opened["offline"])}
@@ -869,105 +869,105 @@ def open_project(rpp_path: Path, tempo: TempoMap, report: dict, token: str, time
         report["reaper"]["tempo_drift"] = drift
 
 
-# ── Отчёт ────────────────────────────────────────────────────────────────────
+# ── Report ───────────────────────────────────────────────────────────────────
 
 
 def _top(items: list[str], limit: int = 8) -> str:
     counts = Counter(items)
     shown = [f"{name} ×{n}" if n > 1 else name for name, n in counts.most_common(limit)]
-    return ", ".join(shown) + (f" и ещё {len(counts) - limit}" if len(counts) > limit else "")
+    return ", ".join(shown) + (f" and {len(counts) - limit} more" if len(counts) > limit else "")
 
 
 def summary(report: dict, rpp_path: Path, data: Path) -> str:
     p, a, m, s = report["plugins"], report["automation"], report["media"], report["skipped"]
     lines = [
         f"{Path(report['source']).name} ({report['live']}) → {rpp_path}",
-        f"дорожек {report['tracks']} (папок {report['folders']}, возвратов {report['returns']}) · айтемов {report['items']} (MIDI {report['midi_items']}) · "
-        f"маркеров {report['markers']} · темп {report['tempo']}",
+        f"tracks {report['tracks']} (folders {report['folders']}, returns {report['returns']}) · items {report['items']} (MIDI {report['midi_items']}) · "
+        f"markers {report['markers']} · tempo {report['tempo']}",
     ]
     result = p.get("result")
     if result:
-        moved = f" (из них переложены из AU в VST3 {len(p['translated'])})" if p.get("translated") else ""
-        lines.append(f"плагинов в Ableton {p['total']} → в REAPER с настройками {result['with_state']}{moved}")
-        lines.append(f"автоматизация: микшер {a['mixer']} огибающих · параметры плагинов {result['envelopes']} из {a['plugin_envelopes']}")
+        moved = f" (of these, converted from AU to VST3: {len(p['translated'])})" if p.get("translated") else ""
+        lines.append(f"plugins in Ableton {p['total']} → in REAPER with settings {result['with_state']}{moved}")
+        lines.append(f"automation: mixer envelopes {a['mixer']} · plugin parameters {result['envelopes']} of {a['plugin_envelopes']}")
     else:
-        lines.append(f"плагинов в Ableton {p['total']} — не переносились")
-        lines.append(f"автоматизация: микшер {a['mixer']} огибающих · параметры плагинов не переносились")
+        lines.append(f"plugins in Ableton {p['total']} — not imported")
+        lines.append(f"automation: mixer envelopes {a['mixer']} · plugin parameters not imported")
 
     problems = []
     if p["missing"]:
-        problems.append(f"плагинов нет в REAPER ({len(p['missing'])}): " + _top([x["plugin"] for x in p["missing"]]))
+        problems.append(f"plugins not found in REAPER ({len(p['missing'])}): " + _top([x["plugin"] for x in p["missing"]]))
     if p["ara"]:
-        problems.append(f"ARA-плагины не поставлены — в REAPER они работают иначе и правки из Ableton не подхватят ({len(p['ara'])}): " + _top([x["plugin"] for x in p["ara"]]))
+        problems.append(f"ARA plugins not added — they work differently in REAPER and will not pick up edits made in Ableton ({len(p['ara'])}): " + _top([x["plugin"] for x in p["ara"]]))
     if p["other_format"]:
-        problems.append(f"плагин есть только в другом формате — добавлен выключенным, без настроек ({len(p['other_format'])}): " + _top([x["plugin"] for x in p["other_format"]]))
+        problems.append(f"plugin available only in another format — added disabled, without settings ({len(p['other_format'])}): " + _top([x["plugin"] for x in p["other_format"]]))
     if result and result["not_added"]:
-        problems.append(f"REAPER не смог добавить ({len(result['not_added'])}): " + _top([x["plugin"] for x in result["not_added"]]))
+        problems.append(f"REAPER could not add ({len(result['not_added'])}): " + _top([x["plugin"] for x in result["not_added"]]))
     if result and result["state_failed"]:
-        problems.append(f"плагин не принял настройки ({len(result['state_failed'])}): " + _top([x["plugin"] for x in result["state_failed"]]))
+        problems.append(f"plugin did not accept its settings ({len(result['state_failed'])}): " + _top([x["plugin"] for x in result["state_failed"]]))
     if p["no_state"]:
-        problems.append(f"в проекте Ableton нет настроек плагина ({len(p['no_state'])}): " + _top([x["plugin"] for x in p["no_state"]]))
+        problems.append(f"no plugin settings in the Ableton project ({len(p['no_state'])}): " + _top([x["plugin"] for x in p["no_state"]]))
     if result and result["no_param"]:
-        problems.append(f"параметр для автоматизации не найден ({len(result['no_param'])}): " + _top([f"{x['plugin']}: {x['param']}" for x in result["no_param"]]))
-    parallel = [x for x in (result or {}).get("notes", []) if "параллельная" in x["note"]]
+        problems.append(f"automated parameter not found ({len(result['no_param'])}): " + _top([f"{x['plugin']}: {x['param']}" for x in result["no_param"]]))
+    parallel = [x for x in (result or {}).get("notes", []) if "parallel" in x["note"]]
     if parallel:
-        problems.append(f"стойки с параллельными цепочками: их плагины добавлены выключенными ({len(parallel)})")
+        problems.append(f"racks with parallel chains: their plugins added disabled ({len(parallel)})")
     if report["native"]:
-        problems.append(f"родные устройства Ableton ({len(report['native'])}): " + _top([x["device"].split(" «")[0] for x in report["native"]]) + f" — параметры в {data / 'native.json'}")
+        problems.append(f"Ableton's native devices ({len(report['native'])}): " + _top([x["device"].split(' "')[0] for x in report["native"]]) + f" — parameters in {data / 'native.json'}")
     if report["no_instrument"]:
-        problems.append(f"MIDI-дорожки без инструмента ({len(report['no_instrument'])}): " + _top([x["track"] for x in report["no_instrument"]]))
+        problems.append(f"MIDI tracks without an instrument ({len(report['no_instrument'])}): " + _top([x["track"] for x in report["no_instrument"]]))
     if a["skipped"]:
-        problems.append(f"автоматизация без цели в REAPER ({len(a['skipped'])}): " + _top([x["what"].split(":")[0] for x in a["skipped"]]))
+        problems.append(f"automation with no target in REAPER ({len(a['skipped'])}): " + _top([x["what"].split(":")[0] for x in a["skipped"]]))
     if report["frozen"]:
         used = [x["track"] for x in report["frozen"] if x["used"]]
         problems.append(
-            f"замороженные дорожки ({len(report['frozen'])}): " + _top([x["track"] for x in report["frozen"]])
-            + (" — взят звук заморозки, плагины выключены, исходные клипы не перенесены" if used else " — заморозка не использована")
+            f"frozen tracks ({len(report['frozen'])}): " + _top([x["track"] for x in report["frozen"]])
+            + (" — frozen audio used, plugins disabled, original clips not imported" if used else " — freeze not used")
         )
-    counted = [(s["take_lane_clips"], "клипов на дорожках дублей"), (s["session_clips"], "клипов Session"), (s["clip_envelopes"], "огибающих внутри аудиоклипов")]
+    counted = [(s["take_lane_clips"], "take lane clips"), (s["session_clips"], "Session clips"), (s["clip_envelopes"], "envelopes inside audio clips")]
     if any(n for n, _ in counted):
-        problems.append("пропущено: " + " · ".join(f"{what} {n}" for n, what in counted if n))
+        problems.append("skipped: " + " · ".join(f"{what} {n}" for n, what in counted if n))
     problems += report["routing"][:6]
     if len(report["routing"]) > 6:
-        problems.append(f"… и ещё {len(report['routing']) - 6} заметок о роутинге")
+        problems.append(f"… and {len(report['routing']) - 6} more routing notes")
     problems += report["clips"][:4]
     if m["missing"]:
-        problems.append(f"файлов не найдено ({len(m['missing'])}), их клипы пропущены: " + _top([Path(x).name for x in m["missing"]], 4))
+        problems.append(f"files not found ({len(m['missing'])}), their clips skipped: " + _top([Path(x).name for x in m["missing"]], 4))
     opened = report.get("reaper")
     if opened and opened["offline"]:
-        problems.append(f"REAPER не открыл файлы ({len(opened['offline'])}): " + _top([Path(x).name for x in opened["offline"]], 4))
+        problems.append(f"REAPER could not open files ({len(opened['offline'])}): " + _top([Path(x).name for x in opened["offline"]], 4))
     if opened and opened.get("tempo_drift"):
-        problems.append(f"темповая карта REAPER расходится с расчётом на {opened['tempo_drift'] * 1000:.1f} мс — позиции после смен темпа проверь")
+        problems.append(f"REAPER tempo map differs from the calculation by {opened['tempo_drift'] * 1000:.1f} ms — check positions after tempo changes")
     if problems:
-        lines.append("не перенесено или требует внимания:")
+        lines.append("not imported or needs attention:")
         lines += ["  " + line for line in problems]
-    lines.append(f"файлы: в папке проекта Ableton {m['inside']} · вне её {len(m['outside'])}" + (f" · скопировано {m['copied']}" if m["copied"] else ""))
+    lines.append(f"files: inside the Ableton project folder {m['inside']} · outside it {len(m['outside'])}" + (f" · copied {m['copied']}" if m["copied"] else ""))
     if m["outside"]:
-        lines.append("  вне папки проекта (ссылки полным путём; --copy-media скопирует в проект): " + _top([str(Path(x).parent) for x in m["outside"]], 3))
+        lines.append("  outside the project folder (linked by full path; --copy-media copies them into the project): " + _top([str(Path(x).parent) for x in m["outside"]], 3))
     if opened:
-        lines.append(f"проект открыт в REAPER: дорожек {opened['tracks']}, айтемов {opened['items']}, плагинов {opened['fx']}")
-    lines.append(f"подробности: {data / 'report.json'}")
+        lines.append(f"project opened in REAPER: tracks {opened['tracks']}, items {opened['items']}, plugins {opened['fx']}")
+    lines.append(f"details: {data / 'report.json'}")
     return "\n".join(lines)
 
 
 def run(args) -> int:
     source = Path(args.file).expanduser().resolve()
     if not source.is_file():
-        raise ImportFailed(f"файла нет: {source}")
+        raise ImportFailed(f"file not found: {source}")
     out_dir = (Path(args.out).expanduser() if args.out else source.parent / "reaper").resolve()
     rpp_path = out_dir / f"{source.stem}.rpp"
     data = out_dir / paths.TRACK_DATA / "import" / source.stem
     if rpp_path.exists() and not args.force:
-        raise ImportFailed(f"проект уже есть: {rpp_path} — в нём может быть начатый микс. Перезаписать — с --force")
+        raise ImportFailed(f"project already exists: {rpp_path} — it may hold a mix in progress. To overwrite, use --force")
     beat = client.alive()
     if beat and beat.get("project") and Path(beat["project"]).resolve() == rpp_path:
-        raise ImportFailed(f"{rpp_path.name} сейчас открыт в REAPER — закрой его вкладку и повтори")
+        raise ImportFailed(f"{rpp_path.name} is open in REAPER right now — close its tab and retry")
     token = None
     if not args.no_plugins:
         if beat is None:
             raise ImportFailed(
-                "мост не запущен: блоки плагинов собирает живой REAPER. Открой REAPER (мост стартует сам) и повтори; "
-                "либо --no-plugins — перенести только дорожки, клипы и автоматизацию микшера"
+                "bridge is not running: plugin blocks are built by a running REAPER. Open REAPER (the bridge starts by itself) "
+                "and retry; or use --no-plugins to import only tracks, clips and mixer automation"
             )
     try:
         project = ableton.load(source)
@@ -980,7 +980,7 @@ def run(args) -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     out, plan, report, tempo = build(project, out_dir, data, Resolver(), Options(args.copy_media, not args.ignore_freeze))
     if project.live_major and project.live_major < 11:
-        report["clips"].insert(0, f"проект сохранён в Live {project.live_major}: разбор проверен на Live 12, пути к файлам могли не прочитаться")
+        report["clips"].insert(0, f"project saved in Live {project.live_major}: parsing is verified on Live 12, file paths may not have been read")
     (data / "native.json").write_text(json.dumps(report["native"], ensure_ascii=False, indent=1))
     (data / "plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=1))
 
@@ -989,7 +989,7 @@ def run(args) -> int:
         try:
             chains(plan, out, data, report, token, args.timeout)
         except client.BridgeError as e:
-            # Что успело собраться — остаётся в проекте: дорожки и клипы от плагинов не зависят.
+            # Whatever got built stays in the project: tracks and clips do not depend on the plugins.
             failure = report["failure"] = str(e)
     rpp_path.write_text(rpp.render(out))
     if token and not failure:
@@ -999,8 +999,8 @@ def run(args) -> int:
             else:
                 open_project(rpp_path, tempo, report, token, args.timeout)
         except client.BridgeError as e:
-            failure = report["failure"] = f"проект записан, но REAPER его не открыл: {e}"
-    # Параметры родных устройств лежат в native.json; в отчёте хватит перечня.
+            failure = report["failure"] = f"project written, but REAPER did not open it: {e}"
+    # Native device parameters live in native.json; the report only needs the list.
     slim = dict(report, native=[{k: v for k, v in n.items() if k != "settings"} for n in report["native"]])
     (data / "report.json").write_text(json.dumps(slim, ensure_ascii=False, indent=1))
     print(summary(report, rpp_path, data))

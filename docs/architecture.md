@@ -1,299 +1,299 @@
-# Архитектура
+# Architecture
 
-## Общая схема
+## Overview
 
 ```
-Claude Code (в папке трека)
-   │  reamix <команда>
+Claude Code (in the song folder)
+   │  reamix <command>
    ▼
-CLI (Python) ── .ipc/request.lua ──▶ мост (Lua внутри REAPER) ──▶ API REAPER
+CLI (Python) ── .ipc/request.lua ──▶ bridge (Lua inside REAPER) ──▶ REAPER API
    ▲                                      │
    └────────── .ipc/response.json ◀───────┘
    │
    ▼
-<папка проекта>/.reamix/ снимки состояния, журнал правок, рендеры, отчёты анализа
+<project folder>/.reamix/ snapshots, edit log, renders, analysis reports
 ```
 
-Мост — тонкий исполнитель: получает Lua-код, выполняет его в REAPER, возвращает результат.
-Вся предметная логика — в `bridge/lib.lua` (таблица `rx`) и в CLI. Пакет команд — это
-несколько вызовов `rx.*` в одном запросе; отдельного языка команд нет.
+The bridge is a thin executor: it receives Lua code, runs it in REAPER and returns the result.
+All the domain logic lives in `bridge/lib.lua` (the `rx` table) and in the CLI. A batch of commands is
+several `rx.*` calls in one request; there is no separate command language.
 
-## Протокол обмена
+## Exchange protocol
 
-Одна пара файлов в `.ipc/` репозитория, один запрос за раз (CLI держит блокировку `.ipc/lock`).
+One pair of files in the repository's `.ipc/`, one request at a time (the CLI holds the `.ipc/lock` lock).
 
-1. CLI пишет `request.tmp` и переименовывает в `request.lua` — мост видит только целый файл.
-2. Мост на каждом тике defer-цикла (~30 раз в секунду) пробует открыть `request.lua`,
-   читает, удаляет, выполняет.
-3. Ответ — `response.json`, тоже через переименование. CLI ждёт ответ со своим `id`.
+1. The CLI writes `request.tmp` and renames it to `request.lua` — the bridge only ever sees a complete file.
+2. On every tick of the defer loop (~30 times a second) the bridge tries to open `request.lua`,
+   reads it, deletes it, runs it.
+3. The response is `response.json`, also written via rename. The CLI waits for the response with its `id`.
 
-Запрос — Lua-код с заголовками в первых строках:
+A request is Lua code with headers in the first lines:
 
-| Заголовок | Что делает мост |
+| Header | What the bridge does |
 |---|---|
-| `--@id <id>` | возвращает в ответе, чтобы CLI не принял чужой ответ |
-| `--@project <папка>` | отказывает, если активный проект лежит не в этой папке (или выше неё) |
-| `--@undo <описание>` | оборачивает код в undo-блок «reamix: описание»; при ошибке откатывает его |
-| `--@snap <папка>` | снимает состояние треков в `<папка>/before` и `<папка>/after` |
+| `--@id <id>` | returns it in the response, so the CLI doesn't take someone else's response |
+| `--@project <folder>` | refuses if the active project does not lie in this folder (or above it) |
+| `--@undo <description>` | wraps the code in an undo block "reamix: description"; on error, rolls it back |
+| `--@snap <folder>` | snapshots the track state into `<folder>/before` and `<folder>/after` |
 
-Ответ: `{id, ok, result | error, rolled_back, snap_before, snap_after, warnings, project, rev, ms}`.
-`warnings` — то, что `lib.lua` хочет сказать помимо результата (`rx.warnings`); CLI печатает
-их в stderr строками «предупреждение: …».
-`rev` — счётчик изменений проекта REAPER: по нему видно, менялось ли что-то между запросами.
+Response: `{id, ok, result | error, rolled_back, snap_before, snap_after, warnings, project, rev, ms}`.
+`warnings` — what `lib.lua` wants to say besides the result (`rx.warnings`); the CLI prints
+them to stderr as "warning: …" lines.
+`rev` — REAPER's project change counter: it shows whether anything changed between requests.
 
-Каждые 2 секунды мост пишет `.ipc/alive.json` (проект, `rev`, время) — так CLI отличает
-«мост не запущен» от «REAPER занят». Запрос, который мост не забрал до таймаута, CLI удаляет;
-оставшийся с прошлого запуска мост удаляет при старте. Устаревшая правка не выполнится.
+Every 2 seconds the bridge writes `.ipc/alive.json` (project, `rev`, time) — this is how the CLI tells
+"bridge is not running" apart from "REAPER is busy". A request the bridge hasn't picked up by the timeout is deleted by the CLI;
+one left over from a previous run is deleted by the bridge on startup. A stale edit will not run.
 
-Скрипт моста работает в главном потоке REAPER: во время рендера и модальных диалогов он
-не отвечает, CLI ждёт до таймаута.
+The bridge script runs on REAPER's main thread: during a render and while modal dialogs are open it
+doesn't respond, and the CLI waits until the timeout.
 
-## Три уровня данных
+## Three levels of data
 
-| Уровень | Что | Когда | Команда |
+| Level | What | When | Command |
 |---|---|---|---|
-| Скелет | треки, папки, громкость, панорама, плагины в цепочках, посылы, огибающие (счётчики), маркеры | каждое обращение | `reamix state` |
-| Детали | параметры плагина, точки огибающей | точечный запрос | `reamix fx`, `rx.env_read` |
-| Аудио | рендеры и метрики | по задаче, с кэшем | `reamix analyze` |
+| Skeleton | tracks, folders, volume, pan, plugins in chains, sends, envelopes (counts), markers | every call | `reamix state` |
+| Details | plugin parameters, envelope points | targeted request | `reamix fx`, `rx.env_read` |
+| Audio | renders and metrics | per task, cached | `reamix analyze` |
 
-На диск всё пишется без потерь, в вывод команд идёт сжатое представление: только отличия
-от значений по умолчанию, отформатированные значения параметров, сводки вместо списков точек.
+Everything is written to disk losslessly; command output gets a compressed view: only the differences
+from defaults, formatted parameter values, summaries instead of point lists.
 
-## Снимки состояния
+## Snapshots
 
-Лежат в папке трека, в `.reamix/`:
+They live in the song folder, in `.reamix/`:
 
 ```
-chunks/<sha1>.rtrack     состояние одного трека — родной чанк REAPER (плагины со всем
-                         внутренним состоянием, огибающие, айтемы), по хешу содержимого
-chunks/<sha1>.params     значения параметров плагинов трека в этом состоянии: строка на
-                         плагин — GUID и числа в родных единицах («~» — параметр под
-                         активной огибающей); у трека без плагинов файла нет
-snapshots/<время>-<№>-<вид>.json   состав снимка: трек → хеш чанка, плюс скелет
-edits.tsv                журнал правок: снимок «после», описание, снимок «до», rev
+chunks/<sha1>.rtrack     state of one track — REAPER's native chunk (plugins with all their
+                         internal state, envelopes, items), keyed by content hash
+chunks/<sha1>.params     plugin parameter values of the track in this state: one line per
+                         plugin — GUID and numbers in native units ("~" — parameter under
+                         an active envelope); a track without plugins has no such file
+snapshots/<time>-<N>-<kind>.json   snapshot contents: track → chunk hash, plus the skeleton
+edits.tsv                edit log: "after" snapshot, description, "before" snapshot, rev
 ```
 
-Вид снимка: `before` и `after` (вокруг `reamix do`), `manual` (`reamix snapshot`),
-`check` (`reamix changes`). Одинаковые состояния хранятся один раз: правка одного трека
-добавляет один чанк. Если `rev` не сдвинулся с прошлого снимка «после», снимок «до» не
-снимается — им служит предыдущий.
+Snapshot kind: `before` and `after` (around `reamix do`), `manual` (`reamix snapshot`),
+`check` (`reamix changes`). Identical states are stored once: an edit to one track
+adds one chunk. If `rev` hasn't moved since the last "after" snapshot, no "before" snapshot
+is taken — the previous one serves as it.
 
-`store.diff` сравнивает два снимка: изменения скелета построчно по трекам. Состояние
-плагина в чанке непрозрачно, поэтому сдвинувшиеся параметры ищутся по файлам `.params`
-(`store.param_moves`), а их имена и показания «было → стало» даёт живой плагин
-(`rx.params_describe`, показание по значению — параметр не трогается):
-`fx 2 ReaComp: Attack 15.0 ms → 30.0 ms`, не больше шести параметров на плагин. Так видны
-и собственные правки, и то, что человек подкрутил сам. Параметры под автоматизацией не
-сравниваются; измерители, которые плагин выставляет параметрами, в список попадают — они
-действительно двигаются. Если ни скелет, ни параметры не изменились, а хеш чанка другой —
-«внутреннее состояние» (точки огибающих, айтемы, состояние плагина мимо параметров).
+`store.diff` compares two snapshots: skeleton changes line by line, per track. Plugin state
+in a chunk is opaque, so moved parameters are found via the `.params` files
+(`store.param_moves`), and their names and "was → now" display values come from the live plugin
+(`rx.params_describe`, display value for a given value — the parameter is not touched):
+`fx 2 ReaComp: Attack 15.0 ms → 30.0 ms`, at most six parameters per plugin. This shows both
+our own edits and what the user tweaked themselves. Parameters under automation are not
+compared; meters that a plugin exposes as parameters do get into the list — they
+really do move. If neither the skeleton nor the parameters changed but the chunk hash differs —
+"internal state" (envelope points, items, plugin state outside the parameters).
 
-## Рендер и анализ
+## Render and analysis
 
 `reamix analyze` → `rx.render` → `analysis.analyze`:
 
-1. **Рендер** идёт штатным рендером REAPER (действие 42230) с временно подменёнными
-   настройками проекта: WAV 32-bit float, частота проекта, без хвоста и нормализации.
-   Микс — один проход, стемы выбранных треков (после плагинов и фейдера) — второй.
-   Настройки рендера и выделение треков возвращаются как были. Solo на время рендера
-   снимается и возвращается: это состояние прослушивания, с ним «микс» вышел бы из одних
-   солированных дорожек, а стемы остальных — пустыми. Перед рендером всё медиа
-   переводится в онлайн: пока REAPER неактивен, он держит источники отключёнными
-   (настройка «Set media items offline when application is not active»), и рендер выходит пустым.
-2. **Метрики** на каждый файл: интегральная громкость и LRA (BS.1770 / EBU 3342), ряды
-   momentary и short-term с шагом 0,1 с, true peak (×4), crest, корреляция и ширина стерео,
-   корреляция ниже 120 Гц, уровни в 9 полосах и в 30 третьоктавных, громкость по регионам.
-   Уровни полос — RMS в дБFS.
-3. **Маскирование** направленное: стем «накрыт», если в полосах, важных для него самого
-   (в пределах 12 дБ от его самой громкой), другой стем звучит не тише чем на 6 дБ больше
-   40% времени. Папка и её дорожки, посыл и получатель между собой не сравниваются.
-   Стем дорожки снят до шины, в которую она идёт (папка или трек-получатель вместо
-   мастера), поэтому перед сравнением к нему прибавляются фейдеры шин и уровень посыла
-   по пути в мастер (`cli.bus_gains`); обработка и автоматизация на шинах не учитываются.
+1. **Render** uses REAPER's standard render (action 42230) with temporarily swapped
+   project settings: WAV 32-bit float, project sample rate, no tail and no normalization.
+   The mix is one pass, stems of the selected tracks (post-FX and post-fader) — a second one.
+   Render settings and track selection are restored as they were. Solo is cleared for the duration
+   of the render and then restored: it's a listening state, and with it the "mix" would consist only of the
+   soloed tracks, and the stems of the others would be empty. Before rendering, all media
+   is put online: while REAPER is inactive it keeps sources offline
+   (the "Set media items offline when application is not active" setting), and the render comes out empty.
+2. **Metrics** for each file: integrated loudness and LRA (BS.1770 / EBU 3342), momentary
+   and short-term series at 0.1 s steps, true peak (×4), crest, stereo correlation and width,
+   correlation below 120 Hz, levels in 9 bands and in 30 third-octave bands, loudness per region.
+   Band levels are RMS in dBFS.
+3. **Masking** is directional: a stem is "masked" if, in the bands that matter to it
+   (within 12 dB of its loudest one), another stem is at most 6 dB quieter for more than
+   40% of the time. A folder and its tracks, or a send and its destination, are not compared with each other.
+   A track's stem is taken before the bus it feeds (a folder or a receiving track instead of
+   the master), so before comparison the bus faders and send levels
+   on the way to the master are added to it (`cli.bus_gains`); processing and automation on buses are not taken into account.
 
 ```
-.reamix/renders/<запуск>/    mix.wav, stem-NN.wav — кэш, хранятся два последних набора
-.reamix/analysis/<запуск>/   report.json (все метрики), series.npz (ряды громкости и
-                             третьоктавная спектрограмма каждого файла)
+.reamix/renders/<run>/    mix.wav, stem-NN.wav — cache, the last two sets are kept
+.reamix/analysis/<run>/   report.json (all metrics), series.npz (loudness series and
+                          third-octave spectrogram of each file)
 ```
 
-Проблемы привязаны ко времени проекта: места выше 0 дБFS на миксе (сколько и самые
-сильные) и участки, где накрыта хотя бы половина полос диапазона (три самых длинных).
+Problems are tied to project time: places above 0 dBFS in the mix (how many, and the
+strongest ones) and ranges where at least half of the bands in the frequency range are masked (the three longest).
 
-Кэш: ключ — хеши состояний треков + список треков + участок. Рендер сам меняет внутреннее
-состояние части плагинов, поэтому в отчёт пишутся два ключа — до рендера и после.
-По умолчанию анализируются треки верхнего уровня: стем весит около 23 МБ на минуту.
+Cache: the key is the track state hashes + the track list + the range. Rendering itself changes the internal
+state of some plugins, so two keys are written to the report — before the render and after it.
+By default, top-level tracks are analyzed: a stem weighs about 23 MB per minute.
 
-## Сравнение до и после
+## Before/after comparison
 
-`reamix ab` переключает последнюю правку через undo/redo REAPER: мгновенно, точно и без
-перезагрузки плагинов. В состоянии «до» правка лежит в redo, и любая новая запись в
-истории её уничтожила бы. Поэтому мост помнит, какую правку слушают (ExtState `preview`),
-и отклоняет правки и служебные действия, пока не дан вердикт: `ab after` или `undo`.
-`reamix play` ставит границы цикла на участок и запускает воспроизведение; записей в
-истории undo это не создаёт.
+`reamix ab` toggles the last edit via REAPER's undo/redo: instantly, exactly and without
+reloading plugins. In the "before" state the edit sits in redo, and any new entry in the
+history would destroy it. So the bridge remembers which edit is being auditioned (ExtState `preview`)
+and rejects edits and scratch actions until a verdict is given: `ab after` or `undo`.
+`reamix play` sets the loop bounds to a range and starts playback; this creates no entries
+in the undo history.
 
-## Роутинг
+## Routing
 
-`rx.folder` — новый трек-родитель над треками (`ReorderSelectedTracks`); `rx.bus` — трек,
-в который треки шлют посылом, с отключённым выходом в мастер. `rx.sidechain(src, dst, fx)`
-расширяет `dst` до четырёх каналов и шлёт `src` на каналы 3/4 до фейдера. У плагинов с
-четырьмя входами выводы 3/4 уже читают эти каналы; остаётся включить внешний вход в самом
-плагине — у плагинов Cockos функция делает это сама (`SignIn` = 2/1084), для остальных
-возвращает параметры-кандидаты. В скелете такой посыл помечен `sidechain`.
+`rx.folder` — a new parent track above the given tracks (`ReorderSelectedTracks`); `rx.bus` — a track
+the tracks send to, with its master output disabled. `rx.sidechain(src, dst, fx)`
+expands `dst` to four channels and sends `src` to channels 3/4 pre-fader. In plugins with
+four inputs, pins 3/4 already read those channels; what remains is to enable the external input in the
+plugin itself — for Cockos plugins the function does it itself (`SignIn` = 2/1084), for the others it
+returns candidate parameters. In the skeleton such a send is marked `sidechain`.
 
-## Райдинг громкости
+## Volume riding
 
-`reamix ride`: рендер стема → ряд momentary-громкости (окно 0,4 с, шаг 0,1 с) → поправка
-к медиане звучащих кадров, ограниченная `--max` и сглаженная `--smooth` → прореживание
-(Рамер — Дуглас — Пекер, допуск 0,25 дБ) → TSV в `.reamix/rides/` → `rx.env_write` с
-`add = true` одним undo-блоком → повторный рендер и разброс громкости до и после.
-Точки идут из Python в Lua файлом, мимо Claude. Кадры тише 30 LU от максимума считаются
-паузой: поправка там нулевая, шум между фразами не поднимается. `add = true` прибавляет
-поправку к существующей кривой, сохраняя её точки.
+`reamix ride`: stem render → momentary loudness series (0.4 s window, 0.1 s step) → correction
+toward the median of the sounding frames, limited by `--max` and smoothed by `--smooth` → thinning
+(Ramer–Douglas–Peucker, tolerance 0.25 dB) → TSV in `.reamix/rides/` → `rx.env_write` with
+`add = true` in one undo block → re-render and the loudness spread before and after.
+The points go from Python to Lua via a file, bypassing Claude. Frames more than 30 LU below the maximum count
+as silence: the correction there is zero, so the noise between phrases is not raised. `add = true` adds
+the correction to the existing curve, keeping its points.
 
-С `--vs-mix` цель другая: постоянное расстояние между треком и остальным миксом. Остальной
-микс — рендер с заглушённым треком внутри `rx.scratch`; он от правки трека не меняется,
-поэтому рендерится один раз.
+With `--vs-mix` the goal is different: a constant distance between the track and the rest of the mix. The rest
+of the mix is a render with the track muted inside `rx.scratch`; it doesn't change when the track is edited,
+so it is rendered once.
 
-## Гейн-стейджинг
+## Gain staging
 
-`reamix gain` и `reamix trim` (гейн-стейджинг): стемы до фейдера (`rx.render` с `prefader`),
-плагины выключаются только на время рендера внутри `rx.scratch`. `gain` — по рендеру на
-ступень цепочки: вход, затем после каждого работающего плагина. `trim` — один рендер всех
-дорожек-источников с выключенными плагинами; шины — каждая отдельным проходом, потому что
-на их вход приходит звук других треков уже после их плагинов. Уровень (`analysis.level`) —
-средний квадрат окнами 0,4 с по более громкому каналу, с гейтом как в BS.1770, без
-K-взвешивания, в шкале VU (синус с пиком −18 dBFS → −18). Поправка трима — меньшая из
-«−18 − средний» и «−6 − пик».
+`reamix gain` and `reamix trim` (gain staging): pre-fader stems (`rx.render` with `prefader`);
+plugins are bypassed only for the duration of the render, inside `rx.scratch`. `gain` — one render per
+chain stage: the input, then after each active plugin. `trim` — one render of all
+source tracks with plugins bypassed; buses — each in a separate pass, because
+their input receives the sound of other tracks already after those tracks' plugins. Level (`analysis.level`) —
+mean square in 0.4 s windows on the louder channel, gated as in BS.1770, without
+K-weighting, on the VU scale (a sine with a −18 dBFS peak → −18). The trim correction is the smaller of
+"−18 − mean" and "−6 − peak".
 
-## Грув
+## Groove
 
-`reamix groove` (`groove.py`): стемы дорожек за участок с заходом 0,25 с → атаки → ближайшая
-линия сетки → смещение в мс. Сетку отдаёт мост (`rx.grid`): линии от начала каждого такта
-по темповой карте REAPER (`TimeMap_GetMeasureInfo`, `TimeMap2_QNToTime`), про каждую — номер
-шага в такте и длина доли; место в такте («доли», «1/8», «1/16», триоли) считает CLI в
-единицах 1/24 четверти.
+`reamix groove` (`groove.py`): track stems for the range with a 0.25 s pre-roll → attacks → nearest
+grid line → offset in ms. The bridge provides the grid (`rx.grid`): lines from the start of each bar
+following REAPER's tempo map (`TimeMap_GetMeasureInfo`, `TimeMap2_QNToTime`), and for each line its step
+number within the bar and the beat length; the position in the bar ("beats", "1/8", "1/16", triplets) is computed by the CLI in
+units of 1/24 of a quarter note.
 
-Атака: сигнал через фильтр верхних частот первого порядка (1 кГц, в одну сторону — щелчок
-подчёркнут и не размазан назад) → огибающая «максимум за последние 15 мс» (фронт на месте,
-период низкой ноты сглажен) → рост вдвое за 30 мс → момент, когда огибающая прошла 30 %
-пути от уровня перед ударом до пика. Время нарастания 10–90 % — столбец «атака». Удары тише
-сильных (95-й перцентиль) на 15 дБ отброшены: пролезание.
+Attack: the signal goes through a first-order high-pass filter (1 kHz, one direction — the click
+is emphasized and not smeared backwards) → an envelope "maximum over the last 15 ms" (the front stays in place,
+the period of a low note is smoothed out) → a twofold rise within 30 ms → the moment the envelope has covered 30 %
+of the way from the level before the hit to the peak. The 10–90 % rise time is the "attack" column. Hits more than 15 dB
+quieter than the strong ones (95th percentile) are discarded: bleed.
 
-Статистика: медиана смещения на каждом месте в такте; «среднее» — эти медианы, взвешенные
-числом ударов; «разброс» — половина интервала 16–84 % вокруг медианы своего места, так что
-свинг не считается неровностью. Свинг — положение слабой ноты в паре, в процентах. Разброс
-больше 0,2 шага сетки — партия к сетке не привязана. С `--anchor` вместо сетки — ближайший
-удар опорной дорожки в окне ±60 мс.
+Statistics: the median offset at each position in the bar; "mean" — these medians weighted
+by the number of hits; "spread" — half of the 16–84 % interval around the median of the hit's own position, so
+swing doesn't count as unevenness. Swing — the position of the weak note in a pair, in percent. A spread
+greater than 0.2 of a grid step means the part isn't tied to the grid. With `--anchor`, instead of the grid — the nearest
+hit of the anchor track within ±60 ms.
 
-Сдвиг дорожки — «Media playback offset» трека (`I_PLAY_OFFSET_FLAG`, `D_PLAY_OFFSET`) через
-`rx.track_set(track, {offset_ms = …})`: айтемы на месте, сдвиг попадает в рендер, виден в
-скелете и в сравнении снимков. Действует на айтемы самой дорожки — на папке ничего не
-сдвигает, поэтому `rx.track_set` там отказывает. Отчёт с каждым ударом —
-`.reamix/groove/<запуск>/report.json`.
+Shifting a track — the track's "Media playback offset" (`I_PLAY_OFFSET_FLAG`, `D_PLAY_OFFSET`) via
+`rx.track_set(track, {offset_ms = …})`: the items stay in place, the shift goes into the render and is visible in the
+skeleton and in snapshot comparison. It affects the track's own items — on a folder it shifts
+nothing, so `rx.track_set` refuses there. The report with every hit is
+`.reamix/groove/<run>/report.json`.
 
-## Фаза между дорожками
+## Phase between tracks
 
-`reamix phase`: стемы дорожек → взаимная корреляция в окне ±20 мс (по сигналу ниже 2 кГц).
-Отдаёт корреляцию как есть, лучший сдвиг и корреляцию при нём, знак (полярность) и
-«низ в сумме» — уровень суммы ниже 200 Гц относительно суммы мощностей: +3 дБ в фазе,
-0 у независимых, минус при вычитании.
+`reamix phase`: track stems → cross-correlation within a ±20 ms window (on the signal below 2 kHz).
+Returns the correlation as is, the best offset and the correlation at it, the sign (polarity) and
+"low end in the sum" — the level of the sum below 200 Hz relative to the sum of the powers: +3 dB in phase,
+0 for independent signals, negative when they cancel.
 
-## Сравнение с референсом
+## Comparison with a reference
 
-`reamix reference <файл>`: ffmpeg приводит файл любого формата к float WAV, к нему
-применяются те же метрики, что к миксу. Полосы сравниваются относительно общего уровня
-каждого файла. Метрики референса кэшируются в `.reamix/reference/`.
-Часть с частью: `--region` / `--range` выбирают анализ этого участка микса (он уже должен
-быть сделан), `--ref-range` вырезает участок референса (ffmpeg `-ss … -to …`). Если длины
-сравниваемого различаются больше чем вдвое, команда говорит об этом.
+`reamix reference <file>`: ffmpeg converts a file of any format to float WAV, and the same metrics
+as for the mix are applied to it. Bands are compared relative to the overall level
+of each file. Reference metrics are cached in `.reamix/reference/`.
+Section against section: `--region` / `--range` select the analysis of that range of the mix (it must already
+have been run), `--ref-range` cuts a range out of the reference (ffmpeg `-ss … -to …`). If the lengths of
+what is being compared differ by more than a factor of two, the command says so.
 
-## Параметры плагинов
+## Plugin parameters
 
-Чужие плагины отдают параметры как 0..1 плюс текст, которым сами показывают значение.
-Шкалу знает только плагин, поэтому значение «как на экране» ставится подбором:
-`rx.fx_set(..., {fmt = '2.5 kHz'})` делит отрезок 0..1 пополам, пока показание плагина не
-совпадёт с целью. Цель и показания приводятся к одной шкале (kHz → Гц, ms → с).
-Показание округлено, и цель показывает целый отрезок шкалы — подбор находит оба его края и
-встаёт в середину: на краю настоящее значение отличалось бы на полшага округления.
-Цель за краем шкалы — ошибка с показом шкалы, а не упор в край: почти всегда это не та
-единица. Число без единицы читается и в единицах шкалы (12 на шкале в мс — 12 мс, 8 на шкале
-«3 KCS … 16 KCS» — 8 кГц), и в основных (5000 на шкале в kHz — 5000 Гц); берётся прочтение,
-которое лежит на шкале. Подходят оба, а края шкалы в разных единицах (мс переходят в
-секунды) — ошибка: единицу называет вызывающий.
-Показание берётся через `TrackFX_FormatParamValueNormalized` — плагин отвечает, как покажет
-значение, а сам параметр не трогается; работает в VST, VST3, AU, CLAP и JS.
+Third-party plugins expose parameters as 0..1 plus the text they themselves use to display the value.
+Only the plugin knows the scale, so a value "as on screen" is set by search:
+`rx.fx_set(..., {fmt = '2.5 kHz'})` bisects the 0..1 interval until the plugin's display value
+matches the target. The target and the display values are brought to one scale (kHz → Hz, ms → s).
+The display value is rounded, and the target covers a whole segment of the scale — the search finds both edges of it and
+settles in the middle: at an edge the real value would be off by half a rounding step.
+A target beyond the end of the scale is an error that shows the scale, not a clamp to the end: almost always it's the wrong
+unit. A number without a unit is read both in the scale's units (12 on a ms scale — 12 ms, 8 on the scale
+"3 KCS … 16 KCS" — 8 kHz) and in base units (5000 on a kHz scale — 5000 Hz); the reading that
+lies on the scale is taken. If both fit and the ends of the scale are in different units (ms turn into
+seconds), it's an error: the caller names the unit.
+The display value is obtained via `TrackFX_FormatParamValueNormalized` — the plugin answers how it would display
+a value, and the parameter itself is not touched; this works in VST, VST3, AU, CLAP and JS.
 
-Переключатели («Bell», «External Input») ставятся по названию: `{text = 'Low Cut'}` проходит
-диапазон в 401 шаг, собирает разные показания и ставит середину нужного варианта.
+Switches ("Bell", "External Input") are set by name: `{text = 'Low Cut'}` walks the
+range in 401 steps, collects the distinct display values and sets the middle of the wanted option.
 
-После записи `set_norm` проверяет две вещи. Первая — плагин принял значение: CLAP-плагины
-применяют изменения в аудиопотоке, с задержкой в несколько миллисекунд, а при закрытом
-аудиоустройстве не применяют вовсе. Вторая — значение дошло до состояния плагина, которое
-сохранят проект и точка undo (`settle`): Waves показывает новое значение сразу, а в
-состояние переносит со следующим блоком аудио (VST3 — около 4 мс, AU — около 12). Если
-undo-блок закрыть раньше, REAPER изменения не видит: точки отката нет, снимок «после»
-пуст, а правка приклеивается к следующей — и откат сносит не то. Состояние читается через
-`vst_chunk` / `clap_chunk`, у AU — чанком трека; у JS ждать нечего.
-REAPER в фоне держит аудиоустройство закрытым, поэтому для обеих проверок оно открывается —
-один раз на запрос; закрывает его мост в конце запроса (`rx.release`, до закрытия
-undo-блока). Мост первой версии `rx.release` не зовёт: `lib.lua` узнаёт новый мост по
-третьему аргументу и при старом закрывает устройство сразу после записи.
-Параметр, который в состояние так и не попал за 0,25 с (у Waves NLS — общие для экземпляров
-ручки VCA-групп), даёт предупреждение в ответе, а не ошибку: откатывать нечего.
+After writing, `set_norm` checks two things. First, that the plugin accepted the value: CLAP plugins
+apply changes in the audio stream, with a delay of a few milliseconds, and with the audio device closed
+they don't apply them at all. Second, that the value reached the plugin state that
+the project and the undo point will save (`settle`): Waves shows the new value right away, but carries it into
+the state with the next audio block (VST3 — about 4 ms, AU — about 12). If the
+undo block is closed earlier, REAPER doesn't see the change: there is no undo point, the "after" snapshot
+is empty, and the edit sticks to the next one — and undo removes the wrong thing. The state is read via
+`vst_chunk` / `clap_chunk`, for AU — via the track chunk; for JS there is nothing to wait for.
+In the background REAPER keeps the audio device closed, so for both checks it is opened —
+once per request; the bridge closes it at the end of the request (`rx.release`, before the undo block
+is closed). The first-version bridge doesn't call `rx.release`: `lib.lua` recognizes the new bridge by the
+third argument and, with the old one, closes the device right after writing.
+A parameter that never reaches the state within 0.25 s (in Waves NLS — the VCA group knobs shared between instances)
+produces a warning in the response, not an error: there is nothing to roll back.
 
-Чтение параметров: `reamix fx` показывает только те, что отличаются от значений по умолчанию
-(у Pro-Q 4 — 4 строки вместо 740). API REAPER значений по умолчанию не отдаёт, поэтому
-`rx.fx_defaults` один раз создаёт чистый экземпляр плагина на временном треке («reamix temp»,
-метка `P_EXT:reamix_temp`) в своём undo-блоке. Удаляет его не он, а `rx.temp_cleanup` из
-следующего запроса, который CLI шлёт через секунду: блок на вершине истории откатывается, и
-следа не остаётся. Мост в начале каждого запроса убирает забытые временные треки старше 2 с.
-Результат кэшируется в `~/.reamix/defaults/` — по файлу на плагин, общий для всех проектов.
+Reading parameters: `reamix fx` shows only those that differ from the defaults
+(for Pro-Q 4 — 4 lines instead of 740). The REAPER API doesn't expose defaults, so
+`rx.fx_defaults` once creates a clean instance of the plugin on a temporary track ("reamix temp",
+tag `P_EXT:reamix_temp`) in its own undo block. It is removed not by `rx.fx_defaults` but by `rx.temp_cleanup` in
+the next request, which the CLI sends a second later: the block at the top of the history is undone, and
+no trace remains. At the start of every request the bridge removes forgotten temporary tracks older than 2 s.
+The result is cached in `~/.reamix/defaults/` — one file per plugin, shared by all projects.
 
-## Огибающие
+## Envelopes
 
-Встроенные огибающие трека (громкость, панорама, mute) в REAPER есть всегда, но выключены;
-`rx.envelope(..., create)` включает и показывает их. Огибающую параметра плагина создаёт
-`GetFXEnvelope`. Значения громкости хранятся в шкале фейдера — `rx.env_read` и
-`rx.env_write` переводят через `ScaleFromEnvelopeMode` / `ScaleToEnvelopeMode`.
-При включении огибающей громкости REAPER переносит в неё уровень фейдера, а фейдер
-становится тримом поверх огибающей.
+Built-in track envelopes (volume, pan, mute) always exist in REAPER but are disabled;
+`rx.envelope(..., create)` enables and shows them. A plugin parameter envelope is created by
+`GetFXEnvelope`. Volume values are stored on the fader scale — `rx.env_read` and
+`rx.env_write` convert via `ScaleFromEnvelopeMode` / `ScaleToEnvelopeMode`.
+When a volume envelope is enabled, REAPER moves the fader level into it, and the fader
+becomes a trim on top of the envelope.
 
-## Каталог плагинов
+## Plugin catalog
 
-Каталог, умолчания параметров и предпочтения — данные пользователя, лежат в `~/.reamix/`
-(`REAMIX_DATA`), а не в репозитории: у каждого свои плагины.
+The catalog, parameter defaults and preferences are user data; they live in `~/.reamix/`
+(`REAMIX_DATA`), not in the repository: everyone has their own plugins.
 
-`reamix plugins scan` читает списки, которые REAPER сам собирает при сканировании папок
-плагинов, и сверяет их с файлами в `/Library/Audio/Plug-Ins` и `~/Library/Audio/Plug-Ins`.
-Один плагин в нескольких форматах — одна строка, предпочтение VST3 → VST → CLAP → AU.
-Категории — из `reaper-fxtags.ini`, отметка «недавно использовался» — из `reaper-recentfx.ini`.
-Колонка `add` — строка для `rx.fx_add`.
+`reamix plugins scan` reads the lists REAPER itself builds when scanning plugin
+folders and checks them against the files in `/Library/Audio/Plug-Ins` and `~/Library/Audio/Plug-Ins`.
+One plugin in several formats is one line, with the preference VST3 → VST → CLAP → AU.
+Categories come from `reaper-fxtags.ini`, the "recently used" mark — from `reaper-recentfx.ini`.
+The `add` column is the string for `rx.fx_add`.
 
-## Проект из мультитрека
+## Project from a multitrack
 
-`reamix multitrack` — основной способ начать трек. Осмотр папки с файлами дорожек даёт
-таблицу измерений и черновик раскладки; Claude правит раскладку вместе с человеком;
-`--build` пишет `reaper/<имя>.rpp` текстом (`rpp.py`), без моста. Темп, размер и регионы
-берутся из `.als`, если он лежит в папке. Сессия открыта в папке трека, проект — в
-`reaper/`: `cli.track_dir` подставляет её в защиту от чужого проекта.
-Подробности — [features/multitrack.md](features/multitrack.md).
+`reamix multitrack` is the main way to start a song. Scanning the folder with track files gives
+a table of measurements and a draft layout; Claude edits the layout together with the user;
+`--build` writes `reaper/<name>.rpp` as text (`rpp.py`), without the bridge. Tempo, time signature and regions
+are taken from the `.als` if there is one in the folder. The session is open in the song folder, the project is in
+`reaper/`: `cli.track_dir` substitutes that folder into the foreign-project guard.
+Details — [features/multitrack.md](features/multitrack.md).
 
-## Импорт из Ableton
+## Import from Ableton
 
-`reamix import-als` читает `.als` (gzip с XML) и пишет `.rpp` текстом: дорожки, папки,
-айтемы, посылы, огибающие микшера и темп мосту не нужны. Блоки плагинов собирает живой
-REAPER (`bridge/import.lua`): в пустой вкладке-верстаке на временном треке плагины получают
-состояние из Ableton и автоматизацию параметров, готовый `<FXCHAIN` уходит в файл и
-вставляется в тот же `.rpp`. В конце проект открывается на месте верстака и сохраняется.
+`reamix import-als` reads the `.als` (gzipped XML) and writes the `.rpp` as text: tracks, folders,
+items, sends, mixer envelopes and tempo don't need the bridge. Plugin blocks are built by a live
+REAPER (`bridge/import.lua`): in an empty workbench tab, on a temporary track, the plugins receive
+their state from Ableton and their parameter automation, and the finished `<FXCHAIN` goes to a file and
+is inserted into the same `.rpp`. At the end the project is opened in place of the workbench and saved.
 
-Мост здесь работает без защиты по папке: верстак — проект без имени. Вместо неё вкладка
-помечается меткой, и каждый запрос её сверяет. Соответствие «Ableton → REAPER», устройство
-обоих форматов и список непроверенного — [features/ableton-import.md](features/ableton-import.md).
+Here the bridge works without the folder guard: the workbench is an unnamed project. Instead, the tab
+is tagged, and every request checks the tag. The "Ableton → REAPER" mapping, the structure of
+both formats and the list of what is not verified — [features/ableton-import.md](features/ableton-import.md).
 
-## Документация в папке трека
+## Documentation in the song folder
 
-`reamix init` кладёт в папку трека `CLAUDE.md` и `docs/` (CURRENT, DECISIONS, architecture).
-Туда пишется только то, чего нет в REAPER: замысел, вкус, причины, отвергнутые попытки.
-Уровни, параметры и цепочки читаются мостом вживую и в документацию не дублируются.
+`reamix init` puts `CLAUDE.md` and `docs/` (CURRENT, DECISIONS, architecture) into the song folder.
+Only what isn't in REAPER goes there: the vision, taste, reasons, rejected attempts.
+Levels, parameters and chains are read live via the bridge and are not duplicated in the documentation.

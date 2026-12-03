@@ -1,279 +1,290 @@
-# Архитектурные решения
+# Architecture decisions
 
-## 2026-10-01 — Управление из Claude Code через CLI, без артефакта и без MCP
-Артефакт — страница на claude.ai в песочнице, до локального REAPER не дотянется. Интерфейс
-для сведения уже есть — сам REAPER. CLI вызывается из любой папки трека обычной командой.
-Отвергнуто: артефакт (нет доступа к локальной машине), MCP-сервер (в Claude Code ничего не
-добавляет к CLI, а отлаживать сложнее).
+## 2026-10-01 — Control from Claude Code through a CLI, without an artifact and without MCP
+An artifact is a sandboxed page on claude.ai; it cannot reach a local REAPER. The interface
+for mixing already exists — REAPER itself. The CLI is called from any song folder with a regular command.
+Rejected: an artifact (no access to the local machine), an MCP server (in Claude Code it adds nothing
+to the CLI, and it is harder to debug).
 
-## 2026-10-01 — Мост — Lua-скрипт в REAPER, обмен через файлы
-Lua встроен в REAPER и даёт весь ReaScript API без установки чего-либо. Сокетов в Lua
-REAPER нет, файлы с атомарным переименованием — самый простой надёжный канал.
-Отвергнуто: веб-интерфейс REAPER и OSC (малая часть API), reapy/Python ReaScript (нужна
-настройка Python внутри REAPER), правка .rpp на диске (не живое состояние, конфликт с
-открытым проектом).
+## 2026-10-01 — The bridge is a Lua script in REAPER, exchanging files
+Lua is built into REAPER and gives the whole ReaScript API without installing anything. REAPER's
+Lua has no sockets; files with atomic rename are the simplest reliable channel.
+Rejected: REAPER's web interface and OSC (a small part of the API), reapy/Python ReaScript (needs
+Python set up inside REAPER), editing the .rpp on disk (not the live state, conflicts with the
+open project).
 
-## 2026-10-01 — Мост выполняет произвольный Lua, а не фиксированный набор команд
-Пакет действий — несколько вызовов `rx.*` в одном запросе: один поход в REAPER, один
-undo-блок. Набор функций растёт в `lib.lua` без изменения протокола и перезапуска моста.
-Отвергнуто: свой язык команд в CLI (каждое новое действие — правка в трёх местах).
+## 2026-10-01 — The bridge runs arbitrary Lua, not a fixed set of commands
+A batch of actions is several `rx.*` calls in one request: one trip to REAPER, one
+undo block. The function set grows in `lib.lua` without changing the protocol or restarting the bridge.
+Rejected: a custom command language in the CLI (each new action means edits in three places).
 
-## 2026-10-01 — Состояние читается по запросу, не по расписанию
-Данные всегда свежие; полный дамп каждые N секунд грузил бы главный поток REAPER, а
-большая его часть не нужна. Изменения между запросами видны по счётчику `rev`.
+## 2026-10-01 — State is read on request, not on a schedule
+The data is always fresh; a full dump every N seconds would load REAPER's main thread, and
+most of it is not needed. Changes between requests are visible via the `rev` counter.
 
-## 2026-10-01 — На диск без потерь, в вывод — сжато
-Владельцу нужна высокая точность сохранённых данных, Claude — мало токенов. Снимки хранят
-родные чанки REAPER целиком; команды печатают сводку и отличия от значений по умолчанию.
+## 2026-10-01 — Lossless to disk, compact to output
+The owner needs high precision in saved data, Claude needs few tokens. Snapshots store
+REAPER's native chunks in full; commands print a summary and the differences from default values.
 
-## 2026-10-01 — Правки применяются сразу, одним undo-блоком
-Проверить правку можно только на слух, откат — один шаг. Заранее спрашивать только про
-роутинг, удаление и мастер-шину. При ошибке посреди правки мост сам откатывает блок.
+## 2026-10-01 — Edits apply immediately, as one undo block
+An edit can only be checked by ear; undo is one step. Ask beforehand only about
+routing, deletion and the master bus. On an error mid-edit the bridge rolls the block back itself.
 
-## 2026-10-01 — Снимки — чанки треков по хешу содержимого
-Чанк восстанавливает трек точно, даже когда undo уже недоступен. Хранение по хешу делает
-снимок до и после каждой правки дешёвым: меняется обычно один трек.
-Отвергнуто: копия .rpp на каждую правку (на диске — последнее сохранённое, а не живое
-состояние; нельзя вернуть один трек).
+## 2026-10-01 — Snapshots are track chunks stored by content hash
+A chunk restores a track exactly, even when undo is no longer available. Storing by hash makes
+a snapshot before and after each edit cheap: usually only one track changes.
+Rejected: a copy of the .rpp for each edit (on disk is the last saved state, not the live
+one; a single track cannot be restored).
 
-## 2026-10-01 — Значения параметров ставятся подбором по показанию плагина
-Общий способ для любых плагинов без ручных таблиц соответствия. Профили плагинов (какие
-10–15 параметров из сотен значимы) остаются нужны, но для чтения, а не для записи.
+## 2026-10-01 — Parameter values are set by searching against the plugin's display value
+A general method for any plugin, without hand-made mapping tables. Plugin profiles (which
+10–15 parameters out of hundreds matter) are still needed, but for reading, not for writing.
 
-## 2026-10-01 — Каталог плагинов — из списков REAPER, сверенных с диском
-REAPER уже сканирует папки плагинов и знает имена, под которыми их можно добавить.
-Самостоятельный обход папок дал бы файлы, но не имена и не категории.
-Выбор плагина для правки: сначала то, что уже стоит на дорожке, затем подходящий из каталога.
+## 2026-10-01 — The plugin catalog comes from REAPER's lists, checked against the disk
+REAPER already scans the plugin folders and knows the names under which plugins can be added.
+Walking the folders ourselves would give files, but neither names nor categories.
+Choosing a plugin for an edit: first what is already on the track, then a suitable one from the catalog.
 
-## 2026-10-01 — Стемы — штатным рендером REAPER с подменой настроек
-Нужен звук после плагинов и фейдера; audio accessor даёт только сигнал до плагинов.
-Настройки рендера проекта сохраняются и возвращаются, формат — 32-bit float, чтобы видеть
-превышения 0 дБFS на стемах.
-Отвергнуто: запись в реальном времени (медленно), чтение аудио из Lua (до плагинов).
+## 2026-10-01 — Stems via REAPER's standard render with swapped settings
+We need the sound after the plugins and the fader; the audio accessor gives only the pre-plugin signal.
+The project's render settings are saved and restored; the format is 32-bit float, to see
+overs above 0 dBFS on stems.
+Rejected: real-time recording (slow), reading audio from Lua (pre-plugin).
 
-## 2026-10-01 — Маскирование — направленное, по полосам, важным для накрытого
-Первый вариант («оба стема звучат в полосе с близким уровнем») находил шум на −51 дБ и
-пропускал бочку под басом, который громче на 20 дБ. Полезный вопрос — «чем накрыто то,
-что для этого трека главное».
+## 2026-10-01 — Masking is directional, in the bands that matter for the masked track
+The first version ("both stems sound in a band at a similar level") found noise at −51 dB and
+missed a kick under a bass that was 20 dB louder. The useful question is "what covers what
+matters most for this track".
 
-## 2026-10-01 — Параметры плагина показываются только отличные от умолчания
-Заменяет ручные «профили плагинов»: работает для любого плагина без описания. Умолчания
-берутся с чистого экземпляра на временном треке, след стирается откатом undo-блока.
-Отвергнуто: ручные списки значимых параметров на каждый плагин.
+## 2026-10-01 — Only plugin parameters that differ from the defaults are shown
+Replaces hand-made "plugin profiles": works for any plugin without a description. Defaults
+are taken from a clean instance on a temporary track; the trace is erased by undoing the undo block.
+Rejected: hand-made lists of significant parameters for each plugin.
 
-## 2026-10-01 — Служебные действия не оставляют записей в undo
-Запись «Add FX» от служебного действия легла поверх чужой правки — `reamix undo` отказался
-бы её откатывать. Всё, что меняет проект временно, идёт через `rx.scratch`.
+## 2026-10-01 — Scratch actions leave no entries in undo
+An "Add FX" entry from a scratch action landed on top of someone else's edit — `reamix undo` would have
+refused to undo it. Everything that changes the project temporarily goes through `rx.scratch`.
 
-## 2026-10-01 — Райдинг — поправка к существующей кривой, цель — медиана самого трека
-Абсолютная запись стёрла бы автоматизацию, нарисованную руками. Цель «относительно микса»
-точнее по смыслу, но требует рендера микса без трека; пока — выравнивание самого трека.
+## 2026-10-01 — Riding is a correction to the existing curve; the target is the track's own median
+Writing absolute values would erase hand-drawn automation. A target "relative to the mix"
+is more accurate in meaning, but requires rendering the mix without the track; for now — leveling the track itself.
 
-## 2026-10-01 — Откат записывается в журнал правок отдельной строкой
-Журнал только дополняется: видно и правку, и то, что её откатили.
+## 2026-10-01 — An undo is written to the edit log as a separate line
+The log is append-only: both the edit and the fact that it was undone are visible.
 
-## 2026-10-01 — Сравнение до/после — через undo/redo, с блокировкой правок
-Восстановление треков из снимков перезагружало бы плагины и щёлкало. Undo/redo мгновенны,
-но правка в состоянии «до» живёт только в redo — поэтому, пока её слушают, мост отклоняет
-всё, что создало бы новую запись в истории.
-Отвергнуто: переключение восстановлением чанков; хранение отметки в файле проекта.
+## 2026-10-01 — Before/after comparison via undo/redo, with edits blocked
+Restoring tracks from snapshots would reload plugins and click. Undo/redo are instant,
+but in the "before" state the edit lives only in redo — so while it is being listened to, the bridge rejects
+anything that would create a new history entry.
+Rejected: switching by restoring chunks; storing a marker in the project file.
 
-## 2026-10-01 — Показание плагина спрашивается без изменения параметра
-«Поставить и прочитать» на CLAP запаздывало и врало. `TrackFX_FormatParamValueNormalized`
-работает во всех форматах и не оставляет следов. Запись значения проверяется отдельно.
+## 2026-10-01 — The plugin's display value is queried without changing the parameter
+"Set and read back" on CLAP lagged and lied. `TrackFX_FormatParamValueNormalized`
+works in all formats and leaves no traces. Writing a value is checked separately.
 
-## 2026-10-01 — Данные пользователя — в `~/.reamix`, а не в репозитории
-Инструмент раздаётся другим людям: каталог плагинов, кэш умолчаний и предпочтения у
-каждого свои. В репозитории — только код, шаблоны и документация. Только macOS, русский язык.
+## 2026-10-01 — User data lives in `~/.reamix`, not in the repository
+The tool is distributed to other people: the plugin catalog, the defaults cache and the preferences are
+different for everyone. The repository holds only code, templates and documentation. macOS only, Russian language.
 
-## 2026-10-01 — Защита от правки чужого проекта
-CLI передаёт текущую папку, мост отказывает, если активный проект REAPER лежит не в ней.
-Иначе при нескольких вкладках правка уйдёт не в тот трек. Обход — `--any-project`.
+## 2026-10-01 — Guard against editing the wrong project
+The CLI passes the current folder; the bridge refuses if REAPER's active project is not in it.
+Otherwise, with several tabs open, an edit would go to the wrong track. Bypass — `--any-project`.
 
-## 2026-10-01 — Документация трека по той же схеме, что в проектах с кодом
-CLAUDE.md + docs/CURRENT.md, DECISIONS.md, architecture.md в папке трека. В неё не пишется
-то, что читается из REAPER: записанные уровни устареют после первого движения фейдера.
+## 2026-10-01 — Song documentation follows the same scheme as in code projects
+CLAUDE.md + docs/CURRENT.md, DECISIONS.md, architecture.md in the song folder. Nothing that
+can be read from REAPER is written there: recorded levels go stale after the first fader move.
 
-## 2026-10-01 — Импорт из Ableton читает файл .als, а не спрашивает Ableton
-В `.als` лежит всё: клипы, варп, автоматизация, состояние каждого плагина. Работает без
-запущенного Ableton и одинаково у всех.
-Отвергнуто: скрипт внутри Ableton (его API не отдаёт состояние плагинов и автоматизацию
-аранжировки); обменные форматы (Live не пишет DAWproject; AAF и готовые конвертеры плагины
-не несут).
+## 2026-10-01 — The Ableton import reads the .als file instead of asking Ableton
+The `.als` holds everything: clips, warp, automation, the state of every plugin. It works without
+Ableton running and the same way for everyone.
+Rejected: a script inside Ableton (its API does not expose plugin state or arrangement
+automation); interchange formats (Live does not write DAWproject; AAF and existing converters do not
+carry plugins).
 
-## 2026-10-01 — Проект REAPER пишется текстом, блоки плагинов собирает живой REAPER
-Дорожки, айтемы и огибающие — простой текст, проверяемый тестами без REAPER. Блок плагина
-(заголовок с раскладкой входов) знает только REAPER: цепочка собирается на временном треке и
-забирается из чанка трека.
-Отвергнуто: строить весь проект через API (медленно, сотни вызовов); писать блоки плагинов
-самим (заголовок у каждого плагина свой).
+## 2026-10-01 — The REAPER project is written as text; plugin blocks are built by live REAPER
+Tracks, items and envelopes are plain text, testable without REAPER. A plugin block
+(a header with the input layout) is known only to REAPER: the chain is built on a temporary track and
+taken from the track chunk.
+Rejected: building the whole project through the API (slow, hundreds of calls); writing plugin blocks
+ourselves (every plugin has its own header).
 
-## 2026-10-01 — Верстак импорта — пустая вкладка, которую открывает человек
-Плагины нельзя собирать в открытом проекте пользователя: остаются записи в undo, а упавший
-плагин уносит несохранённую работу. Открывать вкладку самому тоже нельзя: «New project tab»
-показывает модальное окно свойств проекта, мост на нём встаёт.
-Отвергнуто: временный трек в открытом проекте с откатом (`rx.scratch`) — экземпляр плагина,
-созданный и удалённый за один вызов, уронил REAPER (Hammer Mk2: отложенный обработчик
-сработал после удаления); открытие готового проекта в новой вкладке самим мостом.
+## 2026-10-01 — The import workbench is an empty tab that the user opens
+Plugins cannot be assembled in the user's open project: undo entries remain, and a crashing
+plugin takes unsaved work with it. Opening the tab ourselves is not possible either: "New project tab"
+shows the modal project settings window, and the bridge stalls on it.
+Rejected: a temporary track in the open project with rollback (`rx.scratch`) — a plugin instance
+created and removed within one call crashed REAPER (Hammer Mk2: a deferred handler
+fired after the removal); the bridge itself opening the finished project in a new tab.
 
-## 2026-10-01 — ARA-плагины и родные устройства Ableton не подменяются
-ARA-плагин (Melodyne, Vovious) в REAPER работает через ARA и состояние из Ableton не
-примет; второй такой на дорожке вызывает модальное окно. Родных устройств в REAPER нет.
-Конвертер их не ставит и не подбирает замену сам: перечисляет в отчёте, параметры родных
-устройств кладёт в `native.json`. Замену делает Claude вместе с человеком, на слух.
-Точный путь для таких дорожек — заморозка в Ableton: конвертер берёт её звук.
+## 2026-10-01 — ARA plugins and Ableton's native devices are not substituted
+An ARA plugin (Melodyne, Vovious) in REAPER works through ARA and will not accept state from Ableton;
+a second one on a track causes a modal window. REAPER has no Ableton native devices.
+The converter does not insert them and does not pick a replacement on its own: it lists them in the report and puts
+the native devices' parameters into `native.json`. Claude makes the replacement together with the user, by ear.
+The exact path for such tracks is freezing them in Ableton: the converter takes the frozen audio.
 
-## 2026-10-02 — Основной вход — мультитрек, а не перенос проекта
-Владелец сводит в REAPER, а пишет в другой программе: ему нужен отрендеренный мультитрек,
-а не живые плагины и клипы. Рендер делает сама программа-источник — звук точный, и не
-важно, Ableton это или нет. Перенос `.als` с плагинами остаётся запасным путём.
-`.als` в папке мультитрека — только источник темпа, размера, регионов и подсказка по группам.
+## 2026-10-02 — The main entry point is a multitrack, not a project transfer
+The owner mixes in REAPER but writes in another program: what they need is a rendered multitrack,
+not live plugins and clips. The render is done by the source program itself — the sound is exact, and it does not
+matter whether that program is Ableton. Transferring the `.als` with plugins remains a fallback.
+An `.als` in the multitrack folder is only a source of tempo, time signature, regions and a hint about groups.
 
-## 2026-10-02 — Раскладку по папкам решает Claude, код только собирает
-Что за дорожка и в какую шину её класть, по имени файла понятно не всегда (`new`, `+12`);
-правила в коде были бы хрупкими. Осмотр даёт измерения (спектр, crest, где звучит) и
-черновик, Claude пишет раскладку текстом и согласует с человеком, сборка проверяет формальное.
-Отвергнуто: автоматическая классификация по ключевым словам в именах.
+## 2026-10-02 — Claude decides the folder layout; the code only builds it
+What a track is and which bus to put it in is not always clear from the file name (`new`, `+12`);
+rules in code would be fragile. Inspection gives measurements (spectrum, crest, where it plays) and
+a draft; Claude writes the layout as text and agrees on it with the user; the build checks the formal side.
+Rejected: automatic classification by keywords in names.
 
-## 2026-10-02 — Проект трека из мультитрека лежит в reaper/, сессия — в папке трека
-Человек открывает Claude там, где лежат файлы; документация трека — там же. Проект и его
-служебная папка — в `reaper/`, чтобы не мешаться с мультитреком. Команды находят проект
-сами: защита от чужого проекта сверяет активный проект с `reaper/`.
+## 2026-10-02 — A song's project from a multitrack lives in reaper/, the session in the song folder
+The user opens Claude where the files are; the song documentation is there too. The project and its
+auxiliary folder are in `reaper/`, so they do not get mixed up with the multitrack. Commands find the project
+themselves: the wrong-project guard checks the active project against `reaper/`.
 
-## 2026-10-02 — После сборки из мультитрека анализ делается, но не пересказывается
-Сырой материал не сведён: анализ найдёт маскирование и перекосы громкости везде, и список
-«проблем» только шумит. Анализ нужен Claude как точка отсчёта (и в кэш); человеку — один
-вопрос: какая первая задача с треком.
+## 2026-10-02 — After building from a multitrack, analysis is run but not recounted
+The raw material is not mixed: analysis will find masking and loudness imbalances everywhere, and a list
+of "problems" is just noise. Claude needs the analysis as a reference point (and in the cache); the user gets one
+question: what is the first task for the song.
 
-## 2026-10-02 — Сведение идёт по этапам, порядок задаёт скилл
-Владелец не специалист по сведению: ему нужен порядок работ, а не «какая первая задача».
-Этапы: сборка → замысел → монтаж → тембр и динамика → пространство → автоматизация →
-проверка и финал. Перед этапом — 3–5 вопросов о нём, в конце — отчёт, вердикт и снимок.
-Номер этапа хранится в `docs/CURRENT.md` трека. Всё это — текст в скилле и шаблонах, кода нет.
-Это заменяет «один вопрос о первой задаче» после сборки: теперь там вопросы о замысле.
-Что уточнено против первого плана владельца:
-- фаза и выравнивание — до баланса: полярность и сдвиги меняют уровень низа в сумме;
-- бас к бочке по транзиентам не двигается: разные партии, сдвиг меняет грув. Выравниваются
-  микрофоны одного источника и сэмплы к живым ударам;
-- запас под мастеринг закладывается уровнями на этапе монтажа (пики мастера около −6 dBFS),
-  а не мастер-фейдером в конце;
-- итог — всегда премастер без лимитера; мастеринг и громкая версия — только по просьбе:
-  этот шаг сильнее всех зависит от ушей и комнаты;
-- добавлены автоматизация (после пространства) и проверка перед выгрузкой.
-Отвергнуто: команда `reamix stage` и состояние этапа в коде — этап меняет человек словом,
-а помнит его документация трека.
+## 2026-10-02 — Mixing goes in stages; the skill sets the order
+The owner is not a mixing specialist: they need an order of work, not "what is the first task".
+Stages: Setup → Vision → Editing → Tone & dynamics → Space → Automation →
+Check & premaster. Before a stage — 3–5 questions about it; at the end — a report, a verdict and a snapshot.
+The stage number is stored in the song's `docs/CURRENT.md`. All of this is text in the skill and the templates; there is no code.
+This replaces "one question about the first task" after building: now the vision questions go there.
+What was refined against the owner's first plan:
+- phase and alignment come before balance: polarity and offsets change the level of the low end in the sum;
+- the bass is not moved to the kick by transients: they are different parts, and an offset changes the groove. What gets aligned is
+  mics on one source and samples to live hits;
+- mastering headroom is set by levels at the editing stage (master peaks around −6 dBFS),
+  not with the master fader at the end;
+- the result is always a premaster without a limiter; mastering and a loud version — only on request:
+  this step depends on ears and the room more than any other;
+- automation (after space) and a check before export were added.
+Rejected: a `reamix stage` command and stage state in code — the user changes the stage by saying so,
+and the song documentation remembers it.
 
-## 2026-10-02 — Гейн-стейджинг: трим первым плагином, плагины не меняют уровень
-Владелец хочет, чтобы плагины работали на «комфортном» уровне. Это −18 dBFS по среднему
-(0 VU, калибровка эмуляций аналога), пики не выше −6 dBFS. На этапе монтажа, до баланса,
-на каждую дорожку первым плагином ставится `JS:utility/volume` с поправкой; дальше каждый
-плагин отдаёт тот же уровень, что получил, а громкость в миксе меняет только фейдер.
-Меряется существующим `reamix analyze` по самой громкой части, пока плагинов нет: стем
-тогда равен источнику. Средний уровень берётся как LUFS (он не считает паузы), у ударных
-решают пики, у низких инструментов — `TP − crest`: K-взвешивание занижает низ.
-Отвергнуто: громкость айтема вместо плагина — владелец просил плагин, его видно в цепочке;
-отдельная команда `reamix gain` — замер до плагинов на дорожке с обработкой требует их
-обхода, а в основном флоу (мультитрек, плагинов ещё нет) хватает анализа.
+## 2026-10-02 — Gain staging: a trim as the first plugin, plugins do not change the level
+The owner wants plugins to work at a "comfortable" level. That is −18 dBFS average
+(0 VU, the calibration of analog emulations), peaks no higher than −6 dBFS. At the editing stage, before balance,
+`JS:utility/volume` with a correction goes on every track as the first plugin; after that every
+plugin outputs the same level it received, and loudness in the mix is changed only by the fader.
+It is measured with the existing `reamix analyze` on the loudest section, while there are no plugins yet: the stem
+then equals the source. The average level is taken as LUFS (it ignores pauses); for drums
+the peaks decide, for low instruments `TP − crest`: K-weighting underestimates the low end.
+Rejected: item volume instead of a plugin — the owner asked for a plugin, it is visible in the chain;
+a separate `reamix gain` command — measuring before the plugins on a track with processing requires bypassing
+them, and in the main flow (multitrack, no plugins yet) analysis is enough.
 
-## 2026-10-02 — Гейн-стейджинг получил команды: reamix trim и reamix gain
-Через `reamix analyze` сверка уровня шла в несколько заходов: анализ до правки, анализ
-после, сравнение на глаз, заодно рендер всего микса; поправки трима Claude считал вручную.
-Теперь `reamix gain <трек>` за один вызов показывает уровень после каждого плагина, а
-`reamix trim` сам меряет источники и ставит тримы одной правкой. Замер — стемы до фейдера
-с временно выключенными плагинами (`rx.scratch`), поэтому работает и там, где обработка
-уже стоит. Это отменяет «отвергнуто: отдельная команда» из предыдущей записи.
-Средний уровень для трима — не LUFS, а невзвешенный, в шкале VU: K-взвешивание занижает
-бочку и бас на несколько дБ (вживую: бочка −9,9 против −14,2 LUFS). Сдвиг громкости на
-плагине, наоборот, считается в LUFS: там важно, что слышит человек при сравнении.
-Дорожки, где после трима уже стоят плагины, `reamix trim` без `--with-fx` не трогает:
-трим изменит работу компрессоров и сатурации.
-Отвергнуто: автоматически компенсировать выход плагина — у каждого плагина свой параметр
-выхода, выбирает его Claude; компенсация фейдером при триме — в основном флоу трим стоит
-до баланса.
+## 2026-10-02 — Gain staging got commands: reamix trim and reamix gain
+Through `reamix analyze` the level check took several passes: analysis before the edit, analysis
+after, comparing by eye, plus rendering the whole mix along the way; Claude computed the trim corrections by hand.
+Now `reamix gain <track>` shows the level after each plugin in one call, and
+`reamix trim` measures the sources itself and sets the trims in one edit. The measurement uses pre-fader stems
+with the plugins temporarily bypassed (`rx.scratch`), so it also works where processing
+is already in place. This cancels "rejected: a separate command" from the previous entry.
+The average level for the trim is not LUFS but unweighted, on the VU scale: K-weighting underestimates
+the kick and the bass by several dB (live: kick −9.9 vs −14.2 LUFS). A plugin's loudness shift,
+on the contrary, is computed in LUFS: there what matters is what the user hears when comparing.
+Tracks that already have plugins after the trim are left alone by `reamix trim` without `--with-fx`:
+a trim would change how compressors and saturation behave.
+Rejected: automatically compensating a plugin's output — every plugin has its own output
+parameter, and Claude picks it; compensating with the fader when trimming — in the main flow the trim comes
+before balance.
 
-## 2026-10-02 — Замысел: свободный вопрос последним и план частей
-Вопросы с вариантами узнают только то, о чём Claude догадался спросить. Поэтому первую
-порцию вопросов о замысле закрывает свободный: человек рассказывает о треке своими словами.
-Там же Claude сам предлагает план частей — чем куплет, припев и остальные части отличаются
-по ширине, АЧХ, плотности и пространству: без этого контраст частей появляется случайно, на
-этапе автоматизации, когда панорама и пространство уже сделаны. План — замысел в
-`docs/architecture.md` трека; исполняется на этапах 2–5, проверяется анализом по регионам.
-Сильные переходы — не правило: какими им быть, решает человек.
+## 2026-10-02 — Vision: an open question last, and a section plan
+Questions with answer options only learn what Claude thought to ask about. So the first
+batch of vision questions ends with an open one: the user describes the song in their own words.
+There, Claude itself proposes a section plan — how the verse, the chorus and the other sections differ
+in width, frequency response, density and space: without it, contrast between sections appears by accident, at
+the automation stage, when panning and space are already done. The plan is the vision in
+the song's `docs/architecture.md`; it is carried out in stages 2–5 and checked by per-region analysis.
+Strong transitions are not a rule: the user decides what they should be.
 
-## 2026-10-02 — Вопросы этапа — по одному и с вариантами ответа
-Список из пяти вопросов одним сообщением владелец читать и отвечать на него не хочет, а
-открытый вопрос требует сочинять ответ. Вопросы задаются по одному, у каждого 2–4 варианта
-с пояснением, что вариант значит для звука; следующий вопрос учитывает ответ. В Claude Code
-это инструмент AskUserQuestion: свой ответ вместо варианта там можно вписать всегда.
-Без вариантов — только свободный вопрос о треке в конце этапа «Замысел».
+## 2026-10-02 — Stage questions — one at a time, with answer options
+The owner does not want to read and answer a list of five questions in one message, and
+an open question requires composing an answer. Questions are asked one at a time, each with 2–4 options
+with an explanation of what the option means for the sound; the next question takes the answer into account. In Claude Code
+this is the AskUserQuestion tool: there one can always type one's own answer instead of an option.
+Without options — only the open question about the song at the end of the "Vision" stage.
 
-## 2026-10-03 — Грув — отдельный этап после замысла; правится сдвигом дорожки целиком
-Владелец попросил этап, где видно, кто на сколько миллисекунд мимо такта, и где решается,
-кому играть с оттяжкой. Раньше скилл тайминг обходил («бас к бочке не двигай»). Этап стоит
-вторым, до монтажа: вопросы о груве продолжают разговор о жанре, а сдвиг должен случиться до
-баланса, компрессии, сайдчейна и автоматизации. Остальные этапы сдвинулись на номер: в
-записях выше «этапы 2–5» — это нынешние 3–6.
-Что уточнено против первой идеи:
-- одно число «попадание в мс» разложено на три: среднее (оттяжка — правится сдвигом),
-  разброс (ровность — не правится) и смещение по местам в такте (свинг — не неровность);
-- запись без клика мерится относительно опорной дорожки (`--anchor`), а не сетки;
-- у звуков с медленной атакой рядом с цифрой стоит допуск;
-- жанровые привычки — текст в скилле, отправная точка для вариантов ответа, а не пресеты
-  в коде: решают референс и ухо.
-Сдвиг — «Media playback offset» трека: айтемы на месте, откат одной правкой, сравнение
-через `reamix ab`. Микрофоны одного источника двигаются только вместе; живую установку с
-пролезанием по одному микрофону не двигаем.
-Отвергнуто: правка отдельных ударов (stretch-маркеры, quantize) — артефакты и развал фазы
-на многомикрофонных барабанах, это делает человек в REAPER; сдвиг айтемов — портит монтаж и
-плохо откатывается на слух; оценка сетки по опорной дорожке (бит-трекинг) — сложнее, чем
-сравнение совпадающих ударов, и пока не нужна.
+## 2026-10-03 — Groove is a separate stage after vision; it is fixed by moving the whole track
+The owner asked for a stage that shows who is how many milliseconds off the beat, and where it is decided
+who plays laid back. Before, the skill steered around timing ("do not move the bass to the kick"). The stage comes
+second, before editing: the groove questions continue the conversation about genre, and the offset has to happen before
+balance, compression, sidechain and automation. The other stages shifted by one number: in the
+entries above, "stages 2–5" are the current 3–6.
+What was refined against the first idea:
+- the single number "timing accuracy in ms" is split into three: mean (laid-back feel — fixed with an offset),
+  spread (tightness — not fixed) and deviation by position in the bar (swing — not unevenness);
+- a recording without a click is measured relative to an anchor track (`--anchor`), not the grid;
+- for sounds with a slow attack, a tolerance is shown next to the number;
+- genre conventions are text in the skill, a starting point for answer options, not presets
+  in code: the reference and the ear decide.
+The offset is the track's "Media playback offset": the items stay in place, undo is one edit, comparison
+via `reamix ab`. Mics on one source are moved only together; a live setup with
+bleed is not moved one mic at a time.
+Rejected: editing individual hits (stretch markers, quantize) — artifacts and phase breaking apart
+on multi-mic drums; the user does that in REAPER; moving items — it spoils the editing and is
+hard to undo by ear; estimating the grid from the anchor track (beat tracking) — more complex than
+comparing coincident hits, and not needed yet.
 
-## 2026-10-03 — Отзыв с настоящего трека: сначала то, что врало молча
-Чат, сводивший настоящий трек, назвал шесть вещей, которые мешали: нет «ушей», самодельные
-измерения, референс только целиком, ненадёжная установка параметров, нечестное состояние
-проекта, сравнение «до и после» только для последней правки. Главным он назвал «уши».
-Порядок взят другой: слушает человек, а инструмент обязан не делать молча не то — такие
-ошибки дешевле всего исправить, и они портят микс незаметно для обоих.
-- Подбор по показанию (`fmt`) за краем шкалы — ошибка, а не упор в край: так ревер получил
-  предзадержку 500 мс вместо 12 (цель без единицы читалась как секунды).
-- Solo на время рендера снимается. Отвергнуто: отказ с просьбой снять solo — лишний круг
-  ради того, что всегда решается одинаково; подмножество дорожек задаётся `--tracks`.
-- Список изменений называет ручку и показания «было → стало». Раньше и своя правка, и
-  подкрутка человека выглядели как «внутреннее состояние»: что параметр встал не туда,
-  видно не было.
-- В снимке — значения параметров в родных единицах, а не 0..1: у AUDelay шкала частоты
-  зависит от частоты дискретизации, и то же значение после переоткрытия аудиоустройства
-  читалось как другое.
-- Отвергнуто: запоминать параметры, которые «двигаются сами» (сдвинулись за время
-  рендера), и прятать их как шум измерителей. В живой проверке в такой список попал Ratio у
-  Pro-C 2 (CLAP): он сдвинулся за время рендера — по-видимому, применилась запись,
-  отложенная из-за закрытого аудиоустройства. Настоящая ручка пропала бы из изменений
-  навсегда; строка измерителя в списке — меньшее зло.
-- Маскирование считает фейдеры шин: стемы сняты до них, и конфликты дорожек внутри тихой
-  шины завышались.
+## 2026-10-03 — Real-song feedback: first, what was silently wrong
+The chat that mixed a real song named six things that got in the way: no "ears", homemade
+measurements, the reference only as a whole, unreliable parameter setting, a dishonest project
+state, "before and after" comparison only for the last edit. It named "ears" as the main one.
+A different order was chosen: the user does the listening, and the tool must not silently do the wrong thing — such
+errors are the cheapest to fix, and they spoil the mix without either of them noticing.
+- A search by display value (`fmt`) beyond the end of the scale is an error, not clamping to the edge: that is how a reverb got
+  a 500 ms predelay instead of 12 (a target without a unit was read as seconds).
+- Solo is cleared for the duration of the render. Rejected: refusing and asking to clear solo — an extra round
+  for something that is always resolved the same way; a subset of tracks is set with `--tracks`.
+- The change list names the knob and the display values "old → new". Before, both our own edit and
+  the user's tweak looked like "internal state": that a parameter had landed in the wrong place
+  was not visible.
+- The snapshot holds parameter values in native units, not 0..1: for AUDelay the frequency scale
+  depends on the sample rate, and the same value read as a different one after reopening the audio device.
+- Rejected: remembering parameters that "move by themselves" (shifted during the
+  render) and hiding them as meter noise. In the live check, Ratio on
+  Pro-C 2 (CLAP) got into such a list: it shifted during the render — apparently a write
+  deferred because of the closed audio device was applied. A real knob would have disappeared from the changes
+  forever; a meter line in the list is the lesser evil.
+- Masking accounts for bus faders: the stems are taken before them, and conflicts between tracks inside a quiet
+  bus were overstated.
 
-## 2026-10-03 — Запись параметра ждёт, пока её увидит состояние плагина
-Плагины Waves показывают записанное значение сразу, а в состояние, которое сохраняют проект
-и undo, переносят со следующим блоком аудио. Undo-блок правки закрывался раньше: REAPER не
-видел изменения, точка отката не создавалась, правка приклеивалась к следующей. Отсюда
-жалоба с настоящего трека «настройки теряются при следующей правке или откате».
-`set_norm` теперь ждёт, пока состояние плагина изменится, и открывает аудиоустройство,
-если REAPER в фоне его закрыл.
-Отвергнуто: растянуть undo-блок на несколько тактов defer-цикла — состояние обновляет
-аудиопоток, а не главный, ждать можно и внутри запроса, а открытый между тактами блок
-проглотил бы действия человека. Отвергнуто: считать незаписавшееся состояние ошибкой —
-откат правки его не вернёт (в состоянии ничего не менялось), а остальные изменения правки
-пропадут; это предупреждение в ответе.
-Аудиоустройство открывается один раз на запрос, а не на каждый параметр: открытие и
-закрытие сбрасывает измерители и занимает время.
+## 2026-10-03 — A parameter write waits until the plugin's state reflects it
+Waves plugins display the written value immediately, but carry it into the state that the project
+and undo save only with the next audio block. The edit's undo block closed earlier: REAPER did not
+see the change, no undo point was created, the edit stuck to the next one. Hence the
+complaint from the real song: "settings are lost on the next edit or undo".
+`set_norm` now waits until the plugin's state changes, and opens the audio device
+if REAPER closed it in the background.
+Rejected: stretching the undo block over several defer-loop ticks — the state is updated by the
+audio thread, not the main one, so waiting is possible inside the request as well, and a block left open between ticks
+would swallow the user's actions. Rejected: treating a state that was not written as an error —
+undoing the edit would not bring it back (nothing changed in the state), and the rest of the edit's changes
+would be lost; it is a warning in the response.
+The audio device is opened once per request, not once per parameter: opening and
+closing it resets the meters and takes time.
 
-## 2026-12-03 — Чистый экземпляр плагина удаляется следующим запросом, через секунду
-`reamix fx` узнаёт умолчания плагина по чистому экземпляру на временном треке. Создать и
-удалить его в одном вызове Lua опасно: Hammer Mk2 вызвал свой отложенный обработчик уже
-после удаления экземпляра, и REAPER упал. Теперь `rx.fx_defaults` оставляет трек
-(«reamix temp», метка `P_EXT:reamix_temp` со временем создания) в своём undo-блоке, а CLI
-через секунду шлёт `rx.temp_cleanup()`: блок на вершине истории откатывается, иначе трек
-удаляется напрямую. Мост в начале каждого запроса убирает такие треки старше 2 с — если
-CLI прервали между запросами. Мост — версии 3.
-Отвергнуто: искать умолчания без экземпляра — API их не отдаёт; держать экземпляр до конца
-сессии — трек попал бы в сохранённый проект и в снимки.
+## 2026-12-03 — The clean plugin instance is removed by the next request, a second later
+`reamix fx` learns a plugin's defaults from a clean instance on a temporary track. Creating and
+removing it in one Lua call is dangerous: Hammer Mk2 called its deferred handler after
+the instance had already been removed, and REAPER crashed. Now `rx.fx_defaults` leaves the track
+("reamix temp", tagged `P_EXT:reamix_temp` with the creation time) in its own undo block, and a second later the CLI
+sends `rx.temp_cleanup()`: if the block is on top of the history, it is undone; otherwise the track is
+deleted directly. At the start of every request the bridge removes such tracks older than 2 s — in case
+the CLI was interrupted between requests. The bridge is version 3.
+Rejected: finding the defaults without an instance — the API does not expose them; keeping the instance until the end
+of the session — the track would end up in the saved project and in the snapshots.
+
+## 2026-12-03 — Public release: Claude Code plugin, English only, MIT
+reamix is shared beyond its first three testers (all on macOS, installed by `git clone`).
+It will be distributed as a Claude Code plugin: the GitHub repository is both the marketplace
+and the plugin, installed from the Claude app's Code tab without a terminal. Everything —
+CLI output, skills, templates, docs — is in English, and the skill tells Claude to talk to the
+user in the user's language, so no translation layer is needed. License: MIT. This replaces
+"Russian language" from the 2026-10-01 entry on user data.
+Rejected: an MCP server / Claude Desktop extension (the chat has no file access, so song docs
+and the skill's stages would have to be rebuilt inside the server; numpy/scipy are hard to
+bundle); keeping `git clone` + `install.sh` (users see git and PATH, updates are manual);
+Windows in this release (no tester, macOS paths and tools throughout).

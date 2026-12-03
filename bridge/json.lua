@@ -1,5 +1,5 @@
--- Кодировщик Lua → JSON. Числа пишутся без потери точности (%.17g).
--- Пустая таблица — объект {}; список помечается явно: json.array{...}.
+-- Lua → JSON encoder. Numbers are written without loss of precision (%.17g).
+-- An empty table is an object {}; a list is marked explicitly: json.array{...}.
 
 local json = {}
 
@@ -19,7 +19,7 @@ local function escape_char(c)
 end
 
 local function encode_string(s)
-  -- Диапазон байтов задан явно: класс %c зависит от локали и задевает UTF-8.
+  -- The byte range is explicit: the %c class depends on the locale and catches UTF-8.
   return '"' .. s:gsub('[\0-\31"\\]', escape_char) .. '"'
 end
 
@@ -41,7 +41,7 @@ end
 local encode
 
 local function encode_table(t, seen, out)
-  if seen[t] then error('json: циклическая ссылка', 0) end
+  if seen[t] then error('json: circular reference', 0) end
   seen[t] = true
   if is_array(t) then
     out[#out + 1] = '['

@@ -1,4 +1,4 @@
-"""Мост и lib.lua против подделки API REAPER (tests/fake_reaper.lua)."""
+"""The bridge and lib.lua against the fake REAPER API (tests/fake_reaper.lua)."""
 
 import json
 import shutil
@@ -21,7 +21,7 @@ def lua():
 
 @pytest.fixture
 def fake(tmp_path, monkeypatch, lua):
-    """Запущенный мост: подделка REAPER, чей defer-цикл крутит фоновый поток."""
+    """A running bridge: a fake REAPER whose defer loop is driven by a background thread."""
     root = tmp_path / "reamix"
     shutil.copytree(REPO / "bridge", root / "bridge")
     monkeypatch.setattr(paths, "IPC", root / ".ipc")
@@ -70,16 +70,16 @@ def test_eval_returns_result_and_project(fake):
 
 def test_errors_are_reported(fake):
     assert "request" in client.request("return (")["error"]
-    with pytest.raises(client.BridgeError, match="нет трека №99"):
+    with pytest.raises(client.BridgeError, match="no track #99"):
         client.call("return rx.track_info(99)")
 
 
 def test_status_tells_to_reload_an_old_bridge(fake, capsys, monkeypatch):
     assert cli.main(["status"]) == 0
-    assert "старой версии" not in capsys.readouterr().out
+    assert "old bridge version" not in capsys.readouterr().out
     monkeypatch.setattr(client, "BRIDGE_VERSION", 99)
     assert cli.main(["status"]) == 0
-    assert capsys.readouterr().out.splitlines()[-1] == "запущен мост старой версии — reamix reload"
+    assert capsys.readouterr().out.splitlines()[-1] == "an old bridge version is running — reamix reload"
 
 
 def test_heartbeat_names_project(fake):
@@ -93,7 +93,7 @@ def test_track_is_found_by_number_name_and_guid(fake):
     assert client.call("return rx.track_info(3).name") == "Vocal Lead"
     assert client.call('return rx.track_info(rx.track_info(3).guid).name') == "Vocal Lead"
     assert client.call('return rx.track_info("master").n') == 0
-    with pytest.raises(client.BridgeError, match="неоднозначен: 3 Vocal Lead, 4 Vocal Double"):
+    with pytest.raises(client.BridgeError, match="is ambiguous: 3 Vocal Lead, 4 Vocal Double"):
         client.call('return rx.track_info("Vocal")')
 
 
@@ -111,63 +111,63 @@ def test_skeleton_prints_only_what_differs_from_defaults(fake):
 def test_param_is_set_by_displayed_value(fake):
     freq = client.call('return rx.fx_set("Kick", "ReaEQ", "Freq", {fmt = 90})')
     assert freq["fmt"] == "90.0 Hz"
-    # Плагин переключает единицы (Hz/kHz) — цель и показания приводятся к одной шкале.
+    # The plugin switches units (Hz/kHz): the target and the display values are brought to one scale.
     side = client.call('return rx.fx_set("Kick", "Pro-C", "Sidechain", {fmt = "2.5 kHz"})')
     assert side["fmt"] == "2.50 kHz"
     assert client.call('return rx.fx_set("Kick", 2, "Ratio", {fmt = "4"})')["fmt"] == "4.0:1"
     assert client.call('return rx.fx_set("Kick", 1, 1, 0.75)')["fmt"] == "12.0 dB"
-    # Показание округлено: подбор встаёт в настоящее значение, а не на край отрезка «6.0 dB».
+    # The display is rounded: seeking lands on the real value, not on the edge of the "6.0 dB" stretch.
     assert client.call('return rx.fx_set("Kick", 1, 1, {fmt = 6})')["norm"] == pytest.approx(0.625, abs=1e-6)
     assert client.call('return rx.fx_set("Kick", 1, 1, {fmt = 24})')["norm"] == 1
 
 
 def test_displayed_value_off_the_scale_fails_instead_of_landing_on_the_edge(fake):
     client.call('rx.fx_add("Vocal Lead", "VST: ReaDelay (Cockos)")')
-    # Шкала в миллисекундах: число без единицы — миллисекунды, а не секунды.
+    # A scale in milliseconds: a number without a unit is milliseconds, not seconds.
     assert client.call('return rx.fx_set("Vocal Lead", 1, "Predelay", {fmt = 12})')["fmt"] == "12.0 ms"
-    with pytest.raises(client.BridgeError, match="вне шкалы: шкала параметра «Predelay» — от «0.0 ms» до «500.0 ms»"):
+    with pytest.raises(client.BridgeError, match='off the scale: the scale of parameter "Predelay" runs from "0.0 ms" to "500.0 ms"'):
         client.call('return rx.fx_set("Vocal Lead", 1, "Predelay", {fmt = "2 s"})')
-    with pytest.raises(client.BridgeError, match="вне шкалы"):
+    with pytest.raises(client.BridgeError, match="off the scale"):
         client.call('return rx.fx_set("Kick", "ReaEQ", "Gain", {fmt = 30})')
     assert client.call('return rx.fx_params("Vocal Lead", 1, "Predelay").params[1].fmt') == "12.0 ms"
     assert client.call('return rx.fx_params("Kick", "ReaEQ", "Gain").params[1].fmt') == "0.0 dB"
 
-    # Миллисекунды переходят в секунды: число без единицы годится, пока прочтение одно.
+    # Milliseconds turn into seconds: a number without a unit works while there is only one reading.
     assert client.call('return rx.fx_set("Vocal Lead", 1, "Length", {fmt = 12})')["fmt"] == "12.0 ms"
-    with pytest.raises(client.BridgeError, match="без единицы"):
+    with pytest.raises(client.BridgeError, match="has no unit"):
         client.call('return rx.fx_set("Vocal Lead", 1, "Length", {fmt = 1.5})')
     assert client.call('return rx.fx_set("Vocal Lead", 1, "Length", {fmt = "1.5 s"})')["fmt"] == "1.50 s"
-    # Шкала целиком в килогерцах: 8 — это 8 кГц, 5000 — 5000 Гц.
+    # A scale entirely in kilohertz: 8 is 8 kHz, 5000 is 5000 Hz.
     assert client.call('return rx.fx_set("Vocal Lead", 1, "High Freq", {fmt = 8})')["fmt"] == "8 KCS"
     assert client.call('return rx.fx_set("Vocal Lead", 1, "High Freq", {fmt = 5000})')["fmt"] == "5 KCS"
 
 
 def test_param_reaches_plugin_state_before_the_undo_block_closes(fake, lua, capsys):
-    # Плагин показывает новое значение сразу, а в состояние переносит в аудиопотоке;
-    # REAPER в фоне держит аудиоустройство закрытым.
+    # The plugin shows the new value at once but moves it into its state in the audio stream;
+    # in the background REAPER keeps the audio device closed.
     client.call('rx.fx_add("Vocal Lead", "VST3: RVox Stereo (Waves)")')
     lua.execute("reaper._fake.audio = 0")
     code = 'rx.fx_set("Vocal Lead", 1, "Compression", 0.5) rx.fx_set("Vocal Lead", 1, "Compression", 0.25)'
-    assert cli.main(["do", "компрессия", code]) == 0
+    assert cli.main(["do", "compression", code]) == 0
     out, err = capsys.readouterr()
     assert out.splitlines()[-1] == "  3 Vocal Lead: fx 1 RVox Stereo: Compression 0.0 dB → -27.0 dB" and err == ""
-    assert client.call("return rx.history().undo") == "reamix: компрессия"
-    # Устройство открыто один раз на запрос и закрыто в его конце.
+    assert client.call("return rx.history().undo") == "reamix: compression"
+    # The device is opened once per request and closed at its end.
     assert list(fake.audio_log.values()) == ["init", "quit"]
 
 
 def test_param_that_never_reaches_plugin_state_is_reported(fake, lua, capsys):
     client.call('rx.fx_add("Vocal Lead", "VST3: NLS Channel Stereo (Waves)")')
     code = 'rx.fx_set("Vocal Lead", 1, "Drive", 0.9) return rx.fx_set("Vocal Lead", 1, "Drive", {fmt = 7}).fmt'
-    assert cli.main(["do", "драйв", code]) == 0
+    assert cli.main(["do", "drive", code]) == 0
     out, err = capsys.readouterr()
     assert out.splitlines()[0] == "7.0"
-    # Сказано один раз на плагин, а не на каждую запись.
-    assert err.count("в сохраняемое состояние плагина не попал") == 1 and "NLS Channel Stereo" in err and "«Drive»" in err
+    # Said once per plugin, not on every write.
+    assert err.count("did not reach the saved plugin state") == 1 and "NLS Channel Stereo" in err and '"Drive"' in err
 
 
 def test_text_param_cannot_be_sought_and_stays_put(fake):
-    with pytest.raises(client.BridgeError, match="не читается как число"):
+    with pytest.raises(client.BridgeError, match="does not read as a number"):
         client.call('return rx.fx_set("Kick", 2, "Style", {fmt = 3})')
     assert client.call('return rx.fx_params("Kick", 2, "Style").params[1].fmt') == "Clean"
 
@@ -176,7 +176,7 @@ def test_fx_params_filter(fake):
     info = client.call('return rx.fx_params("Kick", "Pro-C", "ratio")')
     assert info["total"] == 3 and [p["name"] for p in info["params"]] == ["Ratio"]
     assert fmt.fx_params(info).splitlines() == [
-        "2 VST3: Pro-C 2 (FabFilter) · параметров 3, показано 1",
+        "2 VST3: Pro-C 2 (FabFilter) · params 3, shown 1",
         "   0  Ratio = 4.8:1  (0.2000)",
     ]
 
@@ -187,14 +187,14 @@ def test_fx_lists_only_non_default_params(fake, capsys, tmp_path, monkeypatch):
     tracks = client.call("return reaper.CountTracks(0)")
     assert cli.main(["fx", "Kick", "Pro-C"]) == 0
     assert capsys.readouterr().out.splitlines() == [
-        "2 VST3: Pro-C 2 (FabFilter) · параметров 3, отличаются от умолчания 0 (все — с --all)",
+        "2 VST3: Pro-C 2 (FabFilter) · params 3, 0 differ from defaults (all with --all)",
     ]
     client.call('rx.fx_set("Kick", "Pro-C", "Ratio", 0.5)')
     assert cli.main(["fx", "Kick", "Pro-C"]) == 0
     assert capsys.readouterr().out.splitlines()[1:] == ["   0  Ratio = 10.5:1  (0.5000)"]
     assert cli.main(["fx", "Kick", "Pro-C", "--all"]) == 0
     assert len(capsys.readouterr().out.splitlines()) == 4
-    # Значения по умолчанию сняты один раз и лежат в кэше; временный трек убран.
+    # Defaults are read once and cached; the temporary track is removed.
     assert [p.name for p in (tmp_path / "defaults").iterdir()] == ["Pro_C_2_FabFilter_.vst_1.json"]
     assert client.call("return reaper.CountTracks(0)") == tracks
 
@@ -206,8 +206,8 @@ def test_reading_defaults_leaves_no_trace(fake):
     before = client.call(COUNT)
     found = client.call('return rx.fx_defaults("Kick", "ReaEQ")')
     assert found["norms"] == [0.5, 0.5]
-    # Чистый экземпляр живёт до следующего запроса: удалять плагин в том же вызове,
-    # что он создан, опасно (Hammer Mk2 уронил так REAPER).
+    # The clean instance lives until the next request: deleting a plugin in the same call
+    # that created it is dangerous (Hammer Mk2 crashed REAPER that way).
     assert client.call(COUNT)["tracks"] == before["tracks"] + 1
     assert client.call("return rx.temp_cleanup()") == 1
     assert client.call(COUNT) == before
@@ -216,54 +216,54 @@ def test_reading_defaults_leaves_no_trace(fake):
 def test_bridge_sweeps_temp_tracks_left_by_an_interrupted_command(fake):
     before = client.call(COUNT)
     client.call('return rx.fx_defaults("Kick", "ReaEQ")')
-    # Свежий трек — ещё чей-то: не трогаем.
+    # A fresh track may still be in use by someone: leave it alone.
     assert client.call(COUNT)["tracks"] == before["tracks"] + 1
     fake.clock = fake.clock + 5
-    # Забытый — убирается в начале любого запроса, до правки и её undo-блока.
+    # A forgotten one is removed at the start of any request, before the edit and its undo block.
     assert client.call(COUNT) == before
 
 
 def test_temp_track_is_deleted_even_when_history_moved_on(fake):
     before = client.call(COUNT)
     client.call('return rx.fx_defaults("Kick", "ReaEQ")')
-    resp = client.request('rx.track_set("Kick", {vol_db = -6})', undo="тише бочку")
+    resp = client.request('rx.track_set("Kick", {vol_db = -6})', undo="quieter kick")
     assert resp["ok"]
     assert client.call("return rx.temp_cleanup()") == 1
     after = client.call(COUNT)
-    assert after["tracks"] == before["tracks"] and after["undo"] == "reamix: тише бочку"
+    assert after["tracks"] == before["tracks"] and after["undo"] == "reamix: quieter kick"
 
 
 def test_defaults_of_a_missing_plugin_leave_nothing(fake):
-    # Плагин на треке есть, а в системе его уже нет: чистый экземпляр не создать.
+    # The plugin is on the track but no longer installed: a clean instance can't be created.
     client.call('local tr = rx.track("Kick") tr.fx[#tr.fx].name = "VST: Missing (Nobody)"')
     before = client.call(COUNT)
-    with pytest.raises(client.BridgeError, match="чистый экземпляр не создался"):
+    with pytest.raises(client.BridgeError, match="could not create a clean instance"):
         client.call('return rx.fx_defaults("Kick", "Missing")')
     assert client.call(COUNT) == before
 
 
 def test_failed_edit_is_rolled_back(fake):
-    resp = client.request('rx.track_set("Kick", {vol_db = -6}) rx.fx_add("Kick", "Missing Plugin")', undo="сломанная правка")
+    resp = client.request('rx.track_set("Kick", {vol_db = -6}) rx.fx_add("Kick", "Missing Plugin")', undo="broken edit")
     assert not resp["ok"] and resp["rolled_back"]
-    assert "плагин не добавился" in resp["error"]
+    assert "plugin not added" in resp["error"]
     assert client.call('return rx.track_info("Kick").vol') == 1
 
 
 def test_project_guard_blocks_other_folder(fake, tmp_path):
     other = tmp_path / "other-song"
     resp = client.request('rx.track_set("Kick", {mute = true})', undo="x", project=other)
-    assert not resp["ok"] and "а команда вызвана из" in resp["error"]
+    assert not resp["ok"] and "but the command was called from" in resp["error"]
     assert client.call('return rx.track_info("Kick").mute') is False
     assert client.request("return 1", project=tmp_path / "song" / "docs")["ok"]
 
 
 def test_do_snapshots_and_reports_changes(fake, capsys, tmp_path):
     code = 'rx.track_set("Kick", {vol_db = -3}) rx.fx_add("Vocal Lead", "VST: ReaComp (Cockos)") return "ok"'
-    assert cli.main(["do", "тише бочку", code]) == 0
+    assert cli.main(["do", "quieter kick", code]) == 0
     out = capsys.readouterr().out
     assert out.splitlines() == [
         "ok",
-        "изменено:",
+        "changed:",
         "  2 Kick: vol +0.0 → -3.0dB",
         "  3 Vocal Lead: +fx 1 ReaComp",
     ]
@@ -271,29 +271,29 @@ def test_do_snapshots_and_reports_changes(fake, capsys, tmp_path):
     kinds = [store.load(p)["kind"] for p in store.snapshots(data)]
     assert kinds == ["before", "after"]
     assert not (data / "staging").exists()
-    assert (data / "edits.tsv").read_text().split("\t")[1] == "тише бочку"
+    assert (data / "edits.tsv").read_text().split("\t")[1] == "quieter kick"
 
-    # Состояние не менялось — снимок «до» второй правки не снимается заново.
-    assert cli.main(["do", "параметр", 'rx.fx_set("Kick", 1, 0, 0.25)']) == 0
+    # State did not change: the "before" snapshot of the second edit is not taken again.
+    assert cli.main(["do", "parameter", 'rx.fx_set("Kick", 1, 0, 0.25)']) == 0
     assert capsys.readouterr().out.splitlines()[-1] == "  2 Kick: fx 1 ReaEQ: Freq-Band 1 632.5 Hz → 112.5 Hz"
     assert [store.load(p)["kind"] for p in store.snapshots(data)] == ["before", "after", "after"]
-    # Неизменившиеся треки хранятся один раз; у состояний с плагинами рядом лежат значения параметров.
+    # Unchanged tracks are stored once; states with plugins have parameter values next to them.
     assert len(list((data / "chunks").glob("*.rtrack"))) == 5 + 2 + 1
     assert len(list((data / "chunks").glob("*.params"))) == 3 + 1
 
 
 def test_changes_since_last_snapshot(fake, capsys):
-    assert cli.main(["snapshot", "старт"]) == 0
+    assert cli.main(["snapshot", "start"]) == 0
     assert cli.main(["changes"]) == 0
-    assert "без изменений" in capsys.readouterr().out.splitlines()[-1]
+    assert "no changes" in capsys.readouterr().out.splitlines()[-1]
     client.call('rx.track_set("Vocal Lead", {pan = 0.3})')
     assert cli.main(["changes"]) == 0
     assert capsys.readouterr().out.splitlines()[-1] == "  3 Vocal Lead: pan C → R30"
 
 
 def test_changes_name_the_knobs_turned_by_hand(fake, capsys):
-    assert cli.main(["snapshot", "старт"]) == 0
-    # Человек подкрутил плагины сам, мимо reamix do.
+    assert cli.main(["snapshot", "start"]) == 0
+    # The user turned plugin knobs by hand, bypassing reamix do.
     client.call('rx.fx_set("Kick", "Pro-C", "Ratio", {fmt = 8}) rx.fx_set("Kick", "Pro-C", "Style", {text = "Vocal"}) rx.fx_set("Kick", "ReaEQ", "Gain", {fmt = 6})')
     assert cli.main(["changes"]) == 0
     assert capsys.readouterr().out.splitlines()[-1] == (
@@ -302,7 +302,7 @@ def test_changes_name_the_knobs_turned_by_hand(fake, capsys):
 
 
 def test_changes_skip_automated_params(fake, lua, capsys):
-    # Gain-Band 1 под огибающей: его двигает автоматизация, а не ручка.
+    # Gain-Band 1 is under an envelope: automation moves it, not the knob.
     lua.execute('reaper._fake.tracks[2].envs = { { fx = 0, p = 1, name = "Gain-Band 1 / ReaEQ" } }')
     assert cli.main(["snapshot"]) == 0
     client.call('rx.fx_set("Kick", 1, "Gain", 0.9) rx.fx_set("Kick", 1, "Freq", 0.25)')
@@ -312,68 +312,68 @@ def test_changes_skip_automated_params(fake, lua, capsys):
 
 def test_undo_only_reverts_own_edits(fake, capsys, tmp_path):
     assert cli.main(["undo"]) == 1
-    assert "не правка reamix" in capsys.readouterr().err
+    assert "not a reamix edit" in capsys.readouterr().err
     assert cli.main(["do", "mute", 'rx.track_set("Kick", {mute = true})', "--no-snapshot"]) == 0
     assert cli.main(["undo"]) == 0
-    assert "откатано: reamix: mute" in capsys.readouterr().out
+    assert "undone: reamix: mute" in capsys.readouterr().out
     assert client.call('return rx.track_info("Kick").mute') is False
     journal = (tmp_path / "song" / ".reamix" / "edits.tsv").read_text().splitlines()
-    assert journal[-1].split("\t")[1] == "откат: mute"
+    assert journal[-1].split("\t")[1] == "undo: mute"
 
 
 def test_no_bridge_fails_at_once(tmp_path, monkeypatch):
     monkeypatch.setattr(paths, "IPC", tmp_path / ".ipc")
     started = time.monotonic()
-    with pytest.raises(client.BridgeError, match="мост не запущен"):
+    with pytest.raises(client.BridgeError, match="bridge is not running"):
         client.request("return 1")
     assert time.monotonic() - started < 1
 
 
 def test_ab_switches_last_edit_and_blocks_edits_while_before(fake, capsys):
-    assert cli.main(["do", "тише бочку", 'rx.track_set("Kick", {vol_db = -6})']) == 0
+    assert cli.main(["do", "quieter kick", 'rx.track_set("Kick", {vol_db = -6})']) == 0
     capsys.readouterr()
     vol = lambda: client.call('return rx.track_info("Kick").vol')
     assert vol() == pytest.approx(0.501, abs=0.001)
 
     assert cli.main(["ab"]) == 0
-    assert capsys.readouterr().out.splitlines()[0] == "сейчас: ДО правки «тише бочку»"
+    assert capsys.readouterr().out.splitlines()[0] == 'now: BEFORE the edit "quieter kick"'
     assert vol() == 1
-    assert cli.main(["ab", "before"]) == 0  # повтор ничего не ломает
+    assert cli.main(["ab", "before"]) == 0  # repeating it breaks nothing
     assert vol() == 1
 
-    # Новая правка стёрла бы redo вместе с правкой, которую слушают.
-    assert cli.main(["do", "другая", 'rx.track_set("Kick", {mute = true})']) == 1
-    assert "сначала reamix ab after" in capsys.readouterr().err
-    with pytest.raises(client.BridgeError, match="состояние «до»"):
+    # A new edit would clear redo together with the edit being heard.
+    assert cli.main(["do", "another", 'rx.track_set("Kick", {mute = true})']) == 1
+    assert "first reamix ab after" in capsys.readouterr().err
+    with pytest.raises(client.BridgeError, match='"before" is on'):
         client.call('return rx.fx_defaults("Kick", "ReaEQ")')
 
     assert cli.main(["ab", "after"]) == 0
-    assert capsys.readouterr().out.strip() == "сейчас: ПОСЛЕ правки «тише бочку»"
+    assert capsys.readouterr().out.strip() == 'now: AFTER the edit "quieter kick"'
     assert vol() == pytest.approx(0.501, abs=0.001)
-    assert cli.main(["do", "другая", 'rx.track_set("Kick", {mute = true})']) == 0
+    assert cli.main(["do", "another", 'rx.track_set("Kick", {mute = true})']) == 0
 
 
 def test_undo_after_listening_to_before_keeps_it_undone(fake, capsys, tmp_path):
-    assert cli.main(["do", "первая", 'rx.track_set("Kick", {vol_db = -6})']) == 0
-    assert cli.main(["do", "вторая", 'rx.track_set("Kick", {mute = true})']) == 0
+    assert cli.main(["do", "first", 'rx.track_set("Kick", {vol_db = -6})']) == 0
+    assert cli.main(["do", "second", 'rx.track_set("Kick", {mute = true})']) == 0
     assert cli.main(["ab", "before"]) == 0
     capsys.readouterr()
     assert cli.main(["undo"]) == 0
-    assert capsys.readouterr().out.strip() == "откатано: reamix: вторая"
+    assert capsys.readouterr().out.strip() == "undone: reamix: second"
     info = client.call('return rx.track_info("Kick")')
     assert info["mute"] is False and info["vol"] == pytest.approx(0.501, abs=0.001)
-    # Следующий откат снимает уже первую правку, а не «вторую» ещё раз.
+    # The next undo takes back the first edit, not the "second" one again.
     assert cli.main(["undo"]) == 0
-    assert capsys.readouterr().out.strip() == "откатано: reamix: первая"
+    assert capsys.readouterr().out.strip() == "undone: reamix: first"
     journal = [line.split("\t")[1] for line in (tmp_path / "song" / ".reamix" / "edits.tsv").read_text().splitlines()]
-    assert journal == ["первая", "вторая", "откат: вторая", "откат: первая"]
+    assert journal == ["first", "second", "undo: second", "undo: first"]
 
 
 def test_trim_goes_first_and_is_reused(fake):
     assert client.call('return rx.trim("Kick", -4.5)')["raw"] == -4.5
     chain = [fx["name"] for fx in client.call('return rx.track_info("Kick").fx')]
     assert chain == ["JS: utility/volume", "VST: ReaEQ (Cockos)", "VST3: Pro-C 2 (FabFilter)"]
-    # Второй вызов правит стоящий трим, а не ставит ещё один.
+    # A second call adjusts the existing trim instead of adding another one.
     client.call('rx.fx_enable("Kick", 1, false) rx.trim("Kick", 2)')
     info = client.call('return rx.track_info("Kick")')
     assert [fx["name"] for fx in info["fx"]] == chain and info["fx"][0]["enabled"]
@@ -384,13 +384,13 @@ def test_render_ignores_solo_and_puts_it_back(fake, tmp_path):
     client.call('rx.track_set("Kick", {solo = true})')
     res = client.call(f'return rx.render({{dir = "{tmp_path}/out", mix = true, tracks = {{3}}}})')
     assert res["unsoloed"] == ["2 Kick"]
-    # Оба прохода — микс и стемы — шли без solo, после рендера оно на месте.
+    # Both passes, mix and stems, ran without solo; after the render it is back on.
     assert list(fake.renders.values()) == ["", ""]
     assert client.call('return rx.track_info("Kick").solo') is True
 
 
 def test_grid_follows_measures(fake):
-    # Подделка: 120 уд/мин, 4/4. Шестнадцатые (0,25 четверти) с середины первого такта.
+    # Fake: 120 BPM, 4/4. Sixteenths (0.25 of a quarter note) from the middle of the first bar.
     grid = client.call("return rx.grid(1.0, 2.5, 0.25)")
     assert grid["t"] == [1.0 + 0.125 * i for i in range(12)]
     assert grid["k"] == [8, 9, 10, 11, 12, 13, 14, 15, 0, 1, 2, 3] and set(grid["beat"]) == {1}
@@ -400,13 +400,13 @@ def test_grid_follows_measures(fake):
 def test_track_offset_shows_in_state_and_changes(fake, capsys):
     client.call("reaper._fake.tracks[2].items = {{D_POSITION = 0, D_LENGTH = 8}}")
     assert client.call('return rx.track_info("Kick").offset_ms') == 0
-    assert cli.main(["do", "малый позже", 'rx.track_set("Kick", {offset_ms = 12})']) == 0
-    assert "2 Kick: сдвиг +0 → +12 мс" in capsys.readouterr().out
+    assert cli.main(["do", "kick later", 'rx.track_set("Kick", {offset_ms = 12})']) == 0
+    assert "2 Kick: offset +0 → +12 ms" in capsys.readouterr().out
     assert " 2    Kick  +12ms  fx:" in fmt.skeleton(client.call("return rx.skeleton()"))
-    # Сдвиг двигает айтемы самой дорожки: на папке он ничего не сделает.
-    with pytest.raises(client.BridgeError, match="у папки ставь его на её дорожки"):
+    # The offset moves the track's own items: on a folder it would do nothing.
+    with pytest.raises(client.BridgeError, match="for a folder, set it on its tracks"):
         client.call('rx.track_set("Drums", {offset_ms = 12})')
-    # Ноль выключает сдвиг: дорожка возвращается в состояние нового трека.
+    # Zero turns the offset off: the track returns to the state of a new track.
     client.call('rx.track_set("Kick", {offset_ms = 0})')
     assert client.call('local tr = rx.track("Kick") return {reaper.GetMediaTrackInfo_Value(tr, "I_PLAY_OFFSET_FLAG"), rx.track_info(tr).offset_ms}') == [1, 0]
 
@@ -414,22 +414,22 @@ def test_track_offset_shows_in_state_and_changes(fake, capsys):
 def test_text_option_is_set_by_name(fake):
     assert [o["text"] for o in client.call('return rx.fx_options("Kick", "Pro-C", "Style")')] == ["Clean", "Punch", "Vocal"]
     assert client.call('return rx.fx_set("Kick", "Pro-C", "Style", {text = "Punch"})')["fmt"] == "Punch"
-    with pytest.raises(client.BridgeError, match="вариант не найден: Opto"):
+    with pytest.raises(client.BridgeError, match="option not found: Opto"):
         client.call('return rx.fx_set("Kick", "Pro-C", "Style", {text = "Opto"})')
 
 
 def test_unanswered_request_is_withdrawn(tmp_path, monkeypatch):
-    """REAPER завис или упал: запрос не должен дождаться следующего запуска моста."""
+    """REAPER hung or crashed: the request must not wait for the next bridge start."""
     ipc = tmp_path / ".ipc"
     ipc.mkdir()
     (ipc / "alive.json").write_text(json.dumps({"time": time.time() - 60, "project": "", "rev": 1}))
     monkeypatch.setattr(paths, "IPC", ipc)
-    with pytest.raises(client.BridgeError, match="последний сигнал 60 с назад"):
+    with pytest.raises(client.BridgeError, match="last heartbeat 60 s ago"):
         client.request("return 1", timeout=0.2)
     assert not (ipc / "request.lua").exists()
 
 
-@pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="нужен ffmpeg")
+@pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="needs ffmpeg")
 def test_reference_compares_part_with_part(fake, capsys, tmp_path):
     import numpy as np
     import soundfile as sf
@@ -441,7 +441,7 @@ def test_reference_compares_part_with_part(fake, capsys, tmp_path):
     low, high = 0.2 * np.sin(2 * np.pi * 100 * t), 0.2 * np.sin(2 * np.pi * 5000 * t)
     song = tmp_path / "song"
     (song / "references").mkdir()
-    # Референс: шесть секунд низа, потом шесть секунд верха.
+    # Reference: six seconds of low end, then six seconds of high end.
     sf.write(song / "references" / "ref.wav", np.column_stack([np.concatenate([low, high])] * 2), sr, subtype="FLOAT")
     mix, _ = analysis.measure(analysis.Audio(np.column_stack([high, high]), sr), [])
     for run, span in (("a", [30.0, 36.0]), ("b", [0.0, 3.0])):
@@ -451,18 +451,18 @@ def test_reference_compares_part_with_part(fake, capsys, tmp_path):
 
     assert cli.main(["reference", "--range", "30-36", "--ref-range", "0:06-0:12"]) == 0
     lines = capsys.readouterr().out.splitlines()
-    assert lines[0] == "анализ a · 0:30.0–0:36.0 против ref.wav (0:06.0–0:12.0)"
-    # Полоса 4–8 кГц, где и звучит верх, совпала; остальные полосы пусты у обоих.
+    assert lines[0] == "analysis a · 0:30.0–0:36.0 vs ref.wav (0:06.0–0:12.0)"
+    # The 4–8 kHz band, where the high end sounds, matches; the other bands are empty in both.
     assert len(lines) == 5 and lines[-1].split("|")[7].strip() in ("+0", "-0")
 
-    # Без участков — последний анализ против всего файла; о разнице длин сказано.
+    # Without ranges: the latest analysis against the whole file; the length difference is mentioned.
     assert cli.main(["reference"]) == 0
     lines = capsys.readouterr().out.splitlines()
-    assert lines[0] == "анализ b · 0:00.0–0:03.0 против ref.wav (целиком, 0:12.0)"
-    assert lines[-1].startswith("длины различаются (0:03.0 и 0:12.0)")
+    assert lines[0] == "analysis b · 0:00.0–0:03.0 vs ref.wav (whole, 0:12.0)"
+    assert lines[-1].startswith("lengths differ (0:03.0 and 0:12.0)")
 
     assert cli.main(["reference", "--range", "40-50"]) == 1
-    assert "анализа участка 0:40.0–0:50.0 нет" in capsys.readouterr().err
+    assert "no analysis of the range 0:40.0–0:50.0" in capsys.readouterr().err
 
 
 def test_fx_short_name_drops_format_and_vendor():
@@ -474,7 +474,7 @@ def test_fx_short_name_drops_format_and_vendor():
 def test_span_reads_seconds_and_minutes():
     assert cli.parse_span("16-32") == (16.0, 32.0)
     assert cli.parse_span("1:04-1:36.5") == (64.0, 96.5)
-    for bad in ("32-16", "1:04", "вступление"):
+    for bad in ("32-16", "1:04", "intro"):
         with pytest.raises(client.BridgeError):
             cli.parse_span(bad)
 
@@ -486,11 +486,11 @@ def test_bus_gains_follow_folders_and_sends_to_the_master():
     send = {"dest": 5, "vol": 0.5, "mute": False, "dst_chan": 0}
     sidechain = {"dest": 1, "vol": 1.0, "mute": False, "dst_chan": 2}
     sk = {"tracks": [
-        track(1, vol=0.5),                      # папка Drums на −6 дБ
-        track(2, 1, vol=2.0),                   # Kick: свой фейдер уже в стеме
-        track(3, 1, sends=[sidechain]),         # Snare: сайдчейн — не путь в микс
-        track(4, main_send=False, sends=[send]),  # Gtr уходит в шину посылом на −6 дБ
-        track(5, vol=0.25),                     # шина Gtr на −12 дБ
+        track(1, vol=0.5),                      # folder Drums at −6 dB
+        track(2, 1, vol=2.0),                   # Kick: its own fader is already in the stem
+        track(3, 1, sends=[sidechain]),         # Snare: a sidechain is not a path into the mix
+        track(4, main_send=False, sends=[send]),  # Gtr goes to the bus via a send at −6 dB
+        track(5, vol=0.25),                     # bus Gtr at −12 dB
     ]}
     gains = cli.bus_gains(sk)
     assert gains == {2: pytest.approx(-6.02, abs=0.01), 3: pytest.approx(-6.02, abs=0.01), 4: pytest.approx(-18.06, abs=0.01)}
@@ -504,18 +504,18 @@ def test_gain_ladder_and_trim_table_name_what_to_fix():
         "steps": [step(0, "", -25.0, -26.0), step(1, "JS: Volume Adjustment", -18.0, -19.0), step(2, "VST: ReaComp (Cockos)", -21.0, -22.0)],
     }
     lines = fmt.gain_ladder(track, (16.0, 32.0), chain, None).splitlines()
-    assert lines[2].endswith("+7.0  трим") and lines[3].endswith("-3.0 !")
-    assert lines[4:] == ["выключены: 4 Pro-Q 4", "вход в плагины на рабочем уровне", "увели уровень больше чем на 1 дБ: 2 ReaComp"]
-    assert "нужна поправка -6.0 дБ — reamix trim 5" in fmt.gain_ladder(track, (0, 1), chain | {"trim": False}, -6.0)
+    assert lines[2].endswith("+7.0  trim") and lines[3].endswith("-3.0 !")
+    assert lines[4:] == ["disabled: 4 Pro-Q 4", "plugin input is at working level", "moved the level by more than 1 dB: 2 ReaComp"]
+    assert "needs -6.0 dB — reamix trim 5" in fmt.gain_ladder(track, (0, 1), chain | {"trim": False}, -6.0)
 
     rows = [
         {"n": 2, "name": "Kick", "avg": -24.1, "peak": -8.0, "old": None, "new": 2.0, "by_peak": True},
         {"n": 7, "name": "Pad", "avg": -18.4, "peak": -9.9, "old": -3.0, "new": -3.0, "by_peak": False},
-        {"n": 3, "name": "Hats", "avg": None, "peak": -120.0, "old": None, "note": "молчит на участке"},
+        {"n": 3, "name": "Hats", "avg": None, "peak": -120.0, "old": None, "note": "silent in the range"},
     ]
     assert fmt.trim_table((0.0, 60.0), rows, -18.0, -6.0, ["9 Old"]).splitlines()[1:] == [
-        "  2 Kick  вход  -24.1  пик   -8.0  трим +2.0 (по пикам)",
-        "  7 Pad   вход  -18.4  пик   -9.9  трим -3.0 — как было",
-        "  3 Hats  молчит на участке",
-        "пропущены (mute): 9 Old",
+        "  2 Kick  input  -24.1  peak   -8.0  trim +2.0 (by peaks)",
+        "  7 Pad   input  -18.4  peak   -9.9  trim -3.0 — unchanged",
+        "  3 Hats  silent in the range",
+        "skipped (mute): 9 Old",
     ]

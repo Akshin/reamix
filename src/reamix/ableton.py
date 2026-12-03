@@ -1,8 +1,8 @@
-"""Чтение проекта Ableton Live (.als) в модель, из которой собирается проект REAPER.
+"""Reads an Ableton Live project (.als) into a model from which the REAPER project is built.
 
-.als — gzip с XML. Время в аранжировке — в долях (четвертях), значения микшера — линейное
-усиление, состояние плагина — байты в том виде, в каком их отдал сам плагин.
-Разбор проверен на проектах Live 12; что здесь не читается — docs/features/ableton-import.md.
+.als is gzipped XML. Arrangement time is in beats (quarter notes), mixer values are linear
+gain, plugin state is bytes exactly as the plugin itself returned them.
+Parsing is verified on Live 12 projects; what is not read here: docs/features/ableton-import.md.
 """
 
 import gzip
@@ -11,14 +11,14 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from pathlib import Path
 
-# Первая точка любой автоматизации стоит в этом «минус бесконечном» времени: значение до начала.
+# The first point of any automation sits at this "minus infinity" time: the value before the start.
 BEFORE_START = -1e6
-# Ниже этого усиления Ableton считает посыл и фейдер закрытыми (−70 дБ).
+# Below this gain Ableton treats a send or fader as closed (−70 dB).
 SILENCE = 0.00032
 
 RACKS = ("AudioEffectGroupDevice", "InstrumentGroupDevice", "DrumGroupDevice", "MidiEffectGroupDevice")
 
-# Названия родных устройств, как их видит пользователь; остальные показываются тегом из файла.
+# Native device names as the user sees them; the rest are shown by their tag in the file.
 NATIVE_NAMES = {
     "Eq8": "EQ Eight", "FilterEQ3": "EQ Three", "ChannelEq": "Channel EQ", "StereoGain": "Utility",
     "Compressor2": "Compressor", "GlueCompressor": "Glue Compressor", "MultibandDynamics": "Multiband Dynamics",
@@ -28,12 +28,12 @@ NATIVE_NAMES = {
     "InstrumentImpulse": "Impulse", "Chorus2": "Chorus-Ensemble", "PhaserNew": "Phaser-Flanger", "Redux2": "Redux",
     "Hybrid": "Hybrid Reverb", "Transmute": "Spectral Resonator", "Spectral": "Spectral Time", "Vinyl": "Vinyl Distortion",
     "BeatRepeat": "Beat Repeat", "GrainDelay": "Grain Delay", "FilterDelay": "Filter Delay", "FrequencyShifter": "Frequency Shifter",
-    "MxDeviceAudioEffect": "Max for Live (эффект)", "MxDeviceInstrument": "Max for Live (инструмент)",
+    "MxDeviceAudioEffect": "Max for Live (effect)", "MxDeviceInstrument": "Max for Live (instrument)",
     "MxDeviceMidiEffect": "Max for Live (MIDI)", "MidiArpeggiator": "Arpeggiator", "MidiPitcher": "Pitch",
     "MidiChord": "Chord", "MidiScale": "Scale", "MidiVelocity": "Velocity", "MidiNoteLength": "Note Length",
     "MidiRandom": "Random",
 }
-# Устройства, которые звук не меняют: в отчёте о потерях им делать нечего.
+# Devices that do not change the sound: they do not belong in the report of what was lost.
 SILENT_NATIVE = {"Tuner", "SpectrumAnalyzer"}
 
 
@@ -43,7 +43,7 @@ class AlsError(Exception):
 
 @dataclass
 class Point:
-    """Точка автоматизации. curve — опорные точки кривой Безье до следующей точки (доли отрезка)."""
+    """Automation point. curve holds the Bézier control points up to the next point (fractions of the segment)."""
 
     beat: float
     value: float
@@ -52,13 +52,13 @@ class Point:
 
 @dataclass
 class Param:
-    """Параметр плагина, как его записал Ableton: значение лежит в диапазоне lo..hi."""
+    """Plugin parameter as Ableton recorded it: the value lies in the range lo..hi."""
 
     name: str
     pid: int
     lo: float = 0.0
     hi: float = 1.0
-    steps: int = 0  # для переключателя — число вариантов
+    steps: int = 0  # for a switch, the number of options
 
 
 @dataclass
@@ -67,13 +67,13 @@ class Device:
     name: str
     on: bool = True
     vendor: str = ""
-    uid: str = ""  # VST3 — 32 шестнадцатеричных знака; VST — число; AU — «тип подтип производитель»
+    uid: str = ""  # VST3: 32 hex digits; VST: a number; AU: "type subtype manufacturer"
     state: bytes = b""
-    controller: bytes = b""  # вторая половина состояния VST3
+    controller: bytes = b""  # second half of the VST3 state
     instrument: bool = False
-    sidechain: str = ""  # откуда плагин берёт сигнал сайдчейна (цель роутинга Ableton)
-    tag: str = ""  # для родного устройства — имя элемента в файле
-    settings: dict[str, str] = field(default_factory=dict)  # родное устройство: путь → значение
+    sidechain: str = ""  # where the plugin takes its sidechain signal from (Ableton routing target)
+    tag: str = ""  # for a native device, the element name in the file
+    settings: dict[str, str] = field(default_factory=dict)  # native device: path → value
 
 
 @dataclass
@@ -95,28 +95,28 @@ class Rack:
 
 @dataclass
 class Clip:
-    start: float  # доли аранжировки
+    start: float  # arrangement beats
     end: float
     name: str = ""
     disabled: bool = False
-    loop_start: float = 0.0  # для клипа с варпом и MIDI — доли клипа, без варпа — секунды файла
+    loop_start: float = 0.0  # warped and MIDI clips: clip beats; unwarped: seconds of the file
     loop_end: float = 0.0
     start_rel: float = 0.0
     loop_on: bool = False
-    envelopes: int = 0  # огибающие внутри клипа, которые не переносятся (модуляция громкости и т. п.)
-    # Огибающие MIDI-контроллеров клипа: номер цели → точки в долях клипа.
-    # Цель 0 — pitch bend (−8192…8191), 1 — давление канала, n ≥ 2 — контроллер n − 2 (0…127).
+    envelopes: int = 0  # envelopes inside the clip that are not imported (volume modulation etc.)
+    # Clip MIDI controller envelopes: target number → points in clip beats.
+    # Target 0 is pitch bend (−8192…8191), 1 is channel pressure, n ≥ 2 is controller n − 2 (0…127).
     controllers: dict[int, list[Point]] = field(default_factory=dict)
-    # аудио
+    # audio
     file: Path | None = None
     warped: bool = False
     warp_mode: int = 0
-    markers: list[tuple[float, float]] = field(default_factory=list)  # (секунды файла, доли клипа)
+    markers: list[tuple[float, float]] = field(default_factory=list)  # (seconds of the file, clip beats)
     gain: float = 1.0
-    pitch: float = 0.0  # полутоны
-    fade_in: float = 0.0  # с варпом — доли, без — секунды
+    pitch: float = 0.0  # semitones
+    fade_in: float = 0.0  # warped: beats; unwarped: seconds
     fade_out: float = 0.0
-    # MIDI: (нота, время в долях клипа, длительность, сила, включена)
+    # MIDI: (note, time in clip beats, duration, velocity, enabled)
     notes: list[tuple[int, float, float, int, bool]] | None = None
 
     @property
@@ -146,10 +146,10 @@ class Track:
     clips: list[Clip] = field(default_factory=list)
     frozen: bool = False
     freeze_clips: list[Clip] = field(default_factory=list)
-    # Цели автоматизации трека: id → ('volume',) | ('pan',) | ('mute',) | ('send', i) |
-    # ('tempo',) | ('timesig',) | ('on', Device) | ('param', Device, Param) | ('native', Device, путь) | ('other', что)
+    # Track automation targets: id → ('volume',) | ('pan',) | ('mute',) | ('send', i) |
+    # ('tempo',) | ('timesig',) | ('on', Device) | ('param', Device, Param) | ('native', Device, path) | ('other', what)
     targets: dict[str, tuple] = field(default_factory=dict)
-    automation: dict[str, list[Point]] = field(default_factory=dict)  # id цели → точки
+    automation: dict[str, list[Point]] = field(default_factory=dict)  # target id → points
     take_lane_clips: int = 0
     session_clips: int = 0
 
@@ -164,7 +164,7 @@ class Project:
     tempo: float = 120.0
     timesig: tuple[int, int] = (4, 4)
     locators: list[tuple[float, str]] = field(default_factory=list)
-    sends_pre: list[bool] = field(default_factory=list)  # по возвратам: посыл до фейдера
+    sends_pre: list[bool] = field(default_factory=list)  # per return: pre-fader send
 
     @property
     def live_major(self) -> int:
@@ -201,7 +201,7 @@ def _target(el, path: str) -> str | None:
 
 
 def _file(ref, base: Path) -> Path | None:
-    """Файл сэмпла. Путь относительно папки проекта надёжнее: проект могли перенести."""
+    """Sample file. The path relative to the project folder is more reliable: the project may have been moved."""
     if ref is None:
         return None
     relative, absolute = _val(ref, "RelativePath"), _val(ref, "Path")
@@ -263,7 +263,7 @@ def _native(dev, targets: dict) -> Device:
     device = Device("native", NATIVE_NAMES.get(dev.tag, dev.tag), _flag(dev, "On/Manual", True), tag=dev.tag)
     user = _val(dev, "UserName", "")
     if user:
-        device.name += f" «{user}»"
+        device.name += f' "{user}"'
     tid = _target(dev, "On")
     if tid:
         targets[tid] = ("on", device)
@@ -392,7 +392,7 @@ def _track(el, kind: str, base: Path) -> Track:
         sequencer = chain.find("MainSequencer")
         if sequencer is not None:
             lane = "Sample" if kind == "audio" else "ClipTimeable"
-            # Цели огибающих контроллеров: элемент ControllerTargets.N с номером цели N.
+            # Controller envelope targets: element ControllerTargets.N with target number N.
             controllers = {
                 c.get("Id"): int(c.tag.rsplit(".", 1)[1]) for c in sequencer.findall("MidiControllers/*")
                 if c.tag.startswith("ControllerTargets.") and c.get("Id")
@@ -415,10 +415,10 @@ def load(path: Path) -> Project:
         with gzip.open(path, "rb") as f:
             root = ET.parse(f).getroot()
     except (OSError, EOFError, ET.ParseError) as e:
-        raise AlsError(f"не читается как проект Ableton: {path} ({e})") from None
+        raise AlsError(f"cannot be read as an Ableton project: {path} ({e})") from None
     live = root.find("LiveSet")
     if root.tag != "Ableton" or live is None:
-        raise AlsError(f"в файле нет проекта Ableton: {path}")
+        raise AlsError(f"no Ableton project in the file: {path}")
     base = path.parent
 
     kinds = {"AudioTrack": "audio", "MidiTrack": "midi", "GroupTrack": "group", "ReturnTrack": "return"}
@@ -428,12 +428,12 @@ def load(path: Path) -> Project:
             (returns if el.tag == "ReturnTrack" else tracks).append(_track(el, kinds[el.tag], base))
     master_el = live.find("MainTrack") if live.find("MainTrack") is not None else live.find("MasterTrack")
     if master_el is None:
-        raise AlsError("в проекте нет мастер-дорожки — формат не опознан")
+        raise AlsError("the project has no master track — format not recognised")
     master = _track(master_el, "master", base)
     master.name = "Master"
 
     mixer = master_el.find("DeviceChain/Mixer")
-    # Размер записан одним числом: числитель − 1 плюс 99 на каждую степень двойки знаменателя.
+    # The time signature is stored as one number: numerator − 1 plus 99 per power of two in the denominator.
     code = int(_num(mixer, "TimeSignature/Manual", 201))
     return Project(
         path, root.get("Creator", ""), tracks, returns, master,

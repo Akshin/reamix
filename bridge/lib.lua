@@ -1,6 +1,6 @@
--- reamix: функции над проектом REAPER, доступные запросам как таблица rx.
--- Нумерация: треки и плагины с 1 (как в интерфейсе), 0 или 'master' — мастер;
--- параметры плагинов с 0 (как в API REAPER).
+-- reamix: functions over the REAPER project, available to requests as the rx table.
+-- Numbering: tracks and plugins from 1 (as in the UI), 0 or 'master' is the master;
+-- plugin parameters from 0 (as in the REAPER API).
 
 local json, root, host = ...
 local r = reaper
@@ -8,11 +8,11 @@ local A = json.array
 
 local rx = {}
 
--- Что запрос должен сказать вызывающему, кроме результата: мост кладёт это в ответ.
+-- What a request has to tell the caller besides the result: the bridge puts it in the response.
 rx.warnings = A {}
 local function warn(msg) rx.warnings[#rx.warnings + 1] = msg end
 
--- Ожидаемая ошибка (не найден трек, плагин не добавился): мост покажет её без трассировки.
+-- An expected error (track not found, plugin not added): the bridge shows it without a traceback.
 local Failure = { __tostring = function(e) return e.reamix end }
 local function fail(msg) error(setmetatable({ reamix = msg }, Failure), 0) end
 
@@ -22,7 +22,7 @@ local function contains(haystack, needle)
   return haystack:lower():find(needle:lower(), 1, true) ~= nil
 end
 
--- Один кандидат из списка по ссылке-строке: сначала точное имя, потом вхождение.
+-- One candidate from a list by a string reference: exact name first, then substring.
 local function pick(items, ref, what)
   local exact, partial = {}, {}
   for _, it in ipairs(items) do
@@ -32,20 +32,20 @@ local function pick(items, ref, what)
   local found = #exact > 0 and exact or partial
   if #found == 1 then return found[1] end
   if #found == 0 then
-    -- Короткий список проще показать, чем заставлять спрашивать его отдельно.
+    -- A short list is easier to show than to make the caller ask for it separately.
     local have = {}
     for i = 1, math.min(#items, 12) do have[i] = items[i].name end
-    local hint = (#items > 0 and #items <= 12) and (' (есть: ' .. table.concat(have, ', ') .. ')') or ''
-    fail(what .. ' не найден: ' .. ref .. hint)
+    local hint = (#items > 0 and #items <= 12) and (' (available: ' .. table.concat(have, ', ') .. ')') or ''
+    fail(what .. ' not found: ' .. ref .. hint)
   end
-  -- У плагина бывают сотни похожих параметров: весь список в ошибке бесполезен.
+  -- Plugins can have hundreds of similar parameters: the whole list is useless in an error.
   local names, limit = {}, 8
   for i = 1, math.min(#found, limit) do names[i] = found[i].label end
-  local rest = #found > limit and (' и ещё ' .. (#found - limit)) or ''
-  fail(what .. ' «' .. ref .. '» неоднозначен: ' .. table.concat(names, ', ') .. rest)
+  local rest = #found > limit and (' and ' .. (#found - limit) .. ' more') or ''
+  fail(what .. ' "' .. ref .. '" is ambiguous: ' .. table.concat(names, ', ') .. rest)
 end
 
--- ── Проект ────────────────────────────────────────────────────────────────
+-- ── Project ───────────────────────────────────────────────────────────────
 
 local function project_srate()
   local srate = r.GetSetProjectInfo(0, 'PROJECT_SRATE', 0, false)
@@ -84,9 +84,9 @@ function rx.markers()
   return out
 end
 
--- Линии сетки проекта на участке t0..t1. step — шаг в четвертях; сетка идёт от начала
--- каждого такта, как линейка REAPER. Про каждую линию: время, номер шага от начала такта
--- и длина доли в четвертях (4 / знаменатель размера).
+-- Project grid lines in the range t0..t1. step is the step in quarter notes; the grid starts
+-- at each bar, like REAPER's ruler. For each line: time, step number from the bar start,
+-- and beat length in quarter notes (4 / time signature denominator).
 function rx.grid(t0, t1, step)
   local t, k, beat = A {}, A {}, A {}
   local _, measure = r.TimeMap2_timeToBeats(0, t0)
@@ -106,7 +106,7 @@ function rx.grid(t0, t1, step)
   return { t = t, k = k, beat = beat }
 end
 
--- ── Треки ─────────────────────────────────────────────────────────────────
+-- ── Tracks ────────────────────────────────────────────────────────────────
 
 local function track_name(tr)
   local _, name = r.GetSetMediaTrackInfo_String(tr, 'P_NAME', '', false)
@@ -122,7 +122,7 @@ function rx.track(ref)
   if type(ref) ~= 'number' and type(ref) ~= 'string' then return ref end
   if ref == 0 or ref == 'master' then return r.GetMasterTrack(0) end
   if type(ref) == 'number' then
-    return r.GetTrack(0, ref - 1) or fail('нет трека №' .. ref)
+    return r.GetTrack(0, ref - 1) or fail('no track #' .. ref)
   end
   local items = {}
   for i = 0, r.CountTracks(0) - 1 do
@@ -131,7 +131,7 @@ function rx.track(ref)
     local name = track_name(tr)
     items[#items + 1] = { name = name, label = (i + 1) .. ' ' .. name, tr = tr }
   end
-  return pick(items, ref, 'трек').tr
+  return pick(items, ref, 'track').tr
 end
 
 local function fx_list(tr)
@@ -161,7 +161,7 @@ local function send_list(tr)
       mute = get('B_MUTE') == 1, mode = math.floor(get('I_SENDMODE')),
       dst_chan = math.floor(get('I_DSTCHAN')),
     }
-    -- Указатель на трек-получатель доступен не во всех сборках; запасной путь — имя.
+    -- The pointer to the receiving track is not available in every build; the fallback is the name.
     local ok, dest = pcall(function()
       local ptr = r.GetTrackSendInfo_Value(tr, 0, i, 'P_DESTTRACK')
       if r.ValidatePtr2(0, ptr, 'MediaTrack*') then return { track_number(ptr), r.GetTrackGUID(ptr) } end
@@ -190,8 +190,8 @@ local function envelope_list(tr)
   return out
 end
 
--- Сдвиг воспроизведения дорожки в мс: плюс — звучит позже. Это «Media playback offset»
--- в окне роутинга трека; айтемы остаются на месте.
+-- Track playback offset in ms: plus means it sounds later. This is "Media playback offset"
+-- in the track's routing window; items stay in place.
 local function play_offset(tr)
   local flag = math.floor(r.GetMediaTrackInfo_Value(tr, 'I_PLAY_OFFSET_FLAG'))
   if flag & 1 == 1 then return 0 end
@@ -240,7 +240,7 @@ end
 
 function rx.track_info(ref) return track_info(rx.track(ref)) end
 
--- Скелет проекта: всё, что нужно, чтобы понять устройство микса.
+-- Project skeleton: everything needed to understand how the mix is built.
 function rx.skeleton()
   local tracks = A {}
   for i = 0, r.CountTracks(0) - 1 do tracks[#tracks + 1] = track_info(r.GetTrack(0, i)) end
@@ -265,31 +265,31 @@ function rx.track_set(ref, props)
     elseif k == 'phase' then set('B_PHASE', v and 1 or 0)
     elseif k == 'offset_ms' then
       if v ~= 0 and r.CountTrackMediaItems(tr) == 0 then
-        fail('сдвиг действует на айтемы самой дорожки, а у «' .. track_name(tr) .. '» их нет: у папки ставь его на её дорожки')
+        fail('the offset moves the items of the track itself, and "' .. track_name(tr) .. '" has none: for a folder, set it on its tracks')
       end
-      -- Ноль — сдвиг выключен, как у нового трека.
+      -- Zero turns the offset off, as on a new track.
       set('I_PLAY_OFFSET_FLAG', v == 0 and 1 or 0)
       set('D_PLAY_OFFSET', v / 1000)
     elseif k == 'name' then r.GetSetMediaTrackInfo_String(tr, 'P_NAME', v, true)
-    else fail('неизвестное свойство трека: ' .. tostring(k)) end
+    else fail('unknown track property: ' .. tostring(k)) end
   end
   return track_info(tr)
 end
 
--- ── Плагины ───────────────────────────────────────────────────────────────
+-- ── Plugins ───────────────────────────────────────────────────────────────
 
--- Индекс плагина в API REAPER (с 0) по номеру (с 1) или части имени.
+-- Plugin index in the REAPER API (from 0) by number (from 1) or part of the name.
 function rx.fx(track, ref)
   local tr = rx.track(track)
   if type(ref) == 'number' then
-    if ref < 1 or ref > r.TrackFX_GetCount(tr) then fail('нет плагина №' .. ref) end
+    if ref < 1 or ref > r.TrackFX_GetCount(tr) then fail('no plugin #' .. ref) end
     return tr, ref - 1
   end
   local items = {}
   for _, fx in ipairs(fx_list(tr)) do
     items[#items + 1] = { name = fx.name, label = fx.i .. ' ' .. fx.name, i = fx.i - 1 }
   end
-  return tr, pick(items, ref, 'плагин').i
+  return tr, pick(items, ref, 'plugin').i
 end
 
 local function param_name(tr, fx, p)
@@ -313,7 +313,7 @@ end
 function rx.param(tr, fx, ref)
   local count = r.TrackFX_GetNumParams(tr, fx)
   if type(ref) == 'number' then
-    if ref < 0 or ref >= count then fail('нет параметра №' .. ref) end
+    if ref < 0 or ref >= count then fail('no parameter #' .. ref) end
     return ref
   end
   local items = {}
@@ -321,10 +321,10 @@ function rx.param(tr, fx, ref)
     local name = param_name(tr, fx, p)
     items[#items + 1] = { name = name, label = p .. ' ' .. name, p = p }
   end
-  return pick(items, ref, 'параметр').p
+  return pick(items, ref, 'parameter').p
 end
 
--- Параметры плагина; match — оставить только те, в имени которых есть подстрока.
+-- Plugin parameters; match keeps only those whose name contains the substring.
 function rx.fx_params(track, fxref, match)
   local tr, fx = rx.fx(track, fxref)
   local _, name = r.TrackFX_GetFXName(tr, fx, '')
@@ -338,14 +338,20 @@ function rx.fx_params(track, fxref, match)
   return { fx = fx + 1, name = name, ident = ident, total = r.TrackFX_GetNumParams(tr, fx), params = params }
 end
 
-local SCRATCH = 'reamix: служебное действие'
+local SCRATCH = 'reamix: scratch'
+-- Label written by older versions: an undo point with it is a scratch action too.
+local LEGACY_SCRATCH = 'reamix: служебное действие'
 
-local function is_edit(label)
-  return label ~= nil and label:find('^reamix: ') ~= nil and label ~= SCRATCH
+local function is_scratch(label)
+  return label == SCRATCH or label == LEGACY_SCRATCH
 end
 
--- Правка, которую сейчас слушают в состоянии «до» (reamix ab): она лежит в redo.
--- Любая новая запись в истории её уничтожит, поэтому правки в это время запрещены.
+local function is_edit(label)
+  return label ~= nil and label:find('^reamix: ') ~= nil and not is_scratch(label)
+end
+
+-- The edit currently heard in the "before" state (reamix ab): it sits in redo.
+-- Any new history entry would destroy it, so edits are blocked meanwhile.
 function rx.preview()
   local label = r.GetExtState('reamix', 'preview')
   if label == '' then return nil end
@@ -359,12 +365,12 @@ end
 function rx.ensure_no_preview()
   local label = rx.preview()
   if label then
-    fail('сейчас включено состояние «до» для «' .. label .. '»: сначала reamix ab after (оставить) или reamix undo (откатить)')
+    fail('"before" is on for "' .. label .. '": first reamix ab after (keep the edit) or reamix undo (undo it)')
   end
 end
 
--- Выполняет fn и стирает её след: и в проекте, и в истории undo. Для служебных действий,
--- которые не должны вставать между правками (иначе reamix undo откатит не то).
+-- Runs fn and erases its trace, both in the project and in the undo history. For scratch actions
+-- that must not get between edits (otherwise reamix undo would undo the wrong thing).
 function rx.scratch(fn)
   rx.ensure_no_preview()
   local label = SCRATCH
@@ -378,13 +384,13 @@ function rx.scratch(fn)
   return res
 end
 
--- Временный трек помечен этим ключом; значение — время создания (time_precise).
+-- A temporary track is marked with this key; the value is its creation time (time_precise).
 local TEMP = 'P_EXT:reamix_temp'
 
--- Значения параметров плагина по умолчанию: API их не отдаёт, поэтому на временном
--- треке создаётся чистый экземпляр того же плагина. Трек убирает следующий запрос
--- (rx.temp_cleanup): плагин, удалённый в том же вызове, что создан, может уронить REAPER —
--- Hammer Mk2 вызвал свой отложенный обработчик уже после удаления экземпляра.
+-- Plugin parameter defaults: the API does not expose them, so a clean instance of the same
+-- plugin is created on a temporary track. The next request removes the track
+-- (rx.temp_cleanup): a plugin deleted in the same call that created it can crash REAPER —
+-- Hammer Mk2 ran its deferred handler after the instance was already gone.
 function rx.fx_defaults(track, fxref)
   local tr, fx = rx.fx(track, fxref)
   local _, name = r.TrackFX_GetNamedConfigParm(tr, fx, 'fx_name')
@@ -401,7 +407,7 @@ function rx.fx_defaults(track, fxref)
     r.GetSetMediaTrackInfo_String(tmp, 'P_NAME', 'reamix temp', true)
     r.GetSetMediaTrackInfo_String(tmp, TEMP, tostring(r.time_precise()), true)
     local i = r.TrackFX_AddByName(tmp, add, false, -1)
-    if i < 0 then fail('чистый экземпляр не создался: ' .. add) end
+    if i < 0 then fail('could not create a clean instance: ' .. add) end
     created = true
     local out = A {}
     for p = 0, r.TrackFX_GetNumParams(tmp, i) - 1 do out[#out + 1] = r.TrackFX_GetParamNormalized(tmp, i, p) end
@@ -409,15 +415,15 @@ function rx.fx_defaults(track, fxref)
   end)
   r.PreventUIRefresh(-1)
   r.Undo_EndBlock2(0, SCRATCH, -1)
-  -- Экземпляр не создался — убирать пустой трек можно сразу.
+  -- The instance was not created: the empty track can be removed right away.
   if not created then rx.temp_cleanup() end
   if not ok then error(res, 0) end
   return { ident = ident, name = name, norms = res }
 end
 
--- Убирает временные треки старше min_age секунд (по умолчанию — все). Если их undo-блок
--- ещё на вершине истории, он откатывается, и в истории не остаётся следа; иначе трек
--- удаляется напрямую. Возвращает, сколько треков убрано.
+-- Removes temporary tracks older than min_age seconds (all by default). If their undo block
+-- is still at the top of the history, it is undone and no trace stays in the history;
+-- otherwise the track is deleted directly. Returns how many tracks were removed.
 function rx.temp_cleanup(min_age)
   local now, found = r.time_precise(), {}
   for i = 0, r.CountTracks(0) - 1 do
@@ -426,8 +432,8 @@ function rx.temp_cleanup(min_age)
     if born ~= '' and now - (tonumber(born) or 0) >= (min_age or 0) then found[#found + 1] = tr end
   end
   if #found == 0 then return 0 end
-  if r.Undo_CanUndo2(0) == SCRATCH then r.Undo_DoUndo2(0) end
-  -- После отката указатели на треки недействительны: ищем заново то, что осталось.
+  if is_scratch(r.Undo_CanUndo2(0)) then r.Undo_DoUndo2(0) end
+  -- After the undo the track pointers are invalid: look up what is left again.
   for i = r.CountTracks(0) - 1, 0, -1 do
     local tr = r.GetTrack(0, i)
     local _, born = r.GetSetMediaTrackInfo_String(tr, TEMP, '', false)
@@ -436,15 +442,15 @@ function rx.temp_cleanup(min_age)
   return #found
 end
 
--- Во сколько раз единица показания крупнее основной: «ms» — 1/1000, «kHz», «KCS» — 1000.
+-- How many times a display unit is larger than the base unit: "ms" is 1/1000, "kHz" and "KCS" 1000.
 local function unit_factor(unit)
   if unit == 'ms' then return 1 / 1000 end
   if unit:sub(1, 1) == 'k' then return 1000 end
   return 1
 end
 
--- Число из текста, которым плагин показывает значение: «1.2 kHz» → 1200,
--- «30 ms» → 0.03, «-inf dB» → -inf. Не число («Off») → nil. Второе значение — единица.
+-- Number from the text a plugin displays: "1.2 kHz" → 1200,
+-- "30 ms" → 0.03, "-inf dB" → -inf. Not a number ("Off") → nil. Second value is the unit.
 local function parse_number(text)
   if type(text) == 'number' then return text, '' end
   local s = text:lower()
@@ -456,8 +462,8 @@ local function parse_number(text)
   return n * unit_factor(unit), unit
 end
 
--- Как плагин покажет значение x (0..1). Спрашиваем, не трогая параметр; если плагин
--- так не умеет — ставим и читаем (тогда вызывающий возвращает параметр на место).
+-- How the plugin would display x (0..1). Asks without touching the parameter; if the plugin
+-- can't do that, sets it and reads it back (then the caller puts the parameter back).
 local function text_at(tr, fx, p, x)
   local ok, text = r.TrackFX_FormatParamValueNormalized(tr, fx, p, x, '')
   if ok and text ~= '' then return text end
@@ -465,9 +471,9 @@ local function text_at(tr, fx, p, x)
   return param_fmt(tr, fx, p)
 end
 
--- Плагины применяют записанное в аудиопотоке, а REAPER в фоне держит аудиоустройство
--- закрытым: тогда оно открывается. Новый мост закрывает его в конце запроса (rx.release),
--- при старом — сразу после записи.
+-- Plugins apply written values in the audio stream, and in the background REAPER keeps the
+-- audio device closed: then it is opened. A new bridge closes it at the end of the request
+-- (rx.release), an old one right after the write.
 local audio_opened = false
 
 local function open_audio()
@@ -482,9 +488,9 @@ function rx.release()
   audio_opened = false
 end
 
--- Состояние плагина, каким его сохранят проект и точка undo. У AU отдельно оно не
--- отдаётся — берётся чанк всего трека. nil — ждать нечего: у JS состояние и есть значения
--- параметров.
+-- Plugin state as the project and the undo point will save it. AU does not expose it
+-- separately, so the whole track chunk is taken. nil means there is nothing to wait for: for JS
+-- the state is the parameter values.
 local function fx_state(tr, fx)
   for _, key in ipairs({ 'vst_chunk', 'clap_chunk' }) do
     local ok, chunk = r.TrackFX_GetNamedConfigParm(tr, fx, key)
@@ -497,13 +503,13 @@ local function fx_state(tr, fx)
   end
 end
 
-local SETTLE = 0.25  -- с: блок аудио — до 85 мс при буфере 4096
-local stuck = {}     -- плагины, чьё состояние за параметром не пошло: второй раз не ждём
+local SETTLE = 0.25  -- s: an audio block is up to 85 ms with a 4096 buffer
+local stuck = {}     -- plugins whose state did not follow a parameter: don't wait for them twice
 
--- Ждёт, пока записанный параметр дойдёт до состояния плагина; state — оно же до записи.
--- Waves (VST3) показывает новое значение сразу, а в состояние переносит со следующим
--- блоком аудио. Без ожидания undo-блок закрывается со старым состоянием: точки отката
--- нет, снимок «после» пуст, а изменение приклеивается к следующей правке.
+-- Waits until a written parameter reaches the plugin state; state is that state before the write.
+-- Waves (VST3) shows the new value at once but moves it into its state with the next audio
+-- block. Without waiting, the undo block closes with the old state: there is no undo point,
+-- the "after" snapshot is empty, and the change sticks to the next edit.
 local function settle(tr, fx, p, state)
   if state == nil or fx_state(tr, fx) ~= state then return end
   local guid = r.TrackFX_GetFXGUID(tr, fx)
@@ -514,22 +520,22 @@ local function settle(tr, fx, p, state)
   if fx_state(tr, fx) == state then
     stuck[guid] = true
     local _, name = r.TrackFX_GetFXName(tr, fx, '')
-    warn('«' .. name .. '»: параметр «' .. param_name(tr, fx, p) .. '» записан, но в сохраняемое состояние плагина '
-      .. 'не попал (общий для экземпляров или несохраняемый?) — откат, снимки и сохранённый проект '
-      .. 'могут его не увидеть; подействовал ли он на звук, проверь рендером')
+    warn('"' .. name .. '": parameter "' .. param_name(tr, fx, p) .. '" was written but did not reach the saved plugin state '
+      .. '(shared between instances or not saved?) — undo, snapshots and the saved project '
+      .. 'may not see it; check with a render whether it affected the sound')
   end
 end
 
--- Ставит значение и убеждается, что плагин его принял и донёс до своего состояния.
--- CLAP-плагины применяют изменения в аудиопотоке: с задержкой, а при закрытом
--- аудиоустройстве — никогда.
+-- Sets the value and makes sure the plugin accepted it and carried it into its state.
+-- CLAP plugins apply changes in the audio stream: with a delay, and with the audio
+-- device closed, never.
 local function set_norm(tr, fx, p, x)
   local before = r.TrackFX_GetParamNormalized(tr, fx, p)
   local state = fx_state(tr, fx)
   r.TrackFX_SetParamNormalized(tr, fx, p, x)
   local function applied()
     if r.TrackFX_GetParamNormalized(tr, fx, p) ~= before then return true end
-    -- Значение на месте: это нормально, только если менять было нечего.
+    -- The value did not move: that is fine only if there was nothing to change.
     local ok_a, a = r.TrackFX_FormatParamValueNormalized(tr, fx, p, x, '')
     local ok_b, b = r.TrackFX_FormatParamValueNormalized(tr, fx, p, before, '')
     return not ok_a or not ok_b or a == b
@@ -541,11 +547,11 @@ local function set_norm(tr, fx, p, x)
   end
   if r.TrackFX_GetParamNormalized(tr, fx, p) ~= before then settle(tr, fx, p, state) end
   if not (host and host.releases) then rx.release() end
-  if not applied() then fail('плагин не принял значение параметра «' .. param_name(tr, fx, p) .. '»') end
+  if not applied() then fail('the plugin did not accept the value of parameter "' .. param_name(tr, fx, p) .. '"') end
 end
 
--- Подбирает нормализованное значение, при котором плагин показывает target.
--- Общий способ для чужих плагинов: шкалу параметра знает только сам плагин.
+-- Finds the normalized value at which the plugin displays target.
+-- The general way for third-party plugins: only the plugin itself knows the parameter's scale.
 local function seek(tr, fx, p, target)
   local before = r.TrackFX_GetParamNormalized(tr, fx, p)
   local function at(x) return (parse_number(text_at(tr, fx, p, x))) end
@@ -554,40 +560,40 @@ local function seek(tr, fx, p, target)
     fail(msg)
   end
   local want, unit = parse_number(target)
-  if not want then fail('цель не число: ' .. tostring(target)) end
+  if not want then fail('target is not a number: ' .. tostring(target)) end
   local t_lo, t_hi = text_at(tr, fx, p, 0), text_at(tr, fx, p, 1)
   local v_lo, u_lo = parse_number(t_lo)
   local v_hi, u_hi = parse_number(t_hi)
   local name = param_name(tr, fx, p)
   if not v_lo or not v_hi then
-    give_up('значение параметра «' .. name .. '» не читается как число — ставь через text')
+    give_up('the value of parameter "' .. name .. '" does not read as a number — set it with text')
   end
-  local scale = 'шкала параметра «' .. name .. '» — от «' .. t_lo .. '» до «' .. t_hi .. '»'
-  -- Цель за краем шкалы — почти всегда не та единица. Молча встать на край нельзя:
-  -- так ревер получает предзадержку 500 мс вместо 12.
+  local scale = 'the scale of parameter "' .. name .. '" runs from "' .. t_lo .. '" to "' .. t_hi .. '"'
+  -- A target beyond the edge of the scale is almost always the wrong unit. Silently landing on
+  -- the edge is not an option: that is how a reverb gets 500 ms of predelay instead of 12.
   local low, high = math.min(v_lo, v_hi), math.max(v_lo, v_hi)
   local span = high - low
   local slack = (span == math.huge or span ~= span) and 0 or span * 0.01
   local function on_scale(v) return v >= low - slack and v <= high + slack end
   if unit ~= '' then
-    if not on_scale(want) then give_up('цель ' .. tostring(target) .. ' вне шкалы: ' .. scale .. ' — проверь единицу') end
+    if not on_scale(want) then give_up('target ' .. tostring(target) .. ' is off the scale: ' .. scale .. ' — check the unit') end
   else
-    -- Цель без единицы — число либо в единицах шкалы (12 на шкале в мс — 12 мс, 8 на шкале
-    -- «3 KCS … 16 KCS» — 8 кГц), либо в основных (5000 на шкале в kHz — 5000 Гц). Берётся
-    -- прочтение, которое лежит на шкале; подходят оба — единицу называет вызывающий.
+    -- A target without a unit is a number either in the scale's units (12 on a scale in ms is
+    -- 12 ms, 8 on a "3 KCS … 16 KCS" scale is 8 kHz) or in base units (5000 on a kHz scale is
+    -- 5000 Hz). The reading that lies on the scale is taken; if both do, the caller names the unit.
     local readings = {}
     for _, factor in ipairs({ 1, unit_factor(u_lo), unit_factor(u_hi) }) do
       local v = want * factor
       if on_scale(v) and v ~= readings[1] and v ~= readings[2] then readings[#readings + 1] = v end
     end
     if #readings == 0 then
-      give_up('цель ' .. tostring(target) .. ' вне шкалы: ' .. scale .. ' — проверь единицу')
+      give_up('target ' .. tostring(target) .. ' is off the scale: ' .. scale .. ' — check the unit')
     elseif #readings == 1 then
       want = readings[1]
     elseif u_lo == u_hi then
       want = want * unit_factor(u_lo)
     else
-      give_up('цель ' .. tostring(target) .. ' без единицы, а ' .. scale .. ': укажи её, как пишет плагин — {fmt = "12 ms"}, {fmt = "1.5 s"}')
+      give_up('target ' .. tostring(target) .. ' has no unit, and ' .. scale .. ': give it as the plugin writes it — {fmt = "12 ms"}, {fmt = "1.5 s"}')
     end
   end
   if v_lo == want or v_hi == want then
@@ -595,7 +601,7 @@ local function seek(tr, fx, p, target)
     return
   end
   local rising = v_hi >= v_lo
-  -- Место на шкале, где показание перестаёт быть «до цели»: слева before_target(v) истинно.
+  -- The point on the scale where the display stops being "before the target": left of it before_target(v) is true.
   local function flip(before_target)
     local lo, hi = 0, 1
     for _ = 1, 40 do
@@ -608,19 +614,19 @@ local function seek(tr, fx, p, target)
   end
   local lo, first = flip(function(v) if rising then return v < want end return v > want end)
   if at(first) == want then
-    -- Показание округлено: цель показывает целый отрезок шкалы. Его середина — значение,
-    -- которое плагин и покажет, и применит; край отрезка отличался бы на полшага округления.
+    -- The display is rounded: a whole stretch of the scale shows the target. Its middle is the value
+    -- the plugin both displays and applies; the stretch's edge would be off by half a rounding step.
     local last = flip(function(v) if rising then return v <= want end return v >= want end)
     set_norm(tr, fx, p, (first + math.max(first, last)) / 2)
     return
   end
-  -- Ровно такого показания нет (ступенчатый параметр): ближайшее из соседних.
+  -- No display value exactly like that (stepped parameter): the nearer of the neighbours.
   local e_lo = math.abs((at(lo) or math.huge) - want)
   local e_hi = math.abs((at(first) or math.huge) - want)
   set_norm(tr, fx, p, e_lo <= e_hi and lo or first)
 end
 
--- Варианты параметра-переключателя: проходит весь диапазон и собирает разные показания.
+-- Options of a switch parameter: walks the whole range and collects the distinct display values.
 local function scan_options(tr, fx, p)
   local before = r.TrackFX_GetParamNormalized(tr, fx, p)
   local options, by_text = A {}, {}
@@ -640,7 +646,7 @@ local function scan_options(tr, fx, p)
   return options
 end
 
--- Список вариантов текстового параметра («Bell», «Low Cut», …) с их значениями 0..1.
+-- List of options of a text parameter ("Bell", "Low Cut", …) with their 0..1 values.
 function rx.fx_options(track, fxref, pref)
   local tr, fx = rx.fx(track, fxref)
   local p = rx.param(tr, fx, pref)
@@ -650,8 +656,8 @@ function rx.fx_options(track, fxref, pref)
   return out
 end
 
--- value: число — нормализованное 0..1; {fmt = '90'} — число, как его показывает плагин;
--- {text = 'Low Cut'} — вариант переключателя по названию; {raw = x} — в родных единицах.
+-- value: a number is normalized 0..1; {fmt = '90'} is a number as the plugin displays it;
+-- {text = 'Low Cut'} is a switch option by name; {raw = x} is in native units.
 function rx.fx_set(track, fxref, pref, value)
   local tr, fx = rx.fx(track, fxref)
   local p = rx.param(tr, fx, pref)
@@ -664,20 +670,20 @@ function rx.fx_set(track, fxref, pref, value)
   elseif value.fmt then seek(tr, fx, p, value.fmt)
   elseif value.text then
     local options = scan_options(tr, fx, p)
-    if #options > 60 then fail('параметр «' .. param_name(tr, fx, p) .. '» не переключатель — ставь через fmt') end
-    set_norm(tr, fx, p, pick(options, value.text, 'вариант').norm)
-  else fail('значение: число 0..1, {fmt = ...}, {text = ...} или {raw = ...}') end
+    if #options > 60 then fail('parameter "' .. param_name(tr, fx, p) .. '" is not a switch — set it with fmt') end
+    set_norm(tr, fx, p, pick(options, value.text, 'option').norm)
+  else fail('value: a number 0..1, {fmt = ...}, {text = ...} or {raw = ...}') end
   local info = param_info(tr, fx, p)
-  -- Некоторые форматы (CLAP) обновляют показание с задержкой: берём его по значению.
+  -- Some formats (CLAP) update the display value with a delay: read it by value.
   info.fmt = text_at(tr, fx, p, info.norm)
   return info
 end
 
--- name — как в каталоге плагинов (колонка add); pos — место в цепочке (с 1), по умолчанию в конец.
+-- name as in the plugin catalog (the add column); pos is the place in the chain (from 1), the end by default.
 function rx.fx_add(track, name, pos)
   local tr = rx.track(track)
   local fx = r.TrackFX_AddByName(tr, name, false, pos and (-1000 - (pos - 1)) or -1)
-  if fx < 0 then fail('плагин не добавился: ' .. name) end
+  if fx < 0 then fail('plugin not added: ' .. name) end
   local _, actual = r.TrackFX_GetFXName(tr, fx, '')
   return { fx = fx + 1, name = actual, params = r.TrackFX_GetNumParams(tr, fx) }
 end
@@ -694,24 +700,24 @@ function rx.fx_enable(track, fxref, on)
   return fx_list(tr)
 end
 
--- ── Посылы ────────────────────────────────────────────────────────────────
+-- ── Sends ─────────────────────────────────────────────────────────────────
 
--- props: vol_db, pan, mute, mode (0 — после фейдера, 1 — до плагинов, 3 — до фейдера).
+-- props: vol_db, pan, mute, mode (0 post-fader, 1 pre-FX, 3 pre-fader).
 function rx.send_add(src, dst, props)
   local tr = rx.track(src)
   local i = r.CreateTrackSend(tr, rx.track(dst))
-  if i < 0 then fail('посыл не создан') end
+  if i < 0 then fail('send not created') end
   for k, v in pairs(props or {}) do
     if k == 'vol_db' then r.SetTrackSendInfo_Value(tr, 0, i, 'D_VOL', db_to_gain(v))
     elseif k == 'pan' then r.SetTrackSendInfo_Value(tr, 0, i, 'D_PAN', v)
     elseif k == 'mute' then r.SetTrackSendInfo_Value(tr, 0, i, 'B_MUTE', v and 1 or 0)
     elseif k == 'mode' then r.SetTrackSendInfo_Value(tr, 0, i, 'I_SENDMODE', v)
-    else fail('неизвестное свойство посыла: ' .. tostring(k)) end
+    else fail('unknown send property: ' .. tostring(k)) end
   end
   return send_list(tr)
 end
 
--- Запоминает выделение треков, выполняет fn и возвращает выделение.
+-- Remembers the track selection, runs fn and restores the selection.
 local function keeping_selection(fn)
   local selected = {}
   for i = 0, r.CountSelectedTracks(0) - 1 do selected[#selected + 1] = r.GetSelectedTrack(0, i) end
@@ -724,17 +730,17 @@ local function keeping_selection(fn)
   return res
 end
 
--- Треки по списку ссылок, в порядке их расположения в проекте.
+-- Tracks from a list of references, in project order.
 local function track_list(refs)
   local list = {}
   for _, ref in ipairs(refs) do list[#list + 1] = rx.track(ref) end
   table.sort(list, function(a, b) return track_number(a) < track_number(b) end)
-  if #list == 0 then fail('список треков пуст') end
+  if #list == 0 then fail('track list is empty') end
   return list
 end
 
--- Новый трек. opts.after — после какого трека вставить (по умолчанию в конец).
--- После трека-папки новый трек становится её первой дорожкой.
+-- A new track. opts.after is the track to insert it after (at the end by default).
+-- After a folder track the new track becomes its first child.
 function rx.track_add(name, opts)
   local idx = opts and opts.after and track_number(rx.track(opts.after)) or r.CountTracks(0)
   r.InsertTrackAtIndex(idx, true)
@@ -743,7 +749,7 @@ function rx.track_add(name, opts)
   return track_info(tr)
 end
 
--- Папка: новый трек-родитель, перечисленные треки переезжают под него и звучат через него.
+-- Folder: a new parent track; the listed tracks move under it and play through it.
 function rx.folder(name, refs)
   local list = track_list(refs)
   local first = track_number(list[1])
@@ -759,7 +765,7 @@ function rx.folder(name, refs)
   return track_info(parent)
 end
 
--- Шина посылами: новый трек после перечисленных; они шлют в него и перестают идти в мастер.
+-- Bus via sends: a new track after the listed ones; they send to it and stop going to the master.
 function rx.bus(name, refs)
   local list = track_list(refs)
   local bus = rx.track(rx.track_add(name, { after = list[#list] }).guid)
@@ -770,9 +776,9 @@ function rx.bus(name, refs)
   return track_info(bus)
 end
 
--- Сайдчейн: сигнал src приходит на каналы 3/4 трека dst (до фейдера src), откуда его
--- берёт вход сайдчейна плагина. Возвращает параметры плагина, похожие на переключатель
--- сайдчейна: включить внешний вход нужно в самом плагине. У ReaComp включается сразу.
+-- Sidechain: the src signal arrives on channels 3/4 of track dst (src pre-fader), where the
+-- plugin's sidechain input picks it up. Returns plugin parameters that look like a sidechain
+-- switch: the external input has to be enabled in the plugin itself. ReaComp gets it enabled right away.
 function rx.sidechain(src, dst, fxref)
   local s, d = rx.track(src), rx.track(dst)
   if r.GetMediaTrackInfo_Value(d, 'I_NCHAN') < 4 then r.SetMediaTrackInfo_Value(d, 'I_NCHAN', 4) end
@@ -794,9 +800,9 @@ function rx.sidechain(src, dst, fxref)
   local _, name = r.TrackFX_GetFXName(d, fx, '')
   local _, inputs = r.TrackFX_GetIOSize(d, fx)
   result.plugin_inputs = inputs
-  if inputs < 4 then result.note = 'у плагина нет входа сайдчейна (входов меньше четырёх)' end
+  if inputs < 4 then result.note = 'the plugin has no sidechain input (fewer than four inputs)' end
   if name:find('ReaComp', 1, true) or name:find('ReaXcomp', 1, true) or name:find('ReaGate', 1, true) then
-    -- У плагинов Cockos вход детектора — число: 2 из 1084 — вспомогательный вход L+R.
+    -- Cockos plugins take the detector input as a number: 2 of 1084 is the auxiliary input L+R.
     r.TrackFX_SetParam(d, fx, rx.param(d, fx, 'SignIn'), 2 / 1084)
     result.enabled = true
     return result
@@ -812,9 +818,9 @@ function rx.sidechain(src, dst, fxref)
   return result
 end
 
--- ── Прослушивание и история ───────────────────────────────────────────────
+-- ── Listening and history ─────────────────────────────────────────────────
 
--- Запускает воспроизведение. range = {t0, t1} — этот участок по кругу (loop = false — один раз).
+-- Starts playback. range = {t0, t1} loops this range (loop = false plays it once).
 function rx.play(range, loop)
   if range then
     r.GetSet_LoopTimeRange2(0, true, true, range[1], range[2], false)
@@ -830,13 +836,13 @@ function rx.stop()
   return { playing = false }
 end
 
--- Вершины истории undo и redo.
+-- Tops of the undo and redo history.
 function rx.history()
   return { undo = r.Undo_CanUndo2(0) or '', redo = r.Undo_CanRedo2(0) or '' }
 end
 
--- Переключает последнюю правку: 'before' — как было до неё, 'after' — с ней,
--- без аргумента — в другое состояние. Идёт через undo/redo, поэтому мгновенно и точно.
+-- Toggles the last edit: 'before' is the state before it, 'after' is with it,
+-- no argument switches to the other state. Goes through undo/redo, so it is instant and exact.
 function rx.ab(want)
   local preview = rx.preview()
   if preview then
@@ -846,15 +852,15 @@ function rx.ab(want)
     return { state = 'after', label = preview }
   end
   local top = r.Undo_CanUndo2(0)
-  if not is_edit(top) then fail('последнее действие в истории — не правка reamix: ' .. tostring(top)) end
+  if not is_edit(top) then fail('the last action in the history is not a reamix edit: ' .. tostring(top)) end
   if want == 'after' then return { state = 'after', label = top } end
   r.Undo_DoUndo2(0)
   r.SetExtState('reamix', 'preview', top, false)
   return { state = 'before', label = top }
 end
 
--- Откатывает последнюю правку reamix. Если её уже слушали в состоянии «до» —
--- оставляет как есть: откат состоялся.
+-- Undoes the last reamix edit. If it was being heard in the "before" state, leaves
+-- things as they are: the undo has already happened.
 function rx.undo_edit()
   local preview = rx.preview()
   if preview then
@@ -862,12 +868,12 @@ function rx.undo_edit()
     return preview
   end
   local top = r.Undo_CanUndo2(0)
-  if not is_edit(top) then fail('последнее действие в истории — не правка reamix: ' .. tostring(top)) end
+  if not is_edit(top) then fail('the last action in the history is not a reamix edit: ' .. tostring(top)) end
   r.Undo_DoUndo2(0)
   return top
 end
 
--- ── Огибающие ─────────────────────────────────────────────────────────────
+-- ── Envelopes ─────────────────────────────────────────────────────────────
 
 local TRACK_ENVELOPES = { volume = '<VOLENV2', pan = '<PANENV2', mute = '<MUTEENV' }
 
@@ -876,21 +882,21 @@ local function env_flag(env, key, value)
   return current
 end
 
--- target: 'volume' | 'pan' | 'mute' | {fx = ..., param = ...}. create — завести, если нет.
--- Встроенные огибающие у трека есть всегда, но выключенные: «завести» значит включить
--- и показать. При включении громкости REAPER переносит уровень фейдера в огибающую и
--- ставит фейдер в 0 дБ — дальше фейдер работает как трим поверх огибающей.
+-- target: 'volume' | 'pan' | 'mute' | {fx = ..., param = ...}. create — create it if missing.
+-- Built-in envelopes always exist on a track, but disabled: "create" means enable
+-- and show. When volume is enabled, REAPER moves the fader level into the envelope and
+-- sets the fader to 0 dB; from then on the fader works as a trim on top of the envelope.
 function rx.envelope(track, target, create)
   local tr = rx.track(track)
   if type(target) == 'table' then
     local _, fx = rx.fx(tr, target.fx)
     local p = rx.param(tr, fx, target.param)
-    return r.GetFXEnvelope(tr, fx, p, create or false) or fail('у параметра нет огибающей'), tr
+    return r.GetFXEnvelope(tr, fx, p, create or false) or fail('the parameter has no envelope'), tr
   end
-  local chunk = TRACK_ENVELOPES[target] or fail('неизвестная огибающая: ' .. tostring(target))
-  local env = r.GetTrackEnvelopeByChunkName(tr, chunk) or fail('огибающей нет: ' .. target)
+  local chunk = TRACK_ENVELOPES[target] or fail('unknown envelope: ' .. tostring(target))
+  local env = r.GetTrackEnvelopeByChunkName(tr, chunk) or fail('no envelope: ' .. target)
   if env_flag(env, 'ACTIVE') ~= '1' then
-    if not create then fail('огибающая выключена: ' .. target) end
+    if not create then fail('envelope is disabled: ' .. target) end
     env_flag(env, 'ACTIVE', '1')
     env_flag(env, 'VISIBLE', '1')
   end
@@ -898,14 +904,14 @@ function rx.envelope(track, target, create)
 end
 
 local function lines_of(path)
-  local f = io.open(path, 'r') or fail('файл не открывается: ' .. path)
+  local f = io.open(path, 'r') or fail('cannot open file: ' .. path)
   local text = f:read('a')
   f:close()
   return text:gmatch('[^\r\n]+')
 end
 
--- Точки огибающей со всеми полями. path — записать их в файл (TSV) мимо ответа,
--- в ответе останется только сводка.
+-- Envelope points with all fields. path writes them to a file (TSV) bypassing the response,
+-- which then holds only a summary.
 function rx.env_read(track, target, path)
   local env = rx.envelope(track, target)
   local mode = r.GetEnvelopeScalingMode(env)
@@ -933,7 +939,7 @@ function rx.env_read(track, target, path)
   return summary
 end
 
--- Линейная интерполяция v по списку точек, отсортированному по t.
+-- Linear interpolation of v over a list of points sorted by t.
 local function interpolate(points, t)
   if t <= points[1].t then return points[1].v end
   for i = 2, #points do
@@ -946,11 +952,11 @@ local function interpolate(points, t)
   return points[#points].v
 end
 
--- Пишет точки в огибающую. points — список {t, v, shape?, tension?} либо путь к
--- TSV-файлу такого же вида (как пишет env_read). opts.db — значения в дБ (громкость);
--- opts.clear = {t0, t1} — сначала убрать точки в диапазоне; по умолчанию — в
--- диапазоне новых точек. opts.add — значения не абсолютные, а поправка к уже
--- нарисованной кривой: старые точки в диапазоне сохраняют форму и сдвигаются.
+-- Writes points into an envelope. points is a list of {t, v, shape?, tension?} or a path to a
+-- TSV file of the same shape (as env_read writes it). opts.db — values in dB (volume);
+-- opts.clear = {t0, t1} — first remove the points in that range; by default, in the
+-- range of the new points. opts.add — values are not absolute but a correction to the
+-- curve already drawn: old points in the range keep their shape and shift.
 function rx.env_write(track, target, points, opts)
   opts = opts or {}
   local env = rx.envelope(track, target, true)
@@ -964,7 +970,7 @@ function rx.env_write(track, target, points, opts)
     end
     points = list
   end
-  if #points == 0 then fail('нет точек') end
+  if #points == 0 then fail('no points') end
   local t0, t1 = points[1].t, points[1].t
   for _, pt in ipairs(points) do
     if pt.t < t0 then t0 = pt.t end
@@ -974,7 +980,7 @@ function rx.env_write(track, target, points, opts)
   local mode = r.GetEnvelopeScalingMode(env)
   if opts.add then
     table.sort(points, function(a, b) return a.t < b.t end)
-    -- Поправка нужна и в местах старых точек — иначе их форма внутри диапазона потеряется.
+    -- The correction is needed at the old points too, otherwise their shape inside the range is lost.
     local merged = {}
     for _, pt in ipairs(points) do merged[#merged + 1] = { t = pt.t, v = pt.v, shape = pt.shape, tension = pt.tension } end
     for i = 0, r.CountEnvelopePoints(env) - 1 do
@@ -1000,7 +1006,7 @@ function rx.env_write(track, target, points, opts)
   return { points = r.CountEnvelopePoints(env), written = #points, from = t0, to = t1 }
 end
 
--- ── Рендер ────────────────────────────────────────────────────────────────
+-- ── Render ────────────────────────────────────────────────────────────────
 
 local RENDER_NUM = {
   'RENDER_SETTINGS', 'RENDER_BOUNDSFLAG', 'RENDER_CHANNELS', 'RENDER_SRATE', 'RENDER_STARTPOS',
@@ -1014,7 +1020,7 @@ local function path_exists(path)
   return f ~= nil
 end
 
--- Файлы источников, которые REAPER не смог открыть.
+-- Source files REAPER could not open.
 local function offline_sources()
   local out = A {}
   for i = 0, r.CountMediaItems(0) - 1 do
@@ -1027,7 +1033,7 @@ local function offline_sources()
   return out
 end
 
--- Папка записи проекта. Считаем сами: GetProjectPath создаёт её при вызове.
+-- The project's recording folder. Computed here: GetProjectPath creates it when called.
 local function record_dir()
   local _, rec = r.GetSetProjectInfo_String(0, 'RECORD_PATH', '', false)
   local _, proj = r.EnumProjects(-1)
@@ -1036,12 +1042,12 @@ local function record_dir()
   return rec:sub(1, 1) == '/' and rec or dir .. '/' .. rec
 end
 
--- Офлайн-рендер в папку opts.dir. opts.tracks — список треков для стемов (после плагинов
--- и фейдера; с opts.prefader — до фейдера и панорамы); opts.mix — ещё и общий микс;
--- opts.range = {t0, t1} — участок, иначе весь проект.
--- Настройки рендера проекта и выделение треков возвращаются как были.
--- Solo — состояние прослушивания, а не микса: с ним «микс» вышел бы из одних солированных
--- дорожек, а стемы остальных — пустыми. На время рендера оно снимается.
+-- Offline render into the folder opts.dir. opts.tracks — list of tracks for stems (post-FX
+-- and post-fader; with opts.prefader — pre-fader and pre-pan); opts.mix — the full mix too;
+-- opts.range = {t0, t1} — the range, otherwise the whole project.
+-- The project's render settings and track selection are put back as they were.
+-- Solo is a listening state, not part of the mix: with it the "mix" would consist of the soloed
+-- tracks only, and the other stems would be empty. It is lifted for the render.
 function rx.render(opts)
   local saved_num, saved_str, selected = {}, {}, {}
   for _, k in ipairs(RENDER_NUM) do saved_num[k] = r.GetSetProjectInfo(0, k, 0, false) end
@@ -1069,14 +1075,14 @@ function rx.render(opts)
     num('RENDER_SETTINGS', settings)
     str('RENDER_PATTERN', pattern)
     local _, targets = r.GetSetProjectInfo_String(0, 'RENDER_TARGETS', '', false)
-    r.Main_OnCommand(42230, 0)  -- рендер с текущими настройками, окно закрывается само
+    r.Main_OnCommand(42230, 0)  -- render with the current settings, the window closes by itself
     for path in targets:gmatch('[^;]+') do files[#files + 1] = path end
   end
 
-  -- Пока REAPER неактивен, он может держать медиа отключёнными (настройка «Set media
-  -- items offline when application is not active») — тогда рендер выходит пустым.
+  -- While REAPER is inactive it may keep media offline (the "Set media
+  -- items offline when application is not active" setting), and then the render comes out empty.
   r.Main_OnCommand(40101, 0)  -- Item: Set all media online
-  -- При рендере REAPER создаёт папку записи проекта; если её не было — уберём пустую.
+  -- When rendering, REAPER creates the project's recording folder; if there was none, remove the empty one.
   local media_dir = record_dir()
   local had_media_dir = media_dir and path_exists(media_dir)
 
@@ -1122,11 +1128,11 @@ function rx.render(opts)
   }
 end
 
--- ── Гейн-стейджинг ────────────────────────────────────────────────────────
+-- ── Gain staging ──────────────────────────────────────────────────────────
 
 local TRIM = 'JS:utility/volume'
 
--- Трим — «JS: Volume Adjustment» первым плагином дорожки.
+-- A trim is "JS: Volume Adjustment" as the track's first plugin.
 local function has_trim(tr)
   if r.TrackFX_GetCount(tr) == 0 then return false end
   local _, ident = r.TrackFX_GetNamedConfigParm(tr, 0, 'fx_ident')
@@ -1137,7 +1143,7 @@ local function fx_active(tr, fx)
   return r.TrackFX_GetEnabled(tr, fx) and not r.TrackFX_GetOffline(tr, fx)
 end
 
--- Ставит трим первым плагином (или берёт уже стоящий) и задаёт поправку в дБ.
+-- Puts a trim as the first plugin (or takes the existing one) and sets the correction in dB.
 function rx.trim(track, db)
   local tr = rx.track(track)
   if not has_trim(tr) then rx.fx_add(tr, TRIM, 1) end
@@ -1145,8 +1151,8 @@ function rx.trim(track, db)
   return rx.fx_set(tr, 1, 0, { raw = db })
 end
 
--- Стемы до фейдера на каждой ступени цепочки плагинов трека: вход (все плагины выключены),
--- затем после каждого работающего плагина. Плагины выключаются только на время рендера.
+-- Pre-fader stems at each stage of a track's FX chain: the input (all plugins disabled),
+-- then after each active plugin. Plugins are disabled only for the duration of the render.
 function rx.chain_render(track, dir, range)
   local tr = rx.track(track)
   local n = r.TrackFX_GetCount(tr)
@@ -1174,8 +1180,8 @@ function rx.chain_render(track, dir, range)
   return { steps = steps, off = off, trim = has_trim(tr) and on[0] }
 end
 
--- Стемы треков до плагинов и фейдера — уровень источника, под который ставится трим.
--- Про каждый трек: поправка уже стоящего трима и остальные работающие плагины.
+-- Pre-FX, pre-fader track stems: the source level the trim is set for.
+-- For each track: the correction of an existing trim and the other active plugins.
 function rx.input_render(tracks, dir, range)
   local list, info = {}, A {}
   for _, ref in ipairs(tracks) do
@@ -1199,7 +1205,7 @@ function rx.input_render(tracks, dir, range)
   return { files = res.files, tracks = info }
 end
 
--- ── Снимки ────────────────────────────────────────────────────────────────
+-- ── Snapshots ─────────────────────────────────────────────────────────────
 
 local function write_file(path, text)
   local f = assert(io.open(path, 'wb'))
@@ -1207,14 +1213,14 @@ local function write_file(path, text)
   f:close()
 end
 
--- У инструментов бывают десятки тысяч параметров; для списка изменений хватит первых.
+-- Instruments can have tens of thousands of parameters; the first ones are enough for the change list.
 local PARAMS_KEPT = 2048
 
--- Значения параметров плагинов трека: строка на плагин — GUID и числа в родных единицах
--- параметра. По ним список изменений называет, какую ручку повернули: в чанке состояние
--- плагина непрозрачно. Нормализованное значение не годится: у AU шкала параметра зависит
--- от частоты дискретизации, и то же значение читается по-разному. Параметр под активной
--- огибающей пишется как «~»: им управляет автоматизация, а не ручка.
+-- Plugin parameter values of a track: a line per plugin, GUID and numbers in the parameter's
+-- native units. From them the change list names which knob was turned: in the chunk the plugin
+-- state is opaque. The normalized value won't do: for AU the parameter's scale depends on the
+-- sample rate, and the same value reads differently. A parameter under an active envelope is
+-- written as "~": automation controls it, not the knob.
 local function params_text(tr)
   local automated = {}
   for i = 0, r.CountTrackEnvelopes(tr) - 1 do
@@ -1234,14 +1240,14 @@ local function params_text(tr)
   return table.concat(lines, '\n')
 end
 
--- Полное состояние каждого трека родными чанками REAPER плюс скелет — в папку dir.
+-- The full state of each track as REAPER's native chunks, plus the skeleton, into the folder dir.
 function rx.snapshot(dir)
   r.RecursiveCreateDirectory(dir, 0)
   local index = A {}
   local function dump(tr)
     local n = track_number(tr)
     local ok, chunk = r.GetTrackStateChunk(tr, '', false)
-    if not ok then fail('не читается состояние трека №' .. n) end
+    if not ok then fail('cannot read the state of track #' .. n) end
     local file = string.format('%03d.rtrack', n)
     write_file(dir .. '/' .. file, chunk)
     local params = params_text(tr)
@@ -1263,10 +1269,10 @@ local function track_by_guid(guid)
   end
 end
 
--- Для списка изменений: имена сдвинувшихся параметров и их показания — было и стало.
--- list — { {track = guid, fx = guid, params = { {p, было, стало}, … }}, … }, значения в
--- родных единицах; ответ в том же порядке. Показание берётся по значению, параметр при
--- этом не трогается; плагин, который так не умеет, получает в ответ сами числа.
+-- For the change list: names of the moved parameters and their display values, was and now.
+-- list = { {track = guid, fx = guid, params = { {p, was, now}, … }}, … }, values in native
+-- units; the response is in the same order. The display value is taken by value without
+-- touching the parameter; a plugin that can't do that gets the numbers themselves.
 function rx.params_describe(list)
   local out = A {}
   for _, item in ipairs(list) do
@@ -1292,13 +1298,13 @@ function rx.params_describe(list)
   return out
 end
 
--- Возвращает треку состояние из файла чанка.
+-- Restores a track's state from a chunk file.
 function rx.restore_track(track, path)
   local tr = rx.track(track)
-  local f = io.open(path, 'rb') or fail('файл не открывается: ' .. path)
+  local f = io.open(path, 'rb') or fail('cannot open file: ' .. path)
   local chunk = f:read('a')
   f:close()
-  if not r.SetTrackStateChunk(tr, chunk, false) then fail('REAPER не принял состояние трека') end
+  if not r.SetTrackStateChunk(tr, chunk, false) then fail('REAPER did not accept the track state') end
   return track_info(tr)
 end
 

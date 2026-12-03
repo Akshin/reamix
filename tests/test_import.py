@@ -1,4 +1,4 @@
-"""Перенос проекта Ableton: разбор .als, пересчёт в айтемы и огибающие, запись .rpp, блоки AU."""
+"""Ableton project import: parsing .als, conversion into items and envelopes, writing .rpp, AU blocks."""
 
 import base64
 import gzip
@@ -18,7 +18,7 @@ from reamix.importer import TempoMap
 REPO = Path(__file__).resolve().parents[1]
 
 
-# ── Темп ─────────────────────────────────────────────────────────────────────
+# ── Tempo ────────────────────────────────────────────────────────────────────
 
 
 def test_constant_tempo_and_jump():
@@ -31,9 +31,9 @@ def test_constant_tempo_and_jump():
 
 def test_tempo_ramp_becomes_steps_that_keep_total_time():
     tempo = TempoMap(120, [Point(BEFORE_START, 120), Point(4, 120), Point(8, 60)])
-    # Точное время плавного замедления со 120 до 60 за четыре доли: 4·ln 2 секунды.
+    # Exact time of a smooth slowdown from 120 to 60 over four beats: 4·ln 2 seconds.
     assert tempo.time(8) == pytest.approx(2.0 + 2.772589, abs=0.005)
-    assert len(tempo.beats) == 1 + 16 + 1  # ровный участок, ступени не мельче четверти доли, ровный участок
+    assert len(tempo.beats) == 1 + 16 + 1  # flat section, steps no finer than a quarter beat, flat section
     assert all(b > a for a, b in zip(tempo.times, tempo.times[1:]))
 
 
@@ -41,20 +41,20 @@ def test_automation_without_starting_point_holds_first_value():
     assert TempoMap(100, [Point(8, 140), Point(12, 140)]).bpms == [140]
 
 
-# ── Автоматизация ────────────────────────────────────────────────────────────
+# ── Automation ───────────────────────────────────────────────────────────────
 
 
 def test_envelope_keeps_jumps_in_order():
     points = [Point(BEFORE_START, 1.0), Point(4, 1.0), Point(4, 0.5), Point(8, 0.25)]
     out = importer.envelope(points, TempoMap(120))
     assert [(round(t, 3), v) for t, v, _ in out] == [(0, 1.0), (2, 1.0), (2, 0.5), (4, 0.25)]
-    assert out[2][0] > out[1][0]  # скачок: вторая точка строго позже первой
+    assert out[2][0] > out[1][0]  # jump: the second point is strictly later than the first
 
 
 def test_envelope_bends_where_tempo_changes():
     tempo = TempoMap(120, [Point(BEFORE_START, 120), Point(4, 120), Point(4, 60)])
     out = importer.envelope([Point(0, 0.0), Point(8, 1.0)], tempo)
-    # Прямая в долях: к смене темпа пройдена половина пути, а по времени — только треть.
+    # Straight in beats: by the tempo change half the way is covered, but only a third of the time.
     assert [(round(t, 6), round(v, 6)) for t, v, _ in out] == [(0, 0), (2, 0.5), (6, 1)]
 
 
@@ -62,7 +62,7 @@ def test_curve_is_replaced_by_short_lines():
     out = importer.envelope([Point(0, 0.0, (0.5, 0.0, 1.0, 0.5)), Point(4, 1.0)], TempoMap(120))
     assert len(out) == 1 + (importer.CURVE_STEPS - 1) + 1
     values = [v for _, v, _ in out]
-    assert values == sorted(values) and values[len(values) // 2] < 0.5  # выпуклость вниз сохранена
+    assert values == sorted(values) and values[len(values) // 2] < 0.5  # the downward bulge is kept
 
 
 def test_switch_automation_is_steps():
@@ -70,9 +70,9 @@ def test_switch_automation_is_steps():
     assert out == [(0.0, 0, 1), (2.0, 1, 1), (4.0, 0, 1)]
 
 
-# ── Клипы ────────────────────────────────────────────────────────────────────
+# ── Clips ────────────────────────────────────────────────────────────────────
 
-MARKERS = [(0.0, 0.0), (2.0, 4.0)]  # файл записан в 120 уд/мин: полсекунды на долю
+MARKERS = [(0.0, 0.0), (2.0, 4.0)]  # file recorded at 120 BPM: half a second per beat
 
 
 def test_warped_clip_at_constant_tempo_is_plain_playrate():
@@ -80,7 +80,7 @@ def test_warped_clip_at_constant_tempo_is_plain_playrate():
     (item,), notes = importer.audio_items(clip, TempoMap(60), "a.wav")
     assert (item.position, item.length, item.offset, item.rate) == pytest.approx((4, 4, 0.5, 0.5))
     assert item.stretch == [] and notes == []
-    assert (item.fade_in, item.fade_out) == pytest.approx((1, 2))  # доли → секунды при 60 уд/мин
+    assert (item.fade_in, item.fade_out) == pytest.approx((1, 2))  # beats → seconds at 60 BPM
 
 
 def test_warped_clip_across_tempo_change_gets_stretch_markers():
@@ -98,7 +98,7 @@ def test_inner_warp_marker_becomes_stretch_marker():
 
 
 def test_unwarped_clip_plays_at_its_own_speed():
-    clip = Clip(4, 8, loop_start=1.5, loop_end=3.5, fade_out=0.25)  # без варпа начало и фейды — в секундах
+    clip = Clip(4, 8, loop_start=1.5, loop_end=3.5, fade_out=0.25)  # unwarped: start and fades are in seconds
     (item,), _ = importer.audio_items(clip, TempoMap(120), "a.wav")
     assert (item.position, item.length, item.offset, item.rate, item.fade_out) == pytest.approx((2, 2, 1.5, 1, 0.25))
 
@@ -126,14 +126,14 @@ def test_midi_clip_loops_and_cuts_notes_at_the_pass_end():
     ])
     lines = rpp.render(rpp.Project(tracks=[rpp.Track("m", items=[item])])).splitlines()
     midi = [line.strip() for line in lines if line.strip().startswith(("E ", "Em "))]
-    # В одном тике снятие ноты идёт раньше взятия; последняя строка доводит источник до длины клипа.
+    # Within one tick the note-off comes before the note-on; the last line extends the source to the clip length.
     assert midi[:5] == ["E 0 90 3c 64", "E 960 80 3c 00", "Em 480 90 40 5a", "Em 480 80 40 00", "E 0 90 3c 64"]
     assert midi[-1] == "E 0 b0 7b 00"
 
 
 def test_clip_controller_envelopes_become_midi_messages():
-    pedal = [Point(BEFORE_START, 0), Point(1, 0), Point(1, 127), Point(3, 127), Point(3, 0)]  # цель 66 — контроллер 64
-    bend = [Point(0, 0), Point(1, 8191)]  # цель 0 — pitch bend, плавно вверх за долю
+    pedal = [Point(BEFORE_START, 0), Point(1, 0), Point(1, 127), Point(3, 127), Point(3, 0)]  # target 66 is controller 64
+    bend = [Point(0, 0), Point(1, 8191)]  # target 0 is pitch bend, rising smoothly over one beat
     clip = Clip(0, 4, loop_start=0, loop_end=4, notes=[(60, 1.0, 1.0, 100, True)], controllers={66: pedal, 0: bend})
     item = importer.midi_item(clip, TempoMap(120))
     assert [(t, d2) for t, status, d1, d2, _ in item.events if (status, d1) == (0xB0, 64)] == [(0, 0), (960, 127), (2880, 0)]
@@ -142,11 +142,11 @@ def test_clip_controller_envelopes_become_midi_messages():
     lines = [line.strip() for line in rpp.render(rpp.Project(tracks=[rpp.Track("m", items=[item])])).splitlines()]
     pedal_down = next(i for i, line in enumerate(lines) if line.endswith("b0 40 7f"))
     note_on = next(i for i, line in enumerate(lines) if line.endswith("90 3c 64"))
-    # Педаль нажата раньше ноты, хотя обе стоят в одном тике.
+    # The pedal goes down before the note, although both are on the same tick.
     assert pedal_down < note_on and all(line.startswith("E 0 ") for line in lines[pedal_down + 1 : note_on + 1])
 
 
-# ── Запись .rpp ──────────────────────────────────────────────────────────────
+# ── Writing .rpp ─────────────────────────────────────────────────────────────
 
 
 def test_rpp_is_balanced_and_quotes_names():
@@ -159,13 +159,13 @@ def test_rpp_is_balanced_and_quotes_names():
     assert sum(line.startswith("<") for line in lines) == lines.count(">")
     assert "TEMPO 90 3 4" in lines and "PT 4 100 1" in lines and """MARKER 1 1.5 'Drop "A"' 0""" in lines
     assert """NAME 'Lead "dry"'""" in lines and """NAME `it's 'x' "y"`""" in lines
-    assert "PEAKCOL 16810239" in lines  # как REAPER на macOS пишет цвет (255, 128, 0)
+    assert "PEAKCOL 16810239" in lines  # how REAPER on macOS writes the color (255, 128, 0)
     assert "VOLPAN 0.5 -0.3 1.4142135623731 -1 1" in lines and "MUTESOLO 1 0 0" in lines
     assert lines[lines.index("<FXCHAIN") + 2] == '<VST "VST: A" a.vst 0 "" 1'
-    assert text.splitlines()[lines.index("QUJD")].startswith("        Q")  # вложенный блок выровнен по глубине
+    assert text.splitlines()[lines.index("QUJD")].startswith("        Q")  # nested block is indented by depth
 
 
-# ── Поиск плагинов в REAPER ──────────────────────────────────────────────────
+# ── Finding plugins in REAPER ────────────────────────────────────────────────
 
 
 def test_resolver_matches_by_id_and_knows_ara(tmp_path, monkeypatch):
@@ -197,16 +197,16 @@ def test_resolver_matches_by_id_and_knows_ara(tmp_path, monkeypatch):
     assert resolver.find(device("VST3", "whatever", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA")) == ("VST3:Inside Shell (Maker)", True)
     assert resolver.find(device("VST", "Old", "1400130657")) == ("VST:Old (Maker)", True)
     assert resolver.find(device("AU", "Squash", "1 2 3", "Maker")) == ("AU:Maker: Squash", True)
-    # У Waves имя в REAPER другое — находится по кодам компонента.
+    # Waves plugins have a different name in REAPER: found by component codes.
     assert resolver.find(device("AU", "Sib (s)", "1635083896 1397310035 1802721110", "Waves")) == ("AU:Waves: Sib Stereo", True)
-    # VST3 в REAPER нет, но плагин есть в AU: имя найдено, формат другой.
+    # No VST3 in REAPER, but the plugin exists as AU: name found, format differs.
     assert resolver.find(device("VST3", "Squash", "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD")) == ("AU:Maker: Squash", False)
-    # REAPER помнит плагин, а файла на диске нет.
+    # REAPER remembers the plugin, but the file is gone from disk.
     assert resolver.find(device("VST3", "Gone", "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC")) == (None, False)
     assert resolver.may_be_ara("VST3:Tune (Maker)") and not resolver.may_be_ara("VST3:Comp (Maker)") and not resolver.may_be_ara("AU:Maker: Squash")
 
 
-# ── Проект целиком ───────────────────────────────────────────────────────────
+# ── Whole project ────────────────────────────────────────────────────────────
 
 
 def target(tid: int) -> str:
@@ -301,7 +301,7 @@ def track(tag, tid, name, mix, group=-1, color=0, devices="", clips="", envelope
 
 class FakeResolver:
     def may_be_ara(self, add):
-        return add in ("VST3:Tune", "VST3:Comp")  # признак в файле есть у обоих, ARA — только Tune
+        return add in ("VST3:Tune", "VST3:Comp")  # both have the marker in the file, only Tune is ARA
 
     def find(self, device):
         if device.name == "Gone":
@@ -313,7 +313,7 @@ class FakeResolver:
 
 @pytest.fixture
 def song(tmp_path):
-    """Проект: группа с бочкой, бас с сайдчейном от бочки, замороженный синт, возврат, мастер со сменой темпа."""
+    """Project: a group with a kick, a bass sidechained from the kick, a frozen synth, a return, a master with a tempo change."""
     folder = tmp_path / "Song Project"
     (folder / "Samples").mkdir(parents=True)
     for name in ("kick.wav", "bass.wav", "frozen.wav"):
@@ -383,11 +383,11 @@ def test_als_is_read_into_model(song):
     assert (comp.kind, comp.name, comp.uid, comp.state, comp.controller) == ("VST3", "Comp", "ABCDEF01000000020000000300000004", b"PROC", b"CTL")
     assert (eq.kind, eq.name, eq.settings) == ("native", "EQ Eight", {"Bands.0/Freq": "80"})
     assert kick.targets["202"] == ("volume",) and kick.targets["251"][2].name == "Gain" and kick.targets["901"] == ("native", eq, "Bands.0/Freq")
-    assert kick.clips[0].file == song.parent / "Samples/kick.wav"  # путь внутри папки проекта важнее записанного полного
+    assert kick.clips[0].file == song.parent / "Samples/kick.wav"  # the path inside the project folder wins over the recorded absolute one
     assert kick.clips[0].markers == [(0.0, 0.0), (2.0, 4.0)] and kick.clips[0].gain == 0.5
     assert project.tracks[2].devices[0].sidechain == "AudioIn/Track.11/PostFxOut" and project.tracks[2].devices[0].uid == "1 2 3"
     assert project.tracks[3].frozen and len(project.tracks[3].freeze_clips) == 1 and project.tracks[3].clips[0].notes == [(36, 0.0, 1.0, 100, True)]
-    # Огибающая педали (цель 66 → контроллер 64) читается; огибающая с неизвестной целью только считается.
+    # The pedal envelope (target 66 → controller 64) is read; an envelope with an unknown target is only counted.
     riff = project.tracks[3].clips[0]
     assert list(riff.controllers) == [66] and [(p.beat, p.value) for p in riff.controllers[66]] == [(BEFORE_START, 0.0), (2.0, 127.0)] and riff.envelopes == 1
     assert len(project.returns[0].devices[0].branches) == 2
@@ -396,8 +396,8 @@ def test_als_is_read_into_model(song):
 
 def test_not_an_ableton_file_is_refused(tmp_path):
     bad = tmp_path / "x.als"
-    bad.write_text("не gzip")
-    with pytest.raises(ableton.AlsError, match="не читается"):
+    bad.write_text("not gzip")
+    with pytest.raises(ableton.AlsError, match="cannot be read"):
         ableton.load(bad)
 
 
@@ -406,22 +406,22 @@ def test_project_structure_routing_and_items(song):
     drums, kick, bass, synth, verb = out.tracks
     assert [t.folder for t in out.tracks] == [(1, 1), (2, -1), (0, 0), (0, 0), (0, 0)]
     assert drums.vol == 0.5 and drums.color == (0xFF, 0x36, 0x36)
-    # Темп: 120 до четвёртой доли, дальше 60. Маркер на восьмой доле — на шестой секунде.
+    # Tempo: 120 until beat 4, then 60. The marker at beat 8 lands at 6 seconds.
     assert out.tempo == 120 and out.tempo_points == [(0.0, 120), (2.0, 60)] and out.markers == [(6.0, "Drop")]
-    # Громкость и mute автоматизированы: огибающие абсолютные, фейдер и кнопка — в нейтрали.
+    # Volume and mute are automated: the envelopes are absolute, the fader and the button are neutral.
     assert kick.vol == 1.0 and not kick.mute
     volume, mute = kick.envelopes
     assert (volume.tag, [(round(t, 3), v) for t, v, _ in volume.points]) == ("VOLENV2", [(0, 1.0), (2, 1.0), (6, 0.5)])
     assert (mute.tag, mute.points) == ("MUTEENV", [(0.0, 1.0, 1), (2.0, 0.0, 1)])
-    # Посыл до фейдера (так стоит у возврата), закрытый посыл баса не создаётся.
+    # Pre-fader send (as set for the return); the bass's closed send is not created.
     assert [(r.src, r.mode, r.vol) for r in verb.receives] == [(1, 3, 0.5)]
-    # Сайдчейн баса от бочки: посыл после плагинов на каналы 3/4.
+    # Bass sidechain from the kick: post-FX send to channels 3/4.
     assert [(r.src, r.mode, r.dst_chan) for r in bass.receives] == [(1, 3, 2)] and bass.channels == 4 and bass.pan == -0.5
     (item,) = kick.items
     assert (item.file, item.offset, item.rate, item.gain) == ("../Samples/kick.wav", 0, pytest.approx(1.0), 0.5)
     assert [(i.position, i.length, i.offset, i.rate) for i in bass.items] == [(1.0, pytest.approx(3.0), 1.0, 1.0)]
     assert report["media"]["missing"] == ["/nowhere/Samples/lost.wav"] and report["media"]["inside"] == 3
-    # Замороженная дорожка: звук заморозки вместо MIDI, плагин на месте, но выключен.
+    # Frozen track: frozen audio instead of MIDI; the plugin is in place but disabled.
     assert [i.file for i in synth.items] == ["../Samples/frozen.wav"] and report["frozen"] == [{"track": "4 Synth", "used": True}]
     assert out.master_vol == 1.0 and [e.tag for e in out.master_envelopes] == ["VOLENV2"]
     assert report["items"] == 3 and report["midi_items"] == 0 and report["folders"] == 1
@@ -442,32 +442,32 @@ def test_plugin_plan_states_and_report(song):
     assert comp["add"] == ["VST3:Comp"] and comp["on"] and Path(comp["state"]).name == "002-00.b64"
     raw = base64.b64decode(Path(comp["state"]).read_text())
     assert raw == struct.pack("<II", 4, 1) + b"PROC" + struct.pack("<II", 3, 0) + b"CTL"
-    # Параметр записан в диапазоне 0..10 — в огибающую идёт доля диапазона (с изломом на смене темпа);
-    # выключатель — в bypass.
+    # The parameter is recorded in the range 0..10: the envelope gets the fraction of the range (with a bend
+    # at the tempo change); the on/off switch goes to bypass.
     assert Path(comp["envelopes"][0]["file"]).read_text().splitlines()[1:] == ["0.0\t0.5\t0", "2.0\t0.75\t0", "6.0\t1.0\t0"]
     assert comp["envelopes"][0]["param"] == "Gain"
     assert Path(comp["bypass"]).read_text().splitlines()[1:] == ["0.0\t0.0\t1", "6.0\t1.0\t1"]
-    # Плагин есть только в другом формате: ставится выключенным и без состояния.
+    # The plugin exists only in another format: added disabled and without state.
     assert only_au["add"] == ["AU:Maker: OnlyAU"] and not only_au["on"] and "state" not in only_au
     assert Path(by_track[3]["fx"][0]["state"]).read_bytes() == b"<plist/>" and by_track[3]["channels"] == 4
-    assert by_track[4]["fx"][0]["on"] is False  # дорожка заморожена
-    assert by_track[5]["fx"][0]["on"] is False and "параллельная" in by_track[5]["fx"][0]["notes"][0]
+    assert by_track[4]["fx"][0]["on"] is False  # the track is frozen
+    assert by_track[5]["fx"][0]["on"] is False and "parallel" in by_track[5]["fx"][0]["notes"][0]
     assert by_track[0]["fx"][0]["add"] == ["AU:Limiter"]
 
     plugins = report["plugins"]
     assert plugins["total"] == 8 and [m["plugin"] for m in plugins["missing"]] == ["Gone (VST3)"]
-    # Возможные ARA-плагины только помечены: решает REAPER, когда собирает цепочки.
+    # Possible ARA plugins are only flagged: REAPER decides when it builds the chains.
     assert [fx["label"] for e in plan for fx in e["fx"] if fx.get("maybe_ara")] == ["Comp (VST3)", "Tune (VST3)"] and plugins["ara"] == []
     assert [o["plugin"] for o in plugins["other_format"]] == ["OnlyAU (VST3)"]
     (native,) = report["native"]
     assert (native["track"], native["device"], native["automated"]) == ("2 Kick", "EQ Eight", ["Bands.0/Freq"])
     assert report["automation"]["mixer"] == 3 and report["automation"]["plugin_envelopes"] == 2
     assert [s["what"] for s in report["automation"]["skipped"]] == ["EQ Eight: Bands.0/Freq"]
-    assert any("сайдчейн для Squash" in line for line in report["routing"])
+    assert any("sidechain for Squash" in line for line in report["routing"])
 
 
 def fabfilter_au(values=(1.0, 129.0), preset=b"FQ4p\x03\x00\x00\x00name") -> bytes:
-    """AU-состояние FabFilter: блок FFBS (заголовок, число параметров, float32), следом часть контроллера."""
+    """FabFilter AU state: an FFBS block (header, parameter count, float32), followed by the controller part."""
     block = b"FFBS" + struct.pack("<II", 1, len(values)) + struct.pack(f"<{len(values)}f", *values)
     return plistlib.dumps({"FabFilterPluginState": block + preset, "name": "Default Setting"}), block, preset
 
@@ -478,7 +478,7 @@ def test_au_state_is_moved_to_vst3_where_formats_share_bytes():
     assert importer.au_state_for_vst3(au) == (block + importer.FABFILTER_PROCESSOR_END, preset + importer.FABFILTER_CONTROLLER_END)
     juce = ableton.Device("AU", "Drums", state=plistlib.dumps({"jucePluginState": b"COTT state", "data": b"x"}))
     assert importer.au_state_for_vst3(juce) == (b"COTT state", b"")
-    # Чужой формат, сломанный блок, не plist, не AU — переводить нечего.
+    # Unknown format, broken block, not a plist, not AU: nothing to convert.
     assert importer.au_state_for_vst3(ableton.Device("AU", "Other", state=plistlib.dumps({"data": b"opaque"}))) is None
     broken = b"FFBS" + struct.pack("<II", 1, 100) + b"\x00" * 8
     assert importer.au_state_for_vst3(ableton.Device("AU", "Pro-Q 4", state=plistlib.dumps({"FabFilterPluginState": broken}))) is None
@@ -508,12 +508,12 @@ def test_au_plugin_with_only_vst3_gets_its_settings(tmp_path):
     data = folder / "reaper" / ".reamix" / "import" / "song"
     _, plan, report, _ = importer.build(ableton.load(song), folder / "reaper", data, VST3OnlyResolver(), importer.Options())
     eq, mystery = plan[0]["fx"]
-    # Настройки переложены: ставится VST3 включённым, состояние — в формате VST3 для vst_chunk.
+    # Settings converted: VST3 is added enabled, with the state in VST3 format for vst_chunk.
     assert eq["add"] == ["VST3:Pro-Q 4"] and eq["fmt"] == "VST3" and eq["on"]
     raw = base64.b64decode(Path(eq["state"]).read_text())
     processor, controller = block + importer.FABFILTER_PROCESSOR_END, preset + importer.FABFILTER_CONTROLLER_END
     assert raw == struct.pack("<II", len(processor), 1) + processor + struct.pack("<II", len(controller), 0) + controller
-    # Перевести нечем — как раньше: выключен, без настроек.
+    # Nothing to convert: as before, disabled and without settings.
     assert mystery["fmt"] == "AU" and not mystery["on"] and "state" not in mystery
     plugins = report["plugins"]
     assert [x["plugin"] for x in plugins["translated"]] == ["Pro-Q 4 (AU)"] and [x["plugin"] for x in plugins["other_format"]] == ["Mystery (AU)"]
@@ -535,15 +535,15 @@ def test_media_outside_project_is_linked_or_copied(song, tmp_path):
 
 def test_cli_writes_project_and_refuses_to_overwrite(song, monkeypatch, capsys):
     monkeypatch.setattr(importer, "Resolver", FakeResolver)
-    monkeypatch.setattr(paths, "IPC", song.parent / ".ipc")  # моста нет
+    monkeypatch.setattr(paths, "IPC", song.parent / ".ipc")  # no bridge
     assert cli.main(["import-als", str(song)]) == 1
-    assert "мост не запущен" in capsys.readouterr().err
+    assert "bridge is not running" in capsys.readouterr().err
 
     assert cli.main(["import-als", str(song), "--no-plugins"]) == 0
     text = capsys.readouterr().out
-    assert "дорожек 5 (папок 1, возвратов 1) · айтемов 3 (MIDI 0) · маркеров 1 · темп 60–120, изменений 1" in text
-    assert "плагинов нет в REAPER (1): Gone (VST3)" in text and "родные устройства Ableton (1): EQ Eight" in text
-    assert "файлов не найдено (1), их клипы пропущены: lost.wav" in text
+    assert "tracks 5 (folders 1, returns 1) · items 3 (MIDI 0) · markers 1 · tempo 60–120, changes 1" in text
+    assert "plugins not found in REAPER (1): Gone (VST3)" in text and "Ableton's native devices (1): EQ Eight" in text
+    assert "files not found (1), their clips skipped: lost.wav" in text
     rpp_path = song.parent / "reaper" / "song.rpp"
     project = rpp_path.read_text()
     assert project.count("<TRACK") == 5 and project.count("<ITEM") == 3 and "<FXCHAIN" not in project
@@ -553,14 +553,14 @@ def test_cli_writes_project_and_refuses_to_overwrite(song, monkeypatch, capsys):
     assert json.loads((data / "native.json").read_text())[0]["settings"] == {"Bands.0/Freq": "80"}
     assert "settings" not in json.loads((data / "report.json").read_text())["native"][0]
 
-    rpp_path.write_text("мой микс")
+    rpp_path.write_text("my mix")
     assert cli.main(["import-als", str(song), "--no-plugins"]) == 1
-    assert "проект уже есть" in capsys.readouterr().err and rpp_path.read_text() == "мой микс"
+    assert "project already exists" in capsys.readouterr().err and rpp_path.read_text() == "my mix"
     assert cli.main(["import-als", str(song), "--no-plugins", "--force"]) == 0 and rpp_path.read_text() == project
 
 
 class FakeReaper:
-    """Мост подменён: отвечает на запросы import.lua так, как отвечал бы REAPER."""
+    """Stand-in bridge: answers import.lua requests the way REAPER would."""
 
     def __init__(self, song, projects=(), active=""):
         self.song, self.calls = song, []
@@ -578,11 +578,11 @@ class FakeReaper:
             out = Path(code.split('}, "')[-1].split('"')[0])
             entries = code.count('["add"]')
             if out.stem == "003":
-                return {"fx": [{"error": "REAPER не смог добавить плагин"}], "written": False}
+                return {"fx": [{"error": "REAPER could not add the plugin"}], "written": False}
             out.write_text(f'<FXCHAIN\nSHOW 0\n<VST "{out.stem}"\nQUJD\n>\n>')
             return {"fx": [{"name": "x", "state": i == 0, "envelopes": 2 if i == 0 and out.stem == "002" else 0} for i in range(entries)], "written": True}
         if name == "open":
-            assert (self.song.parent / "reaper" / "song.rpp").is_file()  # открывается уже записанный проект
+            assert (self.song.parent / "reaper" / "song.rpp").is_file()  # the project being opened is already written
             return {"project": "song.rpp", "tracks": 5, "items": 3, "fx": 5, "offline": {}, "times": [62.0]}
         return True
 
@@ -594,12 +594,12 @@ def test_chains_from_reaper_go_into_the_project(song, monkeypatch, capsys):
     monkeypatch.setattr(client, "call", reaper)
     assert cli.main(["import-als", str(song)]) == 0
     text = capsys.readouterr().out
-    assert "плагинов в Ableton 8 → в REAPER с настройками 4" in text
-    assert "ARA-плагины не поставлены" in text and "(1): Tune (VST3)" in text
-    assert "параметры плагинов 2 из 2" in text and "REAPER не смог добавить (1): Squash (AU)" in text
-    assert "проект открыт в REAPER: дорожек 5, айтемов 3, плагинов 5" in text
-    # Темп: REAPER поставил контрольную долю на 62-ю секунду, по расчёту — 66-я (2 с + 64 доли по секунде).
-    assert "темповая карта REAPER расходится с расчётом на 4000.0 мс" in text
+    assert "plugins in Ableton 8 → in REAPER with settings 4" in text
+    assert "ARA plugins not added" in text and "(1): Tune (VST3)" in text
+    assert "plugin parameters 2 of 2" in text and "REAPER could not add (1): Squash (AU)" in text
+    assert "project opened in REAPER: tracks 5, items 3, plugins 5" in text
+    # Tempo: REAPER placed the probe beat at 62 s, the calculation says 66 s (2 s + 64 beats of one second).
+    assert "REAPER tempo map differs from the calculation by 4000.0 ms" in text
     assert reaper.calls == ["host", "workbench", "probe_ara"] + ["build_chain"] * 5 + ["open"]
     project = (song.parent / "reaper" / "song.rpp").read_text()
     assert project.count("<FXCHAIN") == 3 and project.count("<MASTERFXLIST") == 1
@@ -614,7 +614,7 @@ def test_unsaved_work_in_any_reaper_tab_stops_the_import(song, monkeypatch, caps
     reaper = FakeReaper(song, tabs)
     monkeypatch.setattr(client, "call", reaper)
     assert cli.main(["import-als", str(song)]) == 1
-    assert "несохранённые изменения (/music/mix.rpp)" in capsys.readouterr().err
+    assert "unsaved changes (/music/mix.rpp)" in capsys.readouterr().err
     assert reaper.calls == ["host"] and not (song.parent / "reaper").exists()
     assert cli.main(["import-als", str(song), "--unsaved-ok", "--no-open"]) == 0
     assert reaper.calls[-1] == "cleanup"
@@ -623,15 +623,15 @@ def test_unsaved_work_in_any_reaper_tab_stops_the_import(song, monkeypatch, caps
 def test_busy_tab_needs_an_empty_one(song, monkeypatch, capsys):
     monkeypatch.setattr(importer, "Resolver", FakeResolver)
     monkeypatch.setattr(client, "alive", lambda: {"project": "/music/mix.rpp", "rev": 1, "age": 0})
-    # В активной вкладке чужой проект: плагины в него не ставятся, вкладку открывает человек.
+    # The active tab holds another project: plugins do not go into it, and the user opens a new tab.
     reaper = FakeReaper(song, [{"path": "/music/mix.rpp", "dirty": False, "tracks": 8}], active="/music/mix.rpp")
     monkeypatch.setattr(client, "call", reaper)
     assert cli.main(["import-als", str(song)]) == 1
-    assert "нужна пустая вкладка в REAPER" in capsys.readouterr().err and reaper.calls == ["host"]
+    assert "an empty project tab is needed in REAPER" in capsys.readouterr().err and reaper.calls == ["host"]
     assert not (song.parent / "reaper").exists()
 
 
-# ── Lua: base64 и блок AU ────────────────────────────────────────────────────
+# ── Lua: base64 and the AU block ─────────────────────────────────────────────
 
 
 @pytest.fixture
@@ -677,7 +677,7 @@ def test_au_state_is_replaced_inside_track_chunk(imp):
         "<ITEM", "POSITION 0", ">", ">",
     ])
     lua.globals().chunk = chunk
-    # Второй AU — третий плагин цепочки (номер 2): огибающая между ними плагином не считается.
+    # The second AU is the third plugin in the chain (index 2): the envelope between them does not count as a plugin.
     patched = lua.eval('imp.patch_au(chunk, {[2] = "<?xml new?>"})')
     assert patched.split('<AU "AU: Second"')[0] == chunk.split('<AU "AU: Second"')[0]
     body = patched.split('<AU "AU: Second" "M: Second" "" 1 2 4\n')[1].split("\n>")[0]

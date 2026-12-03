@@ -1,114 +1,114 @@
-# Проект из мультитрека
+# Project from a multitrack
 
-Основной способ начать трек: человек кладёт в папку файлы дорожек, `reamix multitrack`
-собирает из них проект REAPER для сведения. Для Claude — раздел «Новый трек из мультитрека»
-в `skills/reamix/SKILL.md`.
+The main way to start a song: the user puts the track files into a folder, and `reamix multitrack`
+builds a REAPER project from them for mixing. For Claude — the "New song from a multitrack" section
+in `skills/reamix/SKILL.md`.
 
-## Флоу
+## Flow
 
 ```
-папка трека/
-  Song KICK.wav, Song VOX.wav, gtr/Song GTR L.wav …   мультитрек, как его положил человек
-  Song.als                                             необязательно: темп, размер, регионы
-  reaper/Папка трека.rpp                               проект для сведения
-  reaper/.reamix/multitrack/scan.json, layout.txt      осмотр и раскладка
-  references/                                          референсные треки: папку создаёт сборка
-  CLAUDE.md, docs/                                     память о треке (reamix init)
+song folder/
+  Song KICK.wav, Song VOX.wav, gtr/Song GTR L.wav …   the multitrack, as the user put it
+  Song.als                                             optional: tempo, time signature, regions
+  reaper/song folder.rpp                               the project for mixing
+  reaper/.reamix/multitrack/scan.json, layout.txt      scan and layout
+  references/                                          reference tracks: the build creates the folder
+  CLAUDE.md, docs/                                     memory about the song (reamix init)
 ```
 
-1. `reamix multitrack` — осмотр: таблица файлов и черновик раскладки.
-2. Claude спрашивает темп и размер, если их неоткуда взять, переписывает раскладку под
-   сведение (папки-шины, понятные имена, регионы) и показывает её человеку.
-3. `reamix multitrack --build` — пишет `.rpp`, открывает его в REAPER и сохраняет.
-4. `reamix init`, `reamix analyze` — анализ остаётся у Claude как точка отсчёта: материал
-   сырой, пересказывать его «проблемы» незачем. Человеку — первый вопрос этапа «Замысел»
-   (этапы сведения — в скилле).
+1. `reamix multitrack` — scan: a table of files and a draft layout.
+2. Claude asks for the tempo and time signature if there is nowhere to take them from, rewrites the layout for
+   mixing (folder buses, clear names, regions) and shows it to the user.
+3. `reamix multitrack --build` — writes the `.rpp`, opens it in REAPER and saves it.
+4. `reamix init`, `reamix analyze` — the analysis stays with Claude as a baseline: the material is
+   raw, and there is no point retelling its "problems". To the user — the first question of the "Vision" stage
+   (the mixing stages are in the skill).
 
-Сессия Claude открыта в папке трека, а проект лежит в `reaper/`: команды `reamix` находят
-его сами (`cli.track_dir`), защита от чужого проекта сверяет активный проект с `reaper/`.
+The Claude session is open in the song folder, while the project lies in `reaper/`: `reamix` commands find
+it on their own (`cli.track_dir`), and the foreign-project guard checks the active project against `reaper/`.
 
-## Осмотр
+## Scan
 
-Что считается для каждого файла (`multitrack.measure`) и зачем:
+What is measured for each file (`multitrack.measure`) and why:
 
-| Поле | Что это | Что по нему видно |
+| Field | What it is | What it shows |
 |---|---|---|
-| каналы | моно, стерео, `стерео=моно` (каналы совпадают) | моно-источник в стереофайле |
-| пик, RMS | дБFS | запас по уровню, пустые файлы (пик ниже −80) |
-| crest | пик минус RMS | ударное (больше 15) или ровный звук (меньше 8) |
-| звучит | первое и последнее место громче «пик − 50 дБ» | где дорожка есть в треке |
-| низ/верх | доля энергии ниже 250 Гц и выше 4 кГц | бочка и бас против тарелок |
+| channels | mono, stereo, `stereo=mono` (the channels are identical) | a mono source in a stereo file |
+| peak, RMS | dBFS | level headroom, empty files (peak below −80) |
+| crest | peak minus RMS | percussive (above 15) or steady sound (below 8) |
+| audible | the first and last place louder than "peak − 50 dB" | where the track plays in the song |
+| low/high | share of energy below 250 Hz and above 4 kHz | kick and bass versus cymbals |
 
-Этого хватает, чтобы разложить дорожки с именами вроде `new` или `Audio 12`, не слушая их.
-Измерения кэшируются в `scan.json` по размеру и времени файла: повторный осмотр мгновенный.
+This is enough to sort out tracks with names like `new` or `Audio 12` without listening to them.
+Measurements are cached in `scan.json` by file size and modification time: a repeat scan is instant.
 
-Не осматриваются: `reaper/`, `references/`, `Backup/`, служебные папки Ableton, а в папке с `.als` — ещё
-и `Samples/` (там сэмплы проекта, а не мультитрек). Общее начало имён файлов убирается:
-при экспорте дорожек Ableton ставит туда имя проекта.
+Not scanned: `reaper/`, `references/`, `Backup/`, Ableton's service folders, and, in a folder with an `.als`, also
+`Samples/` (it holds the project's samples, not the multitrack). The common prefix of the file names is removed:
+when exporting tracks, Ableton puts the project name there.
 
-## Из .als
+## From the .als
 
-Если в папке лежит проект Ableton (берётся самый свежий), из него читаются:
+If there is an Ableton project in the folder (the newest one is taken), the following is read from it:
 
-- темп и размер — в шапку раскладки. Темп считается постоянным: при автоматизации темпа
-  берётся начальное значение и осмотр об этом предупреждает;
-- локаторы → регионы: локатор — точка, регион идёт от него до следующего, последний — до
-  конца записи; участок до первого локатора — регион «начало»;
-- группы дорожек — подсказка для раскладки, если имя файла однозначно совпало с именем
-  дорожки. Одноимённые дорожки (`new`, `new`) по имени файла не различить.
+- tempo and time signature — into the layout header. The tempo is treated as constant: with tempo automation
+  the initial value is taken, and the scan warns about it;
+- locators → regions: a locator is a point, a region runs from it to the next one, the last one — to
+  the end of the recording; the range before the first locator is the region "start";
+- track groups — a hint for the layout, if a file name unambiguously matched a track name.
+  Tracks with the same name (`new`, `new`) can't be told apart by file name.
 
-## Раскладка
+## Layout
 
-Текстовый файл, который правит Claude:
+A text file that Claude edits:
 
 ```
-темп 92
-размер 4/4
-регион 0:00.000 0:20.870 Intro
+tempo 92
+timesig 4/4
+region 0:00.000 0:20.870 Intro
 
 DRUMS
   Kick <- Song KICK.wav
 Bass <- Song BASS.wav
 ```
 
-Строка без `<-` — папка, отступ в два пробела — вложенность, `Имя <- файл` — дорожка.
-Время региона — секунды или `м:сс.ммм`. `темп ?` — темп неизвестен, сборка откажется.
-Осмотр пишет черновик один раз и поправленную раскладку не затирает (`--force` — заново).
+A line without `<-` is a folder, a two-space indent is nesting, `Name <- file` is a track.
+Region time is in seconds or `m:ss.mmm`. `tempo ?` — the tempo is unknown, and the build will refuse.
+The scan writes the draft once and doesn't overwrite an edited layout (`--force` — from scratch).
 
-Структуру папок решает Claude вместе с человеком, а не код: правила — в скилле. Сборка
-проверяет только формальное: файл есть, не пустой, не стоит дважды; файлы, не вошедшие в
-раскладку, перечисляет.
+The folder structure is decided by Claude together with the user, not by the code: the rules are in the skill. The build
+checks only formal things: the file exists, isn't empty, isn't listed twice; files left out of the
+layout are listed.
 
-## Проект
+## Project
 
-Одна дорожка на файл, айтем с нуля на всю длину файла, фейдеры в нуле, панорама в центре:
-баланс уже в файлах. Папки верхнего уровня получают цвет, дорожки внутри — тот же. Пути к
-файлам относительные (`../Song KICK.wav`). Плагинов нет, поэтому сборке REAPER не нужен.
+One track per file, an item from zero over the whole file length, faders at zero, pan in the center:
+the balance is already in the files. Top-level folders get a color, and the tracks inside get the same one. Paths to
+files are relative (`../Song KICK.wav`). There are no plugins, so the build doesn't need REAPER.
 
-Открытие (`multitrack.open_in_reaper`):
+Opening (`multitrack.open_in_reaper`):
 
-| REAPER | Что делает команда |
+| REAPER | What the command does |
 |---|---|
-| закрыт | запускает его с проектом (`open -a REAPER файл`), ждёт мост, сохраняет |
-| открыт, активная вкладка пустая | открывает проект в ней через `bridge/import.lua` и сохраняет |
-| открыт, во вкладке другой проект | ничего не трогает: вкладку или файл открывает человек |
+| closed | launches it with the project (`open -a REAPER file`), waits for the bridge, saves |
+| open, the active tab is empty | opens the project in it via `bridge/import.lua` and saves |
+| open, another project in the tab | touches nothing: the user opens a tab or the file |
 
-Сохранение сразу после открытия нужно, потому что проект, открытый из написанного текстом
-файла, REAPER считает изменённым.
+Saving right after opening is needed because REAPER considers a project opened from a file
+written as text to be modified.
 
-## Референсы
+## References
 
-Сборка создаёт в папке трека `references/`. `reamix reference` ищет файл там: по имени или
-его части, а без имени берёт единственный файл из папки.
+The build creates `references/` in the song folder. `reamix reference` looks for the file there: by name or
+part of the name, and without a name it takes the only file in the folder.
 
-## Проверено вживую (REAPER 7.81, пробная папка)
+## Verified live (REAPER 7.81, test folder)
 
-Сборка при закрытом REAPER: он запустился с проектом, мост поднялся, проект сохранён — всё
-за 2 секунды. В REAPER встали вложенные папки, 10 регионов из `.als`, айтемы на всю длину
-файлов; `reamix state` из папки трека нашёл проект в `reaper/`.
+Build with REAPER closed: it launched with the project, the bridge came up, the project was saved — all
+within 2 seconds. REAPER got the nested folders, 10 regions from the `.als`, items over the whole length of the
+files; `reamix state` run from the song folder found the project in `reaper/`.
 
-## Не проверено
+## Not verified
 
-- Настоящий экспорт из Ableton: как он называет файлы одноимённых дорожек и совпадают ли
-  имена файлов с именами дорожек в `.als`.
-- Форматы кроме WAV: `.m4a` не читается (libsndfile), `.mp3` зависит от версии библиотеки.
+- A real export from Ableton: how it names the files of tracks with the same name and whether
+  the file names match the track names in the `.als`.
+- Formats other than WAV: `.m4a` can't be read (libsndfile), `.mp3` depends on the library version.

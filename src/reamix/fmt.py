@@ -1,13 +1,13 @@
-"""Компактные текстовые представления состояния проекта — то, что читает Claude.
+"""Compact text views of the project state: what Claude reads.
 
-Полные данные лежат в снимках; здесь печатаются только отличия от значений по умолчанию.
+Full data is in the snapshots; here only differences from defaults are printed.
 """
 
 import math
 import re
 
 _FX_PREFIX = re.compile(r"^(VST3?i?|AUi?|JS|CLAPi?|LV2i?|DX): ")
-_FX_VENDOR = re.compile(r" \((?:[^()]|\([^()]*\))*\)$")  # и «(Universal Audio (UADx))»
+_FX_VENDOR = re.compile(r" \((?:[^()]|\([^()]*\))*\)$")  # also "(Universal Audio (UADx))"
 
 
 def db(gain: float) -> str:
@@ -28,7 +28,7 @@ def clock(seconds: float) -> str:
 
 
 def fx_short(name: str) -> str:
-    """«VST3: Pro-Q 3 (FabFilter)» → «Pro-Q 3»."""
+    """'VST3: Pro-Q 3 (FabFilter)' → 'Pro-Q 3'."""
     return _FX_VENDOR.sub("", _FX_PREFIX.sub("", name))
 
 
@@ -40,7 +40,7 @@ def fx_label(fx: dict) -> str:
 
 
 def track_line(t: dict, master: bool = False) -> str:
-    head = " M  MASTER" if master else f"{t['n']:>2}  {'  ' * t['depth']}{t['name'] or '(без имени)'}"
+    head = " M  MASTER" if master else f"{t['n']:>2}  {'  ' * t['depth']}{t['name'] or '(unnamed)'}"
     parts = [head + (" [folder]" if t["folder"] else "")]
     if abs(t["vol"] - 1) > 1e-4:
         parts.append(db(t["vol"]) + "dB")
@@ -59,7 +59,7 @@ def track_line(t: dict, master: bool = False) -> str:
         parts.append("fx: " + ", ".join(fx_label(fx) for fx in t["fx"]))
     for s in t["sends"]:
         dest = f"{s['dest']} {s['dest_name']}" if "dest" in s else s["dest_name"]
-        # Посыл на каналы 3/4 и выше — сайдчейн, а не звук в микс получателя.
+        # A send to channels 3/4 and up is a sidechain, not sound going into the receiver's mix.
         kind = " sidechain" if s.get("dst_chan", 0) >= 2 else ""
         parts.append(f"-> {dest} {db(s['vol'])}{kind}" + (" mute" if s["mute"] else ""))
     envs = [f"{e['name']}({e['points']})" for e in t["envelopes"] if e["active"]]
@@ -73,14 +73,14 @@ def track_line(t: dict, master: bool = False) -> str:
 def skeleton(sk: dict) -> str:
     p = sk["project"]
     head = [
-        p["path"] or "(проект не сохранён)",
+        p["path"] or "(project not saved)",
         f"{p['bpm']:g} bpm",
         f"{p['srate']:g} Hz",
         clock(p["length"]),
         f"rev {p['rev']}",
     ]
     if p["dirty"]:
-        head.append("не сохранён")
+        head.append("unsaved changes")
     lines = [" · ".join(head), track_line(sk["master"], master=True)]
     lines += [track_line(t) for t in sk["tracks"]]
     for m in sk["markers"]:
@@ -91,29 +91,29 @@ def skeleton(sk: dict) -> str:
 
 def fx_params(info: dict, note: str = "") -> str:
     shown = info["params"]
-    note = note or (f", показано {len(shown)}" if len(shown) != info["total"] else "")
-    lines = [f"{info['fx']} {info['name']} · параметров {info['total']}{note}"]
+    note = note or (f", shown {len(shown)}" if len(shown) != info["total"] else "")
+    lines = [f"{info['fx']} {info['name']} · params {info['total']}{note}"]
     for p in shown:
         lines.append(f"{p['p']:>4}  {p['name']} = {p['fmt']}  ({p['norm']:.4f})")
     return "\n".join(lines)
 
 
 def _level(value) -> str:
-    return "тишина" if value is None else f"{value:6.1f}"
+    return "silent" if value is None else f"{value:6.1f}"
 
 
 def gain_ladder(track: dict, span: tuple[float, float], chain: dict, need: float | None) -> str:
-    """Уровень трека по ступеням цепочки плагинов. need — поправка, которой не хватает на входе в плагины."""
+    """Track level at each stage of the FX chain. need — the correction the plugin input lacks."""
     steps = chain["steps"]
-    names = ["вход"] + [f"{s['fx']} {fx_short(s['name'])}" for s in steps[1:]]
+    names = ["input"] + [f"{s['fx']} {fx_short(s['name'])}" for s in steps[1:]]
     width = max(len(n) for n in names)
     lines = [
-        f"уровни по цепочке · {track['n']} {track['name']} · {clock(span[0])}–{clock(span[1])} · "
-        "до фейдера, dBFS: средний / пик / LUFS и его сдвиг на плагине"
+        f"levels along the chain · {track['n']} {track['name']} · {clock(span[0])}–{clock(span[1])} · "
+        "pre-fader, dBFS: average / peak / LUFS and its change at the plugin"
     ]
     moved = []
     for i, (name, s) in enumerate(zip(names, steps)):
-        line = f"  {name:<{width}}  {_level(s['avg'])}  пик {s['peak']:6.1f}"
+        line = f"  {name:<{width}}  {_level(s['avg'])}  peak {s['peak']:6.1f}"
         if s["lufs"] is not None:
             line += f"  {s['lufs']:6.1f} LUFS"
         is_trim = chain["trim"] and s["fx"] == 1
@@ -123,35 +123,35 @@ def gain_ladder(track: dict, span: tuple[float, float], chain: dict, need: float
             if abs(delta) >= 1 and not is_trim:
                 line += " !"
                 moved.append(name)
-        lines.append(line + ("  трим" if is_trim else ""))
+        lines.append(line + ("  trim" if is_trim else ""))
     if chain["off"]:
-        lines.append("выключены: " + ", ".join(f"{fx['fx']} {fx_short(fx['name'])}" for fx in chain["off"]))
+        lines.append("disabled: " + ", ".join(f"{fx['fx']} {fx_short(fx['name'])}" for fx in chain["off"]))
     entry = steps[1] if chain["trim"] and len(steps) > 1 else steps[0]
     if entry["avg"] is None:
-        lines.append("вход молчит на участке")
+        lines.append("input is silent in the range")
     elif need:
-        lines.append(f"вход в плагины не на рабочем уровне: нужна поправка {need:+.1f} дБ — reamix trim {track['n']}")
+        lines.append(f"plugin input is not at working level: needs {need:+.1f} dB — reamix trim {track['n']}")
     else:
-        lines.append("вход в плагины на рабочем уровне" + ("" if chain["trim"] else " (трима нет)"))
+        lines.append("plugin input is at working level" + ("" if chain["trim"] else " (no trim)"))
     if moved:
-        lines.append("увели уровень больше чем на 1 дБ: " + ", ".join(moved))
+        lines.append("moved the level by more than 1 dB: " + ", ".join(moved))
     return "\n".join(lines)
 
 
 def trim_table(span: tuple[float, float], rows: list[dict], target: float, ceiling: float, muted: list[str]) -> str:
     names = [f"{r['n']} {r['name']}" for r in rows]
     width = max(len(n) for n in names)
-    lines = [f"трим · {clock(span[0])}–{clock(span[1])} · средний уровень к {target:g} dBFS, пики не выше {ceiling:g}"]
+    lines = [f"trim · {clock(span[0])}–{clock(span[1])} · average level to {target:g} dBFS, peaks no higher than {ceiling:g}"]
     for name, r in zip(names, rows):
         if r["avg"] is None:
             lines.append(f"  {name:<{width}}  {r['note']}")
             continue
-        line = f"  {name:<{width}}  вход {r['avg']:6.1f}  пик {r['peak']:6.1f}  трим {r['new']:+.1f}"
+        line = f"  {name:<{width}}  input {r['avg']:6.1f}  peak {r['peak']:6.1f}  trim {r['new']:+.1f}"
         if r["old"] is not None:
-            line += " — как было" if r["new"] == r["old"] else f", было {r['old']:+.1f}"
+            line += " — unchanged" if r["new"] == r["old"] else f", was {r['old']:+.1f}"
         if r["by_peak"]:
-            line += " (по пикам)"
+            line += " (by peaks)"
         lines.append(line + (f" · {r['note']}" if r.get("note") else ""))
     if muted:
-        lines.append("пропущены (mute): " + ", ".join(muted))
+        lines.append("skipped (mute): " + ", ".join(muted))
     return "\n".join(lines)

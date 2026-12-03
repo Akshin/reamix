@@ -1,6 +1,6 @@
--- reamix: мост между REAPER и CLI.
--- Крутится фоном (defer), ждёт файл .ipc/request.lua, выполняет его как Lua-код
--- и пишет ответ в .ipc/response.json. Протокол — docs/architecture.md.
+-- reamix: the bridge between REAPER and the CLI.
+-- Runs in the background (defer), waits for .ipc/request.lua, runs it as Lua code
+-- and writes the response to .ipc/response.json. Protocol: docs/architecture.md.
 
 local VERSION = 3
 
@@ -16,15 +16,15 @@ local alive_path = ipc .. '/alive.json'
 local json = dofile(bridge_dir .. '/json.lua')
 
 reaper.RecursiveCreateDirectory(ipc, 0)
--- Запрос, оставшийся с прошлого запуска, выполнять нельзя: он мог устареть.
+-- A request left over from the previous run must not be run: it may be stale.
 os.remove(req_path)
 
--- Запущенный позже экземпляр вытесняет предыдущий.
+-- An instance started later displaces the previous one.
 local instance = tostring(reaper.time_precise())
 reaper.SetExtState('reamix', 'instance', instance, false)
 
--- Счётчик изменений проекта на момент последнего снимка «после»: если он не
--- сдвинулся, снимок «до» следующей правки не нужен.
+-- Project change count at the last "after" snapshot: if it has not moved,
+-- the next edit needs no "before" snapshot.
 local last_snap = {}
 
 local function write_atomic(path, text)
@@ -45,13 +45,13 @@ local function dirname(path)
   return path:match('^(.*)[/\\][^/\\]*$') or ''
 end
 
--- Активный проект должен лежать в папке, откуда вызвали CLI (или выше неё).
+-- The active project must be in the folder the CLI was called from (or above it).
 local function check_project(expected)
   local path = project_path()
-  if path == '' then return 'активный проект в REAPER не сохранён' end
+  if path == '' then return 'the active project in REAPER is not saved' end
   local dir, want = dirname(path):lower(), expected:lower()
   if want == dir or want:sub(1, #dir + 1) == dir .. '/' then return nil end
-  return 'активный проект в REAPER — ' .. path .. ', а команда вызвана из ' .. expected
+  return 'the active project in REAPER is ' .. path .. ', but the command was called from ' .. expected
 end
 
 local function header(text, name)
@@ -68,13 +68,13 @@ local function handle(text)
       local mismatch = check_project(expected)
       if mismatch then error(mismatch, 0) end
     end
-    -- lib.lua перечитывается на каждый запрос: правки в нём не требуют перезапуска моста.
+    -- lib.lua is re-read on every request: edits to it don't need a bridge restart.
     local rx = assert(loadfile(bridge_dir .. '/lib.lua'))(json, root, { releases = true })
     local env = setmetatable({ rx = rx, json = json, A = json.array }, { __index = _G })
     local chunk, syntax = load(text, '=request', 't', env)
     if not chunk then error(syntax, 0) end
 
-    -- Временные треки, которые не убрал запрос, создавший их (CLI прервали), — до снимка и правки.
+    -- Temporary tracks their own request did not remove (the CLI was interrupted) go before the snapshot and the edit.
     if rx.temp_cleanup then rx.temp_cleanup(2) end
 
     local proj = project_path()
@@ -89,18 +89,18 @@ local function handle(text)
       reaper.Undo_BeginBlock2(0)
       reaper.PreventUIRefresh(1)
     end
-    -- Трассировка нужна только для неожиданных ошибок; ожидаемые lib.lua бросает таблицей.
+    -- A traceback is only needed for unexpected errors; lib.lua throws expected ones as a table.
     local ok, result = xpcall(chunk, function(e)
       if type(e) == 'table' and e.reamix then return e.reamix end
       return debug.traceback(tostring(e), 2)
     end)
-    -- Аудиоустройство, открытое ради записи параметров, закрывается до конца undo-блока.
+    -- An audio device opened to write parameters is closed before the undo block ends.
     rx.release()
     if #rx.warnings > 0 then resp.warnings = rx.warnings end
     if undo then
       reaper.PreventUIRefresh(-1)
       reaper.Undo_EndBlock2(0, label, -1)
-      -- Правка упала посередине: откатываем то, что успело примениться.
+      -- The edit failed midway: undo what was already applied.
       if not ok and reaper.Undo_CanUndo2(0) == label then
         reaper.Undo_DoUndo2(0)
         resp.rolled_back = true
@@ -126,7 +126,7 @@ local function handle(text)
 
   local encoded_ok, encoded = pcall(json.encode, resp)
   if not encoded_ok then
-    encoded = json.encode({ id = resp.id, ok = false, error = 'результат не сериализуется: ' .. tostring(encoded) })
+    encoded = json.encode({ id = resp.id, ok = false, error = 'result cannot be serialized: ' .. tostring(encoded) })
   end
   write_atomic(resp_path, encoded)
 end

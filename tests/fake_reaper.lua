@@ -1,6 +1,6 @@
--- Подделка API REAPER для тестов моста и lib.lua вне REAPER.
--- Моделирует ровно то, что используют bridge/*.lua: треки, плагины с параметрами,
--- историю undo, ExtState и defer. Реальное поведение API проверяется только вживую.
+-- Fake REAPER API for testing the bridge and lib.lua outside REAPER.
+-- Models exactly what bridge/*.lua uses: tracks, plugins with parameters,
+-- undo history, ExtState and defer. Real API behaviour is verified only live.
 
 local F = { rev = 100, ext = {}, undo = {}, redo = {}, renders = {}, audio = 1, audio_log = {}, path = '/music/song/main.rpp' }
 
@@ -34,7 +34,7 @@ local function track(name, depth, plugins)
   }
 end
 
--- Установленные плагины: имя → чистый экземпляр с параметрами по умолчанию.
+-- Installed plugins: name → a clean instance with default parameters.
 local catalog = {
   ['VST: ReaEQ (Cockos)'] = function()
     return {
@@ -52,25 +52,25 @@ local catalog = {
   ['VST: ReaDelay (Cockos)'] = function()
     return {
       { name = 'Predelay', norm = 0, fmt = function(norm) return string.format('%.1f ms', norm * 500) end },
-      -- Шкала, на которой миллисекунды переходят в секунды.
+      -- A scale where milliseconds turn into seconds.
       { name = 'Length', norm = 0, fmt = function(norm)
         local ms = 1 + norm * 1999
         if ms >= 1000 then return string.format('%.2f s', ms / 1000) end
         return string.format('%.1f ms', ms)
       end },
-      -- Ступени, как у Pultec: шкала целиком в килогерцах.
+      -- Steps, like a Pultec: the whole scale in kilohertz.
       { name = 'High Freq', norm = 0, fmt = function(norm)
         local steps = { 3, 4, 5, 8, 10, 12, 16 }
         return steps[math.min(#steps, math.floor(norm * #steps) + 1)] .. ' KCS'
       end },
     }
   end,
-  -- Как Waves: новое значение показывает сразу, а в состояние (то, что попадёт в чанк
-  -- и в точку undo) переносит только в аудиопотоке.
+  -- Like Waves: shows a new value at once, but moves it into its state (what goes into the chunk
+  -- and the undo point) only in the audio stream.
   ['VST3: RVox Stereo (Waves)'] = function()
     return { { name = 'Compression', norm = 1, fmt = function(norm) return string.format('%.1f dB', norm * 36 - 36) end } }
   end,
-  -- То же, но аудиопоток до плагина не доходит: состояние не обновляется никогда.
+  -- The same, but the audio stream never reaches the plugin: the state never updates.
   ['VST3: NLS Channel Stereo (Waves)'] = function()
     return { { name = 'Drive', norm = 0.5, fmt = function(norm) return string.format('%.1f', norm * 10) end } }
   end,
@@ -115,7 +115,7 @@ local function touch() F.rev = F.rev + 1 end
 
 local R = {}
 
--- Тесты сдвигают часы через F.clock, чтобы проверять «старше N секунд» без ожидания.
+-- Tests move the clock through F.clock to check "older than N seconds" without waiting.
 F.clock = 0
 function R.time_precise() return os.clock() + F.clock end
 function R.defer(fn) F.deferred = fn end
@@ -133,7 +133,7 @@ function R.GetProjectLength() return 205.5 end
 function R.IsProjectDirty() return 0 end
 function R.CountTempoTimeSigMarkers() return 0 end
 function R.CountProjectMarkers() return 1, 0, 1 end
--- Темп постоянный: 120 уд/мин, 4/4 — такт длится 2 с.
+-- Constant tempo: 120 BPM, 4/4, so a bar lasts 2 s.
 function R.TimeMap2_timeToBeats(_, t) return (t % 2) * 2, math.floor(t / 2), 4, t * 2, 4 end
 function R.TimeMap_GetMeasureInfo(_, m) return m * 2, m * 4, (m + 1) * 4, 4, 4, 120 end
 function R.TimeMap2_QNToTime(_, qn) return qn / 2 end
@@ -143,7 +143,7 @@ function R.Undo_BeginBlock2() F.saved = { tracks = copy(F.tracks), master = copy
 function R.Undo_EndBlock2(_, label)
   if F.rev ~= F.saved.rev then
     F.undo[#F.undo + 1] = { label = label, state = F.saved }
-    F.redo = {}  -- новая запись в истории стирает redo, как в REAPER
+    F.redo = {}  -- a new history entry clears redo, as in REAPER
   end
   F.saved = nil
 end
@@ -185,7 +185,7 @@ function R.GetMediaTrackInfo_Value(tr, key)
 end
 function R.SetMediaTrackInfo_Value(tr, key, value) tr.vals[key] = value touch() return true end
 
--- Рендер: файлов подделка не пишет, запоминает только, кто был в solo в его момент.
+-- Render: the fake writes no files, it only remembers who was soloed at that moment.
 function R.GetSetProjectInfo_String() return true, '' end
 function R.CountSelectedTracks() return 0 end
 function R.SetTrackSelected() end
@@ -199,7 +199,7 @@ function R.Main_OnCommand(id)
 end
 
 function R.GetTrackNumSends() return 0 end
--- Огибающие параметров плагинов: tr.envs = { { fx = 0, p = 1, name = '…' }, … }.
+-- Plugin parameter envelopes: tr.envs = { { fx = 0, p = 1, name = '…' }, … }.
 function R.CountTrackEnvelopes(tr) return tr.envs and #tr.envs or 0 end
 function R.GetTrackEnvelope(tr, i) tr.envs[i + 1].tr = tr return tr.envs[i + 1] end
 function R.GetEnvelopeName(env) return true, env.name end
@@ -233,7 +233,7 @@ end
 function R.TrackFX_FormatParamValueNormalized(tr, i, p, v)
   return true, tr.fx[i + 1].params[p + 1].fmt(v)
 end
--- Проект меняется, когда меняется состояние плагина: у «ленивого» — не в момент записи.
+-- The project changes when the plugin state changes: for a "lazy" plugin, not at the moment of writing.
 local function set_param(tr, i, p, v)
   local plugin = tr.fx[i + 1]
   plugin.params[p + 1].norm = v
@@ -242,7 +242,7 @@ local function set_param(tr, i, p, v)
 end
 function R.TrackFX_SetParamNormalized(tr, i, p, v) return set_param(tr, i, p, v) end
 function R.TrackFX_SetParam(tr, i, p, v) return set_param(tr, i, p, v) end
--- instantiate: -1 — в конец цепочки, -1000 - i — на место i (с нуля).
+-- instantiate: -1 is the end of the chain, -1000 - i is position i (from zero).
 function R.TrackFX_AddByName(tr, name, _, instantiate)
   if name:find('Missing') then return -1 end
   local at = instantiate and instantiate <= -1000 and math.min(-1000 - instantiate, #tr.fx) or #tr.fx
@@ -256,7 +256,7 @@ function R.TrackFX_GetNamedConfigParm(tr, i, key)
   if key == 'fx_ident' and plugin.name:find('^JS: ') then return true, (plugin.name:gsub('^JS: ', '')) end
   if key == 'fx_ident' then return true, '/Plug-Ins/' .. plugin.name:gsub('^%w+: ', '') .. '.vst<1' end
   if key == 'vst_chunk' and plugin.lazy then
-    -- Пока аудио идёт, очередной его блок переносит параметры в состояние.
+    -- While audio runs, each block of it moves the parameters into the state.
     if F.audio == 1 and not plugin.deaf and plugin.saved ~= live_state(plugin) then
       plugin.saved = live_state(plugin)
       touch()

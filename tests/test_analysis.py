@@ -1,4 +1,4 @@
-"""Точность метрик анализа на сигналах с известным ответом."""
+"""Accuracy of analysis metrics on signals with a known answer."""
 
 import numpy as np
 import pytest
@@ -23,7 +23,7 @@ def db(amp):
 
 
 def test_loudness_matches_bs1770_reference():
-    # Опорный сигнал EBU: стереосинус 1 кГц с пиком −23 дБFS даёт −23 LUFS.
+    # EBU reference signal: a 1 kHz stereo sine peaking at −23 dBFS gives −23 LUFS.
     audio = stereo(sine(1000, 10 ** (-23 / 20)))
     m, series = analysis.measure(audio, [{"name": "all", "start": 0, "end": 6}])
     assert m["lufs"] == pytest.approx(-23.0, abs=0.1)
@@ -31,7 +31,7 @@ def test_loudness_matches_bs1770_reference():
     assert series["short_term"] == pytest.approx(-23.0, abs=0.1)
     assert series["momentary"] == pytest.approx(-23.0, abs=0.1)
     assert m["lra"] == pytest.approx(0.0, abs=0.1)
-    assert len(series["momentary"]) == 57  # (6 − 0,4) / 0,1 + 1
+    assert len(series["momentary"]) == 57  # (6 − 0.4) / 0.1 + 1
 
 
 def test_band_levels_are_rms_dbfs():
@@ -45,7 +45,7 @@ def test_band_levels_are_rms_dbfs():
 
 
 def test_true_peak_sees_between_samples():
-    # Синус на четверти частоты дискретизации со сдвигом 45°: сэмплы попадают на ±0,707 пика.
+    # A sine at a quarter of the sample rate shifted by 45°: samples land at ±0.707 of the peak.
     audio = stereo(sine(SR / 4, 1.0, phase=np.pi / 4))
     assert db(np.abs(audio.data).max()) == pytest.approx(-3.01, abs=0.01)
     assert analysis.true_peak_db(audio) == pytest.approx(0.0, abs=0.2)
@@ -90,7 +90,7 @@ def test_equal_levels_mask_each_other_and_skip_pairs_are_ignored():
 
 
 def test_bus_fader_after_the_stem_counts_in_masking():
-    # Стемы сняты до фейдеров шин: дорожка, чья шина убрана на 20 дБ, в миксе никого не накрывает.
+    # Stems are taken before the bus faders: a track whose bus is pulled down 20 dB masks nothing in the mix.
     signals = (("a", sine(200, 0.3)), ("b", sine(200, 0.3)))
     found = analysis.conflicts(series_of(*signals), set(), {"b": -20.0})
     assert [(c["victim"], c["masker"]) for c in found] == [("b", "a")]
@@ -99,20 +99,20 @@ def test_bus_fader_after_the_stem_counts_in_masking():
 
 def test_segments_merge_short_gaps_and_keep_the_longest():
     mask = np.zeros(300, dtype=bool)
-    mask[10:40] = True      # 1,0–4,0 с
-    mask[43:60] = True      # пауза 0,3 с — тот же участок, до 6,0 с
-    mask[100:105] = True    # 0,5 с — слишком коротко
-    mask[150:200] = True    # 15–20 с
-    mask[220:232] = True    # 22,0–23,2 с
-    mask[260:290] = True    # 26–29 с
+    mask[10:40] = True      # 1.0–4.0 s
+    mask[43:60] = True      # 0.3 s gap: the same range, up to 6.0 s
+    mask[100:105] = True    # 0.5 s: too short
+    mask[150:200] = True    # 15–20 s
+    mask[220:232] = True    # 22.0–23.2 s
+    mask[260:290] = True    # 26–29 s
     assert analysis.segments(mask, 0.1) == [[1.0, 6.0], [15.0, 20.0], [26.0, 29.0]]
     assert analysis.segments(np.zeros(50, dtype=bool), 0.1) == []
 
 
 def test_clipping_reports_where_and_how_much():
     signal = sine(100, 0.5, seconds=4.0)
-    signal[SR : SR + 200] = 1.5          # событие на 1,0 с
-    signal[2 * SR : 2 * SR + 10] = -2.0  # событие на 2,0 с, сильнее
+    signal[SR : SR + 200] = 1.5          # event at 1.0 s
+    signal[2 * SR : 2 * SR + 10] = -2.0  # event at 2.0 s, stronger
     clip = analysis.clipping(stereo(signal))
     assert clip["count"] == 2
     assert [round(e["t"], 2) for e in clip["events"]] == [1.0, 2.0]
@@ -129,32 +129,32 @@ def test_phase_finds_delay_and_polarity():
     same = analysis.phase(stereo(source), stereo(source))
     assert same["correlation"] == pytest.approx(1.0, abs=0.01) and same["best_lag_samples"] == 0
     assert same["low_sum_db"] == pytest.approx(3.01, abs=0.05)
-    assert analysis.phase_verdict(same) == "в фазе"
+    assert analysis.phase_verdict(same) == "in phase"
 
     flipped = analysis.phase(stereo(source), stereo(-source))
     assert flipped["correlation"] == pytest.approx(-1.0, abs=0.01)
     assert flipped["low_sum_db"] < -40
-    assert analysis.phase_verdict(flipped).startswith("противофаза")
+    assert analysis.phase_verdict(flipped).startswith("out of phase")
 
-    late = analysis.phase(stereo(source), stereo(np.roll(source, 96)))  # вторая позже на 2 мс
+    late = analysis.phase(stereo(source), stereo(np.roll(source, 96)))  # the second is 2 ms later
     assert late["best_lag_samples"] == 96 and late["best_lag_ms"] == pytest.approx(2.0)
     assert late["best_correlation"] == pytest.approx(1.0, abs=0.02)
     assert abs(late["correlation"]) < 0.5
-    assert analysis.phase_verdict(late).startswith("сдвиг 2.00 мс (96 сэмпл.): вторая позже первой")
+    assert analysis.phase_verdict(late).startswith("offset 2.00 ms (96 samples): the second is later than the first")
 
     unrelated = analysis.phase(stereo(source), stereo(noise(seed=2)))
-    assert "почти не связаны" in analysis.phase_verdict(unrelated)
-    assert analysis.phase_verdict(analysis.phase(stereo(source), stereo(np.zeros_like(source)))) == "одна из дорожек молчит"
+    assert "barely related" in analysis.phase_verdict(unrelated)
+    assert analysis.phase_verdict(analysis.phase(stereo(source), stereo(np.zeros_like(source)))) == "one of the tracks is silent"
 
 
 def test_level_reads_like_a_vu_meter_and_skips_pauses():
     tone = sine(1000, 10 ** (-18 / 20))
     assert analysis.level(stereo(tone))["avg"] == pytest.approx(-18.0, abs=0.05)
-    # Звук только в одном канале и низкая частота показывают то же: взвешивания нет.
+    # Sound in one channel only and a low frequency read the same: there is no weighting.
     assert analysis.level(stereo(tone, np.zeros_like(tone)))["avg"] == pytest.approx(-18.0, abs=0.05)
     low = analysis.level(stereo(sine(40, 10 ** (-18 / 20))))
     assert low["avg"] == pytest.approx(-18.0, abs=0.05) and low["lufs"] < -22
-    # Паузы между фразами средний уровень не занижают.
+    # Pauses between phrases do not pull the average level down.
     sparse = np.concatenate([tone, np.zeros(len(tone) * 3)])
     assert analysis.level(stereo(sparse))["avg"] == pytest.approx(-18.0, abs=0.3)
     assert analysis.level(stereo(np.zeros(SR)))["avg"] is None
@@ -163,22 +163,22 @@ def test_level_reads_like_a_vu_meter_and_skips_pauses():
 def test_trim_brings_average_to_working_level_unless_peaks_object():
     assert analysis.trim_gain(-12.0, -3.0) == (-6.0, False)
     assert analysis.trim_gain(-25.0, -15.0) == (7.0, False)
-    # Ударное: по среднему можно поднять на 12 дБ, но пики тогда уйдут выше −6.
+    # Drums: the average allows +12 dB, but then the peaks would go above −6.
     assert analysis.trim_gain(-30.0, -8.0) == (2.0, True)
 
 
 def test_ride_vs_mix_follows_the_backing():
-    # Вокал ровный (−20), а остальной микс в припеве громче на 6 LU: вокал там проседает относительно него.
+    # The vocal is steady (−20), but the rest of the mix is 6 LU louder in the chorus: the vocal sinks against it there.
     vocal = np.full(100, -20.0)
     rest = np.concatenate([np.full(50, -22.0), np.full(50, -16.0)])
     assert analysis.distance_spread(vocal, rest) == pytest.approx(3.0, abs=0.01)
     curve = analysis.ride_curve_vs(vocal, rest, max_db=4.0, smooth=0.3)
     at = lambda t: np.interp(t, [p[0] for p in curve], [p[1] for p in curve])
-    assert at(2.5) == pytest.approx(-3.0, abs=0.1)   # в куплете вокал слишком впереди
-    assert at(8.0) == pytest.approx(+3.0, abs=0.1)   # в припеве подтягиваем за миксом
+    assert at(2.5) == pytest.approx(-3.0, abs=0.1)   # in the verse the vocal is too far forward
+    assert at(8.0) == pytest.approx(+3.0, abs=0.1)   # in the chorus it is pulled up with the mix
     corrected = vocal + np.array([at(i * 0.1 + 0.2) for i in range(100)])
     assert analysis.distance_spread(corrected, rest) < 0.7
-    # Сдвиг расстояния: вокал на 2 дБ громче относительно микса везде.
+    # Distance offset: the vocal 2 dB louder relative to the mix everywhere.
     shifted = analysis.ride_curve_vs(vocal, rest, max_db=6.0, offset=2.0, smooth=0.3)
     assert np.interp(2.5, [p[0] for p in shifted], [p[1] for p in shifted]) == pytest.approx(-1.0, abs=0.1)
 
@@ -192,11 +192,11 @@ def test_simplify_keeps_only_corners():
 
 
 def test_ride_levels_phrases_and_leaves_pauses_alone():
-    # Громкая фраза, пауза, тихая фраза — по 5 с, шаг ряда 0,1 с.
+    # Loud phrase, pause, quiet phrase, 5 s each; series step 0.1 s.
     momentary = np.concatenate([np.full(50, -18.0), np.full(20, -90.0), np.full(50, -24.0)])
     curve = analysis.ride_curve(momentary, max_db=4.0, smooth=0.3)
     at = lambda t: np.interp(t, [p[0] for p in curve], [p[1] for p in curve])
-    # Цель — медиана звучащих кадров (−21): громкую фразу вниз, тихую вверх.
+    # The target is the median of sounding frames (−21): the loud phrase down, the quiet one up.
     assert at(2.5) == pytest.approx(-3.0, abs=0.1)
     assert at(9.5) == pytest.approx(+3.0, abs=0.1)
     assert at(6.2) == pytest.approx(0.0, abs=0.1)
@@ -234,13 +234,13 @@ def test_report_and_summary(tmp_path):
     assert (tmp_path / "out" / "report.json").is_file()
     stored = np.load(tmp_path / "out" / "series.npz")
     assert stored["4 Bass/thirds"].shape[0] == len(analysis.THIRD_CENTERS)
-    # Синус клиппует каждые 10 мс — это одно непрерывное место, а не триста.
+    # The sine clips every 10 ms: that is one continuous spot, not three hundred.
     assert report["warnings"] == [
-        "mix: true peak +0.8 dBTP — клиппинг на выходе · мест выше 0 dBFS: 1, сильнейшие: 0:16.0 (+0.8)"
+        "mix: true peak +0.8 dBTP — clipping at the output · spots above 0 dBFS: 1, strongest: 0:16.0 (+0.8)"
     ]
 
     text = analysis.summary(report).splitlines()
-    assert text[0].startswith("анализ test · 0:16.0–0:22.0 · полосы Hz: 20-60 | 60-120")
+    assert text[0].startswith("analysis test · 0:16.0–0:22.0 · bands Hz: 20-60 | 60-120")
     assert text[1].startswith("mix     ") and "width mono" in text[1]
     assert "Verse" in text[3] and "Chorus" in text[3]
-    assert text[-3] == "  2 Kick накрыт 4 Bass  44-56 Hz  100% времени  +18 dB  · дольше всего: 0:16.0–0:21.7"
+    assert text[-3] == "  2 Kick masked by 4 Bass  44-56 Hz  100% of time  +18 dB  · longest: 0:16.0–0:21.7"

@@ -1,4 +1,4 @@
-"""Разбор списков плагинов REAPER."""
+"""Parsing REAPER's plugin lists."""
 
 import pytest
 

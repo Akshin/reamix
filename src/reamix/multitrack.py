@@ -1,9 +1,10 @@
-"""Проект REAPER из папки с мультитреком: reamix multitrack.
+"""REAPER project from a multitrack folder: reamix multitrack.
 
-Два шага. Осмотр: что за файлы лежат в папке (длина, каналы, уровень, где звучит, какой
-спектр), темп, размер и регионы из .als, если он рядом, и черновик раскладки. Сборка: по
-раскладке, которую Claude поправил вместе с человеком, пишется reaper/<имя>.rpp — дорожки
-по папкам, файлы остаются на месте. Плагинов нет, REAPER нужен только чтобы открыть проект.
+Two steps. Scan: what files are in the folder (length, channels, level, where they play,
+spectrum), tempo, time signature and regions from the .als if there is one, and a draft
+layout. Build: from the layout Claude has edited together with the user, writes
+reaper/<name>.rpp — tracks in folders, files stay where they are. No plugins; REAPER is only
+needed to open the project.
 """
 
 import json
@@ -18,28 +19,30 @@ from pathlib import Path
 from . import ableton, client, fmt, paths, rpp
 
 AUDIO = {".wav", ".aif", ".aiff", ".flac", ".mp3", ".ogg"}
-# Папки, в которых мультитрека не бывает: наш проект, референсы, служебное Ableton.
+# Folders that never hold the multitrack: our project, references, Ableton's own folders.
 SKIP_DIRS = {"reaper", "references", "backup", "ableton project info", "ableton folder info"}
-REFERENCES = "references"  # сюда человек кладёт референсные треки
-SILENT_DB = -80.0  # файл с пиком ниже — пустой: дорожка была выключена
-ACTIVE_BELOW_PEAK = 50.0  # дБ: тише пика настолько — пауза
+REFERENCES = "references"  # where the user puts reference tracks
+SILENT_DB = -80.0  # a file peaking below this is empty: the track was switched off
+ACTIVE_BELOW_PEAK = 50.0  # dB: this far below the peak counts as a pause
 LOW_HZ, HIGH_HZ = 250.0, 4000.0
 
-# Цвета папок верхнего уровня, по порядку.
+# Colors of top-level folders, in order.
 COLORS = [(214, 87, 71), (222, 152, 61), (214, 196, 73), (116, 181, 92), (72, 172, 160), (84, 142, 212), (140, 112, 208), (198, 104, 176), (150, 150, 150)]
 
-KEYWORDS = {"темп": "tempo", "tempo": "tempo", "размер": "timesig", "timesig": "timesig", "регион": "region", "region": "region"}
+# Legacy: layouts written by older versions use Russian keywords; they must still parse.
+LEGACY_KEYWORDS = {"темп": "tempo", "размер": "timesig", "регион": "region"}
+KEYWORDS = {"tempo": "tempo", "timesig": "timesig", "region": "region", **LEGACY_KEYWORDS}
 
 
 class MultitrackError(client.BridgeError):
-    """Ошибка, которую CLI показывает одной строкой."""
+    """An error the CLI shows as a single line."""
 
 
-# ── Осмотр ───────────────────────────────────────────────────────────────────
+# ── Scan ─────────────────────────────────────────────────────────────────────
 
 
 def find_files(folder: Path) -> list[Path]:
-    """Аудиофайлы мультитрека, пути относительно папки. Samples/ пропускается только в папке проекта Ableton."""
+    """Multitrack audio files, relative to the folder. Samples/ is skipped only in an Ableton project folder."""
     skip = set(SKIP_DIRS)
     if any(folder.glob("*.als")):
         skip.add("samples")
@@ -60,7 +63,7 @@ def find_files(folder: Path) -> list[Path]:
 
 
 def measure(path: Path) -> dict:
-    """Что нужно знать о файле, чтобы понять, что это за дорожка, не слушая её."""
+    """What we need to know about a file to tell what track it is without listening to it."""
     import numpy as np
     import soundfile
     from scipy import signal
@@ -76,8 +79,8 @@ def measure(path: Path) -> dict:
     mono = data.mean(axis=1)
     rms = float(np.sqrt(np.mean(mono**2)))
     info["rms_db"] = float(20 * np.log10(max(rms, 1e-10)))
-    info["crest"] = info["peak_db"] - info["rms_db"]  # большой — ударное, малый — ровный звук
-    # Стерео, в котором оба канала одинаковы, — моно-источник.
+    info["crest"] = info["peak_db"] - info["rms_db"]  # high: percussive; low: steady sound
+    # Stereo with identical channels is a mono source.
     info["dual_mono"] = bool(data.shape[1] >= 2 and float(np.max(np.abs(data[:, 0] - data[:, 1]))) < peak * 1e-3)
 
     step = max(int(sr * 0.1), 1)
@@ -95,14 +98,14 @@ def measure(path: Path) -> dict:
 
 
 def clean_name(stem: str, prefix: str) -> str:
-    """Имя дорожки из имени файла: без общего начала (при экспорте Ableton ставит туда имя проекта)."""
+    """Track name from the file name, without the shared prefix (Ableton's export puts the project name there)."""
     name = stem[len(prefix):] if prefix and stem.startswith(prefix) and len(stem) > len(prefix) else stem
     return name.strip(" -_") or stem
 
 
 def common_prefix(stems: list[str]) -> str:
-    """Начало до границы слова, общее почти для всех имён: «Song KICK», «Song SNARE» → «Song ».
-    Пара посторонних файлов в папке не мешает: хватает четырёх имён из пяти."""
+    """Prefix up to a word boundary shared by almost all names: "Song KICK", "Song SNARE" → "Song ".
+    A couple of stray files in the folder do not matter: four names out of five are enough."""
     counts: dict[str, int] = {}
     for stem in stems:
         for m in re.finditer(r"[ _-]+", stem):
@@ -112,7 +115,7 @@ def common_prefix(stems: list[str]) -> str:
 
 
 def read_als(folder: Path) -> dict | None:
-    """Темп, размер, регионы и группы дорожек из проекта Ableton, если он лежит в папке."""
+    """Tempo, time signature, regions and track groups from the Ableton project, if it is in the folder."""
     files = sorted(folder.glob("*.als"), key=lambda p: p.stat().st_mtime, reverse=True)
     if not files:
         return None
@@ -137,7 +140,7 @@ def read_als(folder: Path) -> dict | None:
     return {
         "file": files[0].name, "others": [f.name for f in files[1:]], "live": project.creator,
         "tempo": bpm, "tempo_changes": len({round(v, 3) for v in values}) > 1, "timesig": list(project.timesig),
-        # Локатор Ableton — точка; регион идёт от него до следующего локатора.
+        # An Ableton locator is a point; a region runs from it to the next locator.
         "locators": [{"time": beat * 60 / bpm, "name": name} for beat, name in beats],
         "tracks": [{"name": t.name, "kind": t.kind, "groups": group_path(t), "on": t.on} for t in project.tracks + project.returns],
     }
@@ -146,7 +149,7 @@ def read_als(folder: Path) -> dict | None:
 def scan(folder: Path) -> dict:
     files = find_files(folder)
     if not files:
-        raise MultitrackError(f"в папке нет аудиофайлов: {folder}")
+        raise MultitrackError(f"no audio files in the folder: {folder}")
     data = folder / "reaper" / paths.TRACK_DATA / "multitrack"
     data.mkdir(parents=True, exist_ok=True)
     cache_file = data / "scan.json"
@@ -164,7 +167,7 @@ def scan(folder: Path) -> dict:
         if not entry or entry.get("stamp") != stamp:
             try:
                 entry = measure(folder / rel)
-            except Exception as e:  # libsndfile называет причину по-своему для каждого формата
+            except Exception as e:  # libsndfile words the reason differently for each format
                 entry = {"unreadable": str(e)[:120]}
             entry |= {"path": str(rel), "stamp": stamp}
         entry.pop("als", None)
@@ -178,7 +181,7 @@ def scan(folder: Path) -> dict:
             names.setdefault(t["name"].casefold(), []).append(t)
         for entry in out:
             found = names.get(entry["name"].casefold(), [])
-            if len(found) == 1:  # одноимённые дорожки по имени файла не различить
+            if len(found) == 1:  # same-named tracks cannot be told apart by file name
                 entry["als"] = found[0]
     result = {"folder": str(folder), "files": out, "als": als}
     cache_file.write_text(json.dumps(result, ensure_ascii=False, indent=1))
@@ -190,28 +193,28 @@ def good(files: list[dict]) -> list[dict]:
 
 
 def _stamp(seconds: float) -> str:
-    """Время для раскладки: с миллисекундами, чтобы регион встал точно на долю."""
+    """Time for the layout: with milliseconds, so a region lands exactly on the beat."""
     return f"{int(seconds // 60)}:{seconds % 60:06.3f}"
 
 
 def draft(result: dict) -> str:
-    """Черновик раскладки: темп и регионы из .als, дорожки — по группам Ableton или по подпапкам."""
+    """Draft layout: tempo and regions from the .als, tracks grouped by Ableton groups or by subfolders."""
     als = result["als"] if result["als"] and "tracks" in result["als"] else None
     files = good(result["files"])
     length = max((f["seconds"] for f in files), default=0.0)
     lines = [
-        "# Раскладка проекта. Строка без «<-» — папка, отступ в два пробела — вложенность.",
-        "# «Имя <- файл» — дорожка: имя можно менять, файл — нет. Строки с # не читаются.",
-        f"темп {als['tempo']:g}" if als else "темп ?",
-        f"размер {als['timesig'][0]}/{als['timesig'][1]}" if als else "размер 4/4",
+        '# Project layout. A line without "<-" is a folder; a two-space indent nests it.',
+        '# "Name <- file" is a track: the name can be changed, the file cannot. Lines starting with # are ignored.',
+        f"tempo {als['tempo']:g}" if als else "tempo ?",
+        f"timesig {als['timesig'][0]}/{als['timesig'][1]}" if als else "timesig 4/4",
     ]
     if als and als["locators"]:
         marks = als["locators"]
         if marks[0]["time"] > 0.5:
-            marks = [{"time": 0.0, "name": "начало"}] + marks
+            marks = [{"time": 0.0, "name": "start"}] + marks
         for mark, nxt in zip(marks, marks[1:] + [{"time": length}]):
             if nxt["time"] - mark["time"] > 0.05:
-                lines.append(f"регион {_stamp(mark['time'])} {_stamp(nxt['time'])} {mark['name'] or '?'}")
+                lines.append(f"region {_stamp(mark['time'])} {_stamp(nxt['time'])} {mark['name'] or '?'}")
     lines.append("")
 
     tree: dict = {}
@@ -236,32 +239,32 @@ def draft(result: dict) -> str:
 
 def _channels(f: dict) -> str:
     if f["channels"] == 1:
-        return "моно"
-    return "стерео=моно" if f.get("dual_mono") else "стерео" if f["channels"] == 2 else f"{f['channels']} кан"
+        return "mono"
+    return "stereo=mono" if f.get("dual_mono") else "stereo" if f["channels"] == 2 else f"{f['channels']} ch"
 
 
 def report(result: dict, layout: Path) -> str:
     files, usable = result["files"], good(result["files"])
     length = max((f["seconds"] for f in usable), default=0.0)
     rates = sorted({f["sr"] for f in usable})
-    lines = [f"мультитрек: {result['folder']} · файлов {len(files)} · {fmt.clock(length)} · {'/'.join(str(r) for r in rates)} Гц"]
+    lines = [f"multitrack: {result['folder']} · files {len(files)} · {fmt.clock(length)} · {'/'.join(str(r) for r in rates)} Hz"]
     als = result["als"]
     if als and "error" in als:
-        lines.append(f".als: {als['file']} не прочитан — {als['error']}")
+        lines.append(f".als: {als['file']} could not be read — {als['error']}")
     elif als:
-        lines.append(f".als: {als['file']} · темп {als['tempo']:g} · размер {als['timesig'][0]}/{als['timesig'][1]} · локаторов {len(als['locators'])}")
+        lines.append(f".als: {als['file']} · tempo {als['tempo']:g} · timesig {als['timesig'][0]}/{als['timesig'][1]} · locators {len(als['locators'])}")
     else:
-        lines.append(".als в папке нет: темп и размер надо спросить, регионов нет")
+        lines.append("no .als in the folder: ask for tempo and time signature; no regions")
 
     width = min(max((len(f["path"]) for f in files), default=10), 46)
-    lines.append(f" №  {'файл':<{width}}  длина  каналы        пик    RMS  crest  звучит        низ/верх %" + ("  в Ableton" if als and "tracks" in als else ""))
+    lines.append(f" #  {'file':<{width}}  length  channels      peak    RMS  crest  audible       low/high %" + ("  in Ableton" if als and "tracks" in als else ""))
     for i, f in enumerate(files, 1):
         path = f["path"] if len(f["path"]) <= width else "…" + f["path"][-(width - 1):]
         if f.get("unreadable"):
-            lines.append(f"{i:>3} {path:<{width}}  не читается: {f['unreadable']}")
+            lines.append(f"{i:>3} {path:<{width}}  unreadable: {f['unreadable']}")
             continue
         if f.get("silent"):
-            lines.append(f"{i:>3} {path:<{width}}  {fmt.clock(f['seconds']):>5}  пустой")
+            lines.append(f"{i:>3} {path:<{width}}  {fmt.clock(f['seconds']):>5}  empty")
             continue
         heard = f"{fmt.clock(f['start'])}–{fmt.clock(f['end'])}"
         origin = ("  " + " › ".join(f["als"]["groups"] + [f["als"]["kind"]]) if f.get("als") else "") if als and "tracks" in als else ""
@@ -273,30 +276,30 @@ def report(result: dict, layout: Path) -> str:
     notes = []
     empty = [f["path"] for f in files if f.get("silent")]
     if empty:
-        notes.append(f"пустые, в раскладку не вошли ({len(empty)}): " + ", ".join(empty[:8]) + (" …" if len(empty) > 8 else ""))
+        notes.append(f"empty, left out of the layout ({len(empty)}): " + ", ".join(empty[:8]) + (" …" if len(empty) > 8 else ""))
     broken = [f["path"] for f in files if f.get("unreadable")]
     if broken:
-        notes.append(f"не читаются ({len(broken)}): " + ", ".join(broken[:8]))
+        notes.append(f"unreadable ({len(broken)}): " + ", ".join(broken[:8]))
     hot = [f["path"] for f in usable if f["peak_db"] > 0.05]
     if hot:
-        notes.append(f"пик выше 0 дБFS ({len(hot)}): " + ", ".join(hot[:6]) + " — в формате float это не искажение, но запас по уровню нужен")
+        notes.append(f"peak above 0 dBFS ({len(hot)}): " + ", ".join(hot[:6]) + " — not distortion in float files, but headroom is needed")
     if len(rates) > 1:
-        notes.append("частота дискретизации разная: " + ", ".join(f"{r} Гц — {sum(f['sr'] == r for f in usable)}" for r in rates))
+        notes.append("sample rates differ: " + ", ".join(f"{r} Hz — {sum(f['sr'] == r for f in usable)}" for r in rates))
     odd = [f for f in usable if abs(f["seconds"] - length) > 1.0]
     if odd and len(odd) < len(usable):
-        notes.append(f"короче остальных ({len(odd)}) — проверь, что начинаются с начала трека: " + ", ".join(f"{f['path']} {fmt.clock(f['seconds'])}" for f in odd[:6]))
+        notes.append(f"shorter than the rest ({len(odd)}) — check that they start at the top of the song: " + ", ".join(f"{f['path']} {fmt.clock(f['seconds'])}" for f in odd[:6]))
     if als and als.get("tempo_changes"):
-        notes.append("в .als темп меняется по ходу трека — взят начальный; сетка REAPER с записью разойдётся")
+        notes.append("the .als changes tempo during the song — took the initial tempo; the REAPER grid will drift from the recording")
     if als and als.get("others"):
-        notes.append(f"в папке несколько .als — взят самый свежий; остальные: {', '.join(als['others'])}")
+        notes.append(f"several .als files in the folder — took the newest; others: {', '.join(als['others'])}")
     if notes:
-        lines.append("внимание:")
+        lines.append("attention:")
         lines += ["  " + n for n in notes]
-    lines.append(f"черновик раскладки: {layout}")
+    lines.append(f"draft layout: {layout}")
     return "\n".join(lines)
 
 
-# ── Раскладка ────────────────────────────────────────────────────────────────
+# ── Layout ───────────────────────────────────────────────────────────────────
 
 
 @dataclass
@@ -304,7 +307,7 @@ class Layout:
     tempo: float | None = None
     timesig: tuple[int, int] = (4, 4)
     regions: list[tuple[float, float, str]] = field(default_factory=list)
-    rows: list[tuple[int, str, str | None]] = field(default_factory=list)  # глубина, имя, файл (None — папка)
+    rows: list[tuple[int, str, str | None]] = field(default_factory=list)  # depth, name, file (None: folder)
 
 
 def _seconds(text: str) -> float:
@@ -320,7 +323,7 @@ def parse_layout(text: str) -> Layout:
         line = raw.rstrip()
         if not line.strip() or line.lstrip().startswith("#"):
             continue
-        fail = lambda why: MultitrackError(f"раскладка, строка {n}: {why} — «{raw.strip()}»")  # noqa: E731
+        fail = lambda why: MultitrackError(f'layout, line {n}: {why} — "{raw.strip()}"')  # noqa: E731
         indent = len(line) - len(line.lstrip(" \t"))
         body = line.strip()
         word, _, rest = body.partition(" ")
@@ -338,34 +341,34 @@ def parse_layout(text: str) -> Layout:
                 layout.regions.append((_seconds(start), _seconds(end), name[0] if name else ""))
                 continue
         except ValueError:
-            raise fail("не разобрать") from None
+            raise fail("cannot parse") from None
         depth = line[:indent].count("\t") + line[:indent].count(" ") // 2
         if "<-" in body:
             name, _, file = body.partition("<-")
             file = file.strip()
             if not file:
-                raise fail("после «<-» нет файла")
+                raise fail('no file after "<-"')
             layout.rows.append((depth, name.strip() or Path(file).stem, file))
         else:
             layout.rows.append((depth, body, None))
         parent = next((r for r in reversed(layout.rows[:-1]) if r[0] < depth), None)
         if depth > 0 and (parent is None or parent[0] != depth - 1 or parent[2] is not None):
-            raise fail("отступ не под папкой")
+            raise fail("indent is not under a folder")
     return layout
 
 
 def assemble(layout: Layout, result: dict, out_dir: Path) -> tuple[rpp.Project, list[str]]:
-    """Проект REAPER по раскладке. Возвращает проект и замечания."""
+    """REAPER project from the layout. Returns the project and notes."""
     folder = Path(result["folder"])
     known = {f["path"]: f for f in result["files"]}
     if layout.tempo is None:
-        raise MultitrackError("в раскладке не задан темп («темп ?»): спроси у человека и впиши")
+        raise MultitrackError('the layout has no tempo ("tempo ?"): ask the user and fill it in')
     used, notes = set(), []
     project = rpp.Project(layout.tempo, layout.timesig, regions=sorted(layout.regions))
     top, color = -1, None
     rows = [r for i, r in enumerate(layout.rows) if r[2] is not None or (i + 1 < len(layout.rows) and layout.rows[i + 1][0] > r[0])]
     if len(rows) < len(layout.rows):
-        notes.append("пустые папки пропущены: " + ", ".join(r[1] for r in layout.rows if r not in rows))
+        notes.append("empty folders skipped: " + ", ".join(r[1] for r in layout.rows if r not in rows))
     for i, (depth, name, file) in enumerate(rows):
         after = rows[i + 1][0] if i + 1 < len(rows) else 0
         if depth == 0:
@@ -375,26 +378,26 @@ def assemble(layout: Layout, result: dict, out_dir: Path) -> tuple[rpp.Project, 
         if file is not None:
             info = known.get(file)
             if info is None or not (folder / file).is_file():
-                raise MultitrackError(f"файла из раскладки нет в папке: {file}")
+                raise MultitrackError(f"file from the layout is not in the folder: {file}")
             if file in used:
-                raise MultitrackError(f"файл стоит в раскладке дважды: {file}")
+                raise MultitrackError(f"file appears twice in the layout: {file}")
             if info.get("silent") or info.get("unreadable"):
-                raise MultitrackError(f"файл пустой или не читается, убери его из раскладки: {file}")
+                raise MultitrackError(f"file is empty or unreadable, remove it from the layout: {file}")
             used.add(file)
             track.items.append(rpp.Item(0.0, info["seconds"], name, file=os.path.relpath(folder / file, out_dir)))
         project.tracks.append(track)
     left = [f["path"] for f in good(result["files"]) if f["path"] not in used]
     if left:
-        notes.append(f"не вошли в раскладку ({len(left)}): " + ", ".join(left[:8]) + (" …" if len(left) > 8 else ""))
+        notes.append(f"not in the layout ({len(left)}): " + ", ".join(left[:8]) + (" …" if len(left) > 8 else ""))
     if not used:
-        raise MultitrackError("в раскладке нет ни одной дорожки")
+        raise MultitrackError("the layout has no tracks")
     return project, notes
 
 
-# ── Команда ──────────────────────────────────────────────────────────────────
+# ── Command ──────────────────────────────────────────────────────────────────
 
 
-LAUNCH_WAIT = 90.0  # секунд на запуск REAPER и старт моста
+LAUNCH_WAIT = 90.0  # seconds for REAPER to start and the bridge to come up
 
 
 def reaper_running() -> bool:
@@ -402,40 +405,40 @@ def reaper_running() -> bool:
 
 
 def open_in_reaper(rpp_path: Path, timeout: float) -> tuple[dict | None, str]:
-    """Открывает и сохраняет проект в REAPER. Возвращает ответ моста и что произошло.
+    """Opens and saves the project in REAPER. Returns the bridge response and what happened.
 
-    REAPER закрыт — запускается сразу с этим проектом. Открыт с пустой активной вкладкой —
-    проект встаёт в неё. Во вкладке чужой проект — не трогаем: его открывает человек.
+    REAPER is closed: it is launched with this project. It is open with a blank active tab:
+    the project goes into it. Another project is in the tab: we leave it alone; the user opens the file.
     """
     load = f'local imp = loadfile("{paths.ROOT / "bridge" / "import.lua"}")(rx, A) '
     path = str(rpp_path).replace("\\", "\\\\").replace('"', '\\"')
     if not reaper_running():
         if subprocess.run(["open", "-a", "REAPER", str(rpp_path)], capture_output=True).returncode != 0:
-            return None, "REAPER не запустился"
+            return None, "REAPER did not start"
         deadline = time.monotonic() + LAUNCH_WAIT
         while time.monotonic() < deadline:
             beat = client.alive()
             if beat and beat["age"] < 5 and str(beat.get("project", "")).lower() == str(rpp_path).lower():
                 try:
-                    return client.call(load + f'return imp.settle("{path}", {{}})', project=rpp_path.parent, timeout=max(timeout, 60)), "запущен"
+                    return client.call(load + f'return imp.settle("{path}", {{}})', project=rpp_path.parent, timeout=max(timeout, 60)), "launched"
                 except client.BridgeError:
                     break
             time.sleep(0.5)
-        return None, "REAPER запущен с проектом, но мост не ответил — сохрани проект сам (Cmd+S)"
+        return None, "REAPER started with the project, but the bridge did not respond — save the project yourself (Cmd+S)"
     if client.alive() is None:
-        return None, "REAPER открыт, но мост не запущен — открой файл сам (File → Open project) и сохрани"
+        return None, "REAPER is open, but the bridge is not running — open the file yourself (File → Open project) and save it"
     token = uuid.uuid4().hex
     try:
         client.call(load + f'return imp.workbench("{token}")', timeout=timeout)
-        return client.call(load + f'return imp.open("{token}", "{path}", {{}})', timeout=max(timeout, 300)), "открыт"
+        return client.call(load + f'return imp.open("{token}", "{path}", {{}})', timeout=max(timeout, 300)), "opened"
     except client.BridgeError:
-        return None, "в активной вкладке REAPER другой проект — открой пустую вкладку (File → New project tab) и повтори с --force, либо открой файл сам и сохрани"
+        return None, "another project is in REAPER's active tab — open a blank tab (File → New project tab) and rerun with --force, or open the file yourself and save it"
 
 
 def run(args) -> int:
     folder = Path(args.folder).expanduser().resolve()
     if not folder.is_dir():
-        raise MultitrackError(f"папки нет: {folder}")
+        raise MultitrackError(f"folder not found: {folder}")
     out_dir = folder / "reaper"
     layout_file = Path(args.layout).expanduser() if args.layout else out_dir / paths.TRACK_DATA / "multitrack" / "layout.txt"
     result = scan(folder)
@@ -447,10 +450,10 @@ def run(args) -> int:
         return 0
 
     if not layout_file.is_file():
-        raise MultitrackError(f"раскладки нет: {layout_file} — сначала reamix multitrack без --build")
+        raise MultitrackError(f"no layout: {layout_file} — run reamix multitrack without --build first")
     rpp_path = out_dir / f"{folder.name}.rpp"
     if rpp_path.exists() and not args.force:
-        raise MultitrackError(f"проект уже есть: {rpp_path} — в нём может быть начатый микс. Перезаписать — с --force")
+        raise MultitrackError(f"the project already exists: {rpp_path} — it may hold a mix in progress. To overwrite, use --force")
     project, notes = assemble(parse_layout(layout_file.read_text()), result, out_dir)
     rpp_path.write_text(rpp.render(project))
     (folder / REFERENCES).mkdir(exist_ok=True)
@@ -458,21 +461,21 @@ def run(args) -> int:
     tracks = sum(1 for t in project.tracks if t.items)
     print(f"{rpp_path}")
     print(
-        f"дорожек {tracks} · папок {len(project.tracks) - tracks} · темп {project.tempo:g} · размер {project.timesig[0]}/{project.timesig[1]}"
-        f" · регионов {len(project.regions)}"
+        f"tracks {tracks} · folders {len(project.tracks) - tracks} · tempo {project.tempo:g} · timesig {project.timesig[0]}/{project.timesig[1]}"
+        f" · regions {len(project.regions)}"
     )
     for note in notes:
         print("  " + note)
-    print(f"референсы клади в {folder / REFERENCES}")
+    print(f"put reference tracks in {folder / REFERENCES}")
     if args.no_open:
         return 0
     opened, how = open_in_reaper(rpp_path, args.timeout)
     if opened:
-        where = "REAPER запущен, проект открыт" if how == "запущен" else "проект открыт в REAPER"
-        state = "и сохранён" if opened.get("saved", True) else "но помечен изменённым — сохрани"
-        print(f"{where} {state}: дорожек {opened['tracks']}, айтемов {opened['items']}")
+        where = "REAPER launched, project opened" if how == "launched" else "project opened in REAPER"
+        state = "and saved" if opened.get("saved", True) else "but marked as modified — save it"
+        print(f"{where} {state}: tracks {opened['tracks']}, items {opened['items']}")
         if opened["offline"]:
-            print(f"  REAPER не открыл файлы ({len(list(opened['offline']))}): " + ", ".join(Path(f).name for f in list(opened["offline"])[:6]))
+            print(f"  REAPER could not open files ({len(list(opened['offline']))}): " + ", ".join(Path(f).name for f in list(opened["offline"])[:6]))
     else:
-        print(f"в REAPER проект не открыт: {how}")
+        print(f"project not opened in REAPER: {how}")
     return 0

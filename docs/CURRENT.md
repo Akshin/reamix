@@ -1,277 +1,277 @@
-# Текущий статус
+# Current status
 
-## Готово (2026-10-01)
-- **Мост** `bridge/reamix_bridge.lua` — запросы через файлы, undo-блок с откатом при ошибке,
-  защита от чужого проекта, снимки до и после правки, сигнал «жив».
-- **Функции `rx.*`** `bridge/lib.lua` — скелет проекта, параметры плагинов, установка
-  параметра по показанию плагина, свойства трека, плагины (добавить, убрать, выключить),
-  посылы, чтение и запись огибающих, снимок и восстановление трека, рендер.
+## Done (2026-10-01)
+- **Bridge** `bridge/reamix_bridge.lua` — requests via files, undo block with rollback on error,
+  wrong-project guard, snapshots before and after an edit, an "alive" signal.
+- **`rx.*` functions** `bridge/lib.lua` — project skeleton, plugin parameters, setting a
+  parameter by the plugin's display value, track properties, plugins (add, remove, bypass),
+  sends, reading and writing envelopes, track snapshot and restore, render.
 - **CLI** — `status`, `doctor`, `reload`, `state`, `fx`, `eval`, `do`, `undo`, `ab`, `play`, `stop`,
   `snapshot`, `changes`, `analyze`, `ride`, `groove`, `phase`, `trim`, `gain`, `reference`, `plugins scan|find`, `prefs`, `init`,
   `multitrack`, `import-als`, `install`, `uninstall`.
-- **Каталог плагинов** и прочие данные пользователя — в `~/.reamix/`.
-- **Установка** — `reamix install` / `uninstall` / `doctor`; README для новых пользователей.
-- **Анализ** `src/reamix/analysis.py` — метрики рендеров и поиск маскирования.
-- **Тесты** — 119: мост против подделки API REAPER, точность анализа и замера грува, каталог,
-  импорт, мультитрек (`uv run pytest`).
+- **Plugin catalog** and other user data — in `~/.reamix/`.
+- **Installation** — `reamix install` / `uninstall` / `doctor`; README for new users.
+- **Analysis** `src/reamix/analysis.py` — render metrics and masking detection.
+- **Tests** — 119: the bridge against a fake REAPER API, accuracy of analysis and groove measurement, catalog,
+  import, multitrack (`uv run pytest`).
 
-## Проверено в живом REAPER (2026-10-01, REAPER 7.81, тестовый проект)
-- Мост через Load ReaScript; запрос туда-обратно — около 50 мс; `reamix reload` перезапускает
-  мост из него самого.
-- `do`: undo-блок, откат при ошибке посреди правки, снимки до и после, список изменений.
-- `rx.fx_add` по именам из каталога — VST, VST3, AU, CLAP, JS.
-- `rx.fx_set` с `fmt` — точное попадание на ReaEQ, ReaComp и Pro-Q 4 (740 параметров).
-- Свойства трека, посыл (получатель определяется по номеру), огибающие громкости, панорамы,
-  mute и параметра плагина; чтение точек в файл.
-- Снимок 7 треков — 4 мс; `rx.restore_track` возвращает трек вместе с внутренним состоянием
-  плагинов. `undo`, `changes`, защита от чужого проекта, `init` из папки трека.
+## Verified in live REAPER (2026-10-01, REAPER 7.81, test project)
+- Bridge via Load ReaScript; a request round trip — about 50 ms; `reamix reload` restarts
+  the bridge from within itself.
+- `do`: undo block, rollback on an error mid-edit, snapshots before and after, change list.
+- `rx.fx_add` by catalog names — VST, VST3, AU, CLAP, JS.
+- `rx.fx_set` with `fmt` — exact hits on ReaEQ, ReaComp and Pro-Q 4 (740 parameters).
+- Track properties, send (the destination is resolved by number), volume, pan,
+  mute and plugin parameter envelopes; reading points to a file.
+- Snapshot of 7 tracks — 4 ms; `rx.restore_track` brings the track back together with the plugins'
+  internal state. `undo`, `changes`, wrong-project guard, `init` from a song folder.
 
-- `reamix analyze`: рендер микса и стемов (7 файлов по 32 с — около секунды), метрики,
-  маскирование, громкость по регионам, кэш. Точность метрик закрыта тестами на сигналах с
-  известным ответом (опорный сигнал EBU −23 LUFS, синусы).
+- `reamix analyze`: rendering the mix and stems (7 files of 32 s each — about a second), metrics,
+  masking, loudness per region, cache. Metric accuracy is covered by tests on signals with a
+  known answer (EBU −23 LUFS reference signal, sines).
 
-- `reamix fx`: только отличные от умолчания параметры — проверено на VST, VST3, AU, CLAP, JS.
-- `reamix ride`: на вокале тестового проекта разброс 3,7 → 1,9 LU, старые точки огибающей
-  сохранены; правка откатана через `reamix undo`.
-- `reamix reference` на mp3-файле.
-- Скилл в новом чате: владелец открыл чат в папке тестового проекта, тот чат добавил анализ
-  и правку «пианино −5 дБ» без подсказок из этой разработки.
+- `reamix fx`: only parameters that differ from the defaults — verified on VST, VST3, AU, CLAP, JS.
+- `reamix ride`: on the test project's vocal the spread went 3.7 → 1.9 LU, old envelope points
+  kept; the edit was undone with `reamix undo`.
+- `reamix reference` on an mp3 file.
+- The skill in a new chat: the owner opened a chat in the test project's folder; that chat added analysis
+  and the edit "piano −5 dB" without hints from this development session.
 
-- Автозапуск моста из `__startup.lua` при старте REAPER.
-- `reamix ab` с воспроизведением участка по кругу и блокировкой правок в состоянии «до».
-- `rx.folder`, `rx.bus`, `rx.sidechain`: бас под бочку через ReaComp — RMS стема баса упал
-  с −5,9 до −26 дБ; внешний вход Pro-C 2 (CLAP) включён через `{text = "Ext"}`.
+- Bridge autostart from `__startup.lua` when REAPER starts.
+- `reamix ab` with looped playback of a range and edits blocked in the "before" state.
+- `rx.folder`, `rx.bus`, `rx.sidechain`: bass ducked under the kick via ReaComp — RMS of the bass stem dropped
+  from −5.9 to −26 dB; the external input of Pro-C 2 (CLAP) enabled via `{text = "Ext"}`.
 
-- Отметки времени в анализе: места клиппинга и участки маскирования.
-- `reamix phase` (совпадающие и несвязанные дорожки) и `reamix ride --vs-mix`: расстояние
-  вокала до остального микса гуляло на 5,4 LU, стало 2,8.
+- Timestamps in analysis: clipping locations and masking ranges.
+- `reamix phase` (matching and unrelated tracks) and `reamix ride --vs-mix`: the distance of the
+  vocal to the rest of the mix wandered by 5.4 LU, now 2.8.
 
-## Этапы сведения (2026-10-02)
-Раздел «Этапы сведения» в скилле `reamix`: сборка → замысел → монтаж → тембр и динамика →
-пространство → автоматизация → проверка и финал; перед этапом 3–5 вопросов (по одному, с
-вариантами ответа), в конце отчёт,
-вердикт и снимок; запас под мастеринг с этапа монтажа. Гейн-стейджинг: `reamix trim` ставит
-трим (`JS:utility/volume`) первым плагином до −18 dBFS по среднему и пиков не выше −6,
-`reamix gain` показывает уровень после каждого плагина. Этап «Замысел» кончается свободным
-вопросом о треке и планом частей: чем части различаются по ширине, АЧХ, плотности и
-пространству (`docs/architecture.md` трека, «Части и переходы»). Шаблоны трека: этап — в
-`docs/CURRENT.md`, ответы о замысле — в `CLAUDE.md`. После сборки из мультитрека Claude
-сразу задаёт вопросы о замысле. Почему так — в [DECISIONS.md](DECISIONS.md).
+## Mixing stages (2026-10-02)
+The "Mixing stages" section in the `reamix` skill: Setup → Vision → Groove → Editing → Tone & dynamics →
+Space → Automation → Check & premaster; before each stage 3–5 questions (one at a time, with
+answer options), at the end a report,
+verdict and snapshot; headroom for mastering from the editing stage on. Gain staging: `reamix trim` puts
+a trim (`JS:utility/volume`) as the first plugin, to −18 dBFS average with peaks no higher than −6;
+`reamix gain` shows the level after each plugin. The "Vision" stage ends with an open
+question about the song and a section plan: how the sections differ in width, frequency response, density and
+space (the song's `docs/architecture.md`, "Sections and transitions"). Song templates: the stage — in
+`docs/CURRENT.md`, answers about the vision — in `CLAUDE.md`. After building from a multitrack, Claude
+asks the vision questions right away. Why — in [DECISIONS.md](DECISIONS.md).
 
-Проверено вживую (тестовый проект, правки откатаны): регион из `reaper.AddProjectMarker2` и
-удаление маркеров; стемы до фейдера (`RENDER_SETTINGS & 8192`: фейдер −5 дБ и огибающая
-громкости в стем не попали); `reamix gain` — четыре рендера участка 16 с за 1,2 с, плагины
-после замера включены как были; `reamix trim` — замер, тримы на двух дорожках одной правкой,
-повторный запуск ничего не меняет, `reamix undo` снимает оба.
+Verified live (test project, edits undone): a region from `reaper.AddProjectMarker2` and
+deleting markers; pre-fader stems (`RENDER_SETTINGS & 8192`: a −5 dB fader and a volume
+envelope did not get into the stem); `reamix gain` — four renders of a 16 s range in 1.2 s, plugins
+re-enabled as they were after the measurement; `reamix trim` — measurement, trims on two tracks in one edit,
+a second run changes nothing, `reamix undo` removes both.
 
-Не проверено: схема целиком на настоящем треке в новом чате; `reamix trim` на настоящем
-мультитреке (время и объём рендера всех дорожек за всю песню, разумность поправок) и на
-шине; `reamix gain` на треке с инструментом (VSTi) и с тяжёлыми плагинами.
-Возврат к снимку этапа — только по одному треку (`rx.restore_track`), команды для всего
-снимка нет.
+Not verified: the whole scheme on a real song in a new chat; `reamix trim` on a real
+multitrack (time and size of rendering all tracks for the whole song, sensibility of the corrections) and on
+a bus; `reamix gain` on a track with an instrument (VSTi) and with heavy plugins.
+Returning to a stage snapshot — only one track at a time (`rx.restore_track`); there is no command for the whole
+snapshot.
 
-## Этап «Грув» (2026-10-03)
-Второй этап сведения: `reamix groove` меряет, на сколько миллисекунд атаки каждой дорожки
-раньше или позже сетки (среднее, разброс, по местам в такте, свинг; `--anchor` — относительно
-другой дорожки), Claude спрашивает, кому играть в сетку, а кому с оттяжкой, предлагает
-варианты по жанру и двигает дорожку целиком: `rx.track_set(track, {offset_ms = …})`.
-Устройство — [architecture.md](architecture.md), «Грув»; почему так — [DECISIONS.md](DECISIONS.md).
-Этапы после него сдвинулись на номер.
+## "Groove" stage (2026-10-03)
+The second mixing stage: `reamix groove` measures how many milliseconds each track's attacks are
+ahead of or behind the grid (mean, spread, by position in the bar, swing; `--anchor` — relative to
+another track), Claude asks who should play on the grid and who laid back, suggests
+options by genre and moves the whole track: `rx.track_set(track, {offset_ms = …})`.
+How it works — [architecture.md](architecture.md), "Groove"; why — [DECISIONS.md](DECISIONS.md).
+The stages after it shifted by one number.
 
-Проверено вживую (REAPER 7.81, тестовый проект, правки откатаны):
-- `rx.grid`: номер такта из `TimeMap2_timeToBeats` и такт из `TimeMap_GetMeasureInfo`
-  совпадают, линии шестнадцатых на 174 уд/мин идут через 86,21 мс;
-- программная бочка читается как +0,0 ±0,0 мс; после `offset_ms = 12` — как +12,0, после
-  −7,5 — как −7,5: плюс — позже, сдвиг попадает в рендер, в чанке трека — `PLAYOFFS`;
-- сдвиг виден в `reamix state` и в списке изменений, `reamix undo` его снимает; у нового
-  трека сдвиг выключен (`I_PLAY_OFFSET_FLAG` = 1);
-- сдвиг на папке её дорожки не двигает;
-- вся песня (8 минут, 4 дорожки) — 11 с, стемы после замера удаляются.
+Verified live (REAPER 7.81, test project, edits undone):
+- `rx.grid`: the bar number from `TimeMap2_timeToBeats` and the bar from `TimeMap_GetMeasureInfo`
+  agree; sixteenth-note lines at 174 BPM are 86.21 ms apart;
+- a programmed kick reads as +0.0 ±0.0 ms; after `offset_ms = 12` — as +12.0, after
+  −7.5 — as −7.5: plus means later, the offset gets into the render, in the track chunk — `PLAYOFFS`;
+- the offset is visible in `reamix state` and in the change list, `reamix undo` removes it; a new
+  track has the offset disabled (`I_PLAY_OFFSET_FLAG` = 1);
+- an offset on a folder does not move its tracks;
+- the whole song (8 minutes, 4 tracks) — 11 s, stems are deleted after the measurement.
 
-Не проверено: настоящий мультитрек — живые барабаны с пролезанием (порог −15 дБ и окно
-удара подобраны на синтетике), бас и гитары, свинг в настоящем материале; смена темпа и
-размера внутри участка; сдвиг на дорожке с MIDI и инструментом; этап целиком в новом чате.
+Not verified: a real multitrack — live drums with bleed (the −15 dB threshold and the hit
+window were tuned on synthetic material), bass and guitars, swing in real material; tempo and
+time signature changes within a range; an offset on a track with MIDI and an instrument; the whole stage in a new chat.
 
-## Правки по отзыву с настоящего трека (2026-10-03)
-Первый настоящий трек сведён; чат, который его сводил, назвал, что мешало. Сделано то, где
-инструмент молча делал не то (почему в таком порядке — [DECISIONS.md](DECISIONS.md)):
-- `rx.fx_set` с `fmt`: цель за краем шкалы — ошибка с показом шкалы; число без единицы на
-  шкале в миллисекундах — миллисекунды; подбор встаёт в середину отрезка, который плагин
-  показывает как цель, а не на его край;
-- `rx.render` снимает solo на время рендера и возвращает — для всех команд с рендером;
-- список изменений (`reamix do`, `reamix changes`) называет параметр плагина и показания
-  «было → стало»: видны и свои правки, и подкрутки человека;
-- `reamix reference`: часть с частью (`--region` / `--range`, `--ref-range`); участки во
-  всех командах — в секундах или минутах (`1:04-1:36`);
-- маскирование учитывает фейдеры шин после стема (папки и шины посылами).
+## Edits from real-song feedback (2026-10-03)
+The first real song is mixed; the chat that mixed it named what got in the way. Done: the cases where
+the tool silently did the wrong thing (why in this order — [DECISIONS.md](DECISIONS.md)):
+- `rx.fx_set` with `fmt`: a target beyond the end of the scale is an error that shows the scale; a number without a unit on
+  a millisecond scale is milliseconds; the search lands in the middle of the interval that the plugin
+  displays as the target, not on its edge;
+- `rx.render` clears solo for the duration of the render and restores it — for all commands that render;
+- the change list (`reamix do`, `reamix changes`) names the plugin parameter and the display values
+  "old → new": both our own edits and the user's tweaks are visible;
+- `reamix reference`: section against section (`--region` / `--range`, `--ref-range`); ranges in
+  all commands — in seconds or minutes (`1:04-1:36`);
+- masking takes into account bus faders after the stem (folders, and buses fed by sends).
 
-Проверено вживую (REAPER 7.81, тестовый проект, правки не сохранены):
-- solo (режим 2) на дорожке: микс и стемы остальных не пустые, после рендера режим solo
-  тот же, в истории undo записей нет, проект не помечен изменённым;
-- цель 5000 для Attack у ReaComp — ошибка «вне шкалы: от «0.00 ms» до «500 ms»», цель 30 без
-  единицы — 30.0 ms; Ratio у Pro-C 2 (CLAP) — 6.00:1 и 8.00:1;
-- список изменений: `fx 1 Pro-C 2: Ratio 6.00:1 → 8.00:1` после `do`; подкрутка мимо `do`
-  — `fx 2 ReaComp: Ratio 3.00 :1 → 5.95 :1, Attack 15.0 ms → 30.0 ms`; параметр ReaEQ под
-  огибающей в список не попадает; снимок 8 треков с параметрами — 8 мс.
+Verified live (REAPER 7.81, test project, edits not saved):
+- solo (mode 2) on a track: the mix and the other tracks' stems are not empty, after the render the solo mode
+  is the same, no entries in the undo history, the project is not marked as modified;
+- target 5000 for ReaComp's Attack — error `is off the scale: … runs from "0.00 ms" to "500 ms"`, target 30 without
+  a unit — 30.0 ms; Ratio on Pro-C 2 (CLAP) — 6.00:1 and 8.00:1;
+- change list: `fx 1 Pro-C 2: Ratio 6.00:1 → 8.00:1` after `do`; a tweak outside `do`
+  — `fx 2 ReaComp: Ratio 3.00 :1 → 5.95 :1, Attack 15.0 ms → 30.0 ms`; a ReaEQ parameter under
+  an envelope does not get into the list; snapshot of 8 tracks with parameters — 8 ms.
 
-Не проверено: время снимка с параметрами на большом проекте (сотни плагинов, инструменты
-с тысячами параметров — читаются первые 2048); `reference --ref-range` на mp3 (тест — на
-WAV); учёт шин в маскировании на настоящем проекте (расчёт закрыт тестом).
+Not verified: snapshot time with parameters on a large project (hundreds of plugins, instruments
+with thousands of parameters — the first 2048 are read); `reference --ref-range` on mp3 (the test uses
+WAV); bus handling in masking on a real project (the calculation is covered by a test).
 
-Что выяснилось вживую:
-- `Main_openProject('noprompt:…')` на тестовом проекте показал модальное окно свойств
-  проекта (`ViewProjectSettings`), мост встал до его закрытия. Причина — в самом проекте,
-  см. ниже про `<NOTES 1 1`.
-- Нормализованное значение параметра у AU зависит от частоты дискретизации: у AUDelay
-  «Lowpass Cutoff Frequency» 15000 Гц читалось как 0,62, а после переоткрытия
-  аудиоустройства — как 1,25. В родных единицах значение то же.
-- `set_norm` для CLAP при закрытом аудиоустройстве открывает и закрывает его: измерители
-  на других дорожках сбрасываются и попадают в список изменений правки.
-- `TrackFX_SetParamNormalized` вне undo-блока оставляет в истории запись «Edit FX
-  parameter» — как подкрутка человека; `reamix undo` после неё отказывается, и это верно.
-- `TrackFX_FormatParamValueNormalized` у ReaComp пишет единицу («15.0 ms»),
-  `TrackFX_GetFormattedParamValue` — нет («15.0»).
+Found live:
+- `Main_openProject('noprompt:…')` on the test project showed the modal project settings
+  window (`ViewProjectSettings`); the bridge stalled until it was closed. The cause is in the project itself,
+  see below about `<NOTES 1 1`.
+- An AU's normalized parameter value depends on the sample rate: AUDelay's
+  "Lowpass Cutoff Frequency" at 15000 Hz read as 0.62, and after reopening the
+  audio device — as 1.25. In native units the value is the same.
+- `set_norm` for CLAP with the audio device closed opens and closes it: meters
+  on other tracks reset and get into the edit's change list.
+- `TrackFX_SetParamNormalized` outside an undo block leaves an "Edit FX
+  parameter" entry in the history — like a user's tweak; `reamix undo` refuses after it, and that is correct.
+- `TrackFX_FormatParamValueNormalized` on ReaComp writes the unit ("15.0 ms"),
+  `TrackFX_GetFormattedParamValue` does not ("15.0").
 
-### Waves и UADx: настройки терялись при следующей правке или откате
-Воспроизведено и исправлено. Waves переносит записанный параметр в своё состояние только со
-следующим блоком аудио, а REAPER в фоне держит аудиоустройство закрытым: undo-блок
-закрывался со старым состоянием, точка отката не создавалась, снимок «после» был пуст,
-изменение приклеивалось к следующей правке. `rx.fx_set` теперь дожидается состояния
-(устройство открывается один раз на запрос), мост — версии 2, в ответе появились
-предупреждения. Устройство — [architecture.md](architecture.md), «Параметры плагинов».
+### Waves and UADx: settings were lost on the next edit or undo
+Reproduced and fixed. Waves carries a written parameter into its state only with the
+next audio block, while REAPER keeps the audio device closed in the background: the undo block
+closed with the old state, no undo point was created, the "after" snapshot was empty,
+the change stuck to the next edit. `rx.fx_set` now waits for the state
+(the device is opened once per request), the bridge is version 2, and the response now carries
+warnings. How it works — [architecture.md](architecture.md), "Plugin parameters".
 
-Проверено вживую (REAPER 7.81, копия тестового проекта, правки не сохранены):
-- RVox (VST3 и AU), Magma BB Tubes, RDeEsser, Abbey Road Chambers при закрытом
-  аудиоустройстве: правка создаёт свою точку отката и видна в списке изменений; откат
-  соседней правки (UADx, фейдер) её не трогает, свой откат возвращает прежнее значение;
-- до исправления: после `fx_set` на RVox — «изменений в состоянии нет», точки отката нет,
-  откат следующей правки вернул RVox к умолчанию;
-- UADx (Neve 1073, Pultec EQP-1A, Studer A800, dbx 160): состояние обновляется сразу,
-  откаты точные; ступенчатые шкалы — 8 на «3 KCS … 16 KCS» встаёт в «8 KCS», 100 — в
-  «100 CPS», `{fmt = 4}` у dbx 160 — в «4.0:1»;
-- NLS Channel, ручки VCA-групп: в состояние не попадают никогда (15 с, воспроизведение,
-  открытие окна, `TrackFX_EndParamEdit`), рендер после них не меняется — выходит
-  предупреждение, правка занимает 0,6 с.
+Verified live (REAPER 7.81, copy of the test project, edits not saved):
+- RVox (VST3 and AU), Magma BB Tubes, RDeEsser, Abbey Road Chambers with the audio device
+  closed: the edit creates its own undo point and is visible in the change list; undoing
+  a neighbouring edit (UADx, fader) does not touch it, its own undo restores the previous value;
+- before the fix: after `fx_set` on RVox — "no changes in state", no undo point,
+  undoing the next edit returned RVox to the default;
+- UADx (Neve 1073, Pultec EQP-1A, Studer A800, dbx 160): the state updates immediately,
+  undos are exact; stepped scales — 8 on "3 KCS … 16 KCS" lands on "8 KCS", 100 — on
+  "100 CPS", `{fmt = 4}` on dbx 160 — on "4.0:1";
+- NLS Channel, VCA group knobs: never get into the state (15 s, playback,
+  opening the window, `TrackFX_EndParamEdit`), the render does not change after them — a
+  warning is issued, the edit takes 0.6 s.
 
-Не воспроизведено: ошибка «плагин не принял значение» при изменившемся звуке. Возможная
-причина — прежний подбор вставал на границу двух ступеней, и плагин округлял не в ту
-сторону; теперь подбор встаёт в середину ступени. На каком плагине это было, неизвестно.
+Not reproduced: the error "the plugin did not accept the value" while the sound did change. A possible
+cause: the old search landed on the boundary between two steps, and the plugin rounded the wrong
+way; now the search lands in the middle of a step. Which plugin it happened on is unknown.
 
-Что выяснилось вживую:
-- Проект с `<NOTES 1 1` в заголовке (так сохранён тестовый проект) при загрузке показывает
-  модальное окно свойств проекта — мост встаёт до его закрытия. Копия с `<NOTES 0 2`
-  открывается без окна. Первый запуск за день окна не показал — почему, не выяснено.
-- `Audio_Quit` закрывает устройство сразу, но после правки с undo-блоком REAPER сам
-  открывает его снова и закрывает через несколько секунд простоя.
-- Запись параметра вне undo-блока оставляет «Edit FX parameter» через секунду-две; внутри
-  блока reamix такой записи нет.
+Found live:
+- A project with `<NOTES 1 1` in its header (that is how the test project is saved) shows
+  the modal project settings window on load — the bridge stalls until it is closed. A copy with `<NOTES 0 2`
+  opens without the window. The first launch of the day did not show the window — why is not known.
+- `Audio_Quit` closes the device immediately, but after an edit with an undo block REAPER itself
+  opens it again and closes it after a few seconds of idle.
+- Writing a parameter outside an undo block leaves "Edit FX parameter" after a second or two; inside
+  a reamix block there is no such entry.
 
-Осталось из отзыва:
-1. Огибающие мастера, уровня посыла и ширины дорожки (`rx.envelope` знает только громкость,
-   панораму и mute); ширина дорожки зависит от режима панорамы — проверять вживую.
-2. Сравнение «до и после» для человека: именованные пары состояний с выравниванием
-   громкости (`reamix ab` переключает только последнюю правку).
-3. Готовые измерения вместо одноразовых скриптов: хвост и атака удара, тон ударных, потери
-   в моно, снятие нот.
-4. «Уши»: что плагин сделал со звуком — сравнение рендера до и после него (спектр, пики,
-   искажения, «накачка»), спектрограмма картинкой; внешняя модель, принимающая аудио, —
-   только после пробы на случае, который человек забраковал на слух.
+Left from the feedback:
+1. Envelopes for the master, send level and track width (`rx.envelope` only knows volume,
+   pan and mute); track width depends on the pan mode — verify live.
+2. A "before and after" comparison for the user: named pairs of states with loudness
+   matching (`reamix ab` only toggles the last edit).
+3. Ready-made measurements instead of one-off scripts: hit tail and attack, drum pitch, losses
+   in mono, note transcription.
+4. "Ears": what a plugin did to the sound — comparing the render before and after it (spectrum, peaks,
+   distortion, "pumping"), a spectrogram as an image; an external model that accepts audio —
+   only after a trial on a case the user rejected by ear.
 
-## Проект из мультитрека (2026-10-02)
-`reamix multitrack` и раздел «Новый трек из мультитрека» в скилле `reamix` — основной способ
-начать трек: [features/multitrack.md](features/multitrack.md). Работа из папки трека с
-проектом в `reaper/` (`cli.track_dir`, `reamix init`).
+## Project from a multitrack (2026-10-02)
+`reamix multitrack` and the "New song from a multitrack" section in the `reamix` skill — the main way to
+start a song: [features/multitrack.md](features/multitrack.md). Working from a song folder with
+the project in `reaper/` (`cli.track_dir`, `reamix init`).
 
-Проверено вживую на пробной папке (синтетические файлы, `.als` настоящего проекта):
-осмотр, темп, размер, регионы и группы из `.als`, раскладка, сборка при закрытом REAPER —
-команда сама запустила его с проектом и сохранила; папки и 10 регионов на месте, команды
-из папки трека находят проект в `reaper/`.
+Verified live on a trial folder (synthetic files, the `.als` of a real project):
+inspection, tempo, time signature, regions and groups from `.als`, layout, building with REAPER closed —
+the command launched it with the project itself and saved it; folders and 10 regions in place, commands
+from the song folder find the project in `reaper/`.
 
-Не проверено: настоящий экспорт дорожек из Ableton (имена файлов и их совпадение с `.als`),
-открытие в пустую вкладку уже запущенного REAPER именно для мультитрека (тот же код, что
-прошёл в импорте `.als`).
+Not verified: a real track export from Ableton (file names and how they match `.als`),
+opening into an empty tab of an already running REAPER specifically for a multitrack (the same code that
+passed in the `.als` import).
 
-## Импорт из Ableton (2026-10-01)
-`reamix import-als` и скилл `ableton-to-reaper` — [features/ableton-import.md](features/ableton-import.md).
+## Import from Ableton (2026-10-01)
+`reamix import-als` and the `ableton-to-reaper` skill — [features/ableton-import.md](features/ableton-import.md).
 
-Проверено вживую (REAPER 7.81, копия проекта на 9 дорожек, 10 плагинов, 33 смены темпа):
-- полный проход: верстак в пустой вкладке → цепочки → `.rpp` → открытие и сохранение, 3 с;
-- состояние VST3 (через `vst_chunk`) и AU (заменой plist в чанке трека): параметры Pro-Q 4,
-  Hammer Mk2, UADx 175-B, UADx API 2500, MHB Green после переноса совпали с `.als`;
-- цепочка мастера (`<MASTERFXLIST`), огибающая параметра плагина с кривой и скачком,
-  выключенный плагин, папки, цвета, закон панорамы, относительные пути `../Samples`, `.mp4`;
-- темповая карта: расхождение расчёта с REAPER 0,000 мс на всех проверенных долях.
+Verified live (REAPER 7.81, copy of a project with 9 tracks, 10 plugins, 33 tempo changes):
+- full pass: workbench in an empty tab → chains → `.rpp` → open and save, 3 s;
+- VST3 state (via `vst_chunk`) and AU state (by replacing the plist in the track chunk): parameters of Pro-Q 4,
+  Hammer Mk2, UADx 175-B, UADx API 2500, MHB Green matched `.als` after the transfer;
+- master chain (`<MASTERFXLIST`), a plugin parameter envelope with a curve and a jump,
+  a bypassed plugin, folders, colors, pan law, relative paths `../Samples`, `.mp4`;
+- tempo map: discrepancy between the calculation and REAPER 0.000 ms on all checked beats.
 
-Проверено вживую на большом проекте (68 дорожек, 411 айтемов, 106 плагинов, 44 смены
-темпа), полный проход за 34 с:
-- проект открылся в REAPER с тем же составом, что в отчёте: 18 папок, 7 приёмов (из них
-  сайдчейн на каналы 3/4 — четыре дорожки по 4 канала), 18 огибающих микшера, 11 огибающих
-  параметров плагинов, 45 точек темпа, все файлы открылись, расхождения темпа нет;
-- 8 айтемов со stretch-маркерами и 39 MIDI-айтемов (866 нот, 3294 сообщения контроллеров)
-  загрузились;
-- 67 плагинов получили настройки; проба ARA (`probe_ara`) отсеяла Vovious и пропустила
-  ложных кандидатов (Waves, MiniMeters); модальных окон не было.
+Verified live on a large project (68 tracks, 411 items, 106 plugins, 44 tempo
+changes), full pass in 34 s:
+- the project opened in REAPER with the same contents as in the report: 18 folders, 7 receives (including
+  a sidechain to channels 3/4 — four tracks with 4 channels each), 18 mixer envelopes, 11 plugin
+  parameter envelopes, 45 tempo points, all files opened, no tempo discrepancy;
+- 8 items with stretch markers and 39 MIDI items (866 notes, 3294 controller messages)
+  loaded;
+- 67 plugins got their settings; the ARA probe (`probe_ara`) filtered out Vovious and let through
+  the false candidates (Waves, MiniMeters); there were no modal windows.
 
-Не проверено вживую:
-1. Занятие вкладки прерванного импорта, огибающие мастера (`<MASTERVOLENV2`), приём с
-   огибающей посыла: в проверенных проектах их не было.
-2. Звук: сравнения с рендером Ableton не было; как легли stretch-маркеры и варп на слух —
-   оценивает владелец.
+Not verified live:
+1. Taking over the tab of an interrupted import, master envelopes (`<MASTERVOLENV2`), a receive with
+   a send envelope: the checked projects had none.
+2. Sound: there was no comparison with Ableton's render; how stretch markers and warp landed by ear is
+   for the owner to judge.
 
-Что выяснилось вживую:
-- Действие «New project tab» (40859) показывает модальное окно свойств проекта даже при
-  `newprojdo = 0`; мост на нём встаёт. Поэтому пустую вкладку открывает человек.
-- Плагин, созданный и удалённый за один вызов Lua, может уронить REAPER: Hammer Mk2
-  вызвал отложенный обработчик после удаления экземпляра. Так делал `rx.fx_defaults`
-  (`reamix fx`) — именно на нём REAPER и упал; в импорте экземпляры живут до конца.
-  С 2026-12-03 временный трек убирает следующий запрос (DECISIONS.md). Проверено вживую
-  (REAPER 7.84, Hammer Mk2, несохранённый проект): 20 прогонов `reamix fx` со сброшенным
-  кэшем умолчаний — без падения, число треков и вершина истории undo те же, 26 с на все;
-  забытый временный трек мост убрал в начале запроса через 3 с.
-- Второй ARA-плагин на дорожке REAPER не вставляет и показывает модальное окно
-  (`ARAWarnCannotInsertFx`). Состояние ARA-плагина через `vst_chunk` не применяется.
-- REAPER может помнить плагин, файла которого уже нет (Melodyne.vst3): такие записи
-  списка плагинов надо сверять с диском.
-- Проект, открытый из написанного текстом `.rpp`, REAPER считает изменённым — поэтому
-  импорт сразу сохраняет его.
+Found live:
+- The "New project tab" action (40859) shows the modal project settings window even with
+  `newprojdo = 0`; the bridge stalls on it. That is why the user opens the empty tab.
+- A plugin created and removed within one Lua call can crash REAPER: Hammer Mk2
+  called a deferred handler after the instance was removed. `rx.fx_defaults` did this
+  (`reamix fx`) — and it was exactly there that REAPER crashed; in the import, instances live until the end.
+  Since 2026-12-03 the temporary track is removed by the next request (DECISIONS.md). Verified live
+  (REAPER 7.84, Hammer Mk2, unsaved project): 20 runs of `reamix fx` with the defaults cache
+  cleared — no crash, the track count and the top of the undo history unchanged, 26 s for all of them;
+  a forgotten temporary track was removed by the bridge at the start of a request after 3 s.
+- REAPER does not insert a second ARA plugin on a track and shows a modal window
+  (`ARAWarnCannotInsertFx`). An ARA plugin's state via `vst_chunk` is not applied.
+- REAPER may remember a plugin whose file is gone (Melodyne.vst3): such plugin-list
+  entries must be checked against the disk.
+- A project opened from an `.rpp` written as text is considered modified by REAPER — that is why
+  the import saves it right away.
 
-## Не проверено
-1. Установка на чужой машине с нуля (`git clone` → `reamix install`): проверены установка и
-   удаление на подставной домашней папке и тестами, но не на другом компьютере.
-2. Большой проект: время снимка (чанки с сэмплерами — десятки мегабайт), время и объём
-   рендера, полезность сводки анализа на настоящем миксе.
-3. Пороги маскирования и предупреждений подобраны на синтетике — уточнять на реальных треках.
-4. Intel-маки и REAPER под Rosetta: списки плагинов там называются иначе; берётся самый свежий.
+## Not verified
+1. Installing from scratch on someone else's machine (`git clone` → `reamix install`): install and
+   uninstall were verified on a fake home folder and with tests, but not on another computer.
+2. Large project: snapshot time (chunks with samplers — tens of megabytes), render time and size,
+   usefulness of the analysis summary on a real mix.
+3. Masking and warning thresholds were tuned on synthetic material — refine them on real songs.
+4. Intel Macs and REAPER under Rosetta: the plugin lists are named differently there; the most recent one is used.
 
-## Что выяснилось вживую
-- Встроенные огибающие трека (громкость, панорама, mute) существуют всегда, но выключены.
-  `GetTrackEnvelopeByChunkName` возвращает их и выключенными, поэтому «создать» значит
-  включить и показать через `GetSetEnvelopeInfo_String` (`ACTIVE`, `VISIBLE`).
-- При включении огибающей громкости или панорамы REAPER переносит значение фейдера в
-  огибающую и сбрасывает фейдер; дальше фейдер — трим поверх огибающей. Для райдинга
-  вокала это надо учесть: точки `rx.env_write` абсолютные.
-- У Pro-Q 4 параметры всех 24 полос называются одинаково («Band 1 Gain» … «Band 24 Gain»):
-  искать по точному имени, иначе ссылка неоднозначна.
+## Found live
+- Built-in track envelopes (volume, pan, mute) always exist but are disabled.
+  `GetTrackEnvelopeByChunkName` returns them even when disabled, so "create" means
+  enable and show via `GetSetEnvelopeInfo_String` (`ACTIVE`, `VISIBLE`).
+- When a volume or pan envelope is enabled, REAPER moves the fader value into the
+  envelope and resets the fader; from then on the fader is a trim on top of the envelope. Vocal riding
+  has to account for this: `rx.env_write` points are absolute.
+- In Pro-Q 4 the parameters of all 24 bands are named the same way ("Band 1 Gain" … "Band 24 Gain"):
+  search by exact name, otherwise the reference is ambiguous.
 
-- Пока REAPER неактивен, он держит медиа отключёнными (`offlineinact=1`): рендер без
-  «Set all media online» (40101) выходит пустым.
-- `GetProjectPath` и рендер создают папку записи проекта. Если путь записи по умолчанию
-  остался от другой системы (например, Windows-путь), в папке проекта появляется папка с
-  таким именем; `rx.render` убирает её, если она пуста и до рендера её не было.
-- Настройка `RENDER_SETTINGS` для стемов выбранных треков — 3, а не 2.
-- CLAP-плагины принимают значения параметров только в аудиопотоке: показание сразу после
-  записи старое, а при закрытом аудиоустройстве запись теряется. `rx.fx_set` это проверяет.
-- Служебное действие через API (`TrackFX_AddByName` и т. п.) оставляет запись в истории
-  undo, даже если её результат тут же удалён, — отсюда `rx.scratch`.
-- Изменение настроек рендера сдвигает счётчик `rev`, поэтому кэш анализа опирается на
-  хеши состояний треков, а не на `rev`.
+- While REAPER is inactive, it keeps media offline (`offlineinact=1`): a render without
+  "Set all media online" (40101) comes out empty.
+- `GetProjectPath` and rendering create the project's recording folder. If the default recording path
+  is left over from another system (e.g. a Windows path), a folder with
+  that name appears in the project folder; `rx.render` removes it if it is empty and did not exist before the render.
+- The `RENDER_SETTINGS` value for stems of selected tracks is 3, not 2.
+- CLAP plugins accept parameter values only in the audio thread: the display value right after
+  the write is stale, and with the audio device closed the write is lost. `rx.fx_set` checks this.
+- A scratch action through the API (`TrackFX_AddByName` etc.) leaves an entry in the undo
+  history even if its result is deleted immediately — hence `rx.scratch`.
+- Changing render settings bumps the `rev` counter, so the analysis cache relies on
+  track state hashes, not on `rev`.
 
-## Дальше
-1. Проба на настоящем треке: мультитрек → `reamix multitrack` → первый анализ, первые
-   правки; по ней — правила раскладки в скилле, пороги маскирования и предупреждений.
-2. Фаза на настоящих многомикрофонных дорожках: проверялась на синтетике и на паре
-   «папка — её дорожка».
-3. Репозиторий — github.com/Akshin/reamix, приватный. Лицензии нет: решает владелец.
+## Next
+1. A trial on a real song: multitrack → `reamix multitrack` → first analysis, first
+   edits; based on it — layout rules in the skill, masking and warning thresholds.
+2. Phase on real multi-mic tracks: checked on synthetic material and on a
+   "folder — its track" pair.
+3. Public release: plan of 2026-12-03 — Claude Code plugin, English only, MIT license (see DECISIONS.md).
 
-## Заметки
-- Коммиты и пуш — только по просьбе владельца.
+## Notes
+- Commit and push only when the owner asks.

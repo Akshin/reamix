@@ -1,7 +1,7 @@
-"""Анализ рендеров: громкость, пики, спектр по полосам, стерео, конфликты между стемами.
+"""Render analysis: loudness, peaks, band spectrum, stereo, conflicts between stems.
 
-На диск идут полные данные (report.json, series.npz), в вывод — сводка (summary).
-Уровни полос — RMS в дБFS: синус с пиком 0 дБFS даёт −3 дБ в своей полосе.
+Full data goes to disk (report.json, series.npz), a summary goes to the output (summary).
+Band levels are RMS in dBFS: a sine peaking at 0 dBFS gives −3 dB in its band.
 """
 
 import json
@@ -15,14 +15,14 @@ from scipy import signal
 
 from . import fmt
 
-# Полосы сводки: границы в Гц.
+# Summary bands: edges in Hz.
 BANDS = [20, 60, 120, 250, 500, 1000, 2000, 4000, 8000, 20000]
 BAND_LABELS = ["20-60", "60-120", "120-250", "250-500", "500-1k", "1-2k", "2-4k", "4-8k", "8-20k"]
 
-# Третьоктавные полосы для спектрограммы и поиска конфликтов.
-THIRD_CENTERS = 1000 * 2.0 ** (np.arange(-16, 14) / 3)  # 25 Гц … 20 кГц
+# Third-octave bands for the spectrogram and the conflict search.
+THIRD_CENTERS = 1000 * 2.0 ** (np.arange(-16, 14) / 3)  # 25 Hz … 20 kHz
 
-FRAME = 16384  # окно БПФ: на 48 кГц — 341 мс, шаг частоты 2,9 Гц
+FRAME = 16384  # FFT window: 341 ms at 48 kHz, frequency step 2.9 Hz
 HOP_SEC = 0.1
 SILENCE_DB = -90.0
 
@@ -33,7 +33,7 @@ def to_db(power) -> np.ndarray:
 
 @dataclass
 class Audio:
-    data: np.ndarray  # (сэмплы, 2)
+    data: np.ndarray  # (samples, 2)
     sr: int
 
     @classmethod
@@ -48,11 +48,11 @@ class Audio:
         return len(self.data) / self.sr
 
 
-# ── Громкость ────────────────────────────────────────────────────────────────
+# ── Loudness ─────────────────────────────────────────────────────────────────
 
 
 def k_weighted(audio: Audio) -> np.ndarray:
-    """Сигнал после фильтров K-взвешивания (ITU-R BS.1770)."""
+    """Signal after the K-weighting filters (ITU-R BS.1770)."""
     out = audio.data.copy()
     for stage in pyloudnorm.Meter(audio.sr)._filters.values():
         for ch in range(out.shape[1]):
@@ -61,7 +61,7 @@ def k_weighted(audio: Audio) -> np.ndarray:
 
 
 def loudness_series(weighted: np.ndarray, sr: int, window: float) -> np.ndarray:
-    """Громкость в LUFS скользящим окном (0,4 с — momentary, 3 с — short-term), шаг 0,1 с."""
+    """Loudness in LUFS over a sliding window (0.4 s: momentary, 3 s: short-term), step 0.1 s."""
     energy = np.concatenate([[0.0], np.cumsum((weighted**2).sum(axis=1))])
     size, hop = int(window * sr), int(HOP_SEC * sr)
     if len(weighted) < size:
@@ -71,7 +71,7 @@ def loudness_series(weighted: np.ndarray, sr: int, window: float) -> np.ndarray:
 
 
 def integrated(audio: Audio) -> float | None:
-    """Интегральная громкость с гейтом; None — тишина или слишком короткий отрывок."""
+    """Gated integrated loudness; None for silence or a too-short excerpt."""
     if audio.seconds < 0.5:
         return None
     value = pyloudnorm.Meter(audio.sr).integrated_loudness(audio.data)
@@ -79,7 +79,7 @@ def integrated(audio: Audio) -> float | None:
 
 
 def loudness_range(short_term: np.ndarray) -> float | None:
-    """LRA по EBU Tech 3342: разброс short-term между 10-м и 95-м перцентилями после гейта."""
+    """LRA per EBU Tech 3342: short-term spread between the 10th and 95th percentiles after gating."""
     st = short_term[short_term > -70]
     if len(st) < 2:
         return None
@@ -90,11 +90,11 @@ def loudness_range(short_term: np.ndarray) -> float | None:
     return float(np.percentile(st, 95) - np.percentile(st, 10))
 
 
-# ── Пики и стерео ────────────────────────────────────────────────────────────
+# ── Peaks and stereo ─────────────────────────────────────────────────────────
 
 
 def true_peak_db(audio: Audio) -> float:
-    """Межсэмпловый пик: передискретизация ×4."""
+    """Inter-sample peak: ×4 oversampling."""
     over = signal.resample_poly(audio.data, 4, 1, axis=0)
     return float(20 * np.log10(max(np.abs(over).max(), 1e-10)))
 
@@ -111,32 +111,32 @@ def stereo(audio: Audio) -> dict:
     return {
         "correlation": correlation(left, right),
         "correlation_low": correlation(low[:, 0], low[:, 1]),
-        # Ширина — отношение боковой составляющей к центральной; моно-сигнал даёт −inf.
+        # Width is the side-to-mid ratio; a mono signal gives −inf.
         "width_db": float(to_db((side**2).mean()) - to_db((mid**2).mean())) if (mid**2).mean() > 1e-12 else None,
         "balance_db": float(to_db((left**2).mean()) - to_db((right**2).mean())),
     }
 
 
-# ── Спектр ───────────────────────────────────────────────────────────────────
+# ── Spectrum ─────────────────────────────────────────────────────────────────
 
 
 def spectrogram(audio: Audio) -> tuple[np.ndarray, np.ndarray]:
-    """Мощность по частотам и кадрам, усреднённая по каналам. Сумма по частотам кадра
-    равна среднему квадрату сигнала в окне."""
+    """Power by frequency and frame, averaged over channels. The sum over a frame's frequencies
+    equals the mean square of the signal in the window."""
     window = signal.get_window("hann", FRAME)
     freqs, _, z = signal.stft(
         audio.data.T, fs=audio.sr, window=window, nperseg=FRAME,
         noverlap=FRAME - int(HOP_SEC * audio.sr), boundary=None, padded=False, scaling="spectrum",
     )
     power = (np.abs(z) ** 2).mean(axis=0)
-    power[1:-1] *= 2  # односторонний спектр
-    # scaling="spectrum" нормирует на амплитуду синуса; до среднего квадрата — поправка окна.
+    power[1:-1] *= 2  # one-sided spectrum
+    # scaling="spectrum" normalises to sine amplitude; the window correction turns it into mean square.
     power *= window.sum() ** 2 / (FRAME * (window**2).sum())
     return freqs, power
 
 
 def band_power(freqs: np.ndarray, power: np.ndarray, edges) -> np.ndarray:
-    """Мощность в полосах (полосы × кадры)."""
+    """Power in bands (bands × frames)."""
     return np.array([power[(freqs >= lo) & (freqs < hi)].sum(axis=0) for lo, hi in zip(edges[:-1], edges[1:])])
 
 
@@ -144,11 +144,11 @@ def third_octave_edges() -> np.ndarray:
     return np.concatenate([THIRD_CENTERS / 2 ** (1 / 6), [THIRD_CENTERS[-1] * 2 ** (1 / 6)]])
 
 
-# ── Один файл ────────────────────────────────────────────────────────────────
+# ── One file ─────────────────────────────────────────────────────────────────
 
 
 def measure(audio: Audio, regions: list[dict]) -> tuple[dict, dict]:
-    """Метрики одного рендера и его временные ряды. regions — {name, start, end} в секундах от начала файла."""
+    """Metrics of one render and its time series. regions are {name, start, end} in seconds from the start of the file."""
     rms = float(to_db((audio.data**2).mean()))
     peak = float(20 * np.log10(max(np.abs(audio.data).max(), 1e-10)))
     metrics = {"seconds": audio.seconds, "rms_db": rms, "peak_db": peak, "silent": rms < SILENCE_DB}
@@ -180,12 +180,12 @@ def measure(audio: Audio, regions: list[dict]) -> tuple[dict, dict]:
     return metrics, series
 
 
-# ── Где именно ───────────────────────────────────────────────────────────────
+# ── Where exactly ────────────────────────────────────────────────────────────
 
 
 def segments(mask: np.ndarray, step: float, gap: float = 0.5, shortest: float = 1.0, limit: int = 3) -> list[list[float]]:
-    """Участки времени, где mask истинна: соседние сливаются через паузы до gap секунд,
-    короче shortest отбрасываются, остаются limit самых длинных — в порядке времени."""
+    """Time ranges where mask is true: neighbours merge across gaps up to gap seconds, ranges
+    shorter than shortest are dropped, the limit longest remain, in time order."""
     found, start, last = [], None, None
     for i in np.flatnonzero(mask):
         if start is None:
@@ -202,12 +202,12 @@ def segments(mask: np.ndarray, step: float, gap: float = 0.5, shortest: float = 
 
 
 def clipping(audio: Audio, limit: int = 5) -> dict:
-    """Места, где сигнал выходит за 0 дБFS: сколько их и самые сильные."""
+    """Spots where the signal goes above 0 dBFS: how many and the strongest ones."""
     peaks = np.abs(audio.data).max(axis=1)
     over = np.flatnonzero(peaks > 1.0)
     if not len(over):
         return {"count": 0, "events": []}
-    # Превышения ближе 50 мс друг к другу — одно событие.
+    # Overs closer than 50 ms to each other are one event.
     breaks = np.flatnonzero(np.diff(over) > 0.05 * audio.sr)
     starts = np.concatenate([[0], breaks + 1])
     ends = np.concatenate([breaks, [len(over) - 1]])
@@ -219,15 +219,15 @@ def clipping(audio: Audio, limit: int = 5) -> dict:
     return {"count": len(events), "events": sorted(strongest, key=lambda e: e["t"])}
 
 
-# ── Конфликты между стемами ──────────────────────────────────────────────────
+# ── Conflicts between stems ──────────────────────────────────────────────────
 
 
 def conflicts(series: dict[str, dict], skip: set[frozenset], offsets: dict[str, float] | None = None, limit: int = 8) -> list[dict]:
-    """Где один стем накрыт другим: в полосах, важных для первого, второй звучит не тише.
+    """Where one stem is masked by another: in bands that matter to the first, the second is no quieter.
 
-    series — имя стема → ряды из measure; skip — пары, которые сравнивать не надо
-    (папка и её дорожки, посыл и его получатель); offsets — на сколько дБ стем меняется
-    по пути в микс (фейдеры шин после него). Результат направленный: victim накрыт masker.
+    series maps stem name → series from measure; skip holds pairs not to compare
+    (a folder and its tracks, a send and its destination); offsets is how many dB a stem changes
+    on its way into the mix (bus faders after it). The result is directional: victim is masked by masker.
     """
     edges = third_octave_edges()
     names = [n for n, s in series.items() if "thirds" in s]
@@ -236,7 +236,7 @@ def conflicts(series: dict[str, dict], skip: set[frozenset], offsets: dict[str, 
     for victim in names:
         lv = series[victim]["thirds"].astype(np.float64) + offsets.get(victim, 0.0)
         mean_v = to_db((10 ** (lv / 10)).mean(axis=1))
-        # Важные полосы — в пределах 12 дБ от самой громкой у этого стема.
+        # Important bands are within 12 dB of this stem's loudest band.
         important = (mean_v > mean_v.max() - 12) & (mean_v > -60)
         for masker in names:
             if masker == victim or frozenset((victim, masker)) in skip:
@@ -263,26 +263,26 @@ def conflicts(series: dict[str, dict], skip: set[frozenset], offsets: dict[str, 
                 found.append({
                     "victim": victim, "masker": masker, "lo": float(edges[first]), "hi": float(edges[k]),
                     "overlap": overlap, "diff_db": diff,
-                    # Где накрыта хотя бы половина полос диапазона — время от начала участка.
+                    # Where at least half the bands of the span are masked, as time from the start of the range.
                     "where": segments(masked[band].mean(axis=0) >= 0.5, HOP_SEC),
-                    # Заметнее всего: долго, с большим перевесом, в громкой полосе.
+                    # Most noticeable: long, by a wide margin, in a loud band.
                     "score": overlap * (min(max(diff, -6), 20) + 6) * (float(mean_v[band].max()) + 80),
                 })
     found.sort(key=lambda c: -c["score"])
     return found[:limit]
 
 
-# ── Гейн-стейджинг ───────────────────────────────────────────────────────────
+# ── Gain staging ─────────────────────────────────────────────────────────────
 
-WORK_LEVEL_DB = -18.0  # рабочий уровень плагинов: 0 VU у эмуляций аналога
+WORK_LEVEL_DB = -18.0  # plugin operating level: 0 VU on analog emulations
 WORK_PEAK_DB = -6.0
-TRIM_STEP_DB = 1.0  # поправка меньше этой не нужна: рабочий уровень — зона, а не точка
+TRIM_STEP_DB = 1.0  # a smaller correction is not needed: the operating level is a zone, not a point
 
 
 def level(audio: Audio) -> dict:
-    """Уровень для гейн-стейджинга. avg — средний по звучащим местам, без частотного
-    взвешивания, по более громкому каналу, в шкале VU: синус с пиком −18 dBFS даёт −18.
-    Паузы отсекаются гейтом, как в BS.1770. None — тишина."""
+    """Level for gain staging. avg is the average over the sounding parts, unweighted, on the
+    louder channel, on a VU scale: a sine peaking at −18 dBFS reads −18.
+    Pauses are gated out as in BS.1770. None means silence."""
     peak = float(20 * np.log10(max(np.abs(audio.data).max(), 1e-10)))
     if peak < SILENCE_DB:
         return {"avg": None, "peak": peak, "lufs": None}
@@ -293,7 +293,7 @@ def level(audio: Audio) -> dict:
         blocks = ((energy[starts + size] - energy[starts]) / size).max(axis=1)
     else:
         blocks = (audio.data**2).mean(axis=0).max(keepdims=True)
-    blocks = 2 * blocks  # синус с пиком P: средний квадрат P²/2 → показание P
+    blocks = 2 * blocks  # sine with peak P: mean square P²/2 → reading P
     loud = blocks[to_db(blocks) > -70]
     if not len(loud):
         return {"avg": None, "peak": peak, "lufs": None}
@@ -302,31 +302,31 @@ def level(audio: Audio) -> dict:
 
 
 def trim_gain(avg: float, peak: float, target: float = WORK_LEVEL_DB, ceiling: float = WORK_PEAK_DB) -> tuple[float, bool]:
-    """Поправка трима в дБ: средний уровень к target, но пики не выше ceiling.
-    Второе значение — решил ли предел по пикам (ударные)."""
+    """Trim correction in dB: average level to target, but peaks no higher than ceiling.
+    The second value says whether the peak limit decided it (drums)."""
     by_peak = ceiling - peak < target - avg
     return round(min(target - avg, ceiling - peak), 1), by_peak
 
 
-# ── Райдинг громкости ────────────────────────────────────────────────────────
+# ── Volume riding ────────────────────────────────────────────────────────────
 
 MOMENTARY_WINDOW = 0.4
 
 
 def active_frames(momentary: np.ndarray) -> np.ndarray:
-    """Кадры, где трек звучит, а не молчит между фразами."""
+    """Frames where the track sounds rather than rests between phrases."""
     return momentary > max(momentary.max() - 30, -60)
 
 
 def spread(momentary: np.ndarray) -> float:
-    """Разброс громкости по звучащим кадрам, LU: насколько неровно звучит трек."""
+    """Loudness spread over sounding frames, LU: how uneven the track is."""
     active = momentary[active_frames(momentary)]
     return float(active.std()) if len(active) else 0.0
 
 
 def simplify(times: np.ndarray, values: np.ndarray, tolerance: float) -> list[int]:
-    """Прореживание ломаной (Рамер — Дуглас — Пекер): индексы точек, без которых
-    кривая отклонится больше чем на tolerance."""
+    """Polyline simplification (Ramer-Douglas-Peucker): indices of the points without which
+    the curve would deviate by more than tolerance."""
     keep = [0, len(values) - 1]
     stack = [(0, len(values) - 1)]
     while stack:
@@ -344,8 +344,8 @@ def simplify(times: np.ndarray, values: np.ndarray, tolerance: float) -> list[in
 
 
 def ride_curve(momentary: np.ndarray, max_db: float, smooth: float = 0.6, tolerance: float = 0.25) -> list[tuple[float, float]]:
-    """Поправка громкости (сек от начала участка, дБ), подтягивающая звучащие места к
-    их медианному уровню. В паузах поправка нулевая — шум между фразами не поднимается."""
+    """Volume correction (s from the start of the range, dB) pulling the sounding parts to
+    their median level. In pauses the correction is zero, so noise between phrases is not raised."""
     active = active_frames(momentary)
     if active.sum() < 2:
         return []
@@ -355,14 +355,14 @@ def ride_curve(momentary: np.ndarray, max_db: float, smooth: float = 0.6, tolera
     if width > 1:
         kernel = np.hanning(width + 2)[1:-1]
         correction = np.convolve(np.pad(correction, width // 2, mode="edge"), kernel / kernel.sum(), mode="same")[width // 2 : width // 2 + len(momentary)]
-    # Кадр измеряет окно 0,4 с — поправка относится к его середине.
+    # A frame measures a 0.4 s window, so the correction applies to its middle.
     times = np.arange(len(momentary)) * HOP_SEC + MOMENTARY_WINDOW / 2
     return [(float(times[i]), float(correction[i])) for i in simplify(times, correction, tolerance)]
 
 
 def ride_curve_vs(track: np.ndarray, rest: np.ndarray, max_db: float, offset: float = 0.0, smooth: float = 0.6, tolerance: float = 0.25) -> list[tuple[float, float]]:
-    """Поправка, удерживающая трек на постоянном расстоянии от остального микса.
-    track и rest — ряды momentary; расстояние — медианное по звучащим кадрам плюс offset."""
+    """Correction keeping the track at a constant distance from the rest of the mix.
+    track and rest are momentary series; the distance is the median over sounding frames plus offset."""
     frames = min(len(track), len(rest))
     track, rest = track[:frames], rest[:frames]
     active = active_frames(track) & (rest > -70)
@@ -380,19 +380,19 @@ def ride_curve_vs(track: np.ndarray, rest: np.ndarray, max_db: float, offset: fl
 
 
 def distance_spread(track: np.ndarray, rest: np.ndarray) -> float:
-    """Насколько гуляет расстояние между треком и остальным миксом, LU."""
+    """How much the distance between the track and the rest of the mix wanders, LU."""
     frames = min(len(track), len(rest))
     track, rest = track[:frames], rest[:frames]
     active = active_frames(track) & (rest > -70)
     return float((track - rest)[active].std()) if active.any() else 0.0
 
 
-# ── Фаза между дорожками ─────────────────────────────────────────────────────
+# ── Phase between tracks ─────────────────────────────────────────────────────
 
 
 def phase(a: Audio, b: Audio, max_ms: float = 20.0) -> dict:
-    """Фазовые отношения двух дорожек одного источника: корреляция как есть, лучший
-    сдвиг по времени и потеря низа при сложении. Положительный сдвиг — b позже a."""
+    """Phase relation of two tracks of one source: correlation as is, the best time offset
+    and low-end loss when summed. A positive offset means b is later than a."""
     n = min(len(a.data), len(b.data))
     sos = signal.butter(4, 2000, "lowpass", fs=a.sr, output="sos")
     x = signal.sosfiltfilt(sos, a.data[:n].mean(axis=1))
@@ -416,35 +416,35 @@ def phase(a: Audio, b: Audio, max_ms: float = 20.0) -> dict:
         "best_lag_samples": int(lags[best]),
         "best_lag_ms": float(lags[best] / a.sr * 1000),
         "best_correlation": float(window[best]),
-        # 0 дБ — складываются как независимые, +3 — в фазе, минус — низ вычитается.
+        # 0 dB: they sum as independent signals, +3: in phase, negative: the lows cancel.
         "low_sum_db": float(to_db(((xl + yl) ** 2).mean()) - to_db(apart)) if apart > 1e-14 else None,
     }
 
 
 def phase_verdict(p: dict) -> str:
     if p["silent"]:
-        return "одна из дорожек молчит"
+        return "one of the tracks is silent"
     corr, best, lag = p["correlation"], p["best_correlation"], p["best_lag_ms"]
     if abs(best) < 0.3:
-        return "дорожки почти не связаны — фазу сравнивать не с чем"
+        return "the tracks are barely related — no phase to compare"
     flip = best < 0
     aligned = abs(lag) < 0.05
     if aligned and not flip:
-        return "в фазе"
+        return "in phase"
     if aligned and flip:
-        return "противофаза: переверни полярность одной из дорожек"
-    move = f"сдвиг {abs(lag):.2f} мс ({abs(p['best_lag_samples'])} сэмпл.): вторая {'позже' if lag > 0 else 'раньше'} первой"
+        return "out of phase: flip the polarity of one of the tracks"
+    move = f"offset {abs(lag):.2f} ms ({abs(p['best_lag_samples'])} samples): the second is {'later' if lag > 0 else 'earlier'} than the first"
     if abs(best) - abs(corr) < 0.1:
-        return f"почти в фазе; {move}, выигрыш от выравнивания мал"
-    return move + ("; после выравнивания ещё и перевернуть полярность" if flip else "; выровнять — корреляция станет " + f"{best:+.2f}")
+        return f"nearly in phase; {move}, little to gain from aligning"
+    return move + ("; after aligning, also flip the polarity" if flip else "; once aligned, correlation becomes " + f"{best:+.2f}")
 
 
-# ── Сравнение с референсом ───────────────────────────────────────────────────
+# ── Comparison with a reference ──────────────────────────────────────────────
 
 
 def compare(mix: dict, ref: dict, ref_name: str) -> str:
-    """Микс рядом с референсом. Полосы сравниваются относительно общего уровня каждого:
-    референс обычно отмастерен и громче, важен баланс, а не абсолютные цифры."""
+    """The mix next to a reference. Bands are compared relative to each one's overall level:
+    the reference is usually mastered and louder, so the balance matters, not absolute numbers."""
 
     def row(name, m):
         st = m["stereo"]
@@ -461,20 +461,20 @@ def compare(mix: dict, ref: dict, ref_name: str) -> str:
     return "\n".join([
         row("mix".ljust(width), mix),
         row(f"ref: {ref_name}".ljust(width), ref),
-        "баланс полос, mix минус ref (выровнено по общему уровню), Hz: " + " | ".join(BAND_LABELS),
+        "band balance, mix minus ref (aligned by overall level), Hz: " + " | ".join(BAND_LABELS),
         " " * width + "  " + " | ".join(f"{v:+.0f}" for v in diff),
     ])
 
 
-# ── Отчёт ────────────────────────────────────────────────────────────────────
+# ── Report ───────────────────────────────────────────────────────────────────
 
 
 def analyze(
     files: dict[str, Path], regions: list[dict], skip: set[frozenset], out: Path, meta: dict,
     offsets: dict[str, float] | None = None,
 ) -> dict:
-    """Измеряет все рендеры, ищет конфликты, пишет report.json и series.npz в out.
-    offsets — поправки уровня стемов для поиска конфликтов (см. conflicts)."""
+    """Measures all renders, finds conflicts, writes report.json and series.npz to out.
+    offsets are stem level corrections for the conflict search (see conflicts)."""
     out.mkdir(parents=True, exist_ok=True)
     report = {**meta, "files": {}, "band_labels": BAND_LABELS}
     all_series, arrays = {}, {}
@@ -500,22 +500,22 @@ def warnings(report: dict) -> list[str]:
     out = []
     for name, m in report["files"].items():
         if m["silent"]:
-            out.append(f"{name}: тишина")
+            out.append(f"{name}: silent")
             continue
         if name == "mix" and m["true_peak_db"] > -0.1:
             clip = m.get("clipping") or {"count": 0, "events": []}
             start = report["range"][0]
             where = ", ".join(f"{fmt.clock(start + e['t'])} ({e['peak_db']:+.1f})" for e in clip["events"])
-            detail = f" · мест выше 0 dBFS: {clip['count']}, сильнейшие: {where}" if clip["count"] else ""
-            out.append(f"mix: true peak {m['true_peak_db']:+.1f} dBTP — клиппинг на выходе{detail}")
+            detail = f" · spots above 0 dBFS: {clip['count']}, strongest: {where}" if clip["count"] else ""
+            out.append(f"mix: true peak {m['true_peak_db']:+.1f} dBTP — clipping at the output{detail}")
         low = m["stereo"]["correlation_low"]
         if low is not None and low < 0.5 and m["bands_db"][0] > -60:
-            out.append(f"{name}: корреляция ниже 120 Гц {low:.2f} — низ пропадает в моно")
+            out.append(f"{name}: correlation below 120 Hz {low:.2f} — the lows drop out in mono")
         corr = m["stereo"]["correlation"]
         if corr is not None and corr < 0:
-            out.append(f"{name}: корреляция {corr:.2f} — противофаза")
+            out.append(f"{name}: correlation {corr:.2f} — out of phase")
         if m["dc"] > 0.01:
-            out.append(f"{name}: постоянная составляющая {m['dc']:.3f}")
+            out.append(f"{name}: DC offset {m['dc']:.3f}")
     return out
 
 
@@ -532,13 +532,13 @@ def _hz(value: float) -> str:
 
 
 def summary(report: dict) -> str:
-    """Сводка отчёта в несколько строк — то, что читает Claude."""
+    """A few-line summary of the report, the part Claude reads."""
     rng = report["range"]
-    lines = [f"анализ {report['id']} · {fmt.clock(rng[0])}–{fmt.clock(rng[1])} · полосы Hz: " + " | ".join(report["band_labels"])]
+    lines = [f"analysis {report['id']} · {fmt.clock(rng[0])}–{fmt.clock(rng[1])} · bands Hz: " + " | ".join(report["band_labels"])]
     width = max(len(n) for n in report["files"])
     for name, m in report["files"].items():
         if m["silent"]:
-            lines.append(f"{name:<{width}}  тишина")
+            lines.append(f"{name:<{width}}  silent")
             continue
         st = m["stereo"]
         head = (
@@ -550,15 +550,15 @@ def summary(report: dict) -> str:
         if len(m["regions"]) > 1:
             lines.append(" " * width + "  " + " · ".join(f"{k} {_num(v)}" for k, v in m["regions"].items()))
     if report["conflicts"]:
-        lines.append("маскирование (кто накрыт кем, в полосах, важных для накрытого; dB — перевес):")
+        lines.append("masking (who is masked by whom, in bands that matter to the masked track; dB — masker's excess):")
         for c in report["conflicts"]:
             where = ", ".join(f"{fmt.clock(rng[0] + a)}–{fmt.clock(rng[0] + b)}" for a, b in c.get("where", []))
             lines.append(
-                f"  {c['victim']} накрыт {c['masker']}  {_hz(c['lo'])}-{_hz(c['hi'])} Hz  "
-                f"{c['overlap'] * 100:.0f}% времени  {c['diff_db']:+.0f} dB" + (f"  · дольше всего: {where}" if where else "")
+                f"  {c['victim']} masked by {c['masker']}  {_hz(c['lo'])}-{_hz(c['hi'])} Hz  "
+                f"{c['overlap'] * 100:.0f}% of time  {c['diff_db']:+.0f} dB" + (f"  · longest: {where}" if where else "")
             )
     if report["warnings"]:
-        lines.append("предупреждения:")
+        lines.append("warnings:")
         lines += [f"  {w}" for w in report["warnings"]]
     lines += report.get("notes", [])
     return "\n".join(lines)

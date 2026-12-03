@@ -466,7 +466,7 @@ Done (why — [DECISIONS.md](DECISIONS.md), how — [architecture.md](architectu
   layouts, samples of a project from the other system found by the relative path;
 - CI: `macos-latest` and `windows-latest` (Git Bash).
 
-Verified: tests on macOS — 311 passed, 2 skipped (a real junction, the launcher and the command script
+Verified: tests on macOS — 312 passed, 2 skipped (a real junction, the launcher and the command script
 under a real Git Bash); the Windows branches run on macOS with `compat.WINDOWS` switched on and the bridge
 against the fake REAPER with `GetOS()` "Win64". The same suite runs on `windows-latest` in CI (its first
 run found relative paths written with `\` and host-dependent tests; fixed). Nothing has run on a real

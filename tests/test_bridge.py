@@ -542,6 +542,20 @@ def test_response_nobody_waits_for_is_dropped_when_the_next_request_comes(by_han
     assert answered(by_hand) == ["a", "c"]
 
 
+def test_reload_displaces_the_old_instance_when_the_clock_has_not_moved(by_hand, lua):
+    """On Windows the clock can read the same value before and after a --@reload: the new instance's
+    mark must still differ, or two bridges would keep running."""
+    first = by_hand.ext["reamix/instance"]
+    # The clock stands still at the moment the running instance started.
+    lua.execute("local t = tonumber(reaper.GetExtState('reamix', 'instance'):match('^[^/]+'))\n"
+                "reaper._fake.now = function() return t end; reaper._fake.clock = 0")
+    send("r", "--@reload")
+    by_hand.deferred()
+    by_hand.deferred()
+    assert by_hand.ext["reamix/instance"] != first and answered(by_hand) == ["r"]
+    assert len(by_hand.queue) == 1
+
+
 def test_reload_response_that_could_not_be_put_in_place_is_tried_once_more(by_hand, lua):
     """--@reload: the old instance writes the response after the new one has taken over; when that write
     fails, the old instance's next tick tries once more before it stops."""

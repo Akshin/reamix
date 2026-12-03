@@ -89,8 +89,13 @@ reaper.RecursiveCreateDirectory(ipc, 0)
 -- A request left over from the previous run must not be run: it may be stale.
 os.remove(req_path)
 
--- An instance started later displaces the previous one.
-local instance = tostring(reaper.time_precise())
+-- An instance started later displaces the previous one. The mark must differ from the previous
+-- instance's even when the clock has not moved (a --@reload runs within the same tick).
+local previous = reaper.GetExtState('reamix', 'instance')
+local instance
+repeat
+  instance = string.format('%.6f/%d', reaper.time_precise(), math.random(0, 0x3fffffff))
+until instance ~= previous
 reaper.SetExtState('reamix', 'instance', instance, false)
 
 -- Project change count at the last "after" snapshot: if it has not moved,

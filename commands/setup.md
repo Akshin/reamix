@@ -1,15 +1,17 @@
 ---
-description: Set up reamix on this Mac (or update it) — the bridge in REAPER, Python, the plugin catalog
+description: Set up reamix on this computer (or update it) — the bridge in REAPER, Python, the plugin catalog
 allowed-tools: Bash(reamix setup:*), Bash(reamix doctor:*), Bash(reamix permissions)
 ---
 
-Set up reamix on this Mac. Talk to the user in their language; keep it short and plain.
+Set up reamix on this computer (macOS, or Windows, where support is new and not yet tested on a real
+machine). Talk to the user in their language; keep it short and plain.
 
-1. **Explain, then ask.** Before running anything, tell the user what setup changes on this Mac and
+1. **Explain, then ask.** Before running anything, tell the user what setup changes on this computer and
    wait for a clear yes:
    - one line is added to REAPER's startup script
-     (`~/Library/Application Support/REAPER/Scripts/__startup.lua`), so the reamix bridge starts
-     together with REAPER; other lines in that file stay as they are;
+     (`~/Library/Application Support/REAPER/Scripts/__startup.lua`; on Windows
+     `%APPDATA%\REAPER\Scripts\__startup.lua`), so the reamix bridge starts together with REAPER;
+     other lines in that file stay as they are;
    - reamix keeps its files in `~/.reamix`: a copy of the bridge, the folder the bridge exchanges
      requests through, a Python environment, the user's plugin catalog and preferences. The first
      run downloads Python and libraries, about 110 MB;
@@ -17,13 +19,21 @@ Set up reamix on this Mac. Talk to the user in their language; keep it short and
      install's startup line and its links in `~/.claude/skills` and on PATH. The cloned folder
      itself is not touched — the user can delete it afterwards.
 
-   Audio never leaves the Mac: Claude sees numbers, track and plugin names.
+   Audio never leaves the computer: Claude sees numbers, track and plugin names.
 
-2. **uv.** reamix runs its Python through uv. Check for it:
-   `command -v uv || ls ~/.local/bin/uv /opt/homebrew/bin/uv /usr/local/bin/uv 2>/dev/null`.
+2. **uv.** reamix runs its Python through uv. Check for it.
+   - macOS: `command -v uv || ls ~/.local/bin/uv /opt/homebrew/bin/uv /usr/local/bin/uv 2>/dev/null`.
+   - Windows (commands run in Git Bash there; `uname -s` starts with `MINGW` or `MSYS`):
+     `command -v uv || ls ~/.local/bin/uv.exe ~/.cargo/bin/uv.exe ~/scoop/shims/uv.exe "$(cygpath -u "$LOCALAPPDATA")/Microsoft/WinGet/Links/uv.exe" 2>/dev/null`.
+
    If uv is missing, ask the user before installing it, then install:
-   - with Homebrew, if `brew` is there: `brew install uv`;
-   - otherwise with the official installer: `curl -LsSf https://astral.sh/uv/install.sh | sh`.
+   - macOS, with Homebrew if `brew` is there: `brew install uv`; otherwise with the official
+     installer: `curl -LsSf https://astral.sh/uv/install.sh | sh`;
+   - Windows, with winget if `winget` is there: `winget install --id=astral-sh.uv -e`; otherwise
+     with the official installer:
+     `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`.
+
+   A freshly installed uv may not be on this session's PATH yet: reamix looks in those folders itself.
 
 3. **Run** `reamix setup` with a 10-minute timeout (the first run downloads Python and libraries).
    - "REAPER folder not found" — REAPER is not installed or was never opened: ask the user to
@@ -56,7 +66,8 @@ Set up reamix on this Mac. Talk to the user in their language; keep it short and
    is expected. On no, skip it: nothing breaks, Claude Code just asks more often.
 
    Either way, say that these commands keep asking every time, and what each question means:
-   - `reamix do` — an edit to the project: one undo step, Cmd+Z in REAPER takes it back;
+   - `reamix do` — an edit to the project: one undo step, Cmd+Z in REAPER (Ctrl+Z on Windows) takes
+     it back;
    - `reamix eval` — Lua code in REAPER without an undo block: usually reading, but it can change anything;
    - `reamix undo` — takes back the last edit reamix made;
    - `reamix ab` — switches the last edit between before and after, to compare by ear;

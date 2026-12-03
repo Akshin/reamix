@@ -6,15 +6,20 @@ Parsing is verified on Live 12 projects; what is not read here: docs/features/ab
 """
 
 import gzip
+import re
 import struct
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PurePath, PurePosixPath, PureWindowsPath
+
+from . import compat
 
 # The first point of any automation sits at this "minus infinity" time: the value before the start.
 BEFORE_START = -1e6
 # Below this gain Ableton treats a send or fader as closed (−70 dB).
 SILENCE = 0.00032
+# A full path written on Windows: a drive letter or a network share (C:/…, C:\…, \\server\…).
+_WINDOWS_PATH = re.compile(r"[A-Za-z]:[\\/]|\\\\")
 
 RACKS = ("AudioEffectGroupDevice", "InstrumentGroupDevice", "DrumGroupDevice", "MidiEffectGroupDevice")
 
@@ -107,8 +112,8 @@ class Clip:
     # Clip MIDI controller envelopes: target number → points in clip beats.
     # Target 0 is pitch bend (−8192…8191), 1 is channel pressure, n ≥ 2 is controller n − 2 (0…127).
     controllers: dict[int, list[Point]] = field(default_factory=dict)
-    # audio
-    file: Path | None = None
+    # audio. A pure path (not a Path) is a full path written on the other system: the file cannot be here.
+    file: PurePath | None = None
     warped: bool = False
     warp_mode: int = 0
     markers: list[tuple[float, float]] = field(default_factory=list)  # (seconds of the file, clip beats)
@@ -200,14 +205,28 @@ def _target(el, path: str) -> str | None:
     return found.get("Id") if found is not None else None
 
 
-def _file(ref, base: Path) -> Path | None:
-    """Sample file. The path relative to the project folder is more reliable: the project may have been moved."""
+def _foreign(path: str) -> bool:
+    """A full path written on the other system: C:/… or \\\\server\\… read on macOS, /Users/… read on Windows."""
+    if compat.WINDOWS:
+        return path.startswith("/") and not path.startswith("//")
+    return bool(_WINDOWS_PATH.match(path))
+
+
+def _file(ref, base: Path) -> PurePath | None:
+    """Sample file. The path relative to the project folder is more reliable: the project may have been moved.
+    A project saved on the other system finds its samples only by the relative path (they travelled along with
+    it); otherwise its full path stays as written, as a pure path, and the file is reported missing."""
     if ref is None:
         return None
     relative, absolute = _val(ref, "RelativePath"), _val(ref, "Path")
-    if relative and _val(ref, "RelativePathType") == "3" and (base / relative).is_file():
+    foreign = bool(absolute) and _foreign(absolute)
+    if relative and foreign and not compat.WINDOWS:
+        relative = relative.replace("\\", "/")  # saved on Windows: \ may separate the folders
+    if relative and (foreign or _val(ref, "RelativePathType") == "3") and (base / relative).is_file():
         return base / relative
     if absolute:
+        if foreign:
+            return PureWindowsPath(absolute) if _WINDOWS_PATH.match(absolute) else PurePosixPath(absolute)
         return Path(absolute)
     return base / relative if relative else None
 

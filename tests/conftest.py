@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from lupa import LuaRuntime
 
-from reamix import paths, runtime
+from reamix import client, paths, runtime
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -50,11 +50,12 @@ def fake(tmp_path, monkeypatch, lua):
     song.mkdir()
     monkeypatch.chdir(song)
 
-    lua.globals().reaper = lua.execute(f'return dofile("{REPO}/tests/fake_reaper.lua")')
+    # Paths go into Lua as string literals: on Windows their backslashes must be escaped.
+    lua.globals().reaper = lua.execute(f"return dofile({client.lua_string(REPO / 'tests' / 'fake_reaper.lua')})")
     state = lua.globals().reaper._fake
     state.now = time.monotonic
     state.path = str(song / "main.rpp")
-    lua.execute(f'dofile("{paths.BRIDGE}")')
+    lua.execute(f"dofile({client.lua_string(paths.BRIDGE)})")
 
     stop = threading.Event()
 

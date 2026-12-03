@@ -1,15 +1,12 @@
 """Talks to the bridge in REAPER through files in ~/.reamix/.ipc/ (protocol: docs/architecture.md)."""
 
-import fcntl
 import json
-import os
 import sys
 import time
 import uuid
-from contextlib import contextmanager
 from pathlib import Path
 
-from . import paths
+from . import compat, paths
 
 
 class BridgeError(Exception):
@@ -20,8 +17,11 @@ class BridgeBusy(BridgeError):
     """The bridge took the request but did not answer in time: REAPER may still be running it (a render)."""
 
 
-BRIDGE_VERSION = 6  # VERSION in bridge/reamix_bridge.lua: the running bridge may be older than the code
+BRIDGE_VERSION = 7  # VERSION in bridge/reamix_bridge.lua: the running bridge may be older than the code
 STALE = 10.0  # s: a heartbeat older than this is a bridge that stopped (heartbeats come every 2 s)
+# Windows cannot rename over an existing file: the bridge removes its old heartbeat first. A heartbeat
+# missing for less than this is one being replaced, not a stopped bridge.
+REPLACE_GAP = 0.3  # s
 
 
 def lua_string(text) -> str:
@@ -32,22 +32,25 @@ def lua_string(text) -> str:
 
 def alive(ipc: Path | None = None) -> dict | None:
     """The bridge's last heartbeat, or None if the bridge is not running."""
-    try:
-        data = json.loads(((ipc or paths.IPC) / "alive.json").read_text(errors="replace"))
-    except (OSError, ValueError):
-        return None
+    path = (ipc or paths.IPC) / "alive.json"
+    deadline = time.monotonic() + (REPLACE_GAP if compat.WINDOWS else 0)
+    while True:
+        try:
+            data = json.loads(path.read_text(encoding="utf-8", errors="replace"))
+            break
+        except (OSError, ValueError):
+            if time.monotonic() >= deadline:
+                return None
+            time.sleep(0.02)
     data["age"] = time.time() - data.get("time", 0)
     return data
 
 
-@contextmanager
 def locked(ipc: Path | None = None):
     """One reamix process at a time talks to the bridge and touches its files; the others wait."""
     ipc = ipc or paths.IPC
     ipc.mkdir(parents=True, exist_ok=True)
-    with open(ipc / "lock", "w") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        yield
+    return compat.locked(ipc / "lock")
 
 
 def request(
@@ -85,22 +88,24 @@ def request(
     headers = [f"--@id {rid}"] + (["--@reload"] if reload else [])
     for name, value in (("undo", undo), ("project", project), ("snap", snap)):
         if value is not None:
-            headers.append(f"--@{name} {str(value).replace(chr(10), ' ')}")
+            headers.append(f"--@{name} " + str(value).replace("\r", " ").replace("\n", " "))
 
     with locked(ipc):
-        resp.unlink(missing_ok=True)
+        compat.discard(resp)
         tmp = req.with_suffix(".tmp")
-        tmp.write_text("\n".join(headers) + "\n" + code)
-        os.replace(tmp, req)
+        # UTF-8 with bare \n on every system: the bridge reads headers up to \n.
+        tmp.write_text("\n".join(headers) + "\n" + code, encoding="utf-8", newline="\n")
+        compat.replace(tmp, req)
 
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             try:
-                data = json.loads(resp.read_text(errors="replace"))
+                data = json.loads(resp.read_text(encoding="utf-8", errors="replace"))
             except (OSError, ValueError):
+                # Not there yet, or (Windows) being replaced by the bridge this very moment.
                 time.sleep(0.01)
                 continue
-            resp.unlink(missing_ok=True)
+            compat.discard(resp)
             if data.get("id") == rid:
                 return data
 
@@ -111,6 +116,10 @@ def request(
             picked_up = False
         except FileNotFoundError:
             picked_up = True
+        except PermissionError:
+            if not compat.WINDOWS:
+                raise
+            picked_up = True  # the bridge holds it open: it is reading it right now
 
     if picked_up:
         raise BridgeBusy(

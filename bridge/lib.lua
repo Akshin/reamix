@@ -7,8 +7,26 @@ local r = reaper
 local A = json.array
 -- The folder lib.lua was loaded from: import.lua lies next to it.
 local dir = debug.getinfo(1, 'S').source:gsub('^@', ''):match('^(.*)[/\\]') or '.'
+-- REAPER on Windows: GetOS() is "Win64" or "Win32" there ("macOS-arm64" or "OSX64" on a Mac). Paths take \
+-- as well as / and may start with a drive letter.
+local WINDOWS = r.GetOS():find('^[Ww]in') ~= nil
+
+-- A name added to a path with the separator the path already uses: \ for a Windows path written with \
+-- only, / otherwise (always on macOS, where every absolute path has a /).
+local function join(base, name)
+  local sep = base:find('\\', 1, true) and not base:find('/', 1, true) and '\\' or '/'
+  return base .. sep .. name
+end
 
 local rx = {}
+
+-- Whether two paths name the same file: letter case does not matter (the default on macOS and Windows),
+-- and on Windows \ and / are the same separator.
+function rx.same_path(a, b)
+  a, b = a:lower(), b:lower()
+  if WINDOWS then a, b = (a:gsub('\\', '/')), (b:gsub('\\', '/')) end
+  return a == b
+end
 
 -- What a request has to tell the caller besides the result: the bridge puts it in the response.
 rx.warnings = A {}
@@ -953,7 +971,7 @@ function rx.envelope(track, target, create)
 end
 
 local function lines_of(path)
-  local f = io.open(path, 'r') or fail('cannot open file: ' .. path)
+  local f = io.open(path, 'rb') or fail('cannot open file: ' .. path)
   local text = f:read('a')
   f:close()
   return text:gmatch('[^\r\n]+')
@@ -978,7 +996,8 @@ function rx.env_read(track, target, path)
     auto_items = r.CountAutomationItems(env),
   }
   if not path then summary.list = points return summary end
-  local f = assert(io.open(path, 'w'))
+  -- Binary: in text mode Windows would write \r\n.
+  local f = assert(io.open(path, 'wb'))
   f:write('t\tv\tshape\ttension\n')
   for _, pt in ipairs(points) do
     f:write(string.format('%.17g\t%.17g\t%d\t%.17g\n', pt.t, pt.v, pt.shape, pt.tension))
@@ -1065,8 +1084,21 @@ local RENDER_STR = { 'RENDER_FILE', 'RENDER_PATTERN', 'RENDER_FORMAT', 'RENDER_F
 
 local function path_exists(path)
   local f = io.open(path, 'r')
-  if f then f:close() end
-  return f ~= nil
+  if f then f:close() return true end
+  if not WINDOWS then return false end
+  -- Windows does not open a folder as a file: it is looked for among its parent's subfolders.
+  local parent, name = (path:gsub('[/\\]+$', '')):match('^(.*)[/\\]([^/\\]+)$')
+  if not parent then return false end
+  if parent:find('^%a:$') then parent = parent .. '\\' end  -- "C:" alone is the current folder of that drive
+  r.EnumerateSubdirectories(parent, -1)  -- re-read the folder: REAPER caches what it listed
+  name = name:lower()
+  local i = 0
+  while true do
+    local sub = r.EnumerateSubdirectories(parent, i)
+    if not sub then return false end
+    if sub:lower() == name then return true end
+    i = i + 1
+  end
 end
 
 -- Source files REAPER could not open.
@@ -1109,7 +1141,9 @@ local function record_dir()
   local _, proj = r.EnumProjects(-1)
   local dir = proj and proj:match('^(.*)[/\\][^/\\]*$')
   if rec == '' or not dir then return nil end
-  return rec:sub(1, 1) == '/' and rec or dir .. '/' .. rec
+  -- Absolute: "/…"; on Windows also "\…", "\\server\…" and a drive letter, "C:\…" or "C:/…".
+  local absolute = rec:sub(1, 1) == '/' or (WINDOWS and (rec:find('^[/\\]') or rec:find('^%a:')) ~= nil)
+  return absolute and rec or join(dir, rec)
 end
 
 -- Offline render into the folder opts.dir. opts.tracks — list of tracks for stems (post-FX
@@ -1190,6 +1224,8 @@ function rx.render(opts)
   r.SetTrackSelected(r.GetMasterTrack(0), false)
   for _, tr in ipairs(selected) do r.SetTrackSelected(tr, true) end
   for _, s in ipairs(soloed) do r.SetMediaTrackInfo_Value(s.tr, 'I_SOLO', s.mode) end
+  -- os.remove takes an empty folder away on macOS. On Windows it removes no folder (it fails without an
+  -- error), and the empty one stays.
   if media_dir and not had_media_dir then os.remove(media_dir) end
   if not ok then error(err, 0) end
   return {
@@ -1202,11 +1238,12 @@ end
 
 local TRIM = 'JS:utility/volume'
 
--- A trim is "JS: Volume Adjustment" as the track's first plugin.
+-- A trim is "JS: Volume Adjustment" as the track's first plugin. Its ident is a path under Effects/,
+-- which on Windows may come with \.
 local function has_trim(tr)
   if r.TrackFX_GetCount(tr) == 0 then return false end
   local _, ident = r.TrackFX_GetNamedConfigParm(tr, 0, 'fx_ident')
-  return ident == 'utility/volume'
+  return (ident:gsub('\\', '/')) == 'utility/volume'
 end
 
 local function fx_active(tr, fx)
@@ -1242,7 +1279,7 @@ function rx.chain_render(track, dir, range)
   local steps = rx.scratch(function(set)
     local stages = {}
     local function stage(k)
-      local res = rx.render({ dir = dir .. '/' .. k, tracks = { tr }, range = range, prefader = true })
+      local res = rx.render({ dir = join(dir, k), tracks = { tr }, range = range, prefader = true })
       local name = ''
       if k > 0 then _, name = r.TrackFX_GetFXName(tr, k - 1, '') end
       stages[#stages + 1] = { fx = k, name = name, file = res.files[1] }
@@ -1336,14 +1373,14 @@ function rx.snapshot(dir)
     local ok, chunk = r.GetTrackStateChunk(tr, '', false)
     if not ok then fail('cannot read the state of track #' .. n) end
     local file = string.format('%03d.rtrack', n)
-    write_file(dir .. '/' .. file, chunk)
+    write_file(join(dir, file), chunk)
     local params = params_text(tr)
-    if params ~= '' then write_file(dir .. '/' .. string.format('%03d.params', n), params) end
+    if params ~= '' then write_file(join(dir, string.format('%03d.params', n)), params) end
     index[#index + 1] = { n = n, guid = r.GetTrackGUID(tr), name = track_name(tr), file = file, bytes = #chunk }
   end
   dump(r.GetMasterTrack(0))
   for i = 0, r.CountTracks(0) - 1 do dump(r.GetTrack(0, i)) end
-  write_file(dir .. '/skeleton.json', json.encode(rx.skeleton()))
+  write_file(join(dir, 'skeleton.json'), json.encode(rx.skeleton()))
   return { dir = dir, rev = r.GetProjectStateChangeCount(0), tracks = index }
 end
 
@@ -1387,7 +1424,7 @@ end
 
 -- The Ableton import workbench (import.lua), loaded on demand: requests don't need to know where the bridge lives.
 function rx.import()
-  local chunk, err = loadfile(dir .. '/import.lua')
+  local chunk, err = loadfile(join(dir, 'import.lua'))
   if not chunk then fail('cannot load import.lua: ' .. tostring(err)) end
   return chunk(rx, A)
 end

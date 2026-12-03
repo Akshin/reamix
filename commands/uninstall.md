@@ -1,9 +1,9 @@
 ---
-description: Remove reamix from this Mac before removing the plugin — the bridge in REAPER, its files, optionally your data and the permission rules
+description: Remove reamix from this computer before removing the plugin — the bridge in REAPER, its files, optionally your data and the permission rules
 allowed-tools: Bash(reamix permissions), Bash(reamix uninstall --purge)
 ---
 
-Remove reamix from this Mac. Talk to the user in their language; keep it short and plain. This has
+Remove reamix from this computer. Talk to the user in their language; keep it short and plain. This has
 to happen before the plugin is removed: the `reamix` command comes with the plugin.
 
 Run only the reamix commands named here, and none at all once the uninstall has run: each would set
@@ -11,10 +11,11 @@ Run only the reamix commands named here, and none at all once the uninstall has 
 
 1. **Explain what goes and what stays**, before running anything:
    - always removed: reamix's line in REAPER's startup script
-     (`~/Library/Application Support/REAPER/Scripts/__startup.lua`; other lines stay), so the bridge
-     stops now and does not start again; reamix's runtime files in `~/.reamix` — the bridge copy
-     (`bridge/`), the exchange folder (`.ipc/`), the Python environment (`venv/`, about 110 MB);
-     reamix's skill and command links, if there are any;
+     (`~/Library/Application Support/REAPER/Scripts/__startup.lua`, on Windows
+     `%APPDATA%\REAPER\Scripts\__startup.lua`; other lines stay), so the bridge stops now and does
+     not start again; reamix's runtime files in `~/.reamix` — the bridge copy (`bridge/`), the exchange
+     folder (`.ipc/`), the Python environment (`venv/`, about 110 MB); reamix's skill and command
+     links, if there are any;
    - asked about next: the permission rules for reamix's read-only commands in
      `~/.claude/settings.json`, and the user's reamix data in `~/.reamix`: the plugin catalog
      (`plugins.tsv`, rebuilt by a scan), plugin defaults (`defaults/`, read again when needed) and
@@ -62,10 +63,24 @@ Run only the reamix commands named here, and none at all once the uninstall has 
    are the user's: say so and leave them. If it mentions `settings.json.reamix-backup`, that is the
    settings file as it was before reamix first changed it; the user can delete it.
 
+   If it says `could not remove …` (exit code 1), everything else was removed; another program holds
+   that file — on Windows often REAPER or another reamix command. Ask the user to close that program,
+   then run the `rm -rf "…"` the line ends with (Claude Code asks first). A line without one (on a Mac,
+   for the user's data): delete the named file or folder with `rm -rf` (`~` is the user's home). Do not
+   run reamix again for it: that would set `~/.reamix` up again, its Python environment first.
+
+   **Windows: the Python environment goes after the command.** Windows does not delete the folder of a
+   running program, and the uninstall runs from `~/.reamix/venv`. The output says it goes a few seconds
+   after the command ends (`~/.reamix` with it, after `--all` with nothing else left), in a line that
+   ends with `rm -rf "C:/…"`. Wait a few seconds and check whether that path is still there
+   (`ls -d "C:/…"` with the printed path); if it is, run the printed `rm -rf` (Claude Code asks first).
+   If it is gone, nothing is left to do.
+
 5. **Songs.** Say that every song folder keeps its `.reamix` folder, next to the REAPER project
    (`reaper/.reamix` for a song built from a multitrack). The REAPER project does not need it: to free
-   the space, the user deletes that folder (Finder hides it; Cmd+Shift+. shows it). `reamix clean --all`
-   in a song does most of it while keeping the edit log, but only while reamix is installed.
+   the space, the user deletes that folder (Finder hides it, Cmd+Shift+. shows it; File Explorer shows
+   it). `reamix clean --all` in a song does most of it while keeping the edit log, but only while
+   reamix is installed.
 
 6. **Last step — the user's.** Tell them to remove the plugin now: in the Claude app, the Code tab →
    plugins (**+** next to the prompt box → **Plugins**), or in a terminal

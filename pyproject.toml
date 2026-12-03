@@ -1,6 +1,6 @@
 [project]
 name = "reamix"
-version = "0.2.0"
+version = "0.3.0"
 description = "Mixing in REAPER with Claude: bridge, state snapshots, plugin catalog"
 requires-python = ">=3.11"
 license = "MIT"
@@ -23,3 +23,5 @@ build-backend = "uv_build"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Text I/O without encoding= fails under PYTHONWARNDEFAULTENCODING=1 (tests/test_encoding.py checks the code always).
+filterwarnings = ["error::EncodingWarning"]

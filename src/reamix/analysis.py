@@ -497,7 +497,7 @@ def analyze(
     report["conflicts"] = conflicts(all_series, skip, offsets)
     report["warnings"] = warnings(report)
     np.savez_compressed(out / "series.npz", third_centers=THIRD_CENTERS, hop_sec=HOP_SEC, **arrays)
-    (out / "report.json").write_text(json.dumps(report, ensure_ascii=False))
+    (out / "report.json").write_text(json.dumps(report, ensure_ascii=False), encoding="utf-8")
     return report
 
 

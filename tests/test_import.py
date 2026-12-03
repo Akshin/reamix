@@ -1,6 +1,7 @@
 """Ableton project import: parsing .als, conversion into items and envelopes, writing .rpp, AU blocks."""
 
 import base64
+import functools
 import gzip
 import json
 import os
@@ -11,7 +12,7 @@ from pathlib import Path
 import pytest
 from lupa import LuaRuntime
 
-from reamix import ableton, cli, client, importer, paths, rpp
+from reamix import ableton, cli, client, compat, importer, paths, rpp
 from reamix.ableton import BEFORE_START, Clip, Point
 from reamix.importer import TempoMap
 
@@ -178,12 +179,14 @@ def test_resolver_matches_by_id_and_knows_ara(tmp_path, monkeypatch):
         "Shell.vst3<222=00,222{AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA,Inside Shell (Maker) (8ch)\n"
         "Tune.vst3=00,333{BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB,Tune (Maker)!!!VSTi\n"
         "Gone.vst3=00,444{CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC,Gone (Maker)\n"
-        "Old.vst=00,1400130657,Old (Maker)\n"
+        "Old.vst=00,1400130657,Old (Maker)\n",
+        encoding="utf-8",
     )
-    (reaper / "reaper-auplugins_arm64.ini").write_text("[auplugins]\nMaker: Squash=<!inst>\n")
-    (reaper / "reaper-auplugins_arm64-bc.ini").write_text('AU "Waves: Sib Stereo" "Waves: Sib Stereo" 1635083896 8 1635083896 1397310035 1802721110\n')
+    (reaper / "reaper-auplugins_arm64.ini").write_text("[auplugins]\nMaker: Squash=<!inst>\n", encoding="utf-8")
+    (reaper / "reaper-auplugins_arm64-bc.ini").write_text('AU "Waves: Sib Stereo" "Waves: Sib Stereo" 1635083896 8 1635083896 1397310035 1802721110\n', encoding="utf-8")
     for name, marker in (("Comp", b"plain"), ("Tune", b"...ARA Main Factory Class...")):
-        binary = tmp_path / "VST3" / f"{name}.vst3" / "Contents" / "MacOS" / name
+        inside = ("x86_64-win", f"{name}.vst3") if compat.WINDOWS else ("MacOS", name)
+        binary = tmp_path / "VST3" / f"{name}.vst3" / "Contents" / inside[0] / inside[1]
         binary.parent.mkdir(parents=True)
         binary.write_bytes(marker)
     monkeypatch.setattr(paths, "REAPER", reaper)
@@ -204,6 +207,26 @@ def test_resolver_matches_by_id_and_knows_ara(tmp_path, monkeypatch):
     # REAPER remembers the plugin, but the file is gone from disk.
     assert resolver.find(device("VST3", "Gone", "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC")) == (None, False)
     assert resolver.may_be_ara("VST3:Tune (Maker)") and not resolver.may_be_ara("VST3:Comp (Maker)") and not resolver.may_be_ara("AU:Maker: Squash")
+
+
+def test_vst3_code_is_found_inside_the_bundle_of_each_system(tmp_path, monkeypatch):
+    def touch(*parts):
+        path = tmp_path.joinpath(*parts)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"code")
+        return path
+
+    mac = touch("Mac.vst3", "Contents", "MacOS", "Mac")
+    touch("Mac.vst3", "Contents", "Resources", "Info.plist")
+    x64 = touch("Win.vst3", "Contents", "x86_64-win", "Win.vst3")
+    arm = touch("Win.vst3", "Contents", "arm64ec-win", "Win.vst3")
+    touch("Win.vst3", "Contents", "Resources", "moduleinfo.json")
+    single = touch("Single.vst3")  # an older Windows VST3: the .vst3 is the library itself
+    monkeypatch.setattr(compat, "WINDOWS", False)
+    assert importer._vst3_binaries(tmp_path / "Mac.vst3") == [mac]
+    monkeypatch.setattr(compat, "WINDOWS", True)
+    assert importer._vst3_binaries(tmp_path / "Win.vst3") == sorted([x64, arm])
+    assert importer._vst3_binaries(single) == [single]
 
 
 # ── Whole project ────────────────────────────────────────────────────────────
@@ -261,13 +284,13 @@ def au(name: str, vendor: str, codes, tid: int, state=b"<plist/>", sidechain="Au
     )
 
 
-def audio_clip(start, end, file, warped=False, loop=(0, 0)) -> str:
+def audio_clip(start, end, file, warped=False, loop=(0, 0), path=None, kind=3) -> str:
     markers = '<WarpMarker Id="0" SecTime="0" BeatTime="0"/><WarpMarker Id="1" SecTime="2" BeatTime="4"/>'
     return (
         f'<AudioClip Id="0" Time="{start}"><CurrentStart Value="{start}"/><CurrentEnd Value="{end}"/>'
         f'<Loop><LoopStart Value="{loop[0]}"/><LoopEnd Value="{loop[1]}"/><StartRelative Value="0"/><LoopOn Value="false"/></Loop>'
         f'<Name Value="{Path(file).stem}"/><Disabled Value="false"/><IsWarped Value="{str(warped).lower()}"/>'
-        f'<SampleRef><FileRef><RelativePathType Value="3"/><RelativePath Value="{file}"/><Path Value="/nowhere/{file}"/></FileRef></SampleRef>'
+        f'<SampleRef><FileRef><RelativePathType Value="{kind}"/><RelativePath Value="{file}"/><Path Value="{path or "/nowhere/" + file}"/></FileRef></SampleRef>'
         f'<WarpMode Value="4"/><Fades><FadeInLength Value="0"/><FadeOutLength Value="0"/></Fades><PitchCoarse Value="0"/><PitchFine Value="0"/>'
         f'<SampleVolume Value="0.5"/><WarpMarkers>{markers}</WarpMarkers></AudioClip>'
     )
@@ -396,7 +419,7 @@ def test_als_is_read_into_model(song):
 
 def test_not_an_ableton_file_is_refused(tmp_path):
     bad = tmp_path / "x.als"
-    bad.write_text("not gzip")
+    bad.write_text("not gzip", encoding="utf-8")
     with pytest.raises(ableton.AlsError, match="cannot be read"):
         ableton.load(bad)
 
@@ -418,11 +441,12 @@ def test_project_structure_routing_and_items(song):
     # Bass sidechain from the kick: post-FX send to channels 3/4.
     assert [(r.src, r.mode, r.dst_chan) for r in bass.receives] == [(1, 3, 2)] and bass.channels == 4 and bass.pan == -0.5
     (item,) = kick.items
-    assert (item.file, item.offset, item.rate, item.gain) == ("../Samples/kick.wav", 0, pytest.approx(1.0), 0.5)
+    assert (item.file, item.offset, item.rate, item.gain) == (os.path.join("..", "Samples", "kick.wav"), 0, pytest.approx(1.0), 0.5)
     assert [(i.position, i.length, i.offset, i.rate) for i in bass.items] == [(1.0, pytest.approx(3.0), 1.0, 1.0)]
+    # The fixture's full paths are macOS ones: on Windows too the missing file is reported as it was written.
     assert report["media"]["missing"] == ["/nowhere/Samples/lost.wav"] and report["media"]["inside"] == 3
     # Frozen track: frozen audio instead of MIDI; the plugin is in place but disabled.
-    assert [i.file for i in synth.items] == ["../Samples/frozen.wav"] and report["frozen"] == [{"track": "4 Synth", "used": True}]
+    assert [i.file for i in synth.items] == [os.path.join("..", "Samples", "frozen.wav")] and report["frozen"] == [{"track": "4 Synth", "used": True}]
     assert out.master_vol == 1.0 and [e.tag for e in out.master_envelopes] == ["VOLENV2"]
     assert report["items"] == 3 and report["midi_items"] == 0 and report["folders"] == 1
 
@@ -440,13 +464,13 @@ def test_plugin_plan_states_and_report(song):
     assert sorted(by_track) == [0, 2, 3, 4, 5]
     comp, only_au = by_track[2]["fx"]
     assert comp["add"] == ["VST3:Comp"] and comp["on"] and Path(comp["state"]).name == "002-00.b64"
-    raw = base64.b64decode(Path(comp["state"]).read_text())
+    raw = base64.b64decode(Path(comp["state"]).read_text(encoding="utf-8"))
     assert raw == struct.pack("<II", 4, 1) + b"PROC" + struct.pack("<II", 3, 0) + b"CTL"
     # The parameter is recorded in the range 0..10: the envelope gets the fraction of the range (with a bend
     # at the tempo change); the on/off switch goes to bypass.
-    assert Path(comp["envelopes"][0]["file"]).read_text().splitlines()[1:] == ["0.0\t0.5\t0", "2.0\t0.75\t0", "6.0\t1.0\t0"]
+    assert Path(comp["envelopes"][0]["file"]).read_text(encoding="utf-8").splitlines()[1:] == ["0.0\t0.5\t0", "2.0\t0.75\t0", "6.0\t1.0\t0"]
     assert comp["envelopes"][0]["param"] == "Gain"
-    assert Path(comp["bypass"]).read_text().splitlines()[1:] == ["0.0\t0.0\t1", "6.0\t1.0\t1"]
+    assert Path(comp["bypass"]).read_text(encoding="utf-8").splitlines()[1:] == ["0.0\t0.0\t1", "6.0\t1.0\t1"]
     # The plugin exists only in another format: added disabled and without state.
     assert only_au["add"] == ["AU:Maker: OnlyAU"] and not only_au["on"] and "state" not in only_au
     assert Path(by_track[3]["fx"][0]["state"]).read_bytes() == b"<plist/>" and by_track[3]["channels"] == 4
@@ -510,13 +534,134 @@ def test_au_plugin_with_only_vst3_gets_its_settings(tmp_path):
     eq, mystery = plan[0]["fx"]
     # Settings converted: VST3 is added enabled, with the state in VST3 format for vst_chunk.
     assert eq["add"] == ["VST3:Pro-Q 4"] and eq["fmt"] == "VST3" and eq["on"]
-    raw = base64.b64decode(Path(eq["state"]).read_text())
+    raw = base64.b64decode(Path(eq["state"]).read_text(encoding="utf-8"))
     processor, controller = block + importer.FABFILTER_PROCESSOR_END, preset + importer.FABFILTER_CONTROLLER_END
     assert raw == struct.pack("<II", len(processor), 1) + processor + struct.pack("<II", len(controller), 0) + controller
     # Nothing to convert: as before, disabled and without settings.
     assert mystery["fmt"] == "AU" and not mystery["on"] and "state" not in mystery
     plugins = report["plugins"]
     assert [x["plugin"] for x in plugins["translated"]] == ["Pro-Q 4 (AU)"] and [x["plugin"] for x in plugins["other_format"]] == ["Mystery (AU)"]
+
+
+def write_als(folder: Path, tracks: str) -> Path:
+    """A Live 12 project of the given tracks and an empty master."""
+    folder.mkdir(parents=True, exist_ok=True)
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?><Ableton MajorVersion="5" MinorVersion="12.0_12402" Creator="Ableton Live 12.1"><LiveSet>'
+        f'<Tracks>{tracks}</Tracks>{track("MainTrack", 0, "Main", mixer(600, tempo=120))}'
+        "<SendsPre/><Locators><Locators/></Locators></LiveSet></Ableton>"
+    )
+    path = folder / "song.als"
+    path.write_bytes(gzip.compress(xml.encode()))
+    return path
+
+
+def test_resolver_on_windows_finds_dll_plugins_and_gives_au_the_vst3(tmp_path, monkeypatch):
+    """Windows: VST2 and REAPER's own plugins are .dll files, VST3 keep their code under Contents\\x86_64-win
+    (or are a single file), and there is no AU at all — an AU from a Mac project gets its VST3 version."""
+    machine = tmp_path / "C"
+    common = machine / "Program Files" / "Common Files"
+    monkeypatch.setenv("COMMONPROGRAMFILES", str(common))
+    monkeypatch.setenv("LOCALAPPDATA", str(machine / "Users" / "someone" / "AppData" / "Local"))
+    monkeypatch.setenv("PROGRAMFILES", str(machine / "Program Files"))
+    for name in ("PROGRAMW6432", "PROGRAMFILES(X86)", "CLAP_PATH"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setattr(compat, "WINDOWS", True)
+    reaper = machine / "Users" / "someone" / "AppData" / "Roaming" / "REAPER"
+    reaper.mkdir(parents=True)
+    monkeypatch.setattr(paths, "REAPER", reaper)
+    (reaper / "reaper.ini").write_text(f"[REAPER]\nvstpath64={machine / 'VSTPlugins'}\n", encoding="utf-8")
+    (reaper / "reaper-vstplugins64.ini").write_text(
+        "[vstcache]\n"
+        "reaeq.dll=00,1919247729,ReaEQ (Cockos)\n"
+        "FabFilter_Pro_Q_4.vst3=00,111{72C4DB717A4D459AB97E51745D84B39D,Pro-Q 4 (FabFilter)\n"
+        "Tune.vst3=00,333{BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB,Tune (Maker)\n"
+        "Old.dll=00,1400130657,Old (Maker)\n"
+        "Gone.dll=00,555,Gone (Maker)\n",
+        encoding="utf-8",
+    )
+    for path, data in {
+        common / "VST3" / "FabFilter Pro-Q 4.vst3" / "Contents" / "x86_64-win" / "FabFilter Pro-Q 4.vst3": b"MZ plain",
+        common / "VST3" / "Tune.vst3": b"MZ ...ARA Main Factory Class...",
+        machine / "VSTPlugins" / "Maker" / "Old.dll": b"MZ",
+    }.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+    monkeypatch.setattr(importer, "_vst3_bundles", functools.cache(importer._vst3_bundles.__wrapped__))
+    resolver = importer.Resolver()
+    device = lambda kind, name, uid="", vendor="": ableton.Device(kind, name, uid=uid, vendor=vendor)  # noqa: E731
+
+    assert resolver.find(device("VST3", "Pro-Q 4", "72C4DB717A4D459AB97E51745D84B39D")) == ("VST3:Pro-Q 4 (FabFilter)", True)
+    assert resolver.find(device("VST", "Old", "1400130657")) == ("VST:Old (Maker)", True)
+    # REAPER's own plugin lives in REAPER's install, wherever that is; a third-party .dll that is gone is dropped.
+    assert resolver.find(device("VST", "ReaEQ", "1919247729")) == ("VST:ReaEQ (Cockos)", True)
+    assert resolver.find(device("VST", "Gone", "555")) == (None, False)
+    assert resolver.find(device("AU", "Pro-Q 4", "1635083896 1179006577 1182090867", "FabFilter")) == ("VST3:Pro-Q 4 (FabFilter)", False)
+    assert resolver.may_be_ara("VST3:Tune (Maker)") and not resolver.may_be_ara("VST3:Pro-Q 4 (FabFilter)")
+
+    # The AU's settings are converted for the VST3, as on a Mac without the AU version.
+    plist, block, preset = fabfilter_au()
+    song = write_als(tmp_path / "Song Project", track("AudioTrack", 11, "Bass", mixer(200), devices=au("Pro-Q 4", "FabFilter", (1, 2, 3), 100, state=plist)))
+    data = song.parent / "reaper" / ".reamix" / "import" / "song"
+    _, plan, report, _ = importer.build(ableton.load(song), song.parent / "reaper", data, resolver, importer.Options())
+    (fx,) = plan[0]["fx"]
+    assert fx["add"] == ["VST3:Pro-Q 4 (FabFilter)"] and fx["fmt"] == "VST3" and fx["on"]
+    raw = base64.b64decode(Path(fx["state"]).read_text(encoding="utf-8"))
+    assert raw.startswith(struct.pack("<II", len(block) + len(importer.FABFILTER_PROCESSOR_END), 1) + block)
+    assert [x["plugin"] for x in report["plugins"]["translated"]] == ["Pro-Q 4 (AU)"]
+
+
+# Sample paths of a project saved on the other system: (relative path, full path, RelativePathType).
+SAVED_ELSEWHERE = {
+    # Saved on Windows, read on macOS: drive letters, backslashes, a network share.
+    "Windows": (False, [
+        ("Samples/kick.wav", "C:/Users/someone/Music/Song Project/Samples/kick.wav", 3),
+        ("Samples\\Imported\\snare.wav", "C:\\Users\\someone\\Music\\Song Project\\Samples\\Imported\\snare.wav", 3),
+        ("..\\Shared\\hat.wav", "D:\\Shared\\hat.wav", 1),
+        ("", "\\\\nas\\loops\\gone.wav", 0),
+        ("Samples/lost.wav", "C:/Users/someone/Music/Song Project/Samples/lost.wav", 3),
+    ], ["\\\\nas\\loops\\gone.wav", "C:\\Users\\someone\\Music\\Song Project\\Samples\\lost.wav"]),
+    # Saved on macOS, read on Windows.
+    "macOS": (True, [
+        ("Samples/kick.wav", "/Users/someone/Music/Song Project/Samples/kick.wav", 3),
+        ("Samples/Imported/snare.wav", "/Users/someone/Music/Song Project/Samples/Imported/snare.wav", 3),
+        ("../Shared/hat.wav", "/Volumes/Shared/hat.wav", 1),
+        ("", "/Volumes/NAS/loops/gone.wav", 0),
+        ("Samples/lost.wav", "/Users/someone/Music/Song Project/Samples/lost.wav", 3),
+    ], ["/Volumes/NAS/loops/gone.wav", "/Users/someone/Music/Song Project/Samples/lost.wav"]),
+}
+
+
+@pytest.mark.parametrize("saved_on", SAVED_ELSEWHERE)
+def test_project_saved_on_the_other_system_finds_samples_by_relative_path(tmp_path, monkeypatch, saved_on):
+    windows_here, refs, missing = SAVED_ELSEWHERE[saved_on]
+    monkeypatch.setattr(compat, "WINDOWS", windows_here)
+    folder = tmp_path / "Song Project"
+    for parts in (("Samples", "kick.wav"), ("Samples", "Imported", "snare.wav")):
+        folder.joinpath(*parts).parent.mkdir(parents=True, exist_ok=True)
+        folder.joinpath(*parts).write_bytes(b"RIFF")
+    (tmp_path / "Shared").mkdir()
+    (tmp_path / "Shared" / "hat.wav").write_bytes(b"RIFF")
+    clips = "".join(audio_clip(4 * i, 4 * i + 2, rel, loop=(0, 2), path=full, kind=kind) for i, (rel, full, kind) in enumerate(refs))
+    song = write_als(folder, track("AudioTrack", 11, "Loops", mixer(200), clips=clips))
+
+    project = ableton.load(song)
+    files = [clip.file for clip in project.tracks[0].clips]
+    # Found by the relative path, also when it is not inside the project folder (RelativePathType 1).
+    assert [Path(f).resolve() for f in files[:3]] == [
+        (folder / "Samples" / "kick.wav").resolve(), (folder / "Samples" / "Imported" / "snare.wav").resolve(), (tmp_path / "Shared" / "hat.wav").resolve(),
+    ]
+    # Not found: the full path stays as it was written, a path of the other system, never looked for here.
+    assert [isinstance(f, Path) for f in files] == [True, True, True, False, False] and [str(f) for f in files[3:]] == missing
+
+    out_dir = compat.absolute(folder / "reaper")  # as import-als makes it
+    data = out_dir / ".reamix" / "import" / "song"
+    out, _, report, _ = importer.build(project, out_dir, data, FakeResolver(), importer.Options())
+    kick, snare, hat = out.tracks[0].items
+    assert (kick.file, snare.file) == (os.path.join("..", "Samples", "kick.wav"), os.path.join("..", "Samples", "Imported", "snare.wav"))
+    assert report["media"]["outside"] == [hat.file] and Path(hat.file).name == "hat.wav"
+    assert report["media"]["missing"] == missing
+    assert "files not found (2), their clips skipped: gone.wav, lost.wav" in importer.summary(report, out_dir / "song.rpp", data)
 
 
 def test_media_outside_project_is_linked_or_copied(song, tmp_path):
@@ -530,7 +675,7 @@ def test_media_outside_project_is_linked_or_copied(song, tmp_path):
     out, _, report, _ = build(song)
     assert out.tracks[2].items[0].file == str(outside) and report["media"]["outside"] == [str(outside)]
     out, _, report, _ = build(song, copy_media=True)
-    assert out.tracks[2].items[0].file == "media/bass.wav" and (song.parent / "reaper/media/bass.wav").read_bytes() == b"RIFFRIFF"
+    assert out.tracks[2].items[0].file == os.path.join("media", "bass.wav") and (song.parent / "reaper/media/bass.wav").read_bytes() == b"RIFFRIFF"
 
 
 def test_cli_writes_project_and_refuses_to_overwrite(song, monkeypatch, capsys):
@@ -545,18 +690,18 @@ def test_cli_writes_project_and_refuses_to_overwrite(song, monkeypatch, capsys):
     assert "plugins not found in REAPER (1): Gone (VST3)" in text and "Ableton's native devices (1): EQ Eight" in text
     assert "files not found (1), their clips skipped: lost.wav" in text
     rpp_path = song.parent / "reaper" / "song.rpp"
-    project = rpp_path.read_text()
+    project = rpp_path.read_text(encoding="utf-8")
     assert project.count("<TRACK") == 5 and project.count("<ITEM") == 3 and "<FXCHAIN" not in project
     assert "AUXRECV 1 3 0.5 0 0 0 0 0 0 -1:U 0 -1 ''" in project and "AUXRECV 1 3 1 0 0 0 0 0 2 -1:U 0 -1 ''" in project
     assert "<MASTERVOLENV2" in project
     data = song.parent / "reaper/.reamix/import/song"
-    assert json.loads((data / "native.json").read_text())[0]["settings"] == {"Bands.0/Freq": "80"}
-    assert "settings" not in json.loads((data / "report.json").read_text())["native"][0]
+    assert json.loads((data / "native.json").read_text(encoding="utf-8"))[0]["settings"] == {"Bands.0/Freq": "80"}
+    assert "settings" not in json.loads((data / "report.json").read_text(encoding="utf-8"))["native"][0]
 
-    rpp_path.write_text("my mix")
+    rpp_path.write_text("my mix", encoding="utf-8")
     assert cli.main(["import-als", str(song), "--no-plugins"]) == 1
-    assert "project already exists" in capsys.readouterr().err and rpp_path.read_text() == "my mix"
-    assert cli.main(["import-als", str(song), "--no-plugins", "--force"]) == 0 and rpp_path.read_text() == project
+    assert "project already exists" in capsys.readouterr().err and rpp_path.read_text(encoding="utf-8") == "my mix"
+    assert cli.main(["import-als", str(song), "--no-plugins", "--force"]) == 0 and rpp_path.read_text(encoding="utf-8") == project
 
 
 class FakeReaper:
@@ -575,11 +720,11 @@ class FakeReaper:
             assert code.split("probe_ara(")[1].split(", ", 1)[1] == '{"VST3:Comp", "VST3:Tune"})'
             return {"VST3:Comp": False, "VST3:Tune": True}
         if name == "build_chain":
-            out = Path(code.split('}, "')[-1].split('"')[0])
+            out = Path(code.split('}, "')[-1].split('"')[0].replace("\\\\", "\\"))  # a Lua literal: \\ is one backslash
             entries = code.count('["add"]')
             if out.stem == "003":
                 return {"fx": [{"error": "REAPER could not add the plugin"}], "written": False}
-            out.write_text(f'<FXCHAIN\nSHOW 0\n<VST "{out.stem}"\nQUJD\n>\n>')
+            out.write_text(f'<FXCHAIN\nSHOW 0\n<VST "{out.stem}"\nQUJD\n>\n>', encoding="utf-8")
             return {"fx": [{"name": "x", "state": i == 0, "envelopes": 2 if i == 0 and out.stem == "002" else 0} for i in range(entries)], "written": True}
         if name == "open":
             assert (self.song.parent / "reaper" / "song.rpp").is_file()  # the project being opened is already written
@@ -601,7 +746,7 @@ def test_chains_from_reaper_go_into_the_project(song, monkeypatch, capsys):
     # Tempo: REAPER placed the probe beat at 62 s, the calculation says 66 s (2 s + 64 beats of one second).
     assert "REAPER tempo map differs from the calculation by 4000.0 ms" in text
     assert reaper.calls == ["host", "workbench", "probe_ara"] + ["build_chain"] * 5 + ["open"]
-    project = (song.parent / "reaper" / "song.rpp").read_text()
+    project = (song.parent / "reaper" / "song.rpp").read_text(encoding="utf-8")
     assert project.count("<FXCHAIN") == 3 and project.count("<MASTERFXLIST") == 1
     kick = project[project.index('NAME "Kick"') : project.index('NAME "Bass"')]
     assert '<VST "002"' in kick and kick.index("<FXCHAIN") < kick.index("<ITEM")
@@ -637,7 +782,7 @@ def test_busy_tab_needs_an_empty_one(song, monkeypatch, capsys):
 @pytest.fixture
 def imp():
     lua = LuaRuntime(unpack_returned_tuples=True)
-    module = lua.execute(f'return loadfile("{REPO}/bridge/import.lua")({{}}, function(t) return t end)')
+    module = lua.execute(f"return loadfile({client.lua_string(REPO / 'bridge' / 'import.lua')})({{}}, function(t) return t end)")
     return lua, module
 
 

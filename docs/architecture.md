@@ -28,6 +28,21 @@ The bridge finds `.ipc` next to its own folder: it runs from `~/.reamix/bridge` 
    reads it, deletes it, runs it.
 3. The response is `response.json`, also written via rename. The CLI waits for the response with its `id`.
 
+Requests are UTF-8 with `\n` line ends on every system; the bridge reads the file in binary and takes
+`\r\n` headers too. Windows is stricter about files in use, and the exchange allows for it (bridge 7):
+- the CLI retries `os.replace` for up to 1 s while the bridge holds the target open (`compat.replace`);
+  the lock is `flock` on macOS and a byte-range lock through `msvcrt` on Windows (`compat.locked`);
+- REAPER's Lua cannot rename over an existing file on Windows, so the bridge removes the old
+  `response.json` or `alive.json` and renames the new one in. If even that fails (a reader holds the
+  file), the text waits and is written again on the next tick, under `pcall`: a failed write never
+  stops the loop. A waiting response is dropped when a new request comes (its client gave up: a client
+  waits holding the lock), and an instance displaced by `--@reload` tries its reload response once more
+  before it stops. For that moment the heartbeat is missing, so on Windows the CLI rereads it for up to
+  0.3 s (`client.REPLACE_GAP`) before it says the bridge is not running;
+- a `request.lua` Windows will not delete (a virus scanner holding it) is not run twice: the bridge
+  keeps the last request's id in the `reamix/request` ExtState, which an instance started by
+  `--@reload` sees too.
+
 A request is Lua code with headers in the first lines:
 
 | Header | What the bridge does |
@@ -98,24 +113,44 @@ checkout it runs `uv run` in the repository's `.venv`; in a plugin folder it set
 `UV_PROJECT_ENVIRONMENT=~/.reamix/venv` and `--no-dev`. A folder under `…/plugins/cache/` is never a
 checkout, even with `.git` in it.
 
+On Windows the launcher runs in Git Bash (`OSTYPE` msys or cygwin), the shell Claude Code runs commands
+in there and the only one reamix supports. It looks for `uv.exe` in `~/.local/bin`, `~/.cargo/bin`,
+`~/scoop/shims` and winget's `%LOCALAPPDATA%\Microsoft\WinGet\Links` (`paths.UV_DIRS` for `doctor`), takes
+the home folder from `USERPROFILE` (where Python's `Path.home()` is, whatever `HOME` says), hands uv
+Windows paths (`cygpath -w`) and sets `MSYS2_ARG_CONV_EXCL='*'` and `MSYS_NO_PATHCONV=1`: otherwise Git
+Bash would rewrite any argument that looks like a path, Lua code for `reamix do` that starts with `/`
+among them. So the CLI converts its path arguments itself: every argparse argument that is a path has
+`type=compat.native_path` (`@file` of Lua code: `cli.code_arg`), which turns `/c/Users/…` (what `~` and
+`$PWD` expand to) into `C:\Users\…` and asks `cygpath -w` for other mounts (`/tmp`); a test checks that
+every argument whose help names a path, file or folder has it. `PYTHONUTF8=1` keeps Python in UTF-8
+whatever the code page.
+
 `reamix setup` (the `/reamix:setup` command; `install` is its old name):
 1. stops if there is no REAPER folder;
 2. syncs the bridge files;
-3. rewrites `Scripts/__startup.lua` atomically: other scripts' lines as they were, plus one line of
+3. rewrites `Scripts/__startup.lua` in REAPER's resource folder (`paths.REAPER`:
+   `~/Library/Application Support/REAPER`, on Windows `%APPDATA%\REAPER`; `REAPER_RESOURCE_PATH` for a
+   portable install) atomically: other scripts' lines as they were, plus one line of
    ours that runs `~/.reamix/bridge/reamix_bridge.lua` if the file exists (a reamix removed by hand
    leaves REAPER silent). One function (`cli.reamix_line`) recognises our lines for setup,
    uninstall and doctor: our comment (also the Russian one of older versions) and any line that
-   `dofile`s a `…/bridge/reamix_bridge.lua`. Lines that run another file are an older install's;
-   they are removed;
+   `dofile`s a `…/bridge/reamix_bridge.lua` (either slash; a Windows path in a Lua string comes with
+   its backslashes doubled). Lines that run another file are an older install's; they are removed;
 4. removes links an older install left: `~/.claude/skills/{reamix,ableton-to-reaper}` and
    `reamix` in `~/.local/bin`, `/opt/homebrew/bin`, `/usr/local/bin` that point into a reamix folder
    (one with `bridge/reamix_bridge.lua`) or into one that is gone. With the plugin, such skill links
    show each skill twice, and such a command shadows the plugin's (Claude Code adds plugin `bin/`
-   at the end of PATH). A checkout keeps links to itself and creates missing ones, as before the plugin;
+   at the end of PATH). A checkout keeps links to itself and creates missing ones, as before the plugin.
+   On Windows the command goes to `~/.local/bin` or `~/bin` (`paths.BIN_DIRS`). A checkout there links
+   its skills with directory junctions (a symlink needs Developer Mode or admin rights, a junction
+   does not) and puts the command on PATH as a small marked `#!/bin/sh` script that `exec`s the
+   launcher (Git Bash runs an extensionless script by its `#!` line). Setup, uninstall and doctor
+   recognise symlinks, junctions and that script alike (`cli.link_target`);
 5. user data (preferences template) and the plugin catalog;
 6. the bridge: running already — done; an older install's bridge is alive in its own `.ipc` (found
    from the removed startup line) — it is sent `dofile("~/.reamix/bridge/reamix_bridge.lua")`, and the
-   new bridge takes over without restarting REAPER; otherwise setup asks to restart (or open) REAPER.
+   new bridge takes over without restarting REAPER; otherwise setup asks to restart (or open) REAPER
+   (`pgrep`, on Windows `tasklist`, says which; when neither can tell, it asks to open or restart).
 
 An old install's bridge of version 5 or newer is not asked to run the new file — a request can no
 longer `dofile` — so setup asks to restart REAPER instead.
@@ -124,16 +159,50 @@ longer `dofile` — so setup asks to restart REAPER instead.
 that are gone); `--purge` also stops the bridge and removes `bridge/`, `.ipc/` and `venv/`, user data
 stays. `--all` is `--purge` plus the user data (`plugins.tsv`, `defaults/`, `preferences.md`) and
 reamix's permission rules (`--keep-permissions` leaves those), and then `~/.reamix` itself: a
-`.DS_Store` goes with it, any other file stays and is named (reamix does not delete what it did not
-make). The order: the bridge is stopped first (its `reamix/instance` ExtState mark is replaced, a
-request without `runtime.sync`, so the copy is not written back), then the settings, the user data,
-the runtime folders — `venv/` last, a plugin install runs this very command from it. Songs keep their
-`.reamix`. `/reamix:uninstall` (`commands/uninstall.md`) explains what goes and what stays, asks
+`.DS_Store`, `Thumbs.db` and `desktop.ini` go with it, any other file stays and is named (reamix does
+not delete what it did not make). The order: the bridge is stopped first (its `reamix/instance` ExtState
+mark is replaced, a request without `runtime.sync`, so the copy is not written back), then the
+settings, the user data, the runtime folders — `venv/` last, a plugin install runs this very command
+from it. A file that cannot be removed is named and skipped: the rest still goes, and the command
+exits with 1. Windows will not delete the folder a running program comes from, so there `venv/` goes
+after the command (`compat.remove_after_exit`): the base interpreter, started detached (`-I -S`, outside
+Claude Code's job object where the job allows it, holding none of the command's streams), waits for the
+command's process to end, removes `venv/` (retrying for up to 60 s) and then `~/.reamix` if nothing
+else is left in it. The command says so and prints the `rm -rf` that finishes the job by hand. Songs
+keep their `.reamix`. `/reamix:uninstall` (`commands/uninstall.md`) explains what goes and what stays, asks
 about the rules and the data one question at a time and runs the matching command; it has to run
 before the plugin is removed, and no reamix command after it — the launcher would create `venv/`
 again and any request would sync `bridge/` back. `reamix doctor` starts with a header for bug reports — versions of reamix, the
-bridge files, the running bridge, REAPER, macOS, Python and uv, and plugin or checkout with its
-commit — and prints paths with `~` instead of the home folder.
+bridge files, the running bridge, REAPER (on Windows read from `reaper.exe` through PowerShell when the
+bridge cannot answer), the system (macOS or Windows), Python and uv, and plugin or checkout with its
+commit — and prints paths with `~` instead of the home folder (on Windows in any letter case and with
+either slash, doubled backslashes included).
+
+## macOS and Windows
+
+What differs between the systems under the commands lives in `src/reamix/compat.py` (`compat.WINDOWS`):
+the file lock, `replace` and `discard` that wait out a file another process holds, UTF-8 standard streams,
+`absolute()` (links resolved on macOS; on Windows `abspath`, which keeps a mapped or `subst` drive letter
+that `resolve()` would turn into a path REAPER never reports), `shortcut()` (Cmd+ or Ctrl+ in messages),
+folder links (symlinks, or junctions on Windows: `is_link`, `read_link` without the `\\?\` prefix,
+`link_dir`, `remove_link`), `writable()` (Windows: a temporary file is tried, `os.access` only reads the
+read-only flag), `rmtree()` (read-only files and a file held for a moment), `reaper_running()` (True,
+False, or None when there is no `pgrep` or `tasklist` to ask), `reaper_exe()` (the installer's registry
+entry or Program Files), `detach()` and `remove_after_exit()`. Paths per system are in `paths.py`.
+
+Every text file is read and written as UTF-8, and the files REAPER reads get `\n` line ends: the
+default encoding on Windows is the ANSI code page, which has no `→` or `−`. `tests/test_encoding.py`
+finds text I/O without `encoding=` in the code, pytest turns `EncodingWarning` into an error, and CI
+runs the tests on `macos-latest` and `windows-latest` (Git Bash) with `PYTHONWARNDEFAULTENCODING=1`. A
+Windows-only test runs the real launcher and the command script under Git Bash.
+
+In the bridge (`reaper.GetOS()` starts with "Win"): names are joined to a path with the separator it
+already uses, paths are compared case-insensitively with `\` and `/` as one (`rx.same_path`, the
+project guard), the bridge opens its files in binary (text mode on Windows would write `\r\n` and
+stop reading at a Ctrl-Z byte), a folder is found among its parent's subfolders
+(`EnumerateSubdirectories`: Windows does not open a folder as a file), a recording path is absolute
+also as `C:\…`, `C:/…`, `\…` or `\\server\…`, and the trim is recognised by its ident with either
+slash. `os.remove` takes no folder on Windows: the empty recording folder a render made stays there.
 
 ## Claude Code permissions
 
@@ -429,8 +498,16 @@ The catalog, parameter defaults and preferences are user data; they live in `~/.
 (`REAMIX_DATA`), not in the plugin folder: everyone has their own plugins.
 
 `reamix plugins scan` reads the lists REAPER itself builds when scanning plugin
-folders and checks them against the files in `/Library/Audio/Plug-Ins` and `~/Library/Audio/Plug-Ins`.
-One plugin in several formats is one line, with the preference VST3 → VST → CLAP → AU.
+folders and checks them against the files in the plugin folders (`plugins.plugin_folders`): on macOS
+`/Library/Audio/Plug-Ins` and `~/Library/Audio/Plug-Ins`; on Windows VST3 and CLAP in Common Files and
+in `%LOCALAPPDATA%\Programs\Common`, `CLAP_PATH`, the usual VST2 folders, the folders set in REAPER's
+preferences (`vstpath64`, `vstpath` and the like in `reaper.ini`, split on `;`, `%VAR%` expanded) and
+REAPER's own `Plugins\FX` and `UserPlugins\FX`; file names in any letter case there. REAPER's own plugins
+live inside REAPER and are not checked against the disk: on macOS they are `.dylib` files, on Windows
+`.dll` files like any VST2, told apart by the vendor Cockos (`plugins.builtin`). On Windows any file
+REAPER's VST list mentions counts as seen by REAPER: VST folders hold the plugins' helper `.dll` files
+too. One plugin in several formats is one line, with the preference VST3 → VST → CLAP → AU (no AU on
+Windows).
 Categories come from `reaper-fxtags.ini`, the "recently used" mark — from `reaper-recentfx.ini`.
 The `add` column is the string for `rx.fx_add`.
 

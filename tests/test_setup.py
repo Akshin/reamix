@@ -3,6 +3,7 @@ install (a git clone with its own startup line and links) over to the runtime ho
 adds and removes its own rules in Claude Code's settings and nothing else."""
 
 import json
+import os
 import threading
 import time
 from pathlib import Path
@@ -10,18 +11,35 @@ from pathlib import Path
 import pytest
 from lupa import LuaRuntime
 
-from reamix import cli, client, paths, plugins, runtime
+from reamix import cli, client, compat, paths, plugins, runtime
 
 REPO = Path(__file__).resolve().parents[1]
 LEGACY_COMMENT = "-- reamix: мост для сведения с Claude"
+# What else is on PATH: the system's folders (Windows: all of PATH, where git and uv are).
+SYSTEM_PATH = [os.environ.get("PATH", "")] if compat.WINDOWS else ["/usr/bin", "/bin"]
+
+
+def linked(path: Path) -> bool:
+    """A link reamix could have made: a symlink, a junction (Windows) or the command script (Windows)."""
+    return cli.link_target(path) is not None
+
+
+def symlink(link: Path, target: Path) -> None:
+    """Someone else's symlink. Windows lets only Developer Mode or an admin make one: elsewhere the test is skipped."""
+    try:
+        link.symlink_to(target)
+    except OSError as e:
+        if not compat.WINDOWS:
+            raise
+        pytest.skip(f"no symlinks on this Windows: {e}")
 
 
 @pytest.fixture
 def machine(tmp_path, monkeypatch):
-    """A clean Mac (conftest moved every folder under tmp_path): REAPER installed, closed, a writable bin folder on PATH."""
+    """A clean machine (conftest moved every folder under tmp_path): REAPER installed, closed, a writable bin folder on PATH."""
     paths.STARTUP.parent.mkdir(parents=True)
     (tmp_path / "bin").mkdir()
-    monkeypatch.setenv("PATH", f"{tmp_path / 'bin'}:/usr/bin:/bin")
+    monkeypatch.setenv("PATH", os.pathsep.join([str(tmp_path / "bin"), *SYSTEM_PATH]))
     monkeypatch.setattr(plugins, "scan", lambda: ([], {"plugins": 0, "missing": [], "unscanned": []}))
     monkeypatch.setattr(cli, "reaper_running", lambda: False)
     return tmp_path
@@ -35,17 +53,19 @@ def mode(request, monkeypatch):
 
 @pytest.fixture
 def old_clone(machine):
-    """reamix installed the old way: a git clone, its startup line under the Russian comment, links to its skills and command."""
+    """reamix installed the old way: a git clone, its startup line under the Russian comment, links to its
+    skills and command — of the kind reamix makes on this system (Windows: junctions and the command script)."""
     root = machine / "old-reamix"
     for part in ("bridge/reamix_bridge.lua", "bin/reamix", "skills/reamix/SKILL.md", "skills/ableton-to-reaper/SKILL.md"):
         (root / part).parent.mkdir(parents=True, exist_ok=True)
-        (root / part).write_text("")
-    old_line = f'do local ok, err = pcall(dofile, "{root}/bridge/reamix_bridge.lua") if not ok then reaper.ShowConsoleMsg("reamix: " .. tostring(err) .. "\\n") end end'
-    paths.STARTUP.write_text(f'print("mine")\n{LEGACY_COMMENT}\n{old_line}\n')
+        (root / part).write_text("", encoding="utf-8")
+    bridge = client.lua_string(root / "bridge" / "reamix_bridge.lua")
+    old_line = f'do local ok, err = pcall(dofile, {bridge}) if not ok then reaper.ShowConsoleMsg("reamix: " .. tostring(err) .. "\\n") end end'
+    paths.STARTUP.write_text(f'print("mine")\n{LEGACY_COMMENT}\n{old_line}\n', encoding="utf-8")
     paths.CLAUDE_SKILLS.mkdir(parents=True)
     for name in ("reamix", "ableton-to-reaper"):
-        (paths.CLAUDE_SKILLS / name).symlink_to(root / "skills" / name)
-    (machine / "bin" / "reamix").symlink_to(root / "bin" / "reamix")
+        compat.link_dir(paths.CLAUDE_SKILLS / name, root / "skills" / name)
+    cli.link_command(machine / "bin" / "reamix", root / "bin" / "reamix")
     return root
 
 
@@ -55,40 +75,40 @@ def bridges_in_startup() -> list[Path]:
 
 def test_setup_then_uninstall_restores_the_machine(machine, mode, capsys):
     own_script = 'print("my script")\n'
-    paths.STARTUP.write_text(own_script)
+    paths.STARTUP.write_text(own_script, encoding="utf-8")
 
     assert cli.main(["setup"]) == 0
-    startup = paths.STARTUP.read_text()
+    startup = paths.STARTUP.read_text(encoding="utf-8")
     assert startup.startswith(own_script) and bridges_in_startup() == [paths.BRIDGE]
     assert "reaper.file_exists" in startup and cli.STARTUP_COMMENT in startup
     assert paths.BRIDGE.is_file() and (paths.BRIDGE.parent / "lib.lua").is_file()
-    assert paths.PREFERENCES.read_text().startswith("# My preferences")
+    assert paths.PREFERENCES.read_text(encoding="utf-8").startswith("# My preferences")
     assert paths.CATALOG.is_file()
     skill = paths.CLAUDE_SKILLS / "reamix"
     command = machine / "bin" / "reamix"
     if mode:  # a checkout links its skills and command, as before the plugin
         assert skill.resolve() == (paths.SKILLS / "reamix").resolve()
-        assert (paths.CLAUDE_SKILLS / "ableton-to-reaper" / "SKILL.md").read_text().startswith("---\nname: ableton-to-reaper\n")
-        assert command.resolve() == paths.LAUNCHER.resolve()
+        assert (paths.CLAUDE_SKILLS / "ableton-to-reaper" / "SKILL.md").read_text(encoding="utf-8").startswith("---\nname: ableton-to-reaper\n")
+        assert cli.leads_to(command, paths.LAUNCHER)
     else:  # the plugin brings its own
-        assert not skill.is_symlink() and not command.is_symlink()
+        assert not linked(skill) and not linked(command)
     assert capsys.readouterr().out.rstrip().endswith("Open REAPER: the bridge starts with it.\nCheck with: reamix doctor")
 
     # Setting up again duplicates nothing and keeps the preferences.
-    paths.PREFERENCES.write_text("my edits")
+    paths.PREFERENCES.write_text("my edits", encoding="utf-8")
     assert cli.main(["setup"]) == 0
-    assert paths.STARTUP.read_text() == startup
-    assert paths.PREFERENCES.read_text() == "my edits"
+    assert paths.STARTUP.read_text(encoding="utf-8") == startup
+    assert paths.PREFERENCES.read_text(encoding="utf-8") == "my edits"
     assert "autostart already set up" in capsys.readouterr().out
 
     assert cli.main(["uninstall"]) == 0
-    assert paths.STARTUP.read_text() == own_script
-    assert not skill.is_symlink() and not command.is_symlink()
-    assert paths.PREFERENCES.read_text() == "my edits" and paths.BRIDGE.is_file()
+    assert paths.STARTUP.read_text(encoding="utf-8") == own_script
+    assert not linked(skill) and not linked(command)
+    assert paths.PREFERENCES.read_text(encoding="utf-8") == "my edits" and paths.BRIDGE.is_file()
 
     assert cli.main(["uninstall", "--purge"]) == 0
     assert not paths.BRIDGE.parent.exists() and not paths.IPC.exists()
-    assert paths.PREFERENCES.read_text() == "my edits" and paths.CATALOG.is_file()
+    assert paths.PREFERENCES.read_text(encoding="utf-8") == "my edits" and paths.CATALOG.is_file()
 
 
 def test_install_is_an_alias_of_setup(machine):
@@ -98,8 +118,8 @@ def test_install_is_an_alias_of_setup(machine):
 
 def test_uninstall_removes_startup_file_it_created_and_keeps_foreign_links(machine, mode):
     foreign = machine / "elsewhere"
-    foreign.write_text("")
-    (machine / "bin" / "reamix").symlink_to(foreign)  # someone else's command with the same name
+    foreign.write_text("", encoding="utf-8")
+    symlink(machine / "bin" / "reamix", foreign)  # someone else's command with the same name
 
     assert cli.main(["setup"]) == 0
     assert (machine / "bin" / "reamix").resolve() == foreign.resolve()
@@ -113,31 +133,31 @@ def test_setup_stops_without_reaper(machine, capsys):
     paths.REAPER.rmdir()
     assert cli.main(["setup"]) == 1
     assert "REAPER folder not found" in capsys.readouterr().out
-    assert not (paths.CLAUDE_SKILLS / "reamix").is_symlink() and not paths.BRIDGE.exists()
+    assert not linked(paths.CLAUDE_SKILLS / "reamix") and not paths.BRIDGE.exists()
 
 
 def test_setup_moves_an_old_clone_over(machine, old_clone, mode, capsys):
     """The clone's startup line goes (Russian comment included); its links go too: with the plugin they
     would show each skill twice and shadow its command. A checkout links itself instead."""
     foreign_skill = paths.CLAUDE_SKILLS / "mine"
-    foreign_skill.symlink_to(machine / "my-skill")
+    symlink(foreign_skill, machine / "my-skill")
     lookalike = machine / "bin" / "other"
-    lookalike.symlink_to(machine / "somewhere" / "bin" / "reamix-not")
+    symlink(lookalike, machine / "somewhere" / "bin" / "reamix-not")
 
     assert cli.main(["setup"]) == 0
     out = capsys.readouterr().out
-    text = paths.STARTUP.read_text()
-    assert text.startswith('print("mine")\n') and LEGACY_COMMENT not in text and str(old_clone) not in text
+    text = paths.STARTUP.read_text(encoding="utf-8")
+    assert text.startswith('print("mine")\n') and LEGACY_COMMENT not in text and old_clone.name not in text
     assert bridges_in_startup() == [paths.BRIDGE]
-    assert f"removed the autostart line of an old install: {old_clone}/bridge/reamix_bridge.lua" in out
+    assert f"removed the autostart line of an old install: {cli.tilde(old_clone / 'bridge' / 'reamix_bridge.lua')}" in out
     for name in ("reamix", "ableton-to-reaper"):
         link = paths.CLAUDE_SKILLS / name
         if mode:
             assert link.resolve() == (paths.SKILLS / name).resolve()
         else:
-            assert not link.is_symlink()
+            assert not linked(link)
     command = machine / "bin" / "reamix"
-    assert command.resolve() == paths.LAUNCHER.resolve() if mode else not command.is_symlink()
+    assert cli.leads_to(command, paths.LAUNCHER) if mode else not linked(command)
     assert foreign_skill.is_symlink() and lookalike.is_symlink()
     assert (old_clone / "bridge" / "reamix_bridge.lua").exists()  # the clone itself is not touched
 
@@ -145,32 +165,32 @@ def test_setup_moves_an_old_clone_over(machine, old_clone, mode, capsys):
 def test_setup_removes_links_of_a_deleted_clone(machine, mode):
     """Dangling links into a clone that is gone, or into skill/ of the layout before skills/, are reamix's own."""
     paths.CLAUDE_SKILLS.mkdir(parents=True)
-    (paths.CLAUDE_SKILLS / "reamix").symlink_to(paths.ROOT / "skill")
-    (paths.CLAUDE_SKILLS / "ableton-to-reaper").symlink_to(machine / "gone" / "skills" / "ableton-to-reaper")
-    (machine / "bin" / "reamix").symlink_to(machine / "gone" / "bin" / "reamix")
+    compat.link_dir(paths.CLAUDE_SKILLS / "reamix", paths.ROOT / "skill")
+    compat.link_dir(paths.CLAUDE_SKILLS / "ableton-to-reaper", machine / "gone" / "skills" / "ableton-to-reaper")
+    cli.link_command(machine / "bin" / "reamix", machine / "gone" / "bin" / "reamix")
     foreign = paths.CLAUDE_SKILLS / "dangling"
-    foreign.symlink_to(machine / "nothing")  # someone else's dangling link stays as it is
+    symlink(foreign, machine / "nothing")  # someone else's dangling link stays as it is
 
     assert cli.main(["setup"]) == 0
     for link, folder in cli.skill_links():
-        assert link.resolve() == folder.resolve() if mode else not link.is_symlink()
-    assert (machine / "bin" / "reamix").resolve() == paths.LAUNCHER.resolve() if mode else not (machine / "bin" / "reamix").is_symlink()
+        assert link.resolve() == folder.resolve() if mode else not linked(link)
+    assert cli.leads_to(machine / "bin" / "reamix", paths.LAUNCHER) if mode else not linked(machine / "bin" / "reamix")
     assert foreign.is_symlink() and not foreign.exists()
 
 
 def test_uninstall_removes_lines_of_every_install(machine, old_clone):
     assert cli.main(["uninstall"]) == 0
-    assert paths.STARTUP.read_text() == 'print("mine")\n'
+    assert paths.STARTUP.read_text(encoding="utf-8") == 'print("mine")\n'
 
 
 def test_startup_state_names_what_is_wrong(machine, old_clone):
     ok, text = cli.startup_state()
     assert not ok and "old install's bridge" in text and str(old_clone) in text
-    paths.STARTUP.write_text("")
+    paths.STARTUP.write_text("", encoding="utf-8")
     assert cli.startup_state() == (False, "no bridge autostart in REAPER: reamix setup")
-    paths.STARTUP.write_text(f"{cli.startup_line()}\n{cli.startup_line()}\n")
+    paths.STARTUP.write_text(f"{cli.startup_line()}\n{cli.startup_line()}\n", encoding="utf-8")
     assert not cli.startup_state()[0]
-    paths.STARTUP.write_text(f"{cli.STARTUP_COMMENT}\n{cli.startup_line()}\n")
+    paths.STARTUP.write_text(f"{cli.STARTUP_COMMENT}\n{cli.startup_line()}\n", encoding="utf-8")
     assert cli.startup_state()[0]
 
 
@@ -181,12 +201,12 @@ def start_old_bridge(old_clone: Path, lua_reaper, version: int) -> None:
     """The old clone's bridge: before version 5 a request saw all of the bridge's globals, dofile included."""
     for name in ("json.lua", "lib.lua", "import.lua"):
         (old_clone / "bridge" / name).write_bytes((REPO / "bridge" / name).read_bytes())
-    text = (REPO / "bridge" / "reamix_bridge.lua").read_text()
+    text = (REPO / "bridge" / "reamix_bridge.lua").read_text(encoding="utf-8")
     assert text.count("local env = request_env(rx)") == 1 and text.count(f"local VERSION = {client.BRIDGE_VERSION}\n") == 1
     if version < 5:
         text = text.replace("local env = request_env(rx)", OLD_ENV)
-    (old_clone / "bridge" / "reamix_bridge.lua").write_text(text.replace(f"local VERSION = {client.BRIDGE_VERSION}\n", f"local VERSION = {version}\n"))
-    lua_reaper.execute(f'dofile("{old_clone}/bridge/reamix_bridge.lua")')
+    (old_clone / "bridge" / "reamix_bridge.lua").write_text(text.replace(f"local VERSION = {client.BRIDGE_VERSION}\n", f"local VERSION = {version}\n"), encoding="utf-8")
+    lua_reaper.execute(f"dofile({client.lua_string(old_clone / 'bridge' / 'reamix_bridge.lua')})")
     deadline = time.monotonic() + 2
     while client.alive(old_clone / ".ipc") is None and time.monotonic() < deadline:
         time.sleep(0.01)
@@ -203,7 +223,7 @@ def reaper_with_old_bridge(old_clone, lua_reaper):
 def lua_reaper():
     """A fake REAPER with its defer loop running; a script error in the loop fails the test."""
     lua = LuaRuntime(unpack_returned_tuples=True)
-    lua.globals().reaper = lua.execute(f'return dofile("{REPO}/tests/fake_reaper.lua")')
+    lua.globals().reaper = lua.execute(f"return dofile({client.lua_string(REPO / 'tests' / 'fake_reaper.lua')})")
     state = lua.globals().reaper._fake
     state.now = time.monotonic
     stop, errors = threading.Event(), []
@@ -253,7 +273,7 @@ def test_setup_asks_to_restart_reaper_when_no_bridge_answers(machine, old_clone,
 
 def test_purge_stops_a_running_bridge_before_removing_its_files(machine, lua_reaper):
     assert cli.main(["setup"]) == 0
-    lua_reaper.execute(f'dofile("{paths.BRIDGE}")')
+    lua_reaper.execute(f"dofile({client.lua_string(paths.BRIDGE)})")
     assert client.call("return 1") == 1
     assert cli.main(["uninstall", "--purge"]) == 0
     assert not paths.BRIDGE.parent.exists() and not paths.IPC.exists()
@@ -267,30 +287,30 @@ def test_uninstall_all_leaves_nothing_of_reamix(machine, mode, lua_reaper, capsy
     """--all: the bridge is stopped before its files go, then ~/.reamix goes whole, the startup line,
     reamix's links and its permission rules with it. Other scripts' lines, links and settings stay."""
     own_script = 'print("my script")\n'
-    paths.STARTUP.write_text(own_script)
+    paths.STARTUP.write_text(own_script, encoding="utf-8")
     foreign = machine / "elsewhere"
-    foreign.write_text("")
+    foreign.write_text("", encoding="utf-8")
     paths.CLAUDE_SKILLS.mkdir(parents=True)
-    (paths.CLAUDE_SKILLS / "mine").symlink_to(foreign)
-    paths.CLAUDE_SETTINGS.write_text(SETTINGS)
+    symlink(paths.CLAUDE_SKILLS / "mine", foreign)
+    paths.CLAUDE_SETTINGS.write_text(SETTINGS, encoding="utf-8")
     assert cli.main(["setup"]) == 0
     assert cli.main(["permissions", "--apply"]) == 0
-    paths.PREFERENCES.write_text("my edits")
+    paths.PREFERENCES.write_text("my edits", encoding="utf-8")
     (paths.DEFAULTS / "ReaEQ.json").parent.mkdir(parents=True, exist_ok=True)
-    (paths.DEFAULTS / "ReaEQ.json").write_text("{}")
-    (paths.USER / ".DS_Store").write_text("")
-    lua_reaper.execute(f'dofile("{paths.BRIDGE}")')
+    (paths.DEFAULTS / "ReaEQ.json").write_text("{}", encoding="utf-8")
+    (paths.USER / ".DS_Store").write_text("", encoding="utf-8")
+    lua_reaper.execute(f"dofile({client.lua_string(paths.BRIDGE)})")
     assert client.call("return 1") == 1
     capsys.readouterr()
 
     assert cli.main(["uninstall", "--all"]) == 0
     out = capsys.readouterr().out
     assert not paths.USER.exists()
-    assert paths.STARTUP.read_text() == own_script and bridges_in_startup() == []
-    assert not any(link.is_symlink() for link, _ in cli.own_links())
+    assert paths.STARTUP.read_text(encoding="utf-8") == own_script and bridges_in_startup() == []
+    assert not any(linked(link) for link, _ in cli.own_links())
     assert (paths.CLAUDE_SKILLS / "mine").resolve() == foreign.resolve()
-    assert json.loads(paths.CLAUDE_SETTINGS.read_text()) == json.loads(SETTINGS)
-    assert paths.CLAUDE_SETTINGS.with_name("settings.json.reamix-backup").read_text() == SETTINGS
+    assert json.loads(paths.CLAUDE_SETTINGS.read_text(encoding="utf-8")) == json.loads(SETTINGS)
+    assert paths.CLAUDE_SETTINGS.with_name("settings.json.reamix-backup").read_text(encoding="utf-8") == SETTINGS
     lua_reaper.execute("reaper._fake.clock = reaper._fake.clock + 10")
     time.sleep(0.1)
     assert lua_reaper.eval("reaper._fake.ext['reamix/instance']") == "stopped"
@@ -299,7 +319,7 @@ def test_uninstall_all_leaves_nothing_of_reamix(machine, mode, lua_reaper, capsy
 
     # Nothing left to remove: a second run changes nothing and does not fail.
     assert cli.main(["uninstall", "--all"]) == 0
-    assert not paths.USER.exists() and json.loads(paths.CLAUDE_SETTINGS.read_text()) == json.loads(SETTINGS)
+    assert not paths.USER.exists() and json.loads(paths.CLAUDE_SETTINGS.read_text(encoding="utf-8")) == json.loads(SETTINGS)
 
 
 def test_uninstall_all_can_keep_the_permission_rules(machine, capsys):
@@ -310,16 +330,52 @@ def test_uninstall_all_can_keep_the_permission_rules(machine, capsys):
     assert paths.BRIDGE.is_file()
     assert cli.main(["uninstall", "--all", "--keep-permissions"]) == 0
     assert not paths.USER.exists()
-    assert json.loads(paths.CLAUDE_SETTINGS.read_text())["permissions"]["allow"] == cli.permission_rules()
+    assert json.loads(paths.CLAUDE_SETTINGS.read_text(encoding="utf-8"))["permissions"]["allow"] == cli.permission_rules()
     assert "reamix permissions --remove takes them out" in capsys.readouterr().out
 
 
 def test_uninstall_all_keeps_files_reamix_did_not_make(machine, capsys):
     assert cli.main(["setup"]) == 0
-    (paths.USER / "my notes.txt").write_text("mine")
+    (paths.USER / "my notes.txt").write_text("mine", encoding="utf-8")
     assert cli.main(["uninstall", "--all"]) == 0
     assert [p.name for p in paths.USER.iterdir()] == ["my notes.txt"]
     assert "not made by reamix: my notes.txt" in capsys.readouterr().out
+
+
+def test_uninstall_names_a_folder_it_could_not_remove_only_as_that(machine, monkeypatch, capsys):
+    """A runtime folder another program holds: named once, with the command that removes it by hand (the
+    next reamix command would set ~/.reamix up again), never among the files reamix did not make."""
+    assert cli.main(["setup"]) == 0
+    (paths.USER / "my notes.txt").write_text("mine", encoding="utf-8")
+    real = cli.remove
+
+    def held(path):
+        if path == paths.BRIDGE.parent:
+            raise PermissionError(13, "Permission denied")
+        real(path)
+
+    monkeypatch.setattr(cli, "remove", held)
+    capsys.readouterr()
+    assert cli.main(["uninstall", "--all"]) == 1
+    out = capsys.readouterr().out
+    assert f"could not remove {cli.tilde(paths.BRIDGE.parent)}: Permission denied" in out
+    assert f'remove it by hand: rm -rf "{paths.BRIDGE.parent.as_posix()}"' in out and "run this again" not in out
+    assert "not made by reamix: my notes.txt\n" in out
+    assert sorted(p.name for p in paths.USER.iterdir()) == ["bridge", "my notes.txt"]
+
+    (paths.USER / "my notes.txt").unlink()
+    assert cli.main(["uninstall", "--all"]) == 1
+    out = capsys.readouterr().out
+    assert "not made by reamix" not in out and f"removed: {cli.tilde(paths.USER)}\n" not in out
+    assert [p.name for p in paths.USER.iterdir()] == ["bridge"]
+
+
+def test_uninstall_on_macos_gives_rm_only_for_runtime_files(monkeypatch):
+    """User data reamix could not remove on a Mac: no command (running reamix again is no harm there);
+    a runtime file: the rm -rf, as running reamix would set it up again."""
+    monkeypatch.setattr(compat, "WINDOWS", False)
+    assert cli.not_removed_hint(paths.PREFERENCES, False) == ""
+    assert cli.not_removed_hint(paths.VENV, True) == f' — remove it by hand: rm -rf "{paths.VENV.as_posix()}"'
 
 
 def test_uninstall_says_the_permission_rules_stay(machine, capsys):
@@ -335,15 +391,16 @@ def test_uninstall_says_the_permission_rules_stay(machine, capsys):
 
 def test_doctor_report_has_versions_and_no_home_paths(machine, monkeypatch, capsys):
     monkeypatch.setenv("HOME", str(machine))  # every test folder is now under "home"
+    monkeypatch.setenv("USERPROFILE", str(machine))  # Windows' home
     assert cli.main(["setup"]) == 0
     capsys.readouterr()
     assert cli.main(["doctor"]) == 1  # REAPER is not running
     out = capsys.readouterr().out
     lines = out.splitlines()
     assert lines[0].startswith(f"reamix {runtime.version()} · checkout ") and lines[0].endswith("bridge not running")
-    assert lines[1].startswith("REAPER ") and " · macOS " in lines[1] and " · uv " in lines[1]
-    assert "  ok   bridge autostart is set up: ~/REAPER/Scripts/__startup.lua" in lines
-    assert "  ok   bridge files are up to date: ~/reamix-home/bridge" in lines
+    assert lines[1].startswith("REAPER ") and (" · Windows " if compat.WINDOWS else " · macOS ") in lines[1] and " · uv " in lines[1]
+    assert f"  ok   bridge autostart is set up: {Path('~/REAPER/Scripts/__startup.lua')}" in lines
+    assert f"  ok   bridge files are up to date: {Path('~/reamix-home/bridge')}" in lines
     assert lines[-1] == "  FAIL bridge is not running: open REAPER (or restart it after setup)"
     assert str(machine) not in out
 
@@ -361,12 +418,12 @@ def test_permissions_only_print_without_apply(capsys):
 
 def test_permissions_apply_creates_settings_once(capsys):
     assert cli.main(["permissions", "--apply"]) == 0
-    assert json.loads(paths.CLAUDE_SETTINGS.read_text()) == {"permissions": {"allow": cli.permission_rules()}}
+    assert json.loads(paths.CLAUDE_SETTINGS.read_text(encoding="utf-8")) == {"permissions": {"allow": cli.permission_rules()}}
     # There was nothing to back up; a second run changes nothing.
     assert not paths.CLAUDE_SETTINGS.with_name("settings.json.reamix-backup").exists()
-    written = paths.CLAUDE_SETTINGS.read_text()
+    written = paths.CLAUDE_SETTINGS.read_text(encoding="utf-8")
     assert cli.main(["permissions", "--apply"]) == 0
-    assert paths.CLAUDE_SETTINGS.read_text() == written and "nothing changed" in capsys.readouterr().out
+    assert paths.CLAUDE_SETTINGS.read_text(encoding="utf-8") == written and "nothing changed" in capsys.readouterr().out
     assert cli.main(["permissions"]) == 0
     assert "all of them are allowed" in capsys.readouterr().out
 
@@ -377,9 +434,9 @@ def test_permissions_apply_keeps_the_rest_of_settings_and_backs_up_once():
         '        "allow": ["Bash(git status:*)", "Bash(reamix state:*)"]\n    },\n    "env": {"A": "ж"}\n}\n'
     )
     paths.CLAUDE_SETTINGS.parent.mkdir(parents=True)
-    paths.CLAUDE_SETTINGS.write_text(original)
+    paths.CLAUDE_SETTINGS.write_text(original, encoding="utf-8")
     assert cli.main(["permissions", "--apply"]) == 0
-    text = paths.CLAUDE_SETTINGS.read_text()
+    text = paths.CLAUDE_SETTINGS.read_text(encoding="utf-8")
     settings = json.loads(text)
     assert list(settings) == ["model", "permissions", "env"] and list(settings["permissions"]) == ["deny", "allow"]
     assert settings["model"] == "opus" and settings["env"] == {"A": "ж"} and settings["permissions"]["deny"] == ["Bash(rm:*)"]
@@ -387,24 +444,24 @@ def test_permissions_apply_keeps_the_rest_of_settings_and_backs_up_once():
     assert allow[:2] == ["Bash(git status:*)", "Bash(reamix state:*)"] and sorted(allow[2:] + allow[1:2]) == sorted(cli.permission_rules())
     assert text.startswith('{\n    "model"')  # the file's own indentation
     backup = paths.CLAUDE_SETTINGS.with_name("settings.json.reamix-backup")
-    assert backup.read_text() == original
+    assert backup.read_text(encoding="utf-8") == original
 
     # The backup is made once: it keeps the file as it was before reamix first touched it.
     settings["permissions"]["allow"] = ["Bash(git status:*)"]
-    paths.CLAUDE_SETTINGS.write_text(json.dumps(settings))
+    paths.CLAUDE_SETTINGS.write_text(json.dumps(settings), encoding="utf-8")
     assert cli.main(["permissions", "--apply"]) == 0
-    assert backup.read_text() == original
-    assert json.loads(paths.CLAUDE_SETTINGS.read_text())["permissions"]["allow"] == ["Bash(git status:*)"] + cli.permission_rules()
+    assert backup.read_text(encoding="utf-8") == original
+    assert json.loads(paths.CLAUDE_SETTINGS.read_text(encoding="utf-8"))["permissions"]["allow"] == ["Bash(git status:*)"] + cli.permission_rules()
 
 
 @pytest.mark.parametrize("flag", ["--apply", "--remove"])
 @pytest.mark.parametrize("text", ['{"permissions": {"allow": [}', "[]", '{"permissions": {"allow": "Bash(ls)"}}', '{"permissions": []}'])
 def test_permissions_refuse_settings_they_cannot_read(text, flag, capsys):
     paths.CLAUDE_SETTINGS.parent.mkdir(parents=True)
-    paths.CLAUDE_SETTINGS.write_text(text)
+    paths.CLAUDE_SETTINGS.write_text(text, encoding="utf-8")
     assert cli.main(["permissions", flag]) == 1
     assert "Nothing was changed" in capsys.readouterr().err
-    assert paths.CLAUDE_SETTINGS.read_text() == text
+    assert paths.CLAUDE_SETTINGS.read_text(encoding="utf-8") == text
     assert not paths.CLAUDE_SETTINGS.with_name("settings.json.reamix-backup").exists()
 
 
@@ -418,15 +475,15 @@ def test_permissions_remove_takes_out_only_reamix_rules(capsys):
     """Only the rules reamix adds: a rule the user wrote for reamix by hand stays, so do the order, the
     other keys and the file's indentation."""
     paths.CLAUDE_SETTINGS.parent.mkdir(parents=True)
-    paths.CLAUDE_SETTINGS.write_text(SETTINGS)
+    paths.CLAUDE_SETTINGS.write_text(SETTINGS, encoding="utf-8")
     assert cli.main(["permissions", "--apply"]) == 0
-    settings = json.loads(paths.CLAUDE_SETTINGS.read_text())
+    settings = json.loads(paths.CLAUDE_SETTINGS.read_text(encoding="utf-8"))
     settings["permissions"]["allow"].insert(3, "Bash(ls:*)")  # the user added one in between
-    paths.CLAUDE_SETTINGS.write_text(json.dumps(settings, indent=4, ensure_ascii=False) + "\n")
+    paths.CLAUDE_SETTINGS.write_text(json.dumps(settings, indent=4, ensure_ascii=False) + "\n", encoding="utf-8")
     capsys.readouterr()
 
     assert cli.main(["permissions", "--remove"]) == 0
-    text = paths.CLAUDE_SETTINGS.read_text()
+    text = paths.CLAUDE_SETTINGS.read_text(encoding="utf-8")
     settings = json.loads(text)
     assert list(settings) == ["model", "permissions", "env"] and list(settings["permissions"]) == ["deny", "allow"]
     assert settings["permissions"]["allow"] == ["Bash(git status:*)", "Bash(reamix:*)", "Bash(ls:*)"]
@@ -436,7 +493,7 @@ def test_permissions_remove_takes_out_only_reamix_rules(capsys):
     assert "16 reamix rules" in out and "settings.json.reamix-backup" in out
 
     assert cli.main(["permissions", "--remove"]) == 0
-    assert paths.CLAUDE_SETTINGS.read_text() == text and "nothing changed" in capsys.readouterr().out
+    assert paths.CLAUDE_SETTINGS.read_text(encoding="utf-8") == text and "nothing changed" in capsys.readouterr().out
     assert cli.main(["permissions"]) == 0
     assert "16 of 16" in capsys.readouterr().out
 
@@ -445,10 +502,10 @@ def test_permissions_remove_takes_out_only_reamix_rules(capsys):
 def test_permissions_remove_without_reamix_rules_writes_nothing(text, capsys):
     if text is not None:
         paths.CLAUDE_SETTINGS.parent.mkdir(parents=True)
-        paths.CLAUDE_SETTINGS.write_text(text)
+        paths.CLAUDE_SETTINGS.write_text(text, encoding="utf-8")
     assert cli.main(["permissions", "--remove"]) == 0
     assert "no reamix rules" in capsys.readouterr().out
-    assert (paths.CLAUDE_SETTINGS.read_text() if paths.CLAUDE_SETTINGS.exists() else None) == text
+    assert (paths.CLAUDE_SETTINGS.read_text(encoding="utf-8") if paths.CLAUDE_SETTINGS.exists() else None) == text
 
 
 def test_permissions_apply_and_remove_are_one_or_the_other():

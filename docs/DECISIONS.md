@@ -433,3 +433,41 @@ Rejected: removing songs' `.reamix` folders (they are part of the song, and ream
 all the songs are); deleting the whole `~/.reamix` tree whatever is in it (`REAMIX_DATA` can point
 anywhere); a `--purge` that also removes data (it keeps its meaning from 0.2.0); deleting the
 `settings.json.reamix-backup` (it is the user's old settings).
+
+## 2026-12-03 — Windows: Git Bash only, junctions, the environment removed after the command
+reamix now runs on Windows too (0.3.0), shipped before a live test there: the README calls it new and
+untested on a real machine, and docs/CURRENT.md ("Windows") lists what has to be verified live. This
+replaces "macOS only" in the 2026-10-01 entry on user data and "Rejected: Windows in this release" in
+the public release entry.
+- **Git Bash only.** Claude Code on Windows needs Git for Windows and runs its Bash tool in Git Bash,
+  so the `#!/bin/sh` launcher and the bare `reamix` command work there as on macOS. The launcher hands
+  uv Windows paths (`cygpath -w`), takes the home folder from `USERPROFILE` and turns off Git Bash's
+  argument conversion: Lua code starting with `/` would otherwise reach REAPER as a Windows path. Path
+  arguments are converted by the CLI instead (`compat.native_path`, set as the argparse `type`): only
+  it knows which arguments are paths.
+  Rejected: a `.cmd` or PowerShell launcher (Claude Code does not run commands there, and two launchers
+  would have to be kept in step).
+- **Links without special rights.** A symlink on Windows needs Developer Mode or admin rights. A
+  checkout links its skills with directory junctions and puts the command on PATH as a small marked
+  script that runs the launcher; setup, uninstall and doctor recognise symlinks, junctions and that
+  script. An installed plugin makes no links, as on macOS.
+- **The environment goes after the command.** Windows will not delete the folder of a running program,
+  and `reamix uninstall` runs from `~/.reamix/venv`. A detached base interpreter waits for the
+  command's process to end and deletes the folder (and `~/.reamix` if nothing else is left), retrying
+  for a minute; the command still prints the `rm -rf` to finish by hand, and `/reamix:uninstall` checks
+  whether the folder is gone and runs it if not.
+- **The bridge never stops over a file.** REAPER's Lua cannot rename over an existing file on Windows,
+  and a file another process holds can neither be replaced nor deleted for a moment (a reader, a virus
+  scanner). The bridge removes the old response or heartbeat and renames the new one in; when that
+  fails the text is kept and written again on the next tick, under `pcall`, instead of an `assert` that
+  would end the loop inside REAPER. A request file that cannot be deleted is not run twice (its id is
+  kept in an ExtState). The CLI retries a replace for a second and a missing heartbeat for 0.3 s.
+  Bridge 7.
+- **UTF-8 everywhere.** The default encoding on Windows is the ANSI code page: every text file is
+  opened with `encoding="utf-8"`, standard streams are switched to UTF-8, and a test plus
+  `EncodingWarning` as an error keep it so; requests use `\n` on every system.
+- **One module for the differences.** What differs (locks, replacing files, links, full paths,
+  processes, removing folders in use) is in `compat.py`, and the rest of the code calls it; what is
+  left elsewhere is where things are (paths, plugin folders, plugin files). Full paths keep their drive
+  letter on Windows (`abspath`, not `resolve()`, which turns a mapped drive into a UNC path REAPER never
+  reports). CI runs the tests on macOS and Windows.

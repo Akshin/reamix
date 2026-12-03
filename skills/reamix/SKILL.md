@@ -566,7 +566,8 @@ reamix do "low cut and compression on the vocal" '
 - **Help compare.** After an edit play the relevant place: `reamix play --region Chorus`.
   To compare — `reamix ab before --region Chorus`, then `reamix ab after`. While "before" is
   on, edits are blocked: the verdict "keep" — `reamix ab after`, "undo" —
-  `reamix undo`. The user can also compare on their own: Cmd+Z and Cmd+Shift+Z.
+  `reamix undo`. The user can also compare on their own: Cmd+Z and Cmd+Shift+Z (Ctrl+Z and
+  Ctrl+Shift+Z on Windows).
 - **One edit — one problem.** Otherwise the user won't understand what exactly they heard, and
   an undo will take out too much.
 - **Choosing a plugin:** first what is already on the track; if nothing there fits —

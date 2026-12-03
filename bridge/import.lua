@@ -335,7 +335,7 @@ end
 -- Project path is already active (the bridge opened it, or REAPER was started with it): check and save.
 function M.settle(path, qn)
   local _, now = r.EnumProjects(-1)
-  if (now or ''):lower() ~= path:lower() then fail('REAPER did not open the project: ' .. path) end
+  if not rx.same_path(now or '', path) then fail('REAPER did not open the project: ' .. path) end
   local offline = {}
   for i = 0, r.CountMediaItems(0) - 1 do
     local take = r.GetActiveTake(r.GetMediaItem(0, i))

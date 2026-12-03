@@ -31,7 +31,7 @@ KEPT_FILES = {
 def song(tmp_path, monkeypatch) -> Path:
     folder = tmp_path / "song"
     (folder / "reaper").mkdir(parents=True)
-    (folder / "reaper" / "song.rpp").write_text("<REAPER_PROJECT\n>\n")
+    (folder / "reaper" / "song.rpp").write_text("<REAPER_PROJECT\n>\n", encoding="utf-8")
     data = folder / "reaper" / ".reamix"
     for name, size in (CACHE_FILES | KEPT_FILES).items():
         (data / name).parent.mkdir(parents=True, exist_ok=True)
@@ -128,7 +128,7 @@ def test_render_cache_keeps_the_latest_two_sets(tmp_path):
         pass
     for name in ("20261201-1", "20261202-1", "20261203-1"):
         (data / "renders" / name).mkdir(parents=True)
-    (data / "renders" / ".DS_Store").write_text("")  # Finder's file is not a render set
+    (data / "renders" / ".DS_Store").write_text("", encoding="utf-8")  # Finder's file is not a render set
     with cli.rendering(data):
         pass
     assert names(data / "renders") == [".DS_Store", "20261202-1", "20261203-1"]
@@ -151,10 +151,10 @@ def put(data: Path, kind: str, label: str = "", **states: str) -> str:
     src.mkdir(parents=True)
     tracks = []
     for n, (name, chunk) in enumerate(states.items()):
-        (src / f"{n:03d}.rtrack").write_text(chunk)
-        (src / f"{n:03d}.params").write_text(f"{{FX}}\t0.{n}")
+        (src / f"{n:03d}.rtrack").write_text(chunk, encoding="utf-8")
+        (src / f"{n:03d}.params").write_text(f"{{FX}}\t0.{n}", encoding="utf-8")
         tracks.append({"n": n, "guid": f"{{{name}}}", "name": name, "file": f"{n:03d}.rtrack", "bytes": len(chunk)})
-    (src / "skeleton.json").write_text("{}")
+    (src / "skeleton.json").write_text("{}", encoding="utf-8")
     record = store.ingest({"dir": str(src), "rev": 1, "tracks": tracks}, data, kind, label)
     store.cleanup_staging(data)
     return record["id"]
@@ -223,7 +223,7 @@ def test_prune_keeps_named_snapshots_the_newest_edits_and_the_latest_state(histo
 def test_prune_to_nothing_keeps_the_stage_and_the_latest_state(history):
     data, ids = history
     unreadable = data / "snapshots" / "20261201-000000-00000-after.json"
-    unreadable.write_text("{")
+    unreadable.write_text("{", encoding="utf-8")
     done = store.prune(data, 0)
     assert done["removed"] == 9 and done["chunks"] == 3
     assert stored(data) == ([unreadable.stem, ids[0], ids[10]], {sha(c) for c in ("A1", "B1", "A3", "B3")})
@@ -301,4 +301,4 @@ def test_pruned_snapshots_still_serve_changes_undo_and_a_return_to_a_stage(fake,
     assert cli.main(["do", "kick as at stage 3", f"rx.restore_track('Kick', {client.lua_string(str(chunk))})"]) == 0
     assert capsys.readouterr().out.splitlines() == ["changed:", "  2 Kick: vol -3.0 → +0.0dB"]
     assert client.call('return rx.track_info("Kick").vol') == 1
-    assert len((data / "edits.tsv").read_text().splitlines()) == 6  # the log keeps every edit
+    assert len((data / "edits.tsv").read_text(encoding="utf-8").splitlines()) == 6  # the log keeps every edit

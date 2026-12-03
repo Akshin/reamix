@@ -3,6 +3,58 @@
 All notable changes to reamix. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-03
+
+Windows support. It is new and has not been tested on a real Windows machine yet: treat it as a beta
+and please report what goes wrong. On macOS reamix works as before; what changes there is the Ableton
+import of projects saved on Windows and the uninstall fix below.
+
+### Added
+
+- Windows: reamix runs in Claude Code on Windows through Git Bash, the shell Claude Code uses there (it
+  comes with Git for Windows); other shells are not supported. REAPER's folder is `%APPDATA%\REAPER`
+  (`REAPER_RESOURCE_PATH` still wins), user data and the Python environment live in `%USERPROFILE%\.reamix`.
+- The launcher finds `uv.exe` where winget, the official installer, Scoop and Cargo put it, and when uv is
+  missing explains how to install it with winget or PowerShell. `/reamix:setup` does the same.
+- Windows: paths in Git Bash's form — `~/…` and `$PWD`, which bash turns into `/c/Users/…`, or `/tmp/…` —
+  work as arguments: `import-als`, `multitrack`, `reference`, `--out`, `--layout` and `@file` for `do` and
+  `eval` read them as Windows paths.
+- `reamix setup` from a checkout on Windows links the skills with directory junctions and puts the command
+  on PATH as a small script, so neither Developer Mode nor admin rights are needed; setup, uninstall and
+  `doctor` recognise these links.
+- `reamix uninstall --purge` and `--all` on Windows: Windows will not delete the Python environment the
+  command runs from, so it goes a few seconds after the command ends (with `~/.reamix`, if nothing else is
+  left there). The output prints the `rm -rf` to finish by hand if the folder is still there. `--all` also
+  removes the `Thumbs.db` and `desktop.ini` Explorer leaves.
+- `reamix doctor` on Windows: the Windows version, and REAPER's version read from `reaper.exe` when the
+  bridge cannot answer. The ffmpeg hint suggests winget.
+- `reamix multitrack --build` on Windows starts REAPER with `reaper.exe` (found through its installer's
+  registry entry or in Program Files), or with whatever program opens `.rpp` files.
+- The plugin catalog on Windows: VST3 and CLAP in Common Files and in the user's own folder, the usual
+  VST2 folders, the folders set in REAPER's preferences, `CLAP_PATH`, and REAPER's own plugins.
+- Ableton import on Windows: Windows has no AU, so an AU from a project made on a Mac becomes its VST3
+  version, with its settings for FabFilter and JUCE-based plugins, added disabled otherwise. ARA plugins
+  are recognised in Windows VST3 files.
+- Ableton import: a project saved on the other system (made on Windows and opened on a Mac, or the other
+  way round) finds its samples by their path relative to the project; samples that did not travel with it
+  are reported missing.
+
+### Changed
+
+- Bridge 7: paths with either slash and with drive letters; a response or heartbeat it cannot write is
+  tried again on the next tick instead of stopping the bridge; a request file the system will not delete
+  is not run twice. A running bridge restarts itself with the next command, as before.
+- Text files, requests to the bridge and command output are UTF-8 on every system (Windows' default code
+  page would garble `→`, `−` and names in other languages).
+- Shortcuts in messages, skills and docs name Ctrl on Windows (Ctrl+Z, Ctrl+S) and Cmd on macOS.
+- CI runs the tests on macOS and Windows.
+
+### Fixed
+
+- `reamix uninstall` no longer stops at a file it cannot remove: it removes the rest, names that file
+  and exits with code 1. On Windows, and for the runtime files anywhere, it prints the `rm -rf` that
+  removes the file by hand, since running reamix again would set its Python environment up again.
+
 ## [0.2.0] - 2026-12-03
 
 The first public version: a Claude Code plugin, in English, under the MIT license.

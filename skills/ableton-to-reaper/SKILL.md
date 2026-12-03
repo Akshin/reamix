@@ -68,7 +68,7 @@ and what did not, and help close the gaps.
 |---|---|---|
 | tracks, groups → folders, returns and sends | warp: the same markers, but a different algorithm stretches (élastique Pro) | Ableton's native devices and their automation |
 | volume, pan, mute, colours, names | automation curves — as short straight lines | racks with parallel chains (plugins are added disabled) |
-| VST3, VST2 and AU with their settings | gradual tempo changes — as small steps | Session view clips, take lanes |
+| VST3, VST2 and AU (macOS) with their settings | gradual tempo changes — as small steps | Session view clips, take lanes |
 | mixer and plugin parameter automation | pan law (as in Ableton: +3 dB at the edges) | ARA plugins (Melodyne, VocAlign, Vovious) |
 | | | volume and pitch envelopes inside audio clips |
 | clips, fades, clip gain, transposition | | time signature changes within the song, track delay |
@@ -97,19 +97,23 @@ Do not pull them into context whole: take the track you need with `jq` or `grep`
   3. *Leave it as is* if the device was off or does not affect the sound.
   The `automated` field in `native.json` lists parameters that had automation: it is lost.
 - **"plugins not found in REAPER"** — REAPER does not see the plugin in the format used in Ableton,
-  nor in any other. If the plugin is installed: REAPER → Settings → Plug-ins → VST → Re-scan, then
-  `reamix plugins scan` and rerun the import. If it is not installed — name it.
+  nor in any other. If the plugin is installed: REAPER → Settings → Plug-ins → VST → Re-scan (on
+  Windows: Options → Preferences → Plug-ins → VST → Re-scan), then `reamix plugins scan` and rerun the
+  import. If it is not installed — name it.
 - **"ARA plugins not added"** — Melodyne, VocAlign, Vovious and the like work through ARA in
   REAPER: they will not pick up edits made in Ableton. The exact way is to freeze the track in
   Ableton and rerun the import; otherwise the user adds the plugin in REAPER themselves and redoes
   the edits.
-- **"converted from AU to VST3"** — Ableton had an AU, REAPER has only the VST3. FabFilter and
-  JUCE-based plugins (Addictive Drums and many others) keep the same settings inside: the plugin is
-  added enabled, with the settings from Ableton. Nothing to do.
+- **"converted from AU to VST3"** — Ableton had an AU, REAPER has only the VST3 (always so on
+  Windows, which has no AU: the project was made on a Mac). FabFilter and JUCE-based plugins
+  (Addictive Drums and many others) keep the same settings inside: the plugin is added enabled, with
+  the settings from Ableton. Nothing to do.
 - **"plugin available only in another format"** — Ableton had, say, a VST3, and REAPER sees only
   the AU (or an AU whose settings do not convert to VST3). The plugin is added in its place,
-  disabled, with default settings. The exact way is to install the missing format (installers
-  usually let you choose AU and VST3), rescan plugins and rerun the import.
+  disabled, with default settings. On macOS the exact way is to install the missing format
+  (installers usually let you choose AU and VST3), rescan plugins and rerun the import. On Windows
+  an AU cannot be installed: the user enables the plugin and sets it up again, by ear or from a
+  preset saved in that plugin on the Mac.
 - **"plugin did not accept its settings" / "REAPER could not add"** — a rare case; name the
   plugins, they will have to be set up by hand.
 - **"racks with parallel chains"** — an Audio Effect Rack with several chains does not fit into a
@@ -123,7 +127,9 @@ Do not pull them into context whole: take the track you need with `jq` or `grep`
 - **"sidechain … on channels 3/4"** — the routing is done; ask the user to check that the external
   input is enabled in the plugin itself.
 - **"files not found"** — clips of these files are skipped. In Ableton: File → Manage Files → find
-  what is missing, then Collect All and Save, and rerun the import.
+  what is missing, then Collect All and Save, and rerun the import. A project made on the other
+  system (on a Mac, opened on Windows, or the other way round) finds only the samples that travelled
+  inside its folder: Collect All and Save on the original computer before copying it over.
 - **"outside the project folder"** — files from Downloads, Splice and the like. The most reliable
   is Collect All and Save in Ableton before the import; or rerun with `--copy-media`.
 - **"REAPER tempo map differs"** — should not appear; if it does, positions after tempo changes

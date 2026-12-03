@@ -25,9 +25,9 @@ clips, plugins with their settings, automation. For Claude — the `ableton-to-r
    workbench; REAPER immediately saves it in its full form.
 
 The project goes to `<Ableton project folder>/reaper/<name>.rpp`. Samples are not copied: the paths to
-them are relative (`../Samples/...`), and both projects read the same files. The import's service data
-is in `reaper/.reamix/import/<name>/`: `report.json`, `native.json` (parameters of native
-devices), `plan.json`, plugin states, envelope points, chain blocks.
+them are relative (`../Samples/...`, `..\Samples\...` on Windows), and both projects read the same
+files. The import's service data is in `reaper/.reamix/import/<name>/`: `report.json`, `native.json`
+(parameters of native devices), `plan.json`, plugin states, envelope points, chain blocks.
 
 ## Workbench
 
@@ -64,7 +64,7 @@ Plugins are loaded into the user's REAPER, so:
 | tempo and its automation | `TEMPO` and `TEMPOENVEX` points | smooth sections — as steps |
 | markers (locators) | `MARKER` | exact |
 | automation of volume, pan, on/off switch, sends | `VOLENV2`, `PANENV2` (sign inverted), `MUTEENV`, `AUXVOLENV` | curves — as eight segments |
-| VST3, VST2, AU plugin | the same plugin with the same state | exact |
+| VST3, VST2, AU plugin | the same plugin with the same state; on Windows (no AU) an AU becomes its VST3 — see AU → VST3 below | exact |
 | automation of a plugin parameter, of a plugin's on/off switch | parameter envelope, bypass envelope | exact; the parameter is matched by name |
 | frozen track | the freeze audio, plugins bypassed | as in Ableton |
 | rack with one chain | plugins in series | chain volume is not carried over |
@@ -95,6 +95,9 @@ panning, the crossfader.
 - The time signature is stored as one number: `numerator − 1 + 99 × denominator's power of two` (201 — 4/4).
 - The relative sample path is the more reliable one (`RelativePath` with `RelativePathType` 3):
   the project may have been moved to another machine.
+- A project saved on the other system — a full path `C:\…` or `\\server\…` read on a Mac, `/Users/…`
+  read on Windows (`ableton._foreign`) — finds its samples only by `RelativePath`, with either
+  separator. A sample not found that way keeps its original path and is reported missing.
 
 ## The REAPER format: what was found out live (REAPER 7.81)
 
@@ -106,8 +109,8 @@ panning, the crossfader.
   `version (1001), 0, number of inputs, 8 bytes per input, number of outputs, 8 bytes per output,
   plist length, plist, 10-byte tail`. Only the plist and its length change
   (`import.lua: au_with_state`). Verified on Pro-Q 4, UADx API 2500, MHB Green.
-- **AU → VST3**, when there is no AU version but there is a VST3 one (`importer.au_state_for_vst3`). Converted
-  only where both formats store the same thing inside:
+- **AU → VST3**, when there is no AU version but there is a VST3 one (`importer.au_state_for_vst3`); on
+  Windows, which has no AU, always. Converted only where both formats store the same thing inside:
   - FabFilter: the plist key `FabFilterPluginState` = an `FFBS` block (`'FFBS', 1, N, N × float32`), and
     after it what VST3 keeps in the controller (`FQ4p…`, `FS2a…`: preset name, metadata). VST3
     appends tails: `FFpr 01 00 00 00 00 00 00 00` to the processor, `FFed` and 8
@@ -124,12 +127,15 @@ panning, the crossfader.
   VST2 — by numeric ID.
 - REAPER loads **ARA plugins** (Vovious, Melodyne) through ARA: the state from Ableton isn't applied to them,
   and a second such plugin on a track is not inserted — REAPER shows a modal
-  window instead. So they are not placed at all; the sign is the string `ARA Main Factory Class` in the VST3 file.
+  window instead. So they are not placed at all; the sign is the string `ARA Main Factory Class` in the VST3's
+  code: `Contents/MacOS/*` of the bundle on macOS; on Windows `Contents/<arch>-win/*` (`x86_64-win`,
+  `arm64ec-win`…) or, in older plugins, the single `.vst3` file.
 - The master chain in the project file is the `<MASTERFXLIST` block, with the same content as `<FXCHAIN`;
   master envelopes — `<MASTERVOLENV2`, `<MASTERPANENV2`.
 - The pan envelope is inverted: `−1` is right. The mute envelope: `1` — playing, `0` — muted.
 - With `VOLTYPE 1` the volume envelope in the file stores gain, not the fader scale.
-- Color on macOS: `0x1000000 | R | G << 8 | B << 16`.
+- Color: `0x1000000 | R | G << 8 | B << 16` (verified on macOS; Windows' COLORREF has the same byte order,
+  not verified live).
 - REAPER opens relative paths with `..`; `.mp4` and `.m4a` are a `VIDEO` source.
 - Tempo points in the file are given by time. Steps instead of smooth transitions make the calculation
   match REAPER's map exactly: on a project with 33 tempo changes the discrepancy is 0.000 ms.
@@ -147,3 +153,6 @@ panning, the crossfader.
 - AU → VST3 is verified only on FabFilter and one JUCE plugin; VST3 → AU and VST2 ↔ VST3 are not converted.
 - AU plugins with ARA are not recognized (the sign is looked for only in VST3).
 - VST2 without chunk support: the state is stored as a parameter list and is not carried over.
+- Nothing on Windows has been run live yet: the ARA sign in Windows VST3 files, which slash Ableton
+  writes in `RelativePath` there, the FabFilter and JUCE conversion with the Windows VST3 builds, the
+  track colour, the workbench and opening the project (docs/CURRENT.md, "Windows").

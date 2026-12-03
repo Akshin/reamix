@@ -2,10 +2,19 @@
 -- Models exactly what bridge/*.lua uses: tracks, plugins with parameters,
 -- undo history, ExtState and defer. Real API behaviour is verified only live.
 
+local WINDOWS_HOST = package.config:sub(1, 1) == '\\'
+
 local F = {
   rev = 100, ext = {}, undo = {}, redo = {}, renders = {}, heard = {}, audio = 1, audio_log = {}, path = '/music/song/main.rpp',
+  -- What GetOS returns: the system the tests run on, so the bridge takes the paths and the file
+  -- rules it really meets. Tests set "Win64" to check the Windows branches on a Mac.
+  os = WINDOWS_HOST and 'Win64' or 'macOS-arm64',
   -- Project settings: GetSetProjectInfo reads and writes them; a key not here reads as 1.
   proj = { PROJECT_SRATE = 48000, PROJECT_SRATE_USE = 1 },
+  -- Text project settings (GetSetProjectInfo_String): a key not here reads as ''.
+  proj_str = {},
+  -- Subfolders EnumerateSubdirectories lists: folder → { name, … }. The fake reads no real folders.
+  dirs = {},
   -- Media items: { rate = 44100 } is an audio file at that rate, { midi = true } a MIDI item.
   items = {},
 }
@@ -139,7 +148,21 @@ end
 function R.atexit(fn) F.atexit = fn end
 function R.GetExtState(section, key) return F.ext[section .. '/' .. key] or '' end
 function R.SetExtState(section, key, value) F.ext[section .. '/' .. key] = value end
-function R.RecursiveCreateDirectory(path) os.execute('mkdir -p "' .. path .. '"') return 1 end
+function R.GetOS() return F.os end
+-- A real folder: the bridge writes its files into it. cmd's mkdir makes the missing parents itself.
+function R.RecursiveCreateDirectory(path)
+  if WINDOWS_HOST then
+    os.execute('mkdir "' .. (path:gsub('/', '\\')) .. '" 2>nul')
+  else
+    os.execute('mkdir -p "' .. path .. '"')
+  end
+  return 1
+end
+-- Index -1 only makes REAPER read the folder anew.
+function R.EnumerateSubdirectories(path, i)
+  if i < 0 then return nil end
+  return (F.dirs[path] or {})[i + 1]
+end
 
 -- Functions that start programs or scripts in REAPER (and SWS): the bridge keeps them out of requests.
 -- Here they only note that someone reached them.
@@ -158,6 +181,7 @@ end
 function R.GetAudioDeviceInfo() return false, '' end
 function R.GetProjectLength() return 205.5 end
 function R.IsProjectDirty() return 0 end
+function R.Main_SaveProject() end
 function R.CountTempoTimeSigMarkers() return 0 end
 function R.CountProjectMarkers() return 1, 0, 1 end
 -- Constant tempo: 120 BPM, 4/4, so a bar lasts 2 s.
@@ -252,7 +276,10 @@ end
 function R.SetMediaTrackInfo_Value(tr, key, value) tr.vals[key] = value touch() return true end
 
 -- Render: the fake writes no files, it only remembers who was soloed at that moment.
-function R.GetSetProjectInfo_String() return true, '' end
+function R.GetSetProjectInfo_String(_, key, value, set)
+  if set then F.proj_str[key] = value end
+  return true, F.proj_str[key] or ''
+end
 function R.CountSelectedTracks() return 0 end
 function R.SetTrackSelected() end
 function R.SetOnlyTrackSelected() end
@@ -343,7 +370,11 @@ end
 function R.TrackFX_GetNamedConfigParm(tr, i, key)
   local plugin = tr.fx[i + 1]
   if key == 'fx_name' then return true, plugin.name end
-  if key == 'fx_ident' and plugin.name:find('^JS: ') then return true, (plugin.name:gsub('^JS: ', '')) end
+  -- A JS ident is its path under Effects/; on Windows it is taken to come with \ (to verify live).
+  if key == 'fx_ident' and plugin.name:find('^JS: ') then
+    local ident = plugin.name:gsub('^JS: ', '')
+    return true, F.os:find('^Win') and (ident:gsub('/', '\\')) or ident
+  end
   if key == 'fx_ident' then return true, '/Plug-Ins/' .. plugin.name:gsub('^%w+: ', '') .. '.vst<1' end
   if key == 'vst_chunk' and plugin.lazy then
     -- While audio runs, each block of it moves the parameters into the state.

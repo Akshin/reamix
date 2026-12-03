@@ -21,9 +21,9 @@ import struct
 import uuid
 from collections import Counter
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePath
 
-from . import ableton, client, paths, plugins, rpp
+from . import ableton, client, compat, paths, plugins, rpp
 
 TEMPO_STEP = 0.25  # beats: a tempo ramp is not split into steps finer than this
 TEMPO_JUMP = 0.25  # BPM: no step is larger than this
@@ -343,9 +343,9 @@ class Resolver:
             file = key.split("<")[0]
             if len(parts) < 3 or parts[2] == "<SHELL>":
                 continue
-            if not file.endswith(".dylib") and plugins.cache_key(file) not in disk:
-                continue  # REAPER remembers the plugin, but its file is gone
             name, vendor = plugins._split_name(parts[2].removesuffix("!!!VSTi"))
+            if not plugins.builtin(file, vendor) and plugins.cache_key(file) not in disk:
+                continue  # REAPER remembers the plugin, but its file is gone
             pinned = f"{name} ({vendor})" if vendor else name
             uid, _, guid = parts[1].partition("{")
             if guid:
@@ -358,7 +358,7 @@ class Resolver:
         for key in (ini["auplugins"] if ini and ini.has_section("auplugins") else ()):
             self.au[key.lower()] = f"AU:{key}"
         path = plugins._first("reaper-auplugins*-bc.ini")
-        for line in path.read_text(errors="replace").splitlines() if path else ():
+        for line in path.read_text(encoding="utf-8", errors="replace").splitlines() if path else ():
             m = re.match(r'AU "([^"]+)" "[^"]*" \d+ \d+ (\d+) (\d+) (\d+)', line)
             if m:
                 self.au_codes[" ".join(m.groups()[1:])] = f"AU:{m.group(1)}"
@@ -384,8 +384,8 @@ class Resolver:
             return False
         if file not in self._ara:
             self._ara[file] = False
-            for bundle in _vst3_bundles().get(file, ()):
-                for binary in (bundle / "Contents" / "MacOS").glob("*"):
+            for bundle in _vst3_bundles().get(plugins.cache_key(file), ()):
+                for binary in _vst3_binaries(bundle):
                     try:
                         with open(binary, "rb") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as data:
                             self._ara[file] |= data.find(b"ARA Main Factory Class") >= 0
@@ -394,10 +394,21 @@ class Resolver:
         return self._ara[file]
 
 
+def _vst3_binaries(bundle: Path) -> list[Path]:
+    """The plugin's code inside a VST3. macOS: the bundle's Contents/MacOS. Windows: Contents/<arch>-win
+    (x86_64-win, arm64ec-win, arm64-win…) or, in older plugins, the .vst3 file itself."""
+    if bundle.is_file():
+        return [bundle]
+    if compat.WINDOWS:
+        return sorted(p for p in (bundle / "Contents").glob("*-win/*") if p.is_file())
+    return list((bundle / "Contents" / "MacOS").glob("*"))
+
+
 @functools.cache
 def _vst3_bundles() -> dict[str, list[Path]]:
     """VST3 plugins on disk, keyed by file name in the form REAPER stores it."""
     found: dict[str, list[Path]] = {}
+    windows = compat.WINDOWS
 
     def walk(folder: Path):
         try:
@@ -405,13 +416,13 @@ def _vst3_bundles() -> dict[str, list[Path]]:
         except OSError:
             return
         for entry in entries:
-            if entry.suffix == ".vst3":
+            if (entry.suffix.lower() if windows else entry.suffix) == ".vst3":
                 found.setdefault(plugins.cache_key(entry.name), []).append(entry)
             elif entry.is_dir():
                 walk(entry)
 
-    for base in (Path("/Library"), Path.home() / "Library"):
-        walk(base / "Audio/Plug-Ins/VST3")
+    for folder in plugins.vst3_folders():
+        walk(folder)
     return found
 
 
@@ -426,7 +437,7 @@ def state_file(device: ableton.Device, path: Path) -> Path | None:
     if device.kind == "VST3":
         return vst3_state_file(device.state, device.controller, path)
     path = path.with_suffix(".b64")
-    path.write_text(base64.b64encode(device.state).decode())
+    path.write_text(base64.b64encode(device.state).decode(), encoding="utf-8")
     return path
 
 
@@ -435,7 +446,7 @@ def vst3_state_file(processor: bytes, controller: bytes, path: Path) -> Path:
     controller state length and data, as base64 for vst_chunk."""
     raw = struct.pack("<II", len(processor), 1) + processor + struct.pack("<II", len(controller), 0) + controller
     path = path.with_suffix(".b64")
-    path.write_text(base64.b64encode(raw).decode())
+    path.write_text(base64.b64encode(raw).decode(), encoding="utf-8")
     return path
 
 
@@ -500,7 +511,7 @@ class Options:
 
 
 def write_points(path: Path, points: list[tuple[float, float, int]]) -> str:
-    path.write_text("t\tv\tshape\n" + "".join(f"{t!r}\t{v!r}\t{shape}\n" for t, v, shape in points))
+    path.write_text("t\tv\tshape\n" + "".join(f"{t!r}\t{v!r}\t{shape}\n" for t, v, shape in points), encoding="utf-8", newline="\n")
     return str(path)
 
 
@@ -508,7 +519,7 @@ def build(project: ableton.Project, out_dir: Path, data: Path, resolver: Resolve
     """Ableton model → REAPER project, a plan for the bridge, and a report. Writes state and point files to data."""
     (data / "states").mkdir(parents=True, exist_ok=True)
     (data / "envelopes").mkdir(exist_ok=True)
-    als_dir = project.path.parent.resolve()
+    als_dir = compat.absolute(project.path.parent)
     master = project.master
     tempo_id = next((tid for tid, t in master.targets.items() if t == ("tempo",)), None)
     tempo = TempoMap(project.tempo, master.automation.get(tempo_id, []))
@@ -529,14 +540,15 @@ def build(project: ableton.Project, out_dir: Path, data: Path, resolver: Resolve
         "skipped": {"take_lane_clips": 0, "session_clips": 0, "clip_envelopes": 0},
     }
 
-    files: dict[Path, str | None] = {}
+    files: dict[PurePath, str | None] = {}
 
-    def media(path: Path | None) -> str | None:
+    def media(path: PurePath | None) -> str | None:
         if path is None:
             return None
         if path not in files:
-            real = path.resolve()
-            if not real.is_file():
+            # A pure path is a full path written on the other system (ableton._file): it cannot be here.
+            real = compat.absolute(path) if isinstance(path, Path) else None
+            if real is None or not real.is_file():
                 report["media"]["missing"].append(str(path))
                 files[path] = None
             elif real.is_relative_to(als_dir):
@@ -840,9 +852,9 @@ def chains(plan: list[dict], out: rpp.Project, data: Path, report: dict, token: 
             raise ImportFailed(f'plugin import interrupted on track "{where}" ({names}): {e}') from None
         if result["written"]:
             if entry["track"]:
-                out.tracks[entry["track"] - 1].fxchain = file.read_text()
+                out.tracks[entry["track"] - 1].fxchain = file.read_text(encoding="utf-8")
             else:
-                out.master_fxchain = file.read_text()
+                out.master_fxchain = file.read_text(encoding="utf-8")
         for fx, res in zip(entry["fx"], result["fx"]):
             if res.get("error"):
                 done["not_added"].append({"track": where, "plugin": fx["label"]})
@@ -932,7 +944,7 @@ def summary(report: dict, rpp_path: Path, data: Path) -> str:
         problems.append(f"… and {len(report['routing']) - 6} more routing notes")
     problems += report["clips"][:4]
     if m["missing"]:
-        problems.append(f"files not found ({len(m['missing'])}), their clips skipped: " + _top([Path(x).name for x in m["missing"]], 4))
+        problems.append(f"files not found ({len(m['missing'])}), their clips skipped: " + _top([plugins.file_name(x) for x in m["missing"]], 4))
     opened = report.get("reaper")
     if opened and opened["offline"]:
         problems.append(f"REAPER could not open files ({len(opened['offline'])}): " + _top([Path(x).name for x in opened["offline"]], 4))
@@ -951,16 +963,16 @@ def summary(report: dict, rpp_path: Path, data: Path) -> str:
 
 
 def run(args) -> int:
-    source = Path(args.file).expanduser().resolve()
+    source = compat.absolute(Path(args.file).expanduser())
     if not source.is_file():
         raise ImportFailed(f"file not found: {source}")
-    out_dir = (Path(args.out).expanduser() if args.out else source.parent / "reaper").resolve()
+    out_dir = compat.absolute(Path(args.out).expanduser() if args.out else source.parent / "reaper")
     rpp_path = out_dir / f"{source.stem}.rpp"
     data = out_dir / paths.TRACK_DATA / "import" / source.stem
     if rpp_path.exists() and not args.force:
         raise ImportFailed(f"project already exists: {rpp_path} — it may hold a mix in progress. To overwrite, use --force")
     beat = client.alive()
-    if beat and beat.get("project") and Path(beat["project"]).resolve() == rpp_path:
+    if beat and beat.get("project") and compat.absolute(beat["project"]) == rpp_path:
         raise ImportFailed(f"{rpp_path.name} is open in REAPER right now — close its tab and retry")
     token = None
     if not args.no_plugins:
@@ -981,8 +993,8 @@ def run(args) -> int:
     out, plan, report, tempo = build(project, out_dir, data, Resolver(), Options(args.copy_media, not args.ignore_freeze))
     if project.live_major and project.live_major < 11:
         report["clips"].insert(0, f"project saved in Live {project.live_major}: parsing is verified on Live 12, file paths may not have been read")
-    (data / "native.json").write_text(json.dumps(report["native"], ensure_ascii=False, indent=1))
-    (data / "plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=1))
+    (data / "native.json").write_text(json.dumps(report["native"], ensure_ascii=False, indent=1), encoding="utf-8")
+    (data / "plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=1), encoding="utf-8")
 
     failure = None
     if token:
@@ -991,7 +1003,7 @@ def run(args) -> int:
         except client.BridgeError as e:
             # Whatever got built stays in the project: tracks and clips do not depend on the plugins.
             failure = report["failure"] = str(e)
-    rpp_path.write_text(rpp.render(out))
+    rpp_path.write_text(rpp.render(out), encoding="utf-8", newline="\n")
     if token and not failure:
         try:
             if args.no_open:
@@ -1002,7 +1014,7 @@ def run(args) -> int:
             failure = report["failure"] = f"project written, but REAPER did not open it: {e}"
     # Native device parameters live in native.json; the report only needs the list.
     slim = dict(report, native=[{k: v for k, v in n.items() if k != "settings"} for n in report["native"]])
-    (data / "report.json").write_text(json.dumps(slim, ensure_ascii=False, indent=1))
+    (data / "report.json").write_text(json.dumps(slim, ensure_ascii=False, indent=1), encoding="utf-8")
     print(summary(report, rpp_path, data))
     if failure:
         raise ImportFailed(failure)

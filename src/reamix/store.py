@@ -3,16 +3,14 @@ parameter values next to them) and .reamix/snapshots (what each snapshot contain
 Identical states are stored once; prune() removes the snapshots of older edits and the chunks
 no snapshot needs any more."""
 
-import fcntl
 import hashlib
 import json
 import math
 import shutil
 import time
-from contextlib import contextmanager
 from pathlib import Path
 
-from . import fmt, paths
+from . import compat, fmt, paths
 
 
 def data_dir(project_path: str) -> Path:
@@ -23,14 +21,11 @@ def staging(data: Path) -> Path:
     return data / "staging" / time.strftime("%Y%m%d-%H%M%S")
 
 
-@contextmanager
 def locked(data: Path):
     """One process at a time writes the store or prunes it: pruning must not take a chunk that a
     snapshot being written is about to reference."""
     data.mkdir(parents=True, exist_ok=True)
-    with open(data / ".lock", "w") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        yield
+    return compat.locked(data / ".lock")
 
 
 def ingest(result: dict, data: Path, kind: str, label: str) -> dict:
@@ -67,9 +62,9 @@ def _ingest(result: dict, data: Path, kind: str, label: str) -> dict:
         "label": label,
         "rev": result["rev"],
         "tracks": tracks,
-        "skeleton": json.loads((src / "skeleton.json").read_text(errors="replace")),
+        "skeleton": json.loads((src / "skeleton.json").read_text(encoding="utf-8", errors="replace")),
     }
-    (out / f"{name}.json").write_text(json.dumps(record, ensure_ascii=False))
+    (out / f"{name}.json").write_text(json.dumps(record, ensure_ascii=False), encoding="utf-8")
     shutil.rmtree(src)
     return record
 
@@ -93,7 +88,7 @@ def next_number(data: Path) -> int:
 
 
 def load(path: Path) -> dict:
-    return json.loads(path.read_text())
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def latest(data: Path) -> dict | None:
@@ -158,7 +153,7 @@ def log_edit(data: Path, label: str, before: dict | None, after: dict | None) ->
     data.mkdir(exist_ok=True)
     stamp = after["id"] if after else time.strftime("%Y%m%d-%H%M%S")
     line = "\t".join([stamp, label, before["id"] if before else "", str(after["rev"]) if after else ""])
-    with open(data / "edits.tsv", "a") as f:
+    with open(data / "edits.tsv", "a", encoding="utf-8", newline="\n") as f:
         f.write(line + "\n")
 
 
@@ -242,7 +237,7 @@ def _params(data: Path, sha: str) -> dict[str, list[float | None]]:
     path = data / "chunks" / f"{sha}.params"
     if not path.is_file():
         return {}
-    rows = (line.split("\t") for line in path.read_text().splitlines())
+    rows = (line.split("\t") for line in path.read_text(encoding="utf-8").splitlines())
     return {row[0]: [None if v == "~" else float(v) for v in row[1].split()] for row in rows if len(row) == 2}
 
 

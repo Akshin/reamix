@@ -3,18 +3,29 @@
 -- and writes the response to .ipc/response.json. Protocol: docs/architecture.md.
 -- REAPER runs the copy in ~/.reamix/bridge, and .ipc is next to that folder: ~/.reamix/.ipc.
 
-local VERSION = 6
+local VERSION = 7
+
+-- REAPER on Windows: GetOS() is "Win64" or "Win32" there ("macOS-arm64" or "OSX64" on a Mac). Paths take \
+-- as well as /, and a file cannot be renamed over an existing one.
+local WINDOWS = reaper.GetOS():find('^[Ww]in') ~= nil
+
+-- A name added to a path with the separator the path already uses: \ for a Windows path written with \
+-- only, / otherwise (always on macOS, where every absolute path has a /).
+local function join(base, name)
+  local sep = base:find('\\', 1, true) and not base:find('/', 1, true) and '\\' or '/'
+  return base .. sep .. name
+end
 
 local source = debug.getinfo(1, 'S').source:gsub('^@', '')
 local bridge_dir = source:match('^(.*)[/\\][^/\\]*$')
 local root = bridge_dir:match('^(.*)[/\\][^/\\]*$')
-local ipc = root .. '/.ipc'
+local ipc = join(root, '.ipc')
 
-local req_path = ipc .. '/request.lua'
-local resp_path = ipc .. '/response.json'
-local alive_path = ipc .. '/alive.json'
+local req_path = join(ipc, 'request.lua')
+local resp_path = join(ipc, 'response.json')
+local alive_path = join(ipc, 'alive.json')
 
-local json = dofile(bridge_dir .. '/json.lua')
+local json = dofile(join(bridge_dir, 'json.lua'))
 
 -- ── What a request sees ──────────────────────────────────────────────────
 -- Request code is whatever the CLI sends, and Claude writes much of it (reamix do, reamix eval). It
@@ -86,14 +97,34 @@ reaper.SetExtState('reamix', 'instance', instance, false)
 -- the next edit needs no "before" snapshot.
 local last_snap = {}
 
--- rename replaces the old file in one step (macOS): a reader never finds the file missing, which the
--- CLI would take for a stopped bridge.
-local function write_atomic(path, text)
+-- A response or a heartbeat is written to a temporary file and renamed over the old one, so a reader
+-- never sees half a file. On macOS the rename replaces the old file in one step: a reader never finds
+-- the file missing, which the CLI would take for a stopped bridge. On Windows rename fails while the old
+-- file exists: it is removed first (for that moment a reader finds no file), and while a reader holds it
+-- open even that fails. A file that could not be put in place waits in pending and is tried again on the
+-- next tick: a failed write never stops the bridge.
+local pending = {}
+
+local function put(path, text)
   local tmp = path .. '.tmp'
-  local f = assert(io.open(tmp, 'w'))
-  f:write(text)
+  -- Binary: in text mode Windows would write \r\n.
+  local f = io.open(tmp, 'wb')
+  if not f then return false end
+  local written = f:write(text)
   f:close()
-  assert(os.rename(tmp, path))
+  if not written then return false end
+  if os.rename(tmp, path) then return true end
+  os.remove(path)
+  return os.rename(tmp, path) ~= nil
+end
+
+local function write_atomic(path, text)
+  local ok, done = pcall(put, path, text)
+  if ok and done then pending[path] = nil else pending[path] = text end
+end
+
+local function flush()
+  for path, text in pairs(pending) do write_atomic(path, text) end
 end
 
 local function project_path()
@@ -105,22 +136,32 @@ local function dirname(path)
   return path:match('^(.*)[/\\][^/\\]*$') or ''
 end
 
+-- How a path compares: letter case does not matter (the default on macOS and Windows), and on
+-- Windows \ and / are the same separator.
+local function path_key(path)
+  path = path:lower()
+  if WINDOWS then path = path:gsub('\\', '/') end
+  return path
+end
+
 -- The active project must be in the folder the CLI was called from (or above it).
 local function check_project(expected)
   local path = project_path()
   if path == '' then return 'the active project in REAPER is not saved' end
-  local dir, want = dirname(path):lower(), expected:lower()
+  local dir, want = path_key(dirname(path)), path_key(expected)
   if want == dir or want:sub(1, #dir + 1) == dir .. '/' then return nil end
   return 'the active project in REAPER is ' .. path .. ', but the command was called from ' .. expected
 end
 
+-- Header values end at the line end; a \r before it (a request written on Windows) is not part of them.
 local function header(text, name)
-  return text:match('%-%-@' .. name .. ' ([^\n]*)')
+  local value = text:match('%-%-@' .. name .. ' ([^\n]*)')
+  return value and (value:gsub('\r$', ''))
 end
 
 -- A header without a value, on a line of its own.
 local function flag(text, name)
-  return text:find('%-%-@' .. name .. '\n') ~= nil
+  return text:find('%-%-@' .. name .. '\r?\n') ~= nil
 end
 
 local function handle(text)
@@ -139,7 +180,7 @@ local function handle(text)
       if mismatch then error(mismatch, 0) end
     end
     -- lib.lua is re-read on every request: edits to it don't need a bridge restart.
-    local rx = assert(loadfile(bridge_dir .. '/lib.lua'))(json, root, { releases = true })
+    local rx = assert(loadfile(join(bridge_dir, 'lib.lua')))(json, root, { releases = true })
     local env = request_env(rx)
     local chunk, syntax = load(text, '=request', 't', env)
     if not chunk then error(syntax, 0) end
@@ -149,7 +190,7 @@ local function handle(text)
 
     local proj = project_path()
     if snap and last_snap[proj] ~= reaper.GetProjectStateChangeCount(0) then
-      resp.snap_before = rx.snapshot(snap .. '/before')
+      resp.snap_before = rx.snapshot(join(snap, 'before'))
     end
 
     local label
@@ -182,7 +223,7 @@ local function handle(text)
     if not ok then error(result, 0) end
 
     if snap then
-      resp.snap_after = rx.snapshot(snap .. '/after')
+      resp.snap_after = rx.snapshot(join(snap, 'after'))
       last_snap[proj] = reaper.GetProjectStateChangeCount(0)
     end
     return result
@@ -214,15 +255,39 @@ end
 
 local last_beat = -math.huge
 
+-- The text of a new request, or nil.
+local function take_request()
+  -- Binary, as it is written: Windows text mode would stop at a Ctrl-Z byte. header() and flag() take \r\n.
+  local f = io.open(req_path, 'rb')
+  if not f then return nil end
+  local text = f:read('a')
+  f:close()
+  if not text then return nil end
+  os.remove(req_path)
+  -- Windows may refuse to delete the file for a moment (a virus scanner holding it): a request found
+  -- again is not run a second time. The id is kept in an ExtState, so an instance started by
+  -- --@reload knows it too.
+  local id = header(text, 'id')
+  if id ~= nil and id == reaper.GetExtState('reamix', 'request') then return nil end
+  if id then reaper.SetExtState('reamix', 'request', id, false) end
+  return text
+end
+
 local function tick()
-  if reaper.GetExtState('reamix', 'instance') ~= instance then return end
-  local f = io.open(req_path, 'r')
-  if f then
-    local text = f:read('a')
-    f:close()
-    os.remove(req_path)
-    handle(text)
+  if reaper.GetExtState('reamix', 'instance') ~= instance then
+    -- A newer instance took over (--@reload). The reload's own response may still wait in pending:
+    -- one last try. The heartbeat is the new instance's now, and this loop ends here.
+    local text = pending[resp_path]
+    if text then pcall(put, resp_path, text) end
+    return
   end
+  local text = take_request()
+  -- A client waits for its response holding the exchange lock: a new request means the previous client
+  -- gave up. Its response, still waiting in pending, would only reach the new client, which removes a
+  -- response with another id, perhaps just as its own one is put in place.
+  if text then pending[resp_path] = nil end
+  flush()
+  if text then handle(text) end
   local now = reaper.time_precise()
   if now - last_beat >= 2 then
     last_beat = now

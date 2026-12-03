@@ -7,13 +7,13 @@ from pathlib import Path
 
 import pytest
 
-from reamix import cli, client, fmt, paths, store
+from reamix import cli, client, fmt, paths, runtime, store
 
 REPO = Path(__file__).resolve().parents[1]
 
 
 def test_json_keeps_precision_and_structure(lua):
-    encode = lua.execute(f'return dofile("{REPO}/bridge/json.lua").encode')
+    encode = lua.execute(f"return dofile({client.lua_string(REPO / 'bridge' / 'json.lua')}).encode")
     make = lua.eval(
         'function() return {name = "Вокал \\"lead\\"\\n", gain = 0.1 + 0.2, n = 3, on = true, '
         'list = {1, 2.5, "x"}, empty = {}, nested = {a = {b = 1}}} end'
@@ -28,7 +28,7 @@ def test_json_keeps_precision_and_structure(lua):
 def test_eval_returns_result_and_project(fake):
     resp = client.request("return 1 + 1")
     assert resp["ok"] and resp["result"] == 2
-    assert resp["project"].endswith("song/main.rpp")
+    assert Path(resp["project"]).parts[-2:] == ("song", "main.rpp")
     assert resp["rev"] == 100
 
 
@@ -54,9 +54,10 @@ def test_heartbeat_names_project(fake):
 
 def test_reload_runs_the_bridge_file_anew(fake):
     """--@reload: the bridge runs its own file again, and the new instance takes over the requests."""
-    edited = paths.BRIDGE.read_text().replace(f"local VERSION = {client.BRIDGE_VERSION}\n", "local VERSION = 99\n")
-    assert edited != paths.BRIDGE.read_text()
-    paths.BRIDGE.write_text(edited)
+    text = paths.BRIDGE.read_text(encoding="utf-8")
+    edited = text.replace(f"local VERSION = {client.BRIDGE_VERSION}\n", "local VERSION = 99\n")
+    assert edited != text
+    paths.BRIDGE.write_text(edited, encoding="utf-8", newline="\n")
     first = fake.ext["reamix/instance"]
     client.reload()
     assert client.alive()["version"] == 99 and fake.ext["reamix/instance"] != first
@@ -72,7 +73,7 @@ def test_old_bridge_is_reloaded_by_running_its_file(fake, monkeypatch):
     monkeypatch.setattr(client, "alive", lambda ipc=None: {"version": 3, "age": 0})
     monkeypatch.setattr(client, "call", lambda code, **kw: sent.append((code, kw)))
     client.reload()
-    assert sent == [(f'dofile("{paths.BRIDGE}")', {"sync": False, "timeout": 15.0})]
+    assert sent == [(f"dofile({client.lua_string(paths.BRIDGE)})", {"sync": False, "timeout": 15.0})]
 
 
 def test_import_workbench_loads_next_to_lib(fake):
@@ -337,7 +338,7 @@ def user_redo():
 
 def test_input_render_leaves_no_trace_and_keeps_redo(fake, tmp_path):
     user_redo()
-    res = client.call(f'return rx.input_render({{"Kick"}}, "{tmp_path}/in")')
+    res = client.call(f'return rx.input_render({{"Kick"}}, {client.lua_string(tmp_path / "in")})')
     assert res["tracks"][0]["others"] == ["VST: ReaEQ (Cockos)", "VST3: Pro-C 2 (FabFilter)"]
     # The render heard the source with the chain bypassed; afterwards everything is as it was.
     assert fake.heard[1]["Kick"] == ""
@@ -348,7 +349,7 @@ def test_input_render_leaves_no_trace_and_keeps_redo(fake, tmp_path):
 
 def test_chain_render_bypasses_plugins_without_leaving_them_in_redo(fake, tmp_path):
     user_redo()
-    res = client.call(f'return rx.chain_render("Kick", "{tmp_path}/chain")')
+    res = client.call(f'return rx.chain_render("Kick", {client.lua_string(tmp_path / "chain")})')
     assert [(s["fx"], s["name"]) for s in res["steps"]] == [(0, ""), (1, "VST: ReaEQ (Cockos)"), (2, "VST3: Pro-C 2 (FabFilter)")]
     heard = [fake.heard[i]["Kick"] for i in range(1, 4)]
     assert heard == ["VST: ReaEQ (Cockos), VST3: Pro-C 2 (FabFilter)", "VST: ReaEQ (Cockos)", ""]
@@ -364,7 +365,7 @@ def test_chain_render_bypasses_plugins_without_leaving_them_in_redo(fake, tmp_pa
 def test_chain_with_one_plugin_is_measured_without_an_undo_point(fake, tmp_path):
     client.call('rx.track("Kick").fx[2].enabled = false')  # the fake's own state: no history entry
     user_redo()
-    res = client.call(f'return rx.chain_render("Kick", "{tmp_path}/chain")')
+    res = client.call(f'return rx.chain_render("Kick", {client.lua_string(tmp_path / "chain")})')
     assert [s["fx"] for s in res["steps"]] == [0, 1] and [o["fx"] for o in res["off"]] == [2]
     assert client.call(HISTORY) == {"undo": False, "redo": "reamix: louder vocal"}
 
@@ -380,7 +381,7 @@ def test_scratch_puts_track_properties_back_even_when_it_fails(fake):
 
 
 def test_render_uses_the_project_rate_or_the_files_rate(fake, tmp_path):
-    render = f'rx.render({{dir = "{tmp_path}/r", mix = true}})'
+    render = f'rx.render({{dir = {client.lua_string(tmp_path / "r")}, mix = true}})'
     client.call(render)
     assert fake.heard[1]["srate"] == 48000  # the fake forces 48 kHz
     # Not forced: REAPER would render at the audio device's rate, so the files' rate is set.
@@ -399,6 +400,218 @@ def test_project_guard_blocks_other_folder(fake, tmp_path):
     assert client.request("return 1", project=tmp_path / "song" / "docs")["ok"]
 
 
+def test_request_written_with_crlf_is_read(fake):
+    """A request written in text mode on Windows ends its lines with \\r\\n: the header values do not take the \\r."""
+    resp = paths.IPC / "response.json"
+    resp.unlink(missing_ok=True)
+    tmp = paths.IPC / "request.tmp"
+    text = f"--@id crlf1\r\n--@project {Path.cwd()}\r\n--@undo mute kick\r\nrx.track_set('Kick', {{mute = true}})\r\nreturn 2\r\n"
+    tmp.write_bytes(text.encode())
+    tmp.replace(paths.IPC / "request.lua")
+    deadline = time.monotonic() + 5
+    while not resp.exists() and time.monotonic() < deadline:
+        time.sleep(0.01)
+    data = json.loads(resp.read_text(encoding="utf-8"))
+    assert data["id"] == "crlf1" and data["ok"] and data["result"] == 2
+    assert client.call(HISTORY)["undo"] == "reamix: mute kick"
+
+
+# ── Windows: the branches a Mac never takes, on the fake ──────────────────────
+
+# Windows file rules: rename does not replace an existing file, and a file someone holds open can be
+# neither removed nor renamed. held: Lua pattern of a path → how many more tries fail. removed: every
+# path os.remove was asked to remove; only the bridge's own files in .ipc really go.
+WINDOWS_FILES = """
+local F = reaper._fake
+F.held, F.removed = {}, {}
+local rename, remove = os.rename, os.remove
+local function exists(path)
+  local f = io.open(path, 'rb')
+  if f then f:close() end
+  return f ~= nil
+end
+local function busy(path)
+  for pattern, n in pairs(F.held) do
+    if n > 0 and path:find(pattern) then F.held[pattern] = n - 1 return true end
+  end
+  return false
+end
+os.rename = function(from, to)
+  if busy(from) then return nil, from .. ': Permission denied', 13 end
+  if exists(to) then return nil, to .. ': File exists', 17 end
+  return rename(from, to)
+end
+os.remove = function(path)
+  F.removed[#F.removed + 1] = path
+  if busy(path) then return nil, path .. ': Permission denied', 13 end
+  if not path:find('.ipc', 1, true) then return nil, path .. ': not removed by the test', 2 end
+  return remove(path)
+end
+"""
+
+
+@pytest.fixture
+def windows(fake, lua):
+    """The running bridge as on Windows: GetOS says "Win64", and files follow Windows rules.
+    The bridge reads GetOS when it starts (so it is restarted), lib.lua on every request."""
+    lua.execute(WINDOWS_FILES)
+    fake.os = "Win64"
+    client.reload()
+    assert client.alive() is not None
+    return fake
+
+
+def wait_for(check, seconds=5.0):
+    deadline = time.monotonic() + seconds
+    while not check():
+        assert time.monotonic() < deadline, "timed out"
+        time.sleep(0.01)
+
+
+def test_heartbeat_is_replaced_under_windows_file_rules(windows, lua):
+    """The old heartbeat file is removed before the new one takes its place; while a reader holds it,
+    the bridge keeps going and tries again on the next ticks."""
+    lua.execute("reaper._fake.held['alive%.json$'] = 3")
+    windows.rev = 555
+    windows.clock = windows.clock + 3  # the next heartbeat is due
+    wait_for(lambda: (client.alive() or {}).get("rev") == 555)
+    assert lua.eval("reaper._fake.held['alive%.json$']") == 0
+    assert client.call("return 1 + 1") == 2
+
+
+def test_response_that_cannot_be_put_in_place_comes_on_the_next_tick(windows, lua):
+    lua.execute("reaper._fake.held['response%.json%.tmp$'] = 2")  # a virus scanner holds the new file
+    assert client.call("return 1 + 1") == 2
+    assert lua.eval("reaper._fake.held['response%.json%.tmp$']") == 0
+
+
+@pytest.fixture
+def by_hand(lua):
+    """The bridge as on Windows with its defer loop driven by the test: fake.deferred() is one cycle.
+    fake.answered: the id of every response put in place, in order."""
+    runtime.sync()
+    lua.globals().reaper = lua.execute(f"return dofile({client.lua_string(REPO / 'tests' / 'fake_reaper.lua')})")
+    fake = lua.globals().reaper._fake
+    fake.now, fake.os = time.monotonic, "Win64"
+    lua.execute(WINDOWS_FILES)
+    lua.execute("""
+local F = reaper._fake
+F.answered = {}
+local rename = os.rename
+os.rename = function(from, to)
+  local ok, err, code = rename(from, to)
+  if ok and to:find('response%.json$') then
+    local f = io.open(to, 'rb')
+    F.answered[#F.answered + 1] = f:read('a')
+    f:close()
+  end
+  return ok, err, code
+end
+""")
+    lua.execute(f"dofile({client.lua_string(paths.BRIDGE)})")
+    return fake
+
+
+def send(rid: str, *lines: str) -> None:
+    """A request as the client writes it, without waiting for the response."""
+    tmp = paths.IPC / "request.tmp"
+    tmp.write_text("\n".join([f"--@id {rid}", *lines, "return 1"]), encoding="utf-8", newline="\n")
+    tmp.replace(paths.IPC / "request.lua")
+
+
+def answered(fake) -> list[str]:
+    return [json.loads(text)["id"] for text in fake.answered.values()]
+
+
+def test_response_nobody_waits_for_is_dropped_when_the_next_request_comes(by_hand, lua):
+    """A response that could not be put in place comes on the next tick. But a new request means its
+    client gave up (a client waits holding the lock): the new client would only find a response with
+    another id and remove it, perhaps just as its own one is put in place."""
+    lua.execute("reaper._fake.held['response%.json%.tmp$'] = 2")  # both tries of one write
+    send("a")
+    by_hand.deferred()
+    assert answered(by_hand) == []
+    by_hand.deferred()
+    assert answered(by_hand) == ["a"]
+
+    lua.execute("reaper._fake.held['response%.json%.tmp$'] = 2")
+    send("b")
+    by_hand.deferred()
+    send("c")
+    by_hand.deferred()
+    assert answered(by_hand) == ["a", "c"]
+
+
+def test_reload_response_that_could_not_be_put_in_place_is_tried_once_more(by_hand, lua):
+    """--@reload: the old instance writes the response after the new one has taken over; when that write
+    fails, the old instance's next tick tries once more before it stops."""
+    first = by_hand.ext["reamix/instance"]
+    lua.execute("reaper._fake.held['response%.json%.tmp$'] = 2")
+    send("r", "--@reload")
+    by_hand.deferred()
+    assert by_hand.ext["reamix/instance"] != first and answered(by_hand) == []
+    by_hand.deferred()
+    assert answered(by_hand) == ["r"]
+    # The old instance stopped: only the new one is left in the defer loop.
+    assert len(by_hand.queue) == 1
+    send("next")
+    by_hand.deferred()
+    assert answered(by_hand) == ["r", "next"]
+
+
+def test_request_the_bridge_could_not_delete_runs_once(windows, lua):
+    lua.execute("reaper._fake.held['request%.lua$'] = 1")
+    code = "reaper._fake.hits = (reaper._fake.hits or 0) + 1 return reaper._fake.hits"
+    assert client.call(code) == 1
+    # The next tick finds the same request again, removes it and does not run it.
+    wait_for(lambda: not (paths.IPC / "request.lua").exists())
+    assert lua.eval("reaper._fake.hits") == 1
+    assert client.call(code) == 2
+
+
+def test_project_guard_on_windows_takes_either_separator_and_any_case(windows):
+    windows.path = "C:\\Users\\Me\\Music\\Song\\main.rpp"
+    assert client.request("return 1", project="c:/users/me/music/song/docs")["ok"]
+    assert client.request("return 1", project="C:\\USERS\\me\\Music\\Song")["ok"]
+    resp = client.request("return 1", project="C:\\Users\\Me\\Music\\Song 2")
+    assert not resp["ok"] and "but the command was called from" in resp["error"]
+
+
+@pytest.mark.parametrize(
+    ("record_path", "folders", "removed"),
+    [
+        ("Media", {"C:\\Songs\\a": ["media"]}, []),  # it was there: it stays
+        ("Media", {}, ["C:\\Songs\\a\\Media"]),  # REAPER made it for the render: it goes
+        ("D:/Takes", {"D:\\": ["Takes"]}, []),  # absolute, with a drive letter
+        ("D:\\Takes", {}, ["D:\\Takes"]),
+        ("\\\\localhost\\takes", {}, ["\\\\localhost\\takes"]),  # UNC (localhost: a Windows host answers at once)
+    ],
+)
+def test_render_on_windows_finds_the_recording_folder(windows, lua, tmp_path, record_path, folders, removed):
+    """A render makes REAPER create the project's recording folder; one that was not there before is removed."""
+    windows.path = "C:\\Songs\\a\\main.rpp"
+    windows.proj_str.RECORD_PATH = record_path
+    for folder, names in folders.items():
+        windows.dirs[folder] = lua.table_from(names)
+    client.call(f"rx.render({{dir = {client.lua_string(tmp_path / 'r')}, mix = true}})")
+    assert [p for p in windows.removed.values() if ".ipc" not in p] == removed
+
+
+def test_trim_is_found_by_a_windows_ident(windows):
+    """On Windows the JS ident may come as utility\\volume: the trim is still recognised and reused."""
+    client.call('rx.trim("Kick", -4.5)')
+    client.call('rx.trim("Kick", 2)')
+    names = [fx["name"] for fx in client.call('return rx.track_info("Kick").fx')]
+    assert names == ["JS: utility/volume", "VST: ReaEQ (Cockos)", "VST3: Pro-C 2 (FabFilter)"]
+
+
+def test_import_settle_compares_paths_the_windows_way(windows):
+    windows.path = "C:\\Songs\\a\\reaper\\song.rpp"
+    assert client.call('return rx.import().settle("c:/songs/a/reaper/SONG.rpp").project') == windows.path
+    with pytest.raises(client.BridgeError, match="REAPER did not open the project"):
+        client.call('return rx.import().settle("C:\\\\Songs\\\\b\\\\reaper\\\\song.rpp")')
+
+
 def test_do_snapshots_and_reports_changes(fake, capsys, tmp_path):
     code = 'rx.track_set("Kick", {vol_db = -3}) rx.fx_add("Vocal Lead", "VST: ReaComp (Cockos)") return "ok"'
     assert cli.main(["do", "quieter kick", code]) == 0
@@ -413,7 +626,7 @@ def test_do_snapshots_and_reports_changes(fake, capsys, tmp_path):
     kinds = [store.load(p)["kind"] for p in store.snapshots(data)]
     assert kinds == ["before", "after"]
     assert not (data / "staging").exists()
-    assert (data / "edits.tsv").read_text().split("\t")[1] == "quieter kick"
+    assert (data / "edits.tsv").read_text(encoding="utf-8").split("\t")[1] == "quieter kick"
 
     # State did not change: the "before" snapshot of the second edit is not taken again.
     assert cli.main(["do", "parameter", 'rx.fx_set("Kick", 1, 0, 0.25)']) == 0
@@ -476,7 +689,7 @@ def test_undo_only_reverts_own_edits(fake, capsys, tmp_path):
     assert cli.main(["undo"]) == 0
     assert "undone: reamix: mute" in capsys.readouterr().out
     assert client.call('return rx.track_info("Kick").mute') is False
-    journal = (tmp_path / "song" / ".reamix" / "edits.tsv").read_text().splitlines()
+    journal = (tmp_path / "song" / ".reamix" / "edits.tsv").read_text(encoding="utf-8").splitlines()
     assert journal[-1].split("\t")[1] == "undo: mute"
 
 
@@ -524,7 +737,7 @@ def test_undo_after_listening_to_before_keeps_it_undone(fake, capsys, tmp_path):
     # The next undo takes back the first edit, not the "second" one again.
     assert cli.main(["undo"]) == 0
     assert capsys.readouterr().out.strip() == "undone: reamix: first"
-    journal = [line.split("\t")[1] for line in (tmp_path / "song" / ".reamix" / "edits.tsv").read_text().splitlines()]
+    journal = [line.split("\t")[1] for line in (tmp_path / "song" / ".reamix" / "edits.tsv").read_text(encoding="utf-8").splitlines()]
     assert journal == ["first", "second", "undo: second", "undo: first"]
 
 
@@ -541,7 +754,7 @@ def test_trim_goes_first_and_is_reused(fake):
 
 def test_render_ignores_solo_and_puts_it_back(fake, tmp_path):
     client.call('rx.track_set("Kick", {solo = true})')
-    res = client.call(f'return rx.render({{dir = "{tmp_path}/out", mix = true, tracks = {{3}}}})')
+    res = client.call(f'return rx.render({{dir = {client.lua_string(tmp_path / "out")}, mix = true, tracks = {{3}}}})')
     assert res["unsoloed"] == ["2 Kick"]
     # Both passes, mix and stems, ran without solo; after the render it is back on.
     assert list(fake.renders.values()) == ["", ""]
@@ -594,7 +807,7 @@ def test_unanswered_request_is_withdrawn(tmp_path, monkeypatch):
     """REAPER hung or crashed: the request must not wait for the next bridge start."""
     ipc = tmp_path / ".ipc"
     ipc.mkdir()
-    (ipc / "alive.json").write_text(json.dumps({"time": time.time() - 60, "project": "", "rev": 1}))
+    (ipc / "alive.json").write_text(json.dumps({"time": time.time() - 60, "project": "", "rev": 1}), encoding="utf-8")
     monkeypatch.setattr(paths, "IPC", ipc)
     with pytest.raises(client.BridgeError, match="last heartbeat 60 s ago"):
         client.request("return 1", timeout=0.2)
@@ -619,7 +832,7 @@ def test_reference_compares_part_with_part(fake, capsys, tmp_path):
     for run, span in (("a", [30.0, 36.0]), ("b", [0.0, 3.0])):
         out = song / ".reamix" / "analysis" / run
         out.mkdir(parents=True)
-        (out / "report.json").write_text(json.dumps({"id": run, "range": span, "files": {"mix": mix}}))
+        (out / "report.json").write_text(json.dumps({"id": run, "range": span, "files": {"mix": mix}}), encoding="utf-8")
 
     assert cli.main(["reference", "--range", "30-36", "--ref-range", "0:06-0:12"]) == 0
     lines = capsys.readouterr().out.splitlines()
@@ -702,7 +915,7 @@ def test_gain_deletes_its_renders_after_measuring(fake, monkeypatch, tmp_path):
     import soundfile as sf
 
     def chain_render(code, **kwargs):
-        render_dir = Path(code.split('"')[1])
+        render_dir = Path(code.split('"')[1].replace("\\\\", "\\"))  # the path as a Lua literal
         steps = []
         for k, name in enumerate(["", "VST: ReaEQ (Cockos)"]):
             (render_dir / str(k)).mkdir(parents=True)

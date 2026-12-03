@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 import soundfile
 
-from reamix import cli, client, multitrack, paths, rpp
+from reamix import cli, client, compat, multitrack, paths, rpp
 
 SR = 48000
 
@@ -77,9 +77,9 @@ def test_scan_measures_files_and_skips_own_folders(stems):
     assert files["muted"]["silent"] and files["GTR"]["sr"] == 44100 and files["GTR"]["path"] == "gtr/Song GTR.wav"
     assert result["als"] is None
     # A repeat scan takes measurements from the cache: a file is not re-read until it changes.
-    cached = json.loads((stems / "reaper/.reamix/multitrack/scan.json").read_text())
+    cached = json.loads((stems / "reaper/.reamix/multitrack/scan.json").read_text(encoding="utf-8"))
     cached["files"][0]["peak_db"] = 123.0
-    (stems / "reaper/.reamix/multitrack/scan.json").write_text(json.dumps(cached))
+    (stems / "reaper/.reamix/multitrack/scan.json").write_text(json.dumps(cached), encoding="utf-8")
     assert multitrack.scan(stems)["files"][0]["peak_db"] == 123.0
 
 
@@ -190,13 +190,13 @@ def test_cli_scan_then_build(stems, monkeypatch, capsys):
     monkeypatch.chdir(stems)
     layout = stems / "reaper/.reamix/multitrack/layout.txt"
     assert cli.main(["multitrack"]) == 0
-    assert f"draft layout: {layout.resolve()}" in capsys.readouterr().out and "tempo ?" in layout.read_text()
+    assert f"draft layout: {layout.resolve()}" in capsys.readouterr().out and "tempo ?" in layout.read_text(encoding="utf-8")
 
     # No tempo yet: the build explains what to do; a scan does not overwrite a hand-edited layout.
     assert cli.main(["multitrack", "--build"]) == 1
     assert "has no tempo" in capsys.readouterr().err
-    layout.write_text(LAYOUT)
-    assert cli.main(["multitrack"]) == 0 and layout.read_text() == LAYOUT
+    layout.write_text(LAYOUT, encoding="utf-8")
+    assert cli.main(["multitrack"]) == 0 and layout.read_text(encoding="utf-8") == LAYOUT
     capsys.readouterr()
 
     assert cli.main(["multitrack", "--build"]) == 0
@@ -204,19 +204,19 @@ def test_cli_scan_then_build(stems, monkeypatch, capsys):
     project = stems / "reaper" / "My Song.rpp"
     assert str(project.resolve()) in out and "tracks 3 · folders 2 · tempo 92.5 · timesig 6/8 · regions 2" in out
     assert "project not opened in REAPER: REAPER is open, but the bridge is not running" in out
-    text = project.read_text()
+    text = project.read_text(encoding="utf-8")
     assert text.count("<TRACK") == 5 and text.count("<ITEM") == 3 and 'FILE "../Song VOX.wav"' in text
     assert (stems / "references").is_dir() and f"put reference tracks in {(stems / 'references').resolve()}" in out
 
-    project.write_text("my mix")
-    assert cli.main(["multitrack", "--build"]) == 1 and project.read_text() == "my mix"
-    assert cli.main(["multitrack", "--build", "--force"]) == 0 and project.read_text() == text
+    project.write_text("my mix", encoding="utf-8")
+    assert cli.main(["multitrack", "--build"]) == 1 and project.read_text(encoding="utf-8") == "my mix"
+    assert cli.main(["multitrack", "--build", "--force"]) == 0 and project.read_text(encoding="utf-8") == text
 
 
 def test_built_project_opens_in_blank_reaper_tab(stems, monkeypatch, capsys):
     monkeypatch.chdir(stems)
     cli.main(["multitrack"])
-    (stems / "reaper/.reamix/multitrack/layout.txt").write_text(LAYOUT)
+    (stems / "reaper/.reamix/multitrack/layout.txt").write_text(LAYOUT, encoding="utf-8")
     calls = []
 
     def call(code, **kwargs):
@@ -240,11 +240,18 @@ def test_built_project_opens_in_blank_reaper_tab(stems, monkeypatch, capsys):
 def test_closed_reaper_is_launched_with_the_project(stems, monkeypatch, capsys):
     monkeypatch.chdir(stems)
     cli.main(["multitrack"])
-    (stems / "reaper/.reamix/multitrack/layout.txt").write_text(LAYOUT)
+    (stems / "reaper/.reamix/multitrack/layout.txt").write_text(LAYOUT, encoding="utf-8")
     project = (stems / "reaper" / "My Song.rpp").resolve()
     launched, calls = [], []
     monkeypatch.setattr(multitrack, "reaper_running", lambda: False)
-    monkeypatch.setattr(multitrack.subprocess, "run", lambda cmd, **kw: launched.append(cmd) or type("Done", (), {"returncode": 0})())
+    if compat.WINDOWS:  # reaper.exe where the installer put it
+        exe = stems / "REAPER (x64)" / "reaper.exe"
+        monkeypatch.setattr(compat, "reaper_exe", lambda: exe)
+        monkeypatch.setattr(compat, "detach", lambda cmd, **kw: launched.append(cmd) or True)
+        expected = [str(exe), str(project)]
+    else:
+        monkeypatch.setattr(multitrack.subprocess, "run", lambda cmd, **kw: launched.append(cmd) or type("Done", (), {"returncode": 0})())
+        expected = ["open", "-a", "REAPER", str(project)]
     # The bridge starts with REAPER and reports that the built project is the active one.
     monkeypatch.setattr(client, "alive", lambda: {"project": str(project), "age": 0} if launched else None)
 
@@ -254,7 +261,7 @@ def test_closed_reaper_is_launched_with_the_project(stems, monkeypatch, capsys):
 
     monkeypatch.setattr(client, "call", call)
     assert cli.main(["multitrack", "--build"]) == 0
-    assert launched == [["open", "-a", "REAPER", str(project)]] and calls == [("settle", project.parent)]
+    assert launched == [expected] and calls == [("settle", project.parent)]
     assert "REAPER launched, project opened and saved: tracks 5, items 3" in capsys.readouterr().out
 
 
@@ -262,7 +269,7 @@ def test_session_in_multitrack_folder_works_with_project_in_reaper(stems, monkey
     monkeypatch.chdir(stems)
     assert cli.main(["init"]) == 1  # no project yet
     assert cli.track_dir() == stems.resolve()
-    (stems / "reaper" / "My Song.rpp").write_text("<REAPER_PROJECT\n>\n")
+    (stems / "reaper" / "My Song.rpp").write_text("<REAPER_PROJECT\n>\n", encoding="utf-8")
     # The "project is in the folder the command runs from" guard accepts reaper/ inside the song folder.
     assert cli.track_dir() == (stems / "reaper").resolve()
     capsys.readouterr()
@@ -273,7 +280,7 @@ def test_session_in_multitrack_folder_works_with_project_in_reaper(stems, monkey
 
 def test_reference_is_found_in_references_folder(stems, monkeypatch):
     monkeypatch.chdir(stems)
-    (stems / "reaper" / "My Song.rpp").write_text("<REAPER_PROJECT\n>\n")
+    (stems / "reaper" / "My Song.rpp").write_text("<REAPER_PROJECT\n>\n", encoding="utf-8")
     refs = stems / "references"
     (refs / "ref.wav").unlink()
     with pytest.raises(client.BridgeError, match="no references: put a file in"):

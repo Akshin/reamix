@@ -8,8 +8,8 @@
     {
       "name": "reamix",
       "source": "./",
-      "version": "0.2.0",
-      "description": "Mix music in REAPER with Claude: build a project from a multitrack, read the project, add plugins, set parameters, draw automation, measure renders. macOS."
+      "version": "0.3.0",
+      "description": "Mix music in REAPER with Claude: build a project from a multitrack, read the project, add plugins, set parameters, draw automation, measure renders. macOS; Windows in beta."
     }
   ]
 }

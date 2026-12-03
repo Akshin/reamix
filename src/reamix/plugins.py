@@ -3,21 +3,28 @@
 The source is the lists REAPER builds itself when scanning plugin folders
 (reaper-vstplugins, reaper-auplugins, reaper-clap, reaper-jsfx), checked against
 the files on disk. Categories come from reaper-fxtags.ini.
+On Windows there is no AU; VST2 and REAPER's own plugins are .dll files.
 """
 
 import configparser
 import csv
+import ntpath
+import os
 import re
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
-from . import paths
+from . import compat, paths
 
 # Format preference order when a plugin is installed in several.
 FORMATS = ["VST3", "VST", "CLAP", "AU", "JS"]
 COLUMNS = ["category", "name", "vendor", "kind", "formats", "add", "recent"]
 
 _CHANNELS = re.compile(r" \((\d+ out|\d+ch|\d+->\d+ch)\)$")
+# A full path written on Windows: a drive letter or a network share.
+_WINDOWS_PATH = re.compile(r"[A-Za-z]:[\\/]|\\\\")
+# reaper.ini keys with plugin folders (Preferences → Plug-ins): vstpath64, vstpath and the like.
+_FOLDER_KEY = re.compile(r"(?:vst|clap)_?path\w*", re.I)
 
 
 @dataclass
@@ -38,6 +45,17 @@ def cache_key(filename: str) -> str:
     return re.sub(r"[^A-Za-z0-9.]", "_", filename)
 
 
+def file_name(path: str) -> str:
+    """The last part of a full path, whether it was written on macOS or on Windows."""
+    return PureWindowsPath(path).name if _WINDOWS_PATH.match(path) else Path(path).name
+
+
+def builtin(file: str, vendor: str) -> bool:
+    """REAPER's own plugins (ReaEQ, ReaComp…) live inside REAPER, outside the plugin folders. macOS:
+    reaeq.vst.dylib. Windows: reaeq.dll, a .dll like any VST2 — told apart by the vendor."""
+    return file.endswith(".dylib") or (file.lower().endswith(".dll") and vendor == "Cockos")
+
+
 def _first(pattern: str, skip: str = "") -> Path | None:
     """The newest matching list: a machine can have lists from different REAPER builds."""
     found = [p for p in paths.REAPER.glob(pattern) if not skip or skip not in p.name]
@@ -47,7 +65,7 @@ def _first(pattern: str, skip: str = "") -> Path | None:
 def _ini(path: Path) -> configparser.ConfigParser:
     ini = configparser.ConfigParser(interpolation=None, strict=False, delimiters=("=",), comment_prefixes=())
     ini.optionxform = str
-    ini.read_string(path.read_text(errors="replace"))
+    ini.read_string(path.read_text(encoding="utf-8", errors="replace"))
     return ini
 
 
@@ -79,7 +97,7 @@ def _vst() -> list[Plugin]:
         instrument = display.endswith("!!!VSTi")
         display = display.removesuffix("!!!VSTi")
         name, vendor = _split_name(display)
-        fmt = "VST3" if key.split("<")[0].endswith(".vst3") else "VST"
+        fmt = "VST3" if key.split("<")[0].lower().endswith(".vst3") else "VST"
         pinned = f"{name} ({vendor})" if vendor else name
         out.append(Plugin(name, vendor, fmt, f"{fmt}:{pinned}", instrument, key))
     return out
@@ -119,19 +137,76 @@ def _jsfx() -> list[Plugin]:
     if not path.is_file():
         return []
     out = []
-    for line in path.read_text(errors="replace").splitlines():
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
         m = re.match(r'NAME (?:"([^"]+)"|(\S+)) "(?:JS: )?(.*)"$', line)
         if not m:
             continue
         file = m.group(1) or m.group(2)
         name, vendor = _split_name(m.group(3))
-        out.append(Plugin(name, vendor, "JS", f"JS:{file}", False, file, category=file.split("/")[0]))
+        out.append(Plugin(name, vendor, "JS", f"JS:{file}", False, file, category=re.split(r"[\\/]", file)[0]))
     return out
+
+
+def _common_folders() -> tuple[Path, Path]:
+    """Windows: Common Files and the user's own counterpart — VST3 and CLAP have a folder in each."""
+    common = os.environ.get("COMMONPROGRAMFILES") or ntpath.join(os.environ.get("PROGRAMFILES") or r"C:\Program Files", "Common Files")
+    local = os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local"
+    return Path(common), Path(local) / "Programs" / "Common"
+
+
+def _reaper_folders() -> list[Path]:
+    """Windows: plugin folders set in REAPER's preferences — reaper.ini's vstpath64, vstpath and the like,
+    in the [REAPER] section, separated by semicolons."""
+    path = paths.REAPER / "reaper.ini"
+    if not path.is_file():
+        return []
+    out, section = [], ""
+    for line in path.read_text(encoding="utf-8-sig", errors="replace").splitlines():
+        if line.startswith("["):
+            section = line.strip().lower()
+            continue
+        key, eq, value = line.partition("=")
+        if eq and section == "[reaper]" and _FOLDER_KEY.fullmatch(key.strip()):
+            out += [Path(ntpath.expandvars(p.strip())) for p in value.split(";") if p.strip()]
+    return out
+
+
+def _windows_vst_folders() -> list[Path]:
+    """Windows: where VST and VST3 plugins are installed — the standard VST3 folders (Common Files and the
+    user's own), the usual VST2 folders, and the folders set in REAPER's preferences (VST3 may be there too)."""
+    common, user = _common_folders()
+    program_files = Path(os.environ.get("PROGRAMFILES") or r"C:\Program Files")
+    usual = [program_files / "VSTPlugins", program_files / "Steinberg" / "VSTPlugins", common / "VST2", common / "Steinberg" / "VST2"]
+    return [common / "VST3", user / "VST3", *usual, *_reaper_folders()]
+
+
+def vst3_folders() -> list[Path]:
+    """Where VST3 plugins are installed."""
+    if not compat.WINDOWS:
+        return [base / "Audio/Plug-Ins/VST3" for base in (Path("/Library"), Path.home() / "Library")]
+    return list(dict.fromkeys(_windows_vst_folders()))
+
+
+def plugin_folders() -> list[Path]:
+    """Where VST, VST3 and CLAP plugins are installed. macOS: Audio/Plug-Ins in /Library and ~/Library.
+    Windows: the VST folders (_windows_vst_folders), the standard CLAP folders and CLAP_PATH, REAPER's own
+    plugins (Plugins\\FX of the install — a portable install is its own resource folder — and UserPlugins\\FX
+    of the resource folder)."""
+    if not compat.WINDOWS:
+        return [base / "Audio/Plug-Ins" / kind for base in (Path("/Library"), Path.home() / "Library") for kind in ("VST", "VST3", "CLAP")]
+    common, user = _common_folders()
+    folders = [*_windows_vst_folders(), common / "CLAP", user / "CLAP"]
+    folders += [Path(p.strip()) for p in os.environ.get("CLAP_PATH", "").split(";") if p.strip()]
+    program_files = {os.environ.get(name) for name in ("PROGRAMFILES", "PROGRAMW6432", "PROGRAMFILES(X86)")} - {None, ""}
+    installs = [paths.REAPER, *sorted(d for base in program_files for d in Path(base).glob("REAPER*"))]
+    folders += [d / "Plugins" / "FX" for d in installs] + [paths.REAPER / "UserPlugins" / "FX"]
+    return list(dict.fromkeys(folders))
 
 
 def _on_disk() -> set[str]:
     """Keys of VST and CLAP plugins whose files actually exist in the plugin folders."""
-    roots = [base / "Audio/Plug-Ins" / kind for base in (Path("/Library"), Path.home() / "Library") for kind in ("VST", "VST3", "CLAP")]
+    windows = compat.WINDOWS
+    suffixes = (".dll", ".vst3", ".clap") if windows else (".vst", ".vst3", ".clap")
     found = set()
 
     def walk(folder: Path):
@@ -140,14 +215,23 @@ def _on_disk() -> set[str]:
         except OSError:
             return
         for entry in entries:
-            if entry.suffix in (".vst", ".vst3", ".clap"):
+            # A bundle (.vst3, .vst) is a folder: it counts as one plugin, its insides are not looked into.
+            if (entry.suffix.lower() if windows else entry.suffix) in suffixes:
                 found.add(cache_key(entry.name))
             elif entry.is_dir():
                 walk(entry)
 
-    for root in roots:
+    for root in plugin_folders():
         walk(root)
     return found
+
+
+def _vst_files() -> set[str]:
+    """Every file REAPER's VST list mentions, plugin or not. On Windows a VST folder also holds
+    the plugins' helper .dll files: REAPER has looked at them, they are not "unscanned"."""
+    path = _first("reaper-vstplugins*.ini")
+    ini = _ini(path) if path else None
+    return {cache_key(key.split("<")[0]) for key in ini["vstcache"]} if ini and ini.has_section("vstcache") else set()
 
 
 def _recent() -> dict[str, int]:
@@ -156,13 +240,13 @@ def _recent() -> dict[str, int]:
     if not path.is_file():
         return {}
     out = {}
-    for line in path.read_text(errors="replace").splitlines():
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
         m = re.match(r"Name(\d+)=(.*)", line)
         if not m:
             continue
         value = m.group(2)
-        if value.startswith("/"):
-            value = cache_key(Path(value.split("<")[0]).name)
+        if value.startswith("/") or _WINDOWS_PATH.match(value):
+            value = cache_key(file_name(value.split("<")[0]))
         out.setdefault(value, int(m.group(1)))
     return out
 
@@ -177,8 +261,7 @@ def scan() -> tuple[list[Plugin], dict]:
     present, missing = [], []
     for p in found:
         file = p.key.split("<")[0]
-        builtin = file.endswith(".dylib")
-        if p.fmt in ("VST3", "VST", "CLAP") and not builtin and cache_key(file) not in disk:
+        if p.fmt in ("VST3", "VST", "CLAP") and not builtin(file, p.vendor) and cache_key(file) not in disk:
             missing.append(p)
             continue
         p.category = p.category or categories.get(p.key.split("<")[0], "")
@@ -206,6 +289,8 @@ def scan() -> tuple[list[Plugin], dict]:
     plugins.sort(key=lambda p: (p.category.lower() or "~", p.vendor.lower(), p.name.lower()))
 
     known = {cache_key(p.key.split("<")[0]) for p in found}
+    if compat.WINDOWS:
+        known |= _vst_files()
     summary = {
         "plugins": len(plugins),
         "missing": sorted({p.key.split("<")[0] for p in missing}),
@@ -217,7 +302,7 @@ def scan() -> tuple[list[Plugin], dict]:
 def save(plugins: list[Plugin], path: Path | None = None) -> None:
     path = path or paths.CATALOG
     path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w", newline="") as f:
+    with open(path, "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, delimiter="\t", lineterminator="\n")
         w.writerow(COLUMNS)
         for p in plugins:
@@ -228,7 +313,7 @@ def save(plugins: list[Plugin], path: Path | None = None) -> None:
 
 
 def load(path: Path | None = None) -> list[dict]:
-    with open(path or paths.CATALOG, newline="") as f:
+    with open(path or paths.CATALOG, encoding="utf-8", newline="") as f:
         return list(csv.DictReader(f, delimiter="\t"))
 
 

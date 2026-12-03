@@ -35,7 +35,7 @@ def test_first_sync_copies_everything(source):
     home = paths.BRIDGE.parent
     for name in runtime.FILES:
         assert (home / name).read_bytes() == (source / name).read_bytes()
-    manifest = json.loads((home / runtime.MANIFEST).read_text())
+    manifest = json.loads((home / runtime.MANIFEST).read_text(encoding="utf-8"))
     assert manifest["version"] == runtime.version()
     assert manifest["files"] == {name: runtime.digest(source / name) for name in runtime.FILES}
     assert sorted(p.name for p in home.iterdir()) == sorted([*runtime.FILES, runtime.MANIFEST])  # no .tmp left
@@ -50,14 +50,14 @@ def test_unchanged_sync_writes_nothing(reloads):
 
 
 def test_library_change_is_copied_without_a_restart(source, reloads):
-    (source / "lib.lua").write_text((source / "lib.lua").read_text() + "\n-- edited\n")
+    (source / "lib.lua").write_text((source / "lib.lua").read_text(encoding="utf-8") + "\n-- edited\n", encoding="utf-8")
     assert runtime.sync() == ["lib.lua"]
-    assert (paths.BRIDGE.parent / "lib.lua").read_text().endswith("-- edited\n")
+    assert (paths.BRIDGE.parent / "lib.lua").read_text(encoding="utf-8").endswith("-- edited\n")
     assert reloads == []  # the bridge reads lib.lua anew on every request
 
 
 def test_bridge_change_restarts_a_running_bridge(source, reloads):
-    (source / "reamix_bridge.lua").write_text((source / "reamix_bridge.lua").read_text() + "\n-- edited\n")
+    (source / "reamix_bridge.lua").write_text((source / "reamix_bridge.lua").read_text(encoding="utf-8") + "\n-- edited\n", encoding="utf-8")
     assert runtime.sync() == ["reamix_bridge.lua"]
     assert len(reloads) == 1
     assert runtime.sync() == [] and len(reloads) == 1
@@ -69,7 +69,7 @@ def test_bridge_change_leaves_a_stopped_bridge_alone(source, monkeypatch):
     runtime.sync()
     monkeypatch.setattr(client, "alive", lambda ipc=None: {"version": 3, "age": 600})
     monkeypatch.setattr(client, "reload", lambda timeout=15.0: pytest.fail("a stopped bridge was restarted"))
-    (source / "reamix_bridge.lua").write_text((source / "reamix_bridge.lua").read_text() + "\n-- edited\n")
+    (source / "reamix_bridge.lua").write_text((source / "reamix_bridge.lua").read_text(encoding="utf-8") + "\n-- edited\n", encoding="utf-8")
     assert runtime.sync() == ["reamix_bridge.lua"]
 
 

@@ -13,9 +13,11 @@
 - **Installation** — a Claude Code plugin since 0.2.0: `/reamix:setup` (`reamix setup`), `/reamix:uninstall`
   (`reamix uninstall`), `doctor` (see "Plugin" and "Uninstall and snapshot pruning" below). Public docs: README, CHANGELOG, issue template, CI (see "Public docs" below).
 - **Analysis** `src/reamix/analysis.py` — render metrics and masking detection.
-- **Tests** — 210: the bridge against a fake REAPER API (including what a request cannot reach),
+- **Windows** — since 0.3.0 (bridge 7), not verified live yet: see "Windows" below.
+- **Tests** — 285: the bridge against a fake REAPER API (including what a request cannot reach),
   accuracy of analysis and groove measurement, catalog, import, multitrack, setup, uninstall, permissions
-  and the runtime copy, what stays on disk and snapshot pruning, the release (`uv run pytest`).
+  and the runtime copy, what stays on disk and snapshot pruning, the release, the Windows branches
+  (`uv run pytest`; on macOS 2 of them are skipped: they need a real Windows).
 
 ## Verified in live REAPER (2026-10-01, REAPER 7.81, test project)
 - Bridge via Load ReaScript; a request round trip — about 50 ms; `reamix reload` restarts
@@ -429,6 +431,100 @@ whether Claude Code takes an exact rule such as `Bash(reamix uninstall --purge)`
 `allowed-tools`; bytes per edit on a large song and with sampler states; the doctor hint above 1 GB on a
 real song.
 
+## Windows (2026-12-03, 0.3.0, bridge 7)
+Done (why — [DECISIONS.md](DECISIONS.md), how — [architecture.md](architecture.md), "macOS and Windows"):
+- `compat.py`: the lock (`flock` / `msvcrt`), `replace` and `discard` that wait out a held file, UTF-8
+  streams, `absolute()` keeping drive letters, `native_path()` for path arguments in Git Bash form
+  (`/c/…`, `/tmp/…`; applied in argparse, `type=`), `shortcut()`, junctions (`is_junction`, `read_link`,
+  `link_dir`, `remove_link`), `writable()`, `rmtree()`, `reaper_running()` (True / False / None),
+  `reaper_exe()`, `detach()`, `remove_after_exit()`;
+- UTF-8 everywhere: `tests/test_encoding.py`, `EncodingWarning` as an error, `PYTHONWARNDEFAULTENCODING=1`
+  in CI; `.gitattributes` (LF for text, CRLF for `.bat`/`.cmd`, binary for audio, `.als`, images);
+- `paths.py`: `%APPDATA%\REAPER` (`REAPER_RESOURCE_PATH` still wins), `BIN_DIRS` `~/.local/bin`, `~/bin`,
+  `UV_DIRS` per system;
+- `bin/reamix` in Git Bash: `uv.exe` in `~/.local/bin`, `~/.cargo/bin`, `~/scoop/shims`, WinGet `Links`;
+  winget/PowerShell hint; home from `USERPROFILE`; `cygpath -w`; `MSYS2_ARG_CONV_EXCL='*'`,
+  `MSYS_NO_PATHCONV=1`, `PYTHONUTF8=1`;
+- IPC and bridge 7: requests UTF-8 with `\n`, `\r\n` headers read; response and heartbeat written
+  remove + rename, a failed write retried next tick under `pcall` (a waiting response is dropped when a
+  new request comes; a displaced instance tries its reload response once more); heartbeat reread up to
+  0.3 s; a request Windows won't delete is not run twice (`reamix/request` ExtState); `GetOS()`,
+  `join()`, `rx.same_path`, `path_exists` through `EnumerateSubdirectories`, absolute recording paths
+  `C:\` `C:/` `\` `\\server`, trim ident with `\`;
+- setup, uninstall, doctor: junctions and the marked command script; the `__startup.lua` line with
+  doubled backslashes recognised; doctor shows the Windows version and reads REAPER's version from
+  `reaper.exe` through PowerShell; uninstall goes on past a file it cannot remove (exit 1; the `rm -rf`
+  for it on Windows and for runtime files, as running reamix again would rebuild the venv), `--all` also
+  takes `Thumbs.db` and `desktop.ini`, the venv it runs from is removed after the command
+  (`remove_after_exit`) and the manual `rm -rf` is printed; `/reamix:uninstall` checks and runs it;
+  `/reamix:setup` installs uv with winget or PowerShell;
+- multitrack: `reaper.exe <rpp>` detached, or `os.startfile`; Ctrl+S in the hint;
+- plugin catalog: Windows folders, `reaper.ini` plugin paths, `.dll` built in only from Cockos, every file
+  in REAPER's VST list counts as seen; Ableton import: AU → VST3 always on Windows, ARA in Windows VST3
+  layouts, samples of a project from the other system found by the relative path;
+- CI: `macos-latest` and `windows-latest` (Git Bash).
+
+Verified: tests on macOS — 308 passed, 2 skipped (a real junction, the launcher and the command script
+under a real Git Bash); the Windows branches run on macOS with `compat.WINDOWS` switched on and the bridge
+against the fake REAPER with `GetOS()` "Win64". The Windows CI job has not run yet (not pushed).
+Nothing has run on a real Windows machine.
+
+Needs live verification on Windows (REAPER 7, Claude Code with Git for Windows):
+
+Launcher and Git Bash
+- [ ] `OSTYPE` is `msys`/`cygwin` in Claude Code's Git Bash; `cygpath` is there
+- [ ] `[ -x ]` finds `uv.exe` in each install location: winget (`WinGet\Links`), the PowerShell installer
+  (`~/.local/bin`), Scoop, Cargo
+- [ ] `MSYS2_ARG_CONV_EXCL='*'` keeps arguments that start with `/` as they are (Lua code for
+  `reamix do` and `reamix eval`)
+- [ ] verify Git Bash paths (`~`, `$PWD`, `/tmp`) work as arguments: `reamix import-als ~/…/song.als`,
+  `multitrack "$PWD"`, `reference /c/…`, `--out ~/…`, `reamix do label @/tmp/edit.lua`
+  (`compat.native_path`: `/c/…` → `C:\…`, other mounts through `cygpath -w`)
+- [ ] uv accepts `--project C:\…` and the venv in `%USERPROFILE%\.reamix`, also when `HOME` is not the
+  user profile
+- [ ] `~/.local/bin` or `~/bin` is on PATH inside Claude Code; the extensionless command script runs
+- [ ] `/reamix:setup` end to end: uv check and install with winget and with PowerShell
+
+IPC
+- [ ] two reamix processes take turns on the lock
+- [ ] the 1 s replace retries and the 0.3 s heartbeat wait are enough (with an antivirus scanning)
+- [ ] `→` and `−` reach Claude Code intact; non-ASCII code through `reamix eval -`
+- [ ] a user name with non-ASCII letters in paths (REAPER Lua `io.open`, `dofile`)
+
+Bridge
+- [ ] the exact `reaper.GetOS()` text, ARM Windows included
+- [ ] `os.rename` fails over an existing file and remove + rename works; a held file is retried next tick
+- [ ] `EnumerateSubdirectories(path, -1)` re-reads the folder; `io.open` fails on a folder; `os.remove`
+  on a folder
+- [ ] the JS ident with `/` or `\`; adding `JS:utility/volume` (`reamix trim`)
+- [ ] `EnumProjects` path form against the CLI folder: separators, drive-letter case, mapped and `subst`
+  drives (the project guard)
+- [ ] render with `\` paths and the returned file list (`reamix analyze`)
+- [ ] `%.17g` keeps a decimal point under a comma-decimal locale
+- [ ] the script path when the bridge starts from `__startup.lua`
+
+Setup, uninstall, doctor
+- [ ] junction creation in a checkout, also when the target is missing
+- [ ] the detached venv removal survives the end of the command inside Claude Code; `/reamix:uninstall`
+  end to end (the check after it, the printed `rm -rf`, a file REAPER holds → `could not remove`)
+- [ ] `tasklist` output on a non-English system; `reaper.exe` found through the registry and Program
+  Files; its `ProductVersion`
+- [ ] `reaper.exe <rpp>` opens the project (`reamix multitrack --build` with REAPER closed)
+- [ ] default and portable REAPER resource folders
+- [ ] `doctor` hides the user name in every path; the encoding of REAPER's ini files
+
+Plugins and Ableton import
+- [ ] `reaper.ini` key names (`vstpath64` by default? the CLAP path key)
+- [ ] `reaper-vstplugins64.ini` lists built-ins as `reaeq.dll=…,ReaEQ (Cockos)`; its `_` replacement in
+  file names; non-plugin DLLs listed there
+- [ ] formats of `reaper-recentfx.ini`, `reaper-jsfx.ini`, `reaper-clap-win64.ini`
+- [ ] the ARA marker in Windows VST3 files
+- [ ] which slash Ableton writes in `RelativePath` on Windows
+- [ ] FabFilter and JUCE settings conversion with the Windows VST3 builds
+- [ ] track colour (`PEAKCOL`) matches Ableton's
+- [ ] a full `reamix import-als` pass: the workbench tab, chains, opening and saving the project
+  (`rx.same_path` in `import.settle`)
+
 ## Not verified
 1. Installing from scratch on someone else's machine as a plugin (see "Plugin" above); the old
    `git clone` install was verified on three testers' Macs.
@@ -465,7 +561,8 @@ real song.
 Public release (plan of 2026-12-03, DECISIONS.md) — phases left:
 1. Verification on a clean Mac and with testers: install from the GitHub marketplace (app and CLI),
    `/reamix:setup` without Homebrew and uv, the testers' `git clone` installs moved over, an update
-   to a new version, the first CI run.
+   to a new version, the first CI run (macOS and Windows).
+   Windows: the owner's live check by the list in "Windows" above.
 2. History rewrite: the repository's history before it goes public.
 3. Going public: the repository public, a demo for the README.
 

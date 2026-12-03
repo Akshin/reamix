@@ -2,8 +2,9 @@
 
 A tool Claude uses to mix music in REAPER: it reads the project state, adds plugins, sets
 parameters and draws automation. The interface is REAPER itself; the user makes the decisions by ear.
-The tool is shared with other people: macOS only, everything in English (Claude talks to the
-user in the user's language), nothing personal in the repository.
+The tool is shared with other people: macOS and Windows (Git Bash only; Windows not yet verified
+live, see docs/CURRENT.md), everything in English (Claude talks to the user in the user's language),
+nothing personal in the repository.
 
 ## Stack
 - Bridge: Lua script inside REAPER (ReaScript, Lua 5.4), file exchange through `~/.reamix/.ipc/`
@@ -14,13 +15,14 @@ user in the user's language), nothing personal in the repository.
 ```
 .claude-plugin/           plugin.json and marketplace.json (version = pyproject.toml's)
 commands/                 /reamix:setup, /reamix:doctor and /reamix:uninstall
-.github/                  CI (tests on macOS) and the bug report template
+.github/                  CI (tests on macOS and Windows) and the bug report template
 bin/reamix                launcher: finds uv, picks the Python environment; Claude Code puts it on PATH
 bridge/reamix_bridge.lua  background loop in REAPER: take a request, run it, respond
 bridge/lib.lua            rx.* functions over the project (reloaded on every request)
 bridge/json.lua           Lua → JSON without losing precision
 bridge/import.lua         builds FX chains for the Ableton import (loaded by rx.import())
 src/reamix/               CLI: client (exchange), runtime (copy of the bridge in ~/.reamix),
+                          compat (macOS/Windows differences: locks, links, paths, processes),
                           store (snapshots), fmt (compact view), plugins (catalog),
                           analysis (render metrics), groove (onsets and how they sit on the grid),
                           multitrack (project from a folder of stems),
@@ -57,6 +59,7 @@ tests/fake_reaper.lua     fake REAPER API for tests
 - Undo trial edits in a live project (`reamix undo`); scratch actions go through
   `rx.scratch` so they leave no undo entries
 - Change plugin parameters only through `rx.fx_set`: it checks that the plugin accepted the value
+- Platform differences go through `compat`; text files are opened with `encoding="utf-8"` (a test checks)
 - Commit and push only when the owner asks
 
 ## Docs

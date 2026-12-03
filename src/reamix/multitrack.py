@@ -16,7 +16,7 @@ import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import ableton, client, fmt, paths, rpp
+from . import ableton, client, compat, fmt, paths, rpp
 
 AUDIO = {".wav", ".aif", ".aiff", ".flac", ".mp3", ".ogg"}
 # Folders that never hold the multitrack: our project, references, Ableton's own folders.
@@ -154,7 +154,7 @@ def scan(folder: Path) -> dict:
     data.mkdir(parents=True, exist_ok=True)
     cache_file = data / "scan.json"
     try:
-        cache = {f["path"]: f for f in json.loads(cache_file.read_text())["files"]}
+        cache = {f["path"]: f for f in json.loads(cache_file.read_text(encoding="utf-8"))["files"]}
     except (OSError, ValueError, KeyError):
         cache = {}
 
@@ -184,7 +184,7 @@ def scan(folder: Path) -> dict:
             if len(found) == 1:  # same-named tracks cannot be told apart by file name
                 entry["als"] = found[0]
     result = {"folder": str(folder), "files": out, "als": als}
-    cache_file.write_text(json.dumps(result, ensure_ascii=False, indent=1))
+    cache_file.write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
     return result
 
 
@@ -406,8 +406,23 @@ def assemble(layout: Layout, result: dict, out_dir: Path) -> tuple[rpp.Project, 
 LAUNCH_WAIT = 90.0  # seconds for REAPER to start and the bridge to come up
 
 
-def reaper_running() -> bool:
-    return subprocess.run(["pgrep", "-x", "REAPER"], capture_output=True).returncode == 0
+# Whether REAPER is running: True, False, or None when the system cannot say. Tests replace it.
+reaper_running = compat.reaper_running
+
+
+def launch_reaper(rpp_path: Path) -> bool:
+    """Starts REAPER with the project. macOS: open -a REAPER. Windows: reaper.exe where its installer
+    put it, otherwise whatever program .rpp files open with."""
+    if not compat.WINDOWS:
+        return subprocess.run(["open", "-a", "REAPER", str(rpp_path)], capture_output=True).returncode == 0
+    exe = compat.reaper_exe()
+    if exe is not None:
+        return compat.detach([str(exe), str(rpp_path)], cwd=str(rpp_path.parent))
+    try:
+        os.startfile(str(rpp_path))
+    except OSError:
+        return False
+    return True
 
 
 def open_in_reaper(rpp_path: Path, timeout: float) -> tuple[dict | None, str]:
@@ -418,8 +433,12 @@ def open_in_reaper(rpp_path: Path, timeout: float) -> tuple[dict | None, str]:
     """
     load = "local imp = rx.import() "
     path = str(rpp_path).replace("\\", "\\\\").replace('"', '\\"')
-    if not reaper_running():
-        if subprocess.run(["open", "-a", "REAPER", str(rpp_path)], capture_output=True).returncode != 0:
+    running = reaper_running()
+    if running is None:  # the system cannot say: a bridge with a fresh heartbeat runs in a running REAPER
+        beat = client.alive()
+        running = beat is not None and beat["age"] < client.STALE
+    if not running:
+        if not launch_reaper(rpp_path):
             return None, "REAPER did not start"
         deadline = time.monotonic() + LAUNCH_WAIT
         while time.monotonic() < deadline:
@@ -430,7 +449,7 @@ def open_in_reaper(rpp_path: Path, timeout: float) -> tuple[dict | None, str]:
                 except client.BridgeError:
                     break
             time.sleep(0.5)
-        return None, "REAPER started with the project, but the bridge did not respond — save the project yourself (Cmd+S)"
+        return None, f"REAPER started with the project, but the bridge did not respond — save the project yourself ({compat.shortcut('S')})"
     if client.alive() is None:
         return None, "REAPER is open, but the bridge is not running — open the file yourself (File → Open project) and save it"
     token = uuid.uuid4().hex
@@ -442,7 +461,7 @@ def open_in_reaper(rpp_path: Path, timeout: float) -> tuple[dict | None, str]:
 
 
 def run(args) -> int:
-    folder = Path(args.folder).expanduser().resolve()
+    folder = compat.absolute(Path(args.folder).expanduser())
     if not folder.is_dir():
         raise MultitrackError(f"folder not found: {folder}")
     out_dir = folder / "reaper"
@@ -451,7 +470,7 @@ def run(args) -> int:
 
     if not args.build:
         if args.layout is None and (not layout_file.exists() or args.force):
-            layout_file.write_text(draft(result))
+            layout_file.write_text(draft(result), encoding="utf-8", newline="\n")
         print(report(result, layout_file))
         return 0
 
@@ -460,8 +479,8 @@ def run(args) -> int:
     rpp_path = out_dir / f"{folder.name}.rpp"
     if rpp_path.exists() and not args.force:
         raise MultitrackError(f"the project already exists: {rpp_path} — it may hold a mix in progress. To overwrite, use --force")
-    project, notes = assemble(parse_layout(layout_file.read_text()), result, out_dir)
-    rpp_path.write_text(rpp.render(project))
+    project, notes = assemble(parse_layout(layout_file.read_text(encoding="utf-8")), result, out_dir)
+    rpp_path.write_text(rpp.render(project), encoding="utf-8", newline="\n")
     (folder / REFERENCES).mkdir(exist_ok=True)
 
     tracks = sum(1 for t in project.tracks if t.items)

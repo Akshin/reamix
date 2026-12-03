@@ -1,0 +1,17 @@
+# LF everywhere, Windows checkouts included: bin/reamix runs under sh, REAPER and the bridge read what we ship.
+* text=auto eol=lf
+
+# cmd.exe misreads batch files with LF line endings.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Audio, Ableton projects and images as they are.
+*.wav binary
+*.aif binary
+*.aiff binary
+*.flac binary
+*.mp3 binary
+*.ogg binary
+*.als binary
+*.png binary
+*.jpg binary

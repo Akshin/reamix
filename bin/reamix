@@ -13,27 +13,63 @@ while [ -L "$self" ]; do
 done
 root=$(cd "$(dirname "$self")/.." && pwd -P)
 
+# Windows: Claude Code runs commands in Git Bash, where uv and Python are native Windows programs.
+windows=
+case ${OSTYPE:-$(uname -s 2>/dev/null)} in
+  msys* | cygwin* | MINGW* | MSYS* | CYGWIN*) windows=1 ;;
+esac
+# Paths between Git Bash's form (/c/Users/...) and Windows' (C:\Users\...); without cygpath they stay as they are.
+unix_path() { cygpath -u "$1" 2>/dev/null || printf '%s\n' "$1"; }
+windows_path() { cygpath -w "$1" 2>/dev/null || printf '%s\n' "$1"; }
+home=$HOME
+if [ -n "$windows" ] && [ -n "$USERPROFILE" ]; then
+  home=$(unix_path "$USERPROFILE")  # where Python's Path.home() is, whatever HOME says
+fi
+
+# The first uv in the given folders.
+look() {
+  for dir in "$@"; do
+    for name in $names; do
+      if [ -x "$dir/$name" ]; then
+        uv=$dir/$name
+        return
+      fi
+    done
+  done
+}
+
 # uv: on PATH, or where its installers put it (Claude Code may start without the shell's PATH).
 uv=$(command -v uv 2>/dev/null)
 if [ -z "$uv" ]; then
-  for dir in "$HOME/.local/bin" /opt/homebrew/bin /usr/local/bin; do
-    if [ -x "$dir/uv" ]; then
-      uv=$dir/uv
-      break
-    fi
-  done
+  if [ -n "$windows" ]; then
+    names="uv.exe uv"
+    look "$home/.local/bin" "$home/.cargo/bin" "$home/scoop/shims" "$(unix_path "${LOCALAPPDATA:-$home/AppData/Local}")/Microsoft/WinGet/Links"
+  else
+    names=uv
+    look "$HOME/.local/bin" /opt/homebrew/bin /usr/local/bin
+  fi
+fi
+if [ -n "$windows" ] && [ -n "$uv" ] && [ -f "$uv.exe" ]; then
+  uv=$uv.exe  # Git Bash finds uv.exe by the name uv
 fi
 if [ -z "$uv" ]; then
-  cat >&2 <<'EOF'
+  if [ -n "$windows" ]; then
+    cat >&2 <<'EOF'
+reamix needs uv, the tool that runs its Python, and uv is not installed.
+Install it with winget:              winget install --id=astral-sh.uv -e
+or with the official installer:      powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+then run the command again (in Claude Code: /reamix:setup).
+EOF
+  else
+    cat >&2 <<'EOF'
 reamix needs uv, the tool that runs its Python, and uv is not installed.
 Install it with Homebrew:            brew install uv
 or with the official installer:      curl -LsSf https://astral.sh/uv/install.sh | sh
 then run the command again (in Claude Code: /reamix:setup).
 EOF
+  fi
   exit 127
 fi
-REAMIX_UV=$uv
-export REAMIX_UV
 
 # A git checkout runs in its own .venv with the dev tools. An installed plugin lives in a folder that
 # changes with every update: its environment is one for all versions, in ~/.reamix.
@@ -44,13 +80,29 @@ if [ -e "$root/.git" ]; then
     *) checkout=1 ;;
   esac
 fi
-if [ -n "$checkout" ]; then
-  exec "$uv" run --quiet --project "$root" reamix "$@"
+venv=${REAMIX_VENV:-${REAMIX_DATA:-$home/.reamix}/venv}
+if [ -z "$checkout" ] && [ ! -d "$venv" ]; then
+  echo "first run: downloading Python and libraries (~110 MB)" >&2
 fi
 
-venv=${REAMIX_VENV:-${REAMIX_DATA:-$HOME/.reamix}/venv}
-if [ ! -d "$venv" ]; then
-  echo "first run: downloading Python and libraries (~110 MB)" >&2
+REAMIX_UV=$uv
+if [ -n "$windows" ]; then
+  # uv.exe takes Windows paths. Git Bash would convert arguments that look like paths itself, the user's
+  # too: Lua code for reamix do or eval that starts with / would turn into a Windows path. So Git Bash
+  # converts nothing, and our own paths go converted already; the CLI converts the path arguments itself
+  # (compat.native_path). Python reads and writes UTF-8 whatever the code page.
+  root=$(windows_path "$root")
+  venv=$(windows_path "$venv")
+  REAMIX_UV=$(windows_path "$uv")
+  MSYS2_ARG_CONV_EXCL='*'
+  MSYS_NO_PATHCONV=1
+  PYTHONUTF8=1
+  export MSYS2_ARG_CONV_EXCL MSYS_NO_PATHCONV PYTHONUTF8
+fi
+export REAMIX_UV
+
+if [ -n "$checkout" ]; then
+  exec "$uv" run --quiet --project "$root" reamix "$@"
 fi
 UV_PROJECT_ENVIRONMENT=$venv
 export UV_PROJECT_ENVIRONMENT

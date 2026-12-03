@@ -83,7 +83,8 @@ layout are listed.
 
 One track per file, an item from zero over the whole file length, faders at zero, pan in the center:
 the balance is already in the files. Top-level folders get a color, and the tracks inside get the same one. Paths to
-files are relative (`../Song KICK.wav`). There are no plugins, so the build doesn't need REAPER.
+files are relative (`../Song KICK.wav`; `..\Song KICK.wav` on Windows). There are no plugins, so the build
+doesn't need REAPER.
 The project forces the stems' sample rate (`SAMPLERATE 48000 1 0`; mixed rates — the one most files have):
 REAPER plays and renders at it instead of resampling to the audio device's rate (DECISIONS.md).
 
@@ -91,12 +92,13 @@ Opening (`multitrack.open_in_reaper`):
 
 | REAPER | What the command does |
 |---|---|
-| closed | launches it with the project (`open -a REAPER file`), waits for the bridge, saves |
+| closed | launches it with the project (`open -a REAPER file`; on Windows `reaper.exe file` — found through its installer's registry entry or in Program Files — or the program `.rpp` files open with), waits for the bridge, saves |
 | open, the active tab is empty | opens the project in it via `bridge/import.lua` and saves |
 | open, another project in the tab | touches nothing: the user opens a tab or the file |
 
 Saving right after opening is needed because REAPER considers a project opened from a file
-written as text to be modified.
+written as text to be modified. When the system cannot say whether REAPER runs (no `pgrep` or
+`tasklist`), a bridge with a fresh heartbeat counts as a running REAPER.
 
 ## References
 
@@ -114,3 +116,4 @@ files; `reamix state` run from the song folder found the project in `reaper/`.
 - A real export from Ableton: how it names the files of tracks with the same name and whether
   the file names match the track names in the `.als`.
 - Formats other than WAV: `.m4a` can't be read (libsndfile), `.mp3` depends on the library version.
+- Windows: starting REAPER with `reaper.exe <rpp>`, finding it through the registry, relative paths with `\`.

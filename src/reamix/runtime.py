@@ -8,13 +8,12 @@ reaches REAPER with the next command, as before.
 
 import hashlib
 import json
-import os
 import re
 import sys
 from importlib import metadata
 from pathlib import Path
 
-from . import client, paths
+from . import client, compat, paths
 
 # The bridge itself goes last: a bridge that restarts mid-copy must find its libraries already new.
 FILES = ("json.lua", "lib.lua", "import.lua", "reamix_bridge.lua")
@@ -26,7 +25,7 @@ def version() -> str:
     try:
         return metadata.version("reamix")
     except metadata.PackageNotFoundError:
-        found = re.search(r'^version = "([^"]+)"', (paths.ROOT / "pyproject.toml").read_text(), re.M)
+        found = re.search(r'^version = "([^"]+)"', (paths.ROOT / "pyproject.toml").read_text(encoding="utf-8"), re.M)
         return found.group(1) if found else "unknown"
 
 
@@ -37,7 +36,7 @@ def digest(path: Path) -> str:
 def manifest() -> dict:
     """What the runtime copy was made from: {version, files: {name: sha256}}."""
     try:
-        return json.loads((paths.BRIDGE.parent / MANIFEST).read_text())
+        return json.loads((paths.BRIDGE.parent / MANIFEST).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
 
@@ -46,7 +45,7 @@ def write_atomic(path: Path, data: bytes) -> None:
     """A reader (REAPER loading the bridge) sees either the old file or the new one, never half of it."""
     tmp = path.with_name(path.name + ".tmp")
     tmp.write_bytes(data)
-    os.replace(tmp, path)
+    compat.replace(tmp, path)
 
 
 def sync(reload: bool = True) -> list[str]:

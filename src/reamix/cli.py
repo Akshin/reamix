@@ -10,13 +10,14 @@ import platform
 import plistlib
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import time
 from contextlib import contextmanager
 from pathlib import Path
 
-from . import client, fmt, paths, plugins, runtime, store
+from . import client, compat, fmt, paths, plugins, runtime, store
 
 def lua(value) -> str:
     """A Lua literal: a number as is, anything else as a quoted string."""
@@ -35,17 +36,22 @@ def count(text: str) -> int:
     return int(text)
 
 
+def code_arg(text: str) -> str:
+    """Lua code, @file or - from the command line: the file's path as path arguments take it (compat.native_path)."""
+    return "@" + compat.native_path(text[1:]) if text.startswith("@") else text
+
+
 def read_code(arg: str) -> str:
     if arg == "-":
         return sys.stdin.read()
     if arg.startswith("@"):
-        return Path(arg[1:]).read_text()
+        return Path(arg[1:]).read_text(encoding="utf-8")
     return arg
 
 
 def track_dir() -> Path:
     """Folder with this song's REAPER project: the current one, or reaper/ inside it for a song built from a multitrack."""
-    cwd = Path.cwd().resolve()
+    cwd = compat.absolute(Path.cwd())
     nested = cwd / "reaper"
     has_project = lambda folder: folder.is_dir() and any(p.suffix.lower() == ".rpp" for p in folder.iterdir())  # noqa: E731
     return nested if not has_project(cwd) and has_project(nested) else cwd
@@ -124,10 +130,11 @@ TEMP_TRACK_DELAY = 1.0  # s: how long the temporary plugin instance lives before
 
 def fx_defaults(args, target: str, info: dict) -> list[float] | None:
     """Default parameter values: read once per plugin, then taken from the defaults cache."""
-    name = re.sub(r"[^A-Za-z0-9.]+", "_", info["ident"].rsplit("/", 1)[-1]) or "unknown"
+    # The ident is a file path for VST and CLAP plugins: backslashes on Windows.
+    name = re.sub(r"[^A-Za-z0-9.]+", "_", re.split(r"[\\/]", info["ident"])[-1]) or "unknown"
     cache = paths.DEFAULTS / f"{name}.json"
     if cache.is_file():
-        return json.loads(cache.read_text())["norms"]
+        return json.loads(cache.read_text(encoding="utf-8"))["norms"]
     try:
         found = client.call(f"return rx.fx_defaults({target})", project=guard(args), timeout=max(args.timeout, 60))
     except client.BridgeError:
@@ -142,7 +149,7 @@ def fx_defaults(args, target: str, info: dict) -> list[float] | None:
     if found is None:
         return None
     paths.DEFAULTS.mkdir(parents=True, exist_ok=True)
-    cache.write_text(json.dumps(found, ensure_ascii=False))
+    cache.write_text(json.dumps(found, ensure_ascii=False), encoding="utf-8")
     return found["norms"]
 
 
@@ -444,7 +451,7 @@ def cmd_analyze(args, data: Path):
 
     key, snap = state_key()
     for path in sorted((data / "analysis").glob("*/report.json")):
-        report = json.loads(path.read_text())
+        report = json.loads(path.read_text(encoding="utf-8"))
         if key in report.get("keys", []) and not args.fresh:
             print(analysis.summary(report) + "\n(from cache: state unchanged)")
             return
@@ -551,7 +558,7 @@ def cmd_ride(args, data: Path):
     rides = data / "rides"
     rides.mkdir(exist_ok=True)
     table = rides / f"{time.strftime('%Y%m%d-%H%M%S')}-{track['n']}.tsv"
-    table.write_text("t\tv\n" + "".join(f"{t!r}\t{v!r}\n" for t, v in points))
+    table.write_text("t\tv\n" + "".join(f"{t!r}\t{v!r}\n" for t, v in points), encoding="utf-8", newline="\n")
 
     lo, hi = min(v for _, v in points), max(v for _, v in points)
     kind = "riding against the mix" if args.vs_mix else "loudness riding"
@@ -756,7 +763,7 @@ def cmd_groove(args, data: Path):
         "id": run.name, "range": [t0, t1], "grid": args.grid, "anchor": anchor and anchor["n"], "floor_db": args.floor,
         "hit": ["time, s", "offset, ms", "position in bar", "strength, dB below the strong hits", "attack, ms"], "tracks": rows,
     }
-    (run / "report.json").write_text(json.dumps(report, ensure_ascii=False))
+    (run / "report.json").write_text(json.dumps(report, ensure_ascii=False), encoding="utf-8")
 
 
 def reference_file(name: str | None) -> Path:
@@ -787,7 +794,7 @@ def cmd_reference(args):
 
     data = project_data(args)
     reports = sorted((data / "analysis").glob("*/report.json"))
-    mixes = [r for r in (json.loads(p.read_text()) for p in reports) if "mix" in r["files"] and not r["files"]["mix"]["silent"]]
+    mixes = [r for r in (json.loads(p.read_text(encoding="utf-8")) for p in reports) if "mix" in r["files"] and not r["files"]["mix"]["silent"]]
     if not mixes:
         raise client.BridgeError("no mix analysis yet: run reamix analyze first")
     if args.region or args.range:
@@ -800,7 +807,7 @@ def cmd_reference(args):
     source = reference_file(args.file)
     cache = data / "reference" / (source.stem + (f"-{span[0]:g}-{span[1]:g}" if span else "") + ".json")
     if cache.is_file() and not args.fresh:
-        ref = json.loads(cache.read_text())
+        ref = json.loads(cache.read_text(encoding="utf-8"))
     else:
         # ffmpeg reads any format (mp3, m4a, flac) and converts it to float WAV.
         with tempfile.TemporaryDirectory() as tmp:
@@ -808,7 +815,7 @@ def cmd_reference(args):
             cut = ["-ss", f"{span[0]:g}", "-to", f"{span[1]:g}"] if span else []
             done = subprocess.run(
                 ["ffmpeg", "-v", "error", "-y", *cut, "-i", str(source), "-ac", "2", "-c:a", "pcm_f32le", str(wav)],
-                capture_output=True, text=True,
+                capture_output=True, text=True, encoding="utf-8", errors="replace",
             )
             if done.returncode != 0:
                 raise client.BridgeError(f"ffmpeg could not read the file: {done.stderr.strip()[:200]}")
@@ -817,7 +824,7 @@ def cmd_reference(args):
                 raise client.BridgeError(f"the reference has no sound in this range: {args.ref_range} (file shorter?)")
             ref, _ = analysis.measure(audio, [])
         cache.parent.mkdir(exist_ok=True)
-        cache.write_text(json.dumps(ref, ensure_ascii=False))
+        cache.write_text(json.dumps(ref, ensure_ascii=False), encoding="utf-8")
     if ref["silent"]:
         raise client.BridgeError("the reference is silence")
     latest = mixes[-1]
@@ -862,7 +869,7 @@ def cmd_multitrack(args):
 
 def cmd_init(args):
     """Sets up documentation for Claude and reamix's data folder in the song folder."""
-    cwd, project = Path.cwd().resolve(), track_dir()
+    cwd, project = compat.absolute(Path.cwd()), track_dir()
     if not any(p.suffix.lower() == ".rpp" for p in project.iterdir()):
         print("no REAPER project (.rpp) in this folder: neither here nor in reaper/")
         return 1
@@ -939,7 +946,7 @@ def cmd_clean(args):
             return
         for folder, size in found:
             if not args.dry_run:
-                shutil.rmtree(folder)
+                compat.rmtree(folder)
             print(f"{did} {os.path.relpath(folder)}/ ({fmt.size(size)})")
         if not found:
             print(f"no renders or caches in {os.path.relpath(data)}")
@@ -981,8 +988,9 @@ def clean_hint(data: Path, total: int, caches: int) -> str:
 STARTUP_COMMENT = "-- reamix: bridge for mixing with Claude"
 # Older versions wrote this comment above the startup line; setup and uninstall still recognise it.
 LEGACY_STARTUP_COMMENT = "-- reamix: мост для сведения с Claude"
-# The bridge file a reamix startup line runs: this install's, or an old one's in a git clone.
-STARTUP_BRIDGE = re.compile(r'"([^"\n]*[/\\]bridge[/\\]reamix_bridge\.lua)"')
+# The bridge file a reamix startup line runs: this install's, or an old one's in a git clone. The path is
+# a Lua string: on Windows its backslashes come doubled.
+STARTUP_BRIDGE = re.compile(r'"([^"\n]*[/\\]bridge[/\\]+reamix_bridge\.lua)"')
 
 
 def setup_hint() -> str:
@@ -992,7 +1000,13 @@ def setup_hint() -> str:
 def tilde(value) -> str:
     """A path without the user's name in it: doctor's output goes into bug reports."""
     home = str(Path.home())
-    return str(value).replace(home, "~") if home != "/" else str(value)
+    if home == "/":
+        return str(value)
+    if compat.WINDOWS:
+        # C:\Users\name comes back with backslashes doubled (Lua strings) or turned into slashes, in any case.
+        parts = [re.escape(part) for part in re.split(r"[\\/]+", home.rstrip("\\/"))]
+        return re.sub(r"[\\/]+".join(parts) + r"(?![\w.-])", "~", str(value), flags=re.I)
+    return str(value).replace(home, "~")
 
 
 def startup_line() -> str:
@@ -1008,7 +1022,7 @@ def reamix_line(line: str) -> str | None:
     if line.strip() in (STARTUP_COMMENT, LEGACY_STARTUP_COMMENT):
         return ""
     found = STARTUP_BRIDGE.search(line)
-    return found.group(1) if found and "dofile" in line else None
+    return re.sub(r"\\(.)", r"\1", found.group(1)) if found and "dofile" in line else None
 
 
 def startup_lines() -> list[str]:
@@ -1059,17 +1073,65 @@ def skill_links() -> list[tuple[Path, Path]]:
     return [(paths.CLAUDE_SKILLS / s.name, s) for s in sorted(paths.SKILLS.iterdir()) if (s / "SKILL.md").is_file()]
 
 
-def link_target(link: Path) -> Path:
-    return Path(os.path.normpath(link.parent / os.readlink(link)))
+# Windows: the command a checkout puts on PATH is this script, not a symlink (those need Developer Mode
+# or admin rights). Git Bash, where Claude Code runs commands, runs an extensionless script by its #! line.
+COMMAND_MARK = "# reamix: the command of a reamix checkout, written by reamix setup"
+COMMAND_RUN = re.compile(r"^exec '((?:[^']|'\\'')*)' \"\$@\"$", re.M)
+
+
+def command_script(launcher: Path) -> str:
+    """The script that runs the launcher: its path in the C:/… form both Git Bash and Cygwin take, shell-quoted."""
+    quoted = launcher.as_posix().replace("'", "'\\''")
+    return f"#!/bin/sh\n{COMMAND_MARK}\nexec '{quoted}' \"$@\"\n"
+
+
+def script_target(path: Path) -> Path | None:
+    """The launcher a command script reamix wrote runs; None for anything else (links, other files)."""
+    try:
+        if path.is_symlink() or not path.is_file() or path.stat().st_size > 4096:
+            return None
+        text = path.read_bytes().decode("utf-8", "replace")
+    except OSError:
+        return None
+    found = COMMAND_RUN.search(text)
+    return Path(found.group(1).replace("'\\''", "'")) if COMMAND_MARK in text and found else None
+
+
+def link_command(link: Path, launcher: Path) -> None:
+    """The reamix command on PATH: a symlink to the launcher; on Windows the command script."""
+    if not compat.WINDOWS:
+        link.symlink_to(launcher)
+        return
+    link.write_bytes(command_script(launcher).encode("utf-8"))
+    link.chmod(0o755)
+
+
+def link_target(link: Path) -> Path | None:
+    """Where a link reamix may have made points: a symlink, a junction (Windows' folder link) or the
+    command script (Windows' command link). None for anything else."""
+    if compat.is_link(link):
+        return Path(os.path.normpath(link.parent / compat.read_link(link)))
+    return script_target(link)
+
+
+def same_path(a: Path, b: Path) -> bool:
+    """The same file or folder once links (junctions too) are followed; Windows ignores case."""
+    return os.path.normcase(a.resolve()) == os.path.normcase(b.resolve())
+
+
+def leads_to(link: Path, own: Path) -> bool:
+    """Whether the link (or the command script) leads to this reamix's own file or folder."""
+    end = script_target(link) or link
+    return end.exists() and same_path(end, own)
 
 
 def reamix_tree(link: Path) -> Path | None:
-    """The reamix folder a symlink points into, if the link is one reamix made: <root>/bin/reamix,
+    """The reamix folder a link points into, if the link is one reamix made: <root>/bin/reamix,
     <root>/skills/<name>, or <root>/skill and <root>/skill-ableton from before skills/. A link into
     a folder that is gone counts too: a deleted clone left it."""
-    if not link.is_symlink():
-        return None
     target = link_target(link)
+    if target is None:
+        return None
     if (target.parent.name == "bin" and target.name == "reamix") or target.parent.name == "skills":
         root = target.parent.parent
     elif target.name in ("skill", "skill-ableton"):
@@ -1092,35 +1154,45 @@ def migrate_links() -> list[str]:
     for link, own in own_links():
         if reamix_tree(link) is None:
             continue  # someone else's, or not a link
-        if paths.IS_CHECKOUT and link.exists() and link.resolve() == own.resolve():
+        if paths.IS_CHECKOUT and leads_to(link, own):
             continue
         target = link_target(link)
-        link.unlink()
+        compat.remove_link(link)
         notes.append(f"removed a link of an old install: {tilde(link)} → {tilde(target)}")
     return notes
 
 
+def same_dir(entry: str, folder: Path) -> bool:
+    """A PATH entry is this folder. Windows: in any case, with or without a trailing backslash or quotes."""
+    if not compat.WINDOWS:
+        return Path(entry) == folder
+    key = lambda p: os.path.normcase(os.path.normpath(os.path.abspath(str(p).strip('"'))))  # noqa: E731
+    return key(entry) == key(folder)
+
+
 def bin_link() -> Path | None:
-    """Where the reamix command link is (or can be)."""
+    """Where the reamix command link is (or can be). Windows: Git Bash puts ~/bin on PATH even before it exists."""
     on_path = os.environ.get("PATH", "").split(os.pathsep)
     for folder in paths.BIN_DIRS:
-        if (folder / "reamix").is_symlink():
+        if (folder / "reamix").is_symlink() or script_target(folder / "reamix") is not None:
             return folder / "reamix"
     for folder in paths.BIN_DIRS:
-        if str(folder) in on_path and os.access(folder, os.W_OK):
+        listed = any(entry and same_dir(entry, folder) for entry in on_path) if compat.WINDOWS else str(folder) in on_path
+        if listed and (compat.writable(folder) or (compat.WINDOWS and not folder.exists())):
             return folder / "reamix"
     return None
 
 
 def link_checkout() -> list[str]:
-    """A checkout links its skills into ~/.claude/skills and its command onto PATH, as before the plugin."""
+    """A checkout links its skills into ~/.claude/skills and its command onto PATH, as before the plugin.
+    Windows: the skills by directory junctions, the command by a script that runs the launcher."""
     notes = []
     for link, folder in skill_links():
-        if link.is_symlink() or link.exists():
+        if compat.is_link(link) or link.exists():
             notes.append(f"skill already present: {tilde(link)}")
         else:
             link.parent.mkdir(parents=True, exist_ok=True)
-            link.symlink_to(folder)
+            compat.link_dir(link, folder)
             notes.append(f"skill linked: {tilde(link)} → {tilde(folder)}")
     link = bin_link()
     if link is None:
@@ -1128,13 +1200,14 @@ def link_checkout() -> list[str]:
     elif link.is_symlink() or link.exists():
         notes.append(f"command already present: {tilde(link)}")
     else:
-        link.symlink_to(paths.LAUNCHER)
+        link.parent.mkdir(parents=True, exist_ok=True)
+        link_command(link, paths.LAUNCHER)
         notes.append(f"command on PATH: {tilde(link)} → {tilde(paths.LAUNCHER)}")
     return notes
 
 
-def reaper_running() -> bool:
-    return subprocess.run(["pgrep", "-x", "REAPER"], capture_output=True).returncode == 0
+# Whether REAPER is running: True, False, or None when the system cannot say. Tests replace it.
+reaper_running = compat.reaper_running
 
 
 def fresh(beat: dict | None) -> bool:
@@ -1165,9 +1238,16 @@ def hand_over(old: list[Path]) -> str:
             continue
         if fresh(client.alive()):
             return f"the bridge moved to {tilde(paths.BRIDGE.parent)} without restarting REAPER"
-    if reaper_running():
+    running = reaper_running()
+    if running is None:
+        return "Open REAPER, or restart it if it is open: the bridge starts with it."
+    if running:
         return "Restart REAPER: the bridge starts with it."
     return "Open REAPER: the bridge starts with it."
+
+
+def ffmpeg_hint() -> str:
+    return "winget install --id=Gyan.FFmpeg -e" if compat.WINDOWS else "brew install ffmpeg"
 
 
 def cmd_setup(args):
@@ -1196,7 +1276,7 @@ def cmd_setup(args):
         print(f"preferences: {tilde(paths.PREFERENCES)} (an empty template for now)")
     print(scan_plugins())
     if not shutil.which("ffmpeg"):
-        print("ffmpeg not found: only needed for reamix reference (brew install ffmpeg)")
+        print(f"ffmpeg not found: only needed for reamix reference ({ffmpeg_hint()})")
     print("\n" + hand_over(old) + "\nCheck with: reamix doctor")
 
 
@@ -1212,13 +1292,57 @@ def stop_bridge() -> None:
 
 
 def remove(path: Path) -> None:
-    if path.is_dir() and not path.is_symlink():
-        shutil.rmtree(path)
-    elif path.exists() or path.is_symlink():
-        path.unlink()
+    if path.is_dir() and not compat.is_link(path):
+        compat.rmtree(path)
+    elif path.exists() or compat.is_link(path):
+        compat.remove_link(path)
     else:
         return
     print(f"removed: {tilde(path)}")
+
+
+# What Finder and Explorer leave in a folder someone looked at: not the user's files.
+FOLDER_JUNK = (".DS_Store", "Thumbs.db", "desktop.ini")
+
+
+def drop_junk(folder: Path) -> None:
+    for name in FOLDER_JUNK:
+        try:
+            (folder / name).unlink(missing_ok=True)
+        except PermissionError:  # Windows: desktop.ini is read-only; Explorer may hold Thumbs.db
+            try:
+                os.chmod(folder / name, stat.S_IWRITE)
+                (folder / name).unlink()
+            except OSError:
+                pass  # then it stays, and is named among what is left
+
+
+def runs_from(folder: Path) -> bool:
+    """Whether this very Python comes from the folder (a plugin install's venv): Windows will not delete it
+    while the command runs. macOS deletes it like any other folder."""
+    return compat.WINDOWS and folder.is_dir() and same_path(Path(sys.prefix), folder)
+
+
+def remove_later(folder: Path, parent: Path | None) -> str:
+    """Windows: the environment this command runs from goes after it ends (with ~/.reamix, if that is all
+    that is left in it). Returns what to tell the user, the exact command to finish by hand included."""
+    what = tilde(folder) + (f" and {tilde(parent)}" if parent else "")
+    by_hand = f'rm -rf "{(parent or folder).as_posix()}"'
+    if compat.remove_after_exit(folder, parent):
+        go = "go" if parent else "goes"
+        return f"{what} {go} a few seconds after this command ends (Windows keeps the folder a running program comes from); if still there then: {by_hand}"
+    stay = "stay" if parent else "stays"
+    return f"{what} {stay} for now: this command runs from {tilde(folder)} and Windows keeps it — once the command ends: {by_hand}"
+
+
+def not_removed_hint(path: Path, runtime_file: bool) -> str:
+    """What follows "could not remove …": the exact command to remove it by hand, on Windows and for the
+    runtime files anywhere. Not "run this again": the next reamix command would set ~/.reamix up again,
+    its Python environment (~110 MB) first. User data on a Mac gets no hint, as before."""
+    by_hand = f'rm -rf "{path.as_posix()}"'
+    if compat.WINDOWS:
+        return f" — close what uses it (REAPER, another reamix command), then remove it by hand: {by_hand}"
+    return f" — remove it by hand: {by_hand}" if runtime_file else ""
 
 
 def cmd_uninstall(args):
@@ -1232,28 +1356,43 @@ def cmd_uninstall(args):
     foreign, _ = read_startup()
     if write_startup(foreign, False):
         print(f"autostart removed: {tilde(paths.STARTUP)}")
-    here = paths.ROOT.resolve()
     for link, _ in own_links():
         root = reamix_tree(link)
-        if root is not None and (not root.exists() or root.resolve() == here):
-            link.unlink()
+        if root is not None and (not root.exists() or same_path(root, paths.ROOT)):
+            compat.remove_link(link)
             print(f"link removed: {tilde(link)}")
     code = 0
     if purge:
         stop_bridge()
     if rules:
         code = remove_permissions()
-    # The Python environment goes last: this very command runs from it in a plugin install.
-    for path in ((paths.CATALOG, paths.DEFAULTS, paths.PREFERENCES) if args.all else ()) + ((paths.BRIDGE.parent, paths.IPC, paths.VENV) if purge else ()):
-        remove(path)
+    # The Python environment goes last: this very command runs from it in a plugin install. Windows
+    # will not delete it while the command runs: it goes after the command ends.
+    later = paths.VENV if purge and runs_from(paths.VENV) else None
+    runtime_files = (paths.BRIDGE.parent, paths.IPC, paths.VENV)
+    failed = []
+    for path in ((paths.CATALOG, paths.DEFAULTS, paths.PREFERENCES) if args.all else ()) + (runtime_files if purge else ()):
+        if path == later:
+            continue
+        try:
+            remove(path)
+        except OSError as e:  # the rest still goes; Windows will not delete a file another program holds open
+            print(f"could not remove {tilde(path)}: {e.strerror or e}{not_removed_hint(path, path in runtime_files)}")
+            failed.append(path)
+            code = 1
+    empty = False
     if args.all and paths.USER.is_dir():
-        (paths.USER / ".DS_Store").unlink(missing_ok=True)
-        left = sorted(p.name for p in paths.USER.iterdir())
+        drop_junk(paths.USER)
+        mine = [p for p in (later, *failed) if p is not None]  # reamix's, already named above
+        left = sorted(p.name for p in paths.USER.iterdir() if not any(same_path(p, m) for m in mine))
+        empty = not left and not failed
         if left:  # files reamix did not make are not its to delete
             print(f"left in {tilde(paths.USER)}, not made by reamix: {', '.join(left)}")
-        else:
+        elif empty and later is None:
             paths.USER.rmdir()
             print(f"removed: {tilde(paths.USER)}")
+    if later is not None:
+        print(remove_later(later, paths.USER if empty else None))
 
     print("the bridge is stopped" if purge else "the bridge stops at the next REAPER start")
     if args.all:
@@ -1292,7 +1431,7 @@ def permission_rules() -> list[str]:
 
 def read_settings(path: Path) -> tuple[str, dict]:
     """Claude Code's settings: the file's text and its JSON. ValueError when reamix cannot change it safely."""
-    text = path.read_text() if path.exists() else ""
+    text = path.read_text(encoding="utf-8") if path.exists() else ""
     settings = json.loads(text) if text.strip() else {}
     if not isinstance(settings, dict):
         raise ValueError("the file is not a JSON object")
@@ -1395,8 +1534,10 @@ def install_kind() -> str:
         return "plugin"
     git = ["git", "-C", str(paths.ROOT)]
     try:
-        sha = subprocess.run(git + ["rev-parse", "--short", "HEAD"], capture_output=True, text=True, timeout=5).stdout.strip()
-        dirty = subprocess.run(git + ["status", "--porcelain", "--untracked-files=no"], capture_output=True, text=True, timeout=5).stdout.strip()
+        sha = subprocess.run(git + ["rev-parse", "--short", "HEAD"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=5).stdout.strip()
+        dirty = subprocess.run(
+            git + ["status", "--porcelain", "--untracked-files=no"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=5
+        ).stdout.strip()
     except (OSError, subprocess.SubprocessError):
         return "checkout"
     return f"checkout {sha or '?'}" + (" with local changes" if dirty else "")
@@ -1406,11 +1547,11 @@ def uv_version() -> str:
     """bin/reamix passes the uv it found in REAMIX_UV; otherwise it is looked for where the launcher looks."""
     found = os.environ.get("REAMIX_UV") or shutil.which("uv")
     if not found:
-        found = next((str(d / "uv") for d in (Path.home() / ".local/bin", Path("/opt/homebrew/bin"), Path("/usr/local/bin")) if (d / "uv").is_file()), None)
+        found = next((str(d / paths.UV) for d in paths.UV_DIRS if (d / paths.UV).is_file()), None)
     if not found:
         return "not found"
     try:
-        words = subprocess.run([found, "--version"], capture_output=True, text=True, timeout=10).stdout.split()
+        words = subprocess.run([found, "--version"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=10).stdout.split()
     except (OSError, subprocess.SubprocessError):
         return "?"
     return words[1] if len(words) > 1 else "?"
@@ -1418,6 +1559,8 @@ def uv_version() -> str:
 
 def reaper_app_version() -> str | None:
     """REAPER's version from the app itself, when the bridge cannot ask it."""
+    if compat.WINDOWS:
+        return reaper_exe_version()
     for app in (Path("/Applications"), Path.home() / "Applications"):
         for name in ("REAPER.app", "REAPER64.app"):
             try:
@@ -1426,6 +1569,41 @@ def reaper_app_version() -> str | None:
             except (OSError, ValueError, plistlib.InvalidFileException):
                 continue
             return str(info.get("CFBundleShortVersionString") or info.get("CFBundleVersion") or "?")
+    return None
+
+
+def reaper_exe_version() -> str | None:
+    """Windows: the version reaper.exe carries in its file properties ("?" when it cannot be read)."""
+    exe = compat.reaper_exe()
+    if exe is None:
+        return None
+    script = "$v = (Get-Item -LiteralPath $env:REAMIX_REAPER_EXE).VersionInfo; if ($v.ProductVersion) { $v.ProductVersion } else { $v.FileVersion }"
+    try:
+        done = subprocess.run(
+            ["powershell", "-NoProfile", "-NonInteractive", "-Command", script], env=os.environ | {"REAMIX_REAPER_EXE": str(exe)},
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return "?"
+    return done.stdout.strip() or "?"
+
+
+def os_version() -> str:
+    """The system, for a bug report."""
+    if compat.WINDOWS:
+        return f"Windows {platform.win32_ver()[1] or platform.version() or '?'}"
+    return f"macOS {platform.mac_ver()[0] or '?'}"
+
+
+def find_command(name: str, search: str) -> str | None:
+    """The file a shell runs for the command. Windows: what Git Bash finds — the extensionless script or
+    name.exe, folder by folder; shutil.which goes by PATHEXT, which misses the one and finds .cmd files bash ignores."""
+    if not compat.WINDOWS:
+        return shutil.which(name, path=search)
+    for folder in filter(None, search.split(os.pathsep)):
+        for candidate in (Path(folder) / name, Path(folder) / f"{name}.exe"):
+            if candidate.is_file():
+                return str(candidate)
     return None
 
 
@@ -1460,7 +1638,7 @@ def cmd_doctor(args):
     running = f"bridge {beat.get('version', 1)}" if fresh(beat) else "bridge not running"
     say(f"reamix {runtime.version()} · {install_kind()} · bridge files {runtime.manifest().get('version', 'none')} · {running}")
     reaper_version = (info or {}).get("version") or reaper_app_version() or "not found"
-    say(f"REAPER {reaper_version} · macOS {platform.mac_ver()[0] or '?'} · Python {platform.python_version()} · uv {uv_version()}")
+    say(f"REAPER {reaper_version} · {os_version()} · Python {platform.python_version()} · uv {uv_version()}")
 
     check(paths.REAPER.is_dir(), f"REAPER folder: {paths.REAPER}", f"REAPER folder not found: {paths.REAPER}")
     ok, text = startup_state()
@@ -1476,17 +1654,18 @@ def cmd_doctor(args):
     )
     if paths.IS_CHECKOUT:
         for link, folder in skill_links():
-            linked = link.exists() and link.resolve() == folder.resolve()
-            check(linked, f"skill linked: {link}", f"skill {link.name} is not linked to this checkout: reamix setup")
+            check(leads_to(link, folder), f"skill linked: {link}", f"skill {link.name} is not linked to this checkout: reamix setup")
     else:
         stale = [link for link, _ in skill_links() if reamix_tree(link) is not None]
         check(not stale, "skills come with the plugin", f"an old install's skills are linked in {paths.CLAUDE_SKILLS} (each skill shows up twice): /reamix:setup")
     # uv run puts this environment's own reamix first on PATH: what matters is what a shell finds.
-    own_bin = Path(sys.prefix) / "bin"
-    search = os.pathsep.join(d for d in os.environ.get("PATH", "").split(os.pathsep) if d and Path(d) != own_bin)
-    found = shutil.which("reamix", path=search)
-    if found and Path(found).resolve() != paths.LAUNCHER.resolve():
-        check(False, "", f"another reamix comes first on PATH: {found} → {Path(found).resolve()}: {setup_hint()}")
+    own_bin = Path(sys.prefix) / ("Scripts" if compat.WINDOWS else "bin")
+    search = os.pathsep.join(d for d in os.environ.get("PATH", "").split(os.pathsep) if d and not same_dir(d, own_bin))
+    found = find_command("reamix", search)
+    # Windows: the command a checkout puts on PATH is a script that runs the launcher.
+    runs = (script_target(Path(found)) or Path(found)) if found else None
+    if found and not same_path(runs, paths.LAUNCHER):
+        check(False, "", f"another reamix comes first on PATH: {found} → {runs.resolve()}: {setup_hint()}")
     elif found:
         check(True, "reamix command on PATH", "")
     elif paths.IS_CHECKOUT:
@@ -1494,7 +1673,7 @@ def cmd_doctor(args):
     else:
         say("  info the reamix command is on PATH inside Claude Code sessions only")
     if not shutil.which("ffmpeg"):
-        say("  info ffmpeg not found: only reamix reference needs it (brew install ffmpeg)")
+        say(f"  info ffmpeg not found: only reamix reference needs it ({ffmpeg_hint()})")
     check(paths.CATALOG.is_file(), f"plugin catalog: {paths.CATALOG}", "no plugin catalog: reamix plugins scan")
     data = song_data()
     if data.is_dir():
@@ -1532,10 +1711,13 @@ def cmd_prefs(args):
     if not paths.PREFERENCES.exists():
         paths.USER.mkdir(parents=True, exist_ok=True)
         shutil.copy(paths.TEMPLATES / "preferences.md", paths.PREFERENCES)
-    print(paths.PREFERENCES if args.path else f"{paths.PREFERENCES}\n\n{paths.PREFERENCES.read_text().rstrip()}")
+    print(paths.PREFERENCES if args.path else f"{paths.PREFERENCES}\n\n" + paths.PREFERENCES.read_text(encoding="utf-8").rstrip())
 
 
-def main(argv=None) -> int:
+def build_parser() -> argparse.ArgumentParser:
+    # Every argument that is a path takes type=compat.native_path (Lua code: code_arg): on Windows Git Bash
+    # hands paths over in its own form (/c/Users/…), and they are converted here, once for all commands.
+    path = compat.native_path
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--any-project", action="store_true", help="don't check that the active REAPER project is in the current folder")
     common.add_argument("--timeout", type=float, default=15.0, help="seconds to wait for the bridge's response")
@@ -1559,10 +1741,10 @@ def main(argv=None) -> int:
     p.add_argument("--match", help="only parameters with this substring in the name")
     p.add_argument("--all", action="store_true", help="all parameters, not only those that differ from defaults")
     p = add("eval", cmd_eval, "run Lua without an undo block (edits go through do)")
-    p.add_argument("code", help="code, @file or - (stdin)")
+    p.add_argument("code", type=code_arg, help="code, @file or - (stdin)")
     p = add("do", cmd_do, "edit: Lua as one undo block, with snapshots before and after")
     p.add_argument("label", help="edit description: goes into the undo history and the edit log")
-    p.add_argument("code", help="code, @file or - (stdin)")
+    p.add_argument("code", type=code_arg, help="code, @file or - (stdin)")
     p.add_argument("--no-snapshot", action="store_true")
     add("undo", cmd_undo, "undo the last edit if it was made through reamix")
     p = add("ab", cmd_ab, "toggle the last edit: before / after (to compare by ear)")
@@ -1615,7 +1797,7 @@ def main(argv=None) -> int:
     p.add_argument("--anchor", help="measure against this track's hits instead of the grid (recorded without a click)")
     p.add_argument("--floor", type=float, default=15.0, help="ignore hits this many dB quieter than the strong ones (default 15)")
     p = add("reference", cmd_reference, "compare the mix analysis with a reference file: whole, or part against part")
-    p.add_argument("file", nargs="?", help="path or file name from references/; without it, the only file in references/")
+    p.add_argument("file", nargs="?", type=path, help="path or file name from references/; without it, the only file in references/")
     p.add_argument("--region", help="use the analysis of this mix region, not the latest one")
     p.add_argument("--range", help="use the analysis of this mix range: 16-32 or 1:04-1:36")
     p.add_argument("--ref-range", help="reference range: 62-93 or 1:02-1:33; without it, the whole file")
@@ -1625,14 +1807,14 @@ def main(argv=None) -> int:
     p.add_argument("terms", nargs="*")
     p.add_argument("--inst", action="store_true", help="include instruments")
     p = add("multitrack", cmd_multitrack, "REAPER project from a multitrack folder: inspect; with --build, build by the layout")
-    p.add_argument("folder", nargs="?", default=".", help="multitrack folder (default: the current one)")
+    p.add_argument("folder", nargs="?", default=".", type=path, help="multitrack folder (default: the current one)")
     p.add_argument("--build", action="store_true", help="build the project by the layout")
-    p.add_argument("--layout", help="layout file (default reaper/.reamix/multitrack/layout.txt)")
+    p.add_argument("--layout", type=path, help="layout file (default reaper/.reamix/multitrack/layout.txt)")
     p.add_argument("--force", action="store_true", help="inspect: recreate the draft layout; build: overwrite the .rpp")
     p.add_argument("--no-open", action="store_true", help="don't open the finished project in REAPER")
     p = add("import-als", cmd_import_als, "move an Ableton Live project (.als) into a REAPER project")
-    p.add_argument("file", help="path to the .als")
-    p.add_argument("--out", help="folder for the REAPER project (default reaper/ next to the .als)")
+    p.add_argument("file", type=path, help="path to the .als")
+    p.add_argument("--out", type=path, help="folder for the REAPER project (default reaper/ next to the .als)")
     p.add_argument("--force", action="store_true", help="overwrite an existing .rpp")
     p.add_argument("--no-plugins", action="store_true", help="only tracks, clips and mixer automation; REAPER not needed")
     p.add_argument("--unsaved-ok", action="store_true", help="load plugins even if REAPER has unsaved changes")
@@ -1657,7 +1839,12 @@ def main(argv=None) -> int:
     which.add_argument("--remove", action="store_true", help="take reamix's rules out of permissions.allow (nothing else)")
     p = add("prefs", cmd_prefs, "user preferences shared by all songs")
     p.add_argument("--path", action="store_true", help="only the file path")
+    return parser
 
+
+def main(argv=None) -> int:
+    parser = build_parser()
+    compat.utf8_console()
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv[:1] == ["install"]:
         argv[0] = "setup"  # the command's name before 0.2.0, kept for old instructions

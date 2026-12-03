@@ -7,7 +7,8 @@ groove. You listen and decide. Every edit is one undo step.
 For musicians and producers who mix in REAPER (or want to) and would like a mixing assistant
 that does the technical work and keeps notes, while the decisions stay with their ears.
 
-**Status: beta.** macOS only. Tested by a handful of people.
+**Status: beta.** Runs on macOS, tested by a handful of people. Windows support is new (0.3.0) and
+has not been tested on a real Windows machine yet: see [Limitations](#limitations).
 
 <!-- demo: docs/demo.gif -->
 *Demo coming soon.*
@@ -33,14 +34,20 @@ that does the technical work and keeps notes, while the decisions stay with thei
 
 ## Requirements
 
-- **macOS**
+- **macOS**, or **Windows** (new, not yet tested on a real machine)
 - **REAPER 7** or newer, opened at least once
 - **Claude Code** with a Claude subscription: the Code tab of the Claude desktop app, or the
-  `claude` command line tool
+  `claude` command line tool. On Windows Claude Code needs
+  [Git for Windows](https://git-scm.com/downloads/win) and runs commands in its Git Bash; that is
+  the only shell reamix supports there
 - **[uv](https://docs.astral.sh/uv/)**: runs reamix's Python. Setup offers to install it if it
-  is missing. Python itself is not needed: the first run downloads Python and the analysis
+  is missing (Homebrew or the official installer on macOS, winget or the PowerShell installer on
+  Windows). Python itself is not needed: the first run downloads Python and the analysis
   libraries, about 110 MB, into `~/.reamix/venv`
-- **ffmpeg** (optional): only for comparing your mix with reference tracks (`brew install ffmpeg`)
+- **ffmpeg** (optional): only for comparing your mix with reference tracks (`brew install ffmpeg`;
+  on Windows `winget install --id=Gyan.FFmpeg -e`)
+
+`~` is your home folder: `/Users/<you>` on macOS, `C:\Users\<you>` on Windows.
 
 ## Install
 
@@ -69,8 +76,9 @@ On Claude Code 2.1.275 or later this also works in one step:
 Claude explains what setup changes and waits for your yes:
 
 - adds one line to REAPER's startup script,
-  `~/Library/Application Support/REAPER/Scripts/__startup.lua`, so the reamix bridge starts
-  with REAPER. Other lines in that file stay as they are;
+  `~/Library/Application Support/REAPER/Scripts/__startup.lua` (on Windows
+  `%APPDATA%\REAPER\Scripts\__startup.lua`), so the reamix bridge starts with REAPER. Other lines in
+  that file stay as they are;
 - creates `~/.reamix`: a copy of the bridge, the folder it exchanges requests through, the
   Python environment, your plugin catalog and preferences;
 - moves over an old `git clone` install, if you had one
@@ -97,7 +105,8 @@ terminal: Claude runs it, or you ask Claude to ("run reamix doctor").
 4. Then the song goes through the [mixing stages](#mixing-stages).
 
 Claude applies each edit right away and tells you what to listen for. You answer "keep" or
-"undo". You can also compare by ear yourself: Cmd+Z and Cmd+Shift+Z in REAPER.
+"undo". You can also compare by ear yourself: Cmd+Z and Cmd+Shift+Z in REAPER (Ctrl+Z and
+Ctrl+Shift+Z on Windows).
 
 In the first session Claude creates `CLAUDE.md` and `docs/` in the song folder. The vision of
 the mix and the decisions taken and rejected go there. That is how a new chat knows what
@@ -184,7 +193,7 @@ prompt is about.
 | `reamix doctor` | check the setup and the connection to REAPER |
 | `reamix status` / `reamix reload` | is the bridge alive; restart it |
 | `reamix permissions [--apply\|--remove]` | the Claude Code rules for the read-only commands; `--apply` adds them to your settings, `--remove` takes them out |
-| `reamix setup` / `reamix uninstall [--purge\|--all]` | set up or remove reamix on this Mac ([Uninstalling](#uninstalling)) |
+| `reamix setup` / `reamix uninstall [--purge\|--all]` | set up or remove reamix on this computer ([Uninstalling](#uninstalling)) |
 
 Ranges: `--region <name>`, or `--range` in seconds (`16-32`) or minutes (`1:04-1:36`). Full list:
 `reamix --help`. Claude's reference: [skills/reamix/SKILL.md](skills/reamix/SKILL.md).
@@ -220,7 +229,7 @@ which `reamix clean` frees the most:
 
 ## Privacy
 
-- **Audio never leaves your Mac.** Renders and analysis run locally; reamix itself makes no
+- **Audio never leaves your computer.** Renders and analysis run locally; reamix itself makes no
   network connections. The first run downloads Python and libraries through uv.
 - **What Claude sees:** the numbers from the analysis, track, plugin and parameter names, the
   project structure, the song notes, and what you tell it. That is part of your Claude Code
@@ -249,8 +258,9 @@ sandbox.** The REAPER API can still save or render files anywhere and run any RE
 including scripts you have registered. Read what you approve, especially when a song folder or its
 notes came from someone else.
 
-Every edit through `reamix do` is one undo step (Cmd+Z), rolled back as a whole if it fails, with
-snapshots before and after. The bridge reads requests only from files in `~/.reamix/.ipc`.
+Every edit through `reamix do` is one undo step (Cmd+Z, Ctrl+Z on Windows), rolled back as a whole
+if it fails, with snapshots before and after. The bridge reads requests only from files in
+`~/.reamix/.ipc`.
 
 **`reamix ab` caveat:** while "before" is on, don't change anything in REAPER by hand. The edit
 you are comparing lives in the redo history then, and any new undo entry erases it. reamix blocks
@@ -259,7 +269,12 @@ its own edits in that state; `reamix ab after` keeps the edit, `reamix undo` dro
 ## Limitations
 
 - **Claude can't hear.** It sees numbers and what you tell it. Your ears decide.
-- **macOS only.** Windows is not supported. Intel Macs and REAPER under Rosetta are not verified.
+- **Windows is new.** reamix has not been run on a real Windows machine with REAPER yet (its tests
+  run on Windows in CI): expect rough edges there, and please
+  [report them](https://github.com/Akshin/reamix/issues/new/choose). Only Git Bash is supported (the
+  shell Claude Code uses on Windows). Windows has no AU plugins: the Ableton import carries an AU from
+  a project made on a Mac over as its VST3 version.
+- **Other systems.** Intel Macs and REAPER under Rosetta are not verified; Linux is not supported.
 - **Thresholds are young.** Masking warnings and groove detection were tuned on synthetic signals
   and a few real songs: treat their warnings as hints.
 - **The result is a premaster.** Mastering only if you ask, and it depends on ears and room more
@@ -283,7 +298,7 @@ run `/reamix:setup` again.
 
 ## Uninstalling
 
-The `reamix` command comes with the plugin, so remove reamix from your Mac first and the plugin
+The `reamix` command comes with the plugin, so remove reamix from your computer first and the plugin
 after that:
 
 1. In a Claude Code session (any folder), run **`/reamix:uninstall`**. Claude says what will be
@@ -297,6 +312,10 @@ after that:
    | `reamix uninstall --all` | the above, your data in `~/.reamix` (plugin catalog, defaults, `preferences.md`) and the `Bash(reamix …)` rules in `~/.claude/settings.json`: `~/.reamix` is gone. `--keep-permissions` leaves the rules |
    | `reamix permissions --remove` | only reamix's rules in `~/.claude/settings.json`; everything else in the file stays |
 
+   On Windows `venv/` goes a few seconds after the command ends: Windows keeps the folder of a
+   running program. If it is still there, the command's output shows how to delete it, and Claude
+   does that.
+
 2. Remove the plugin: in the Claude app, the Code tab → plugins (**+** next to the prompt box →
    **Plugins**), or `claude plugin uninstall reamix@reamix` and `claude plugin marketplace remove reamix`.
    Don't run reamix commands in between: each one sets `~/.reamix` up again.
@@ -308,8 +327,8 @@ What stays, whatever you choose: your songs — their REAPER projects, notes (`C
 `~/.claude/settings.json.reamix-backup`, your settings as they were before reamix first changed
 them, if `reamix permissions --apply` made one. To free a song's space, delete its `.reamix` folder
 (next to the REAPER project, `reaper/.reamix` for a song built from a multitrack; Finder shows hidden
-folders with Cmd+Shift+.), or, before uninstalling, ask Claude to run `reamix clean --all` in that
-song's folder.
+folders with Cmd+Shift+., File Explorer shows it as it is), or, before uninstalling, ask Claude to run
+`reamix clean --all` in that song's folder.
 
 ## Moving from the old `git clone` install
 
@@ -349,6 +368,7 @@ Other messages:
 | reamix needs uv | `/reamix:setup` offers to install it |
 | `reamix: command not found` in a terminal | expected: the command works inside Claude Code sessions |
 | the active project in REAPER is …, but the command was called from … | switch REAPER to this song's project, or open Claude Code in the project's folder |
+| `could not remove …` from `reamix uninstall` | the rest was removed. Another program holds that file (on Windows often REAPER): close it, then delete the file or folder named |
 
 Found a bug? [Open an issue](https://github.com/Akshin/reamix/issues/new/choose) with the output of
 `/reamix:doctor`. Please don't attach audio.
@@ -365,12 +385,13 @@ claude plugin validate .               # check the plugin manifests
 
 A checkout runs in its own `.venv`; `bin/reamix setup` links its skills into `~/.claude/skills`
 and its command onto PATH, so no plugin install is needed. With those links in place,
-`claude --plugin-dir .` shows each skill twice.
+`claude --plugin-dir .` shows each skill twice. On Windows, run these in Git Bash: the skills are
+linked with directory junctions, and the command is a small script that runs `bin/reamix`.
 
 The bridge and the functions over the project are in `bridge/*.lua`, the CLI in `src/reamix/`.
 Tests run the bridge against a fake REAPER API (`tests/fake_reaper.lua`); real REAPER behaviour is
-checked only live. The version lives in `pyproject.toml`; `.claude-plugin/plugin.json`,
-`marketplace.json` and `uv.lock` must match it (a test checks).
+checked only live. CI runs the tests on macOS and Windows. The version lives in `pyproject.toml`;
+`.claude-plugin/plugin.json`, `marketplace.json` and `uv.lock` must match it (a test checks).
 
 - [docs/architecture.md](docs/architecture.md): how it works
 - [docs/DECISIONS.md](docs/DECISIONS.md): why it works that way

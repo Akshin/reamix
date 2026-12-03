@@ -145,7 +145,8 @@ Rules for all stages:
   a question about the verdict. After the verdict: `reamix snapshot "stage N done"`, the number of
   the next stage — into `docs/CURRENT.md`, decisions — into `docs/DECISIONS.md`. A snapshot is a
   return point: `rx.restore_track` brings back the state of any track from it (the snapshot
-  files are in `.reamix/snapshots/`, where each track has the `sha` of its chunk).
+  files are in `.reamix/snapshots/` next to the project, `reaper/.reamix/` for a project built from a
+  multitrack; each track there has the `sha` of its chunk).
 - **Headroom for mastering — always.** Keep master peaks around −6 dBFS (`TP` of the mix in
   `reamix analyze`) from stage 3 to the end. Headroom is made with track and bus levels:
   the master fader stays at zero, there is no limiter on the master.
@@ -500,8 +501,8 @@ warnings:
 ```
 
 - `LUFS` — integrated loudness, `LRA` — loudness range, `TP` — true peak in dBTP,
-  `crest` — peak minus RMS (low — over-compressed), `corr` — channel correlation (below 0 —
-  out of phase), `width` — the side component relative to the mid, in dB.
+  `crest` — peak minus RMS (low — over-compressed), `corr` — channel correlation (near 0 — very
+  wide, nearly uncorrelated; below −0.2 — out of phase), `width` — the side component relative to the mid, in dB.
 - `bands` — RMS in dBFS per band, the bands from the first line of the output.
 - The line with regions — loudness by section of the song. "The vocal drowns in the chorus" shows as
   the difference between the vocal and the mix by region: compare their deltas.

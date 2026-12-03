@@ -10,10 +10,19 @@ _FX_PREFIX = re.compile(r"^(VST3?i?|AUi?|JS|CLAPi?|LV2i?|DX): ")
 _FX_VENDOR = re.compile(r" \((?:[^()]|\([^()]*\))*\)$")  # also "(Universal Audio (UADx))"
 
 
+def signed(value: float, digits: int = 1, width: int = 0) -> str:
+    """A number with its sign, never a negative zero: "-0" would read as a cut. A whole zero
+    is "0", a zero with decimals "+0.0"."""
+    value = round(value, digits) or 0.0
+    if digits == 0 and value == 0:
+        return f"{'0':>{width}}"
+    return f"{value:+{width}.{digits}f}"
+
+
 def db(gain: float) -> str:
     if gain <= 0:
         return "-inf"
-    return f"{20 * math.log10(gain):+.1f}"
+    return signed(20 * math.log10(gain))
 
 
 def pan(value: float) -> str:
@@ -123,13 +132,13 @@ def gain_ladder(track: dict, span: tuple[float, float], chain: dict, need: float
     ]
     moved = []
     for i, (name, s) in enumerate(zip(names, steps)):
-        line = f"  {name:<{width}}  {_level(s['avg'])}  peak {s['peak']:6.1f}"
+        line = f"  {name:<{width}}  {_level(s['avg'])}  peak {s['peak']:+6.1f}"
         if s["lufs"] is not None:
             line += f"  {s['lufs']:6.1f} LUFS"
         is_trim = chain["trim"] and s["fx"] == 1
         if i and s["lufs"] is not None and steps[i - 1]["lufs"] is not None:
             delta = s["lufs"] - steps[i - 1]["lufs"]
-            line += f"  {delta:+5.1f}"
+            line += f"  {signed(delta, 1, 5)}"
             if abs(delta) >= 1 and not is_trim:
                 line += " !"
                 moved.append(name)
@@ -156,7 +165,7 @@ def trim_table(span: tuple[float, float], rows: list[dict], target: float, ceili
         if r["avg"] is None:
             lines.append(f"  {name:<{width}}  {r['note']}")
             continue
-        line = f"  {name:<{width}}  input {r['avg']:6.1f}  peak {r['peak']:6.1f}  trim {r['new']:+.1f}"
+        line = f"  {name:<{width}}  input {r['avg']:6.1f}  peak {r['peak']:+6.1f}  trim {r['new']:+.1f}"
         if r["old"] is not None:
             line += " — unchanged" if r["new"] == r["old"] else f", was {r['old']:+.1f}"
         if r["by_peak"]:

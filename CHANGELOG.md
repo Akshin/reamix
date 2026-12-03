@@ -3,6 +3,23 @@
 All notable changes to reamix. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- Scratch actions (`trim`, `gain`, the defaults behind `reamix fx`, `ride --vs-mix`) no longer leave
+  their temporary state in REAPER's redo: Cmd+Shift+Z after `reamix trim --dry-run` bypassed every
+  plugin on the measured tracks. `trim` and most of `gain` now leave no undo or redo entry at all and
+  keep the user's redo (bridge 6).
+- A failed `reamix do` no longer leaves the half-applied edit in redo.
+- A project built with `reamix multitrack` forces the stems' sample rate (it was 44.1 kHz for 48 kHz
+  stems); renders for analysis use the project's forced rate or the files' rate.
+- `reamix undo` and `reamix ab` with an empty history say there is nothing to undo.
+- `reamix changes` after `reamix undo` no longer reports the undone edit as a change by hand.
+- No "-0" in numbers; peaks carry a sign in `trim` and `gain`; a stereo correlation just below zero is
+  reported as very wide, not out of phase; `gain` deletes its renders once measured.
+- "bridge is not running" no longer appears at random while the bridge rewrites its heartbeat file.
+
 ## [0.2.0] - 2026-12-03
 
 The first public version: a Claude Code plugin, in English, under the MIT license.

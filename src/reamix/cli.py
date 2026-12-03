@@ -201,9 +201,21 @@ def cmd_do(args):
 
 def cmd_undo(args):
     data = project_data(args)
-    label = client.call("return rx.undo_edit()", project=guard(args), timeout=args.timeout)
+    # The state after the undo is snapshotted: reamix changes compares with it, otherwise the undone
+    # edit would look like a change made by hand.
+    snap = store.staging(data)
+    resp = client.request("return rx.undo_edit()", project=guard(args), snap=snap, timeout=args.timeout)
+    client.warn(resp)
+    before = store.ingest(resp["snap_before"], data, "before", "undo") if resp.get("snap_before") else None
+    if not resp.get("ok"):
+        store.cleanup_staging(data)
+        raise client.BridgeError(str(resp.get("error")))
+    label = resp["result"]
+    entry = f"undo: {label.removeprefix('reamix: ')}"
+    after = store.ingest(resp["snap_after"], data, "after", entry)
+    store.cleanup_staging(data)
     # The log is append-only: an undo is a separate entry, not the removal of the edit.
-    store.log_edit(data, f"undo: {label.removeprefix('reamix: ')}", None, None)
+    store.log_edit(data, entry, before, after)
     print(f"undone: {label}")
 
 
@@ -491,8 +503,8 @@ def render_rest(args, data: Path, track: dict, t0: float, t1: float, tag: str) -
     """The mix without one track: the track is muted for the render, leaving no trace."""
     render_dir = data / "renders" / f"{time.strftime('%Y%m%d-%H%M%S')}-{tag}"
     code = (
-        "return rx.scratch(function() "
-        f"rx.track_set({track['n']}, {{mute = true}}) "
+        "return rx.scratch(function(set) "
+        f"set({track['n']}, 'B_MUTE', 1) "
         f"return rx.render({{dir = {lua(str(render_dir))}, mix = true, range = {{{t0!r}, {t1!r}}}}}) end)"
     )
     result = client.call(code, project=guard(args), timeout=max(args.timeout, 1800))
@@ -576,7 +588,7 @@ def cmd_phase(args, data: Path):
                 continue
             print(
                 f"{head}: correlation {p['correlation']:+.2f} · best offset {p['best_lag_ms']:+.2f} ms → {p['best_correlation']:+.2f} · "
-                f"low end in the sum {analysis._num(p['low_sum_db'], '{:+.1f}')} dB · {analysis.phase_verdict(p)}"
+                f"low end in the sum {'-' if p['low_sum_db'] is None else fmt.signed(p['low_sum_db'])} dB · {analysis.phase_verdict(p)}"
             )
 
 
@@ -594,6 +606,7 @@ def chain_levels(args, data: Path, track: dict, t0: float, t1: float) -> dict:
         if not path.is_file():
             raise client.BridgeError(f"REAPER did not write {path.name}: render cancelled?")
         step |= analysis.level(analysis.Audio.read(path))
+    shutil.rmtree(render_dir, ignore_errors=True)  # a measurement, not a cache: one stem per plugin
     return result
 
 

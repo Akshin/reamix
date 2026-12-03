@@ -315,6 +315,9 @@ def test_reading_defaults_leaves_no_trace(fake):
     assert client.call(COUNT)["tracks"] == before["tracks"] + 1
     assert client.call("return rx.temp_cleanup()") == 1
     assert client.call(COUNT) == before
+    # Redo does not bring the temporary track back.
+    client.call("reaper.Undo_DoRedo2(0)")
+    assert client.call("return reaper.CountTracks(0)") == before["tracks"]
 
 
 def test_bridge_sweeps_temp_tracks_left_by_an_interrupted_command(fake):
@@ -351,6 +354,77 @@ def test_failed_edit_is_rolled_back(fake):
     assert not resp["ok"] and resp["rolled_back"]
     assert "plugin not added" in resp["error"]
     assert client.call('return rx.track_info("Kick").vol') == 1
+    # Redo (Cmd+Shift+Z) must not bring the half-done edit back: it holds only a change nobody sees.
+    assert client.call(HISTORY) == {"undo": False, "redo": "reamix: scratch"}
+    client.call("reaper.Undo_DoRedo2(0)")
+    assert client.call('return rx.track_info("Kick").vol') == 1
+
+
+HISTORY = "return {undo = reaper.Undo_CanUndo2(0) or false, redo = reaper.Undo_CanRedo2(0) or false}"
+KICK_FX = 'local t = rx.track_info("Kick") local on = {} for _, fx in ipairs(t.fx) do on[#on + 1] = fx.enabled end return on'
+
+
+def user_redo():
+    """An edit undone by the user: the history the scratch actions below must keep."""
+    assert client.request('rx.track_set("Vocal Lead", {vol_db = -3})', undo="louder vocal")["ok"]
+    client.call("reaper.Undo_DoUndo2(0)")
+    assert client.call(HISTORY) == {"undo": False, "redo": "reamix: louder vocal"}
+
+
+def test_input_render_leaves_no_trace_and_keeps_redo(fake, tmp_path):
+    user_redo()
+    res = client.call(f'return rx.input_render({{"Kick"}}, "{tmp_path}/in")')
+    assert res["tracks"][0]["others"] == ["VST: ReaEQ (Cockos)", "VST3: Pro-C 2 (FabFilter)"]
+    # The render heard the source with the chain bypassed; afterwards everything is as it was.
+    assert fake.heard[1]["Kick"] == ""
+    assert client.call(KICK_FX) == [True, True]
+    assert client.call('return reaper.GetMediaTrackInfo_Value(rx.track("Kick"), "I_FXEN")') == 1
+    assert client.call(HISTORY) == {"undo": False, "redo": "reamix: louder vocal"}
+
+
+def test_chain_render_bypasses_plugins_without_leaving_them_in_redo(fake, tmp_path):
+    user_redo()
+    res = client.call(f'return rx.chain_render("Kick", "{tmp_path}/chain")')
+    assert [(s["fx"], s["name"]) for s in res["steps"]] == [(0, ""), (1, "VST: ReaEQ (Cockos)"), (2, "VST3: Pro-C 2 (FabFilter)")]
+    heard = [fake.heard[i]["Kick"] for i in range(1, 4)]
+    assert heard == ["VST: ReaEQ (Cockos), VST3: Pro-C 2 (FabFilter)", "VST: ReaEQ (Cockos)", ""]
+    assert client.call(KICK_FX) == [True, True]
+    # Bypassing a plugin makes an undo point: it is dropped, and redo replays nothing that matters.
+    # The user's redo is lost with it: any new point clears redo.
+    assert client.call(HISTORY) == {"undo": False, "redo": "reamix: scratch"}
+    before = client.call('return rx.skeleton().tracks')
+    client.call("reaper.Undo_DoRedo2(0)")
+    assert client.call('return rx.skeleton().tracks') == before
+
+
+def test_chain_with_one_plugin_is_measured_without_an_undo_point(fake, tmp_path):
+    client.call('rx.track("Kick").fx[2].enabled = false')  # the fake's own state: no history entry
+    user_redo()
+    res = client.call(f'return rx.chain_render("Kick", "{tmp_path}/chain")')
+    assert [s["fx"] for s in res["steps"]] == [0, 1] and [o["fx"] for o in res["off"]] == [2]
+    assert client.call(HISTORY) == {"undo": False, "redo": "reamix: louder vocal"}
+
+
+def test_scratch_puts_track_properties_back_even_when_it_fails(fake):
+    user_redo()
+    code = 'rx.scratch(function(set) set("Kick", "B_MUTE", 1) set("Kick", "I_FXEN", 0) error("render failed") end)'
+    with pytest.raises(client.BridgeError, match="render failed"):
+        client.call(code)
+    info = client.call('local tr = rx.track("Kick") return {reaper.GetMediaTrackInfo_Value(tr, "B_MUTE"), reaper.GetMediaTrackInfo_Value(tr, "I_FXEN")}')
+    assert info == [0, 1]
+    assert client.call(HISTORY) == {"undo": False, "redo": "reamix: louder vocal"}
+
+
+def test_render_uses_the_project_rate_or_the_files_rate(fake, tmp_path):
+    render = f'rx.render({{dir = "{tmp_path}/r", mix = true}})'
+    client.call(render)
+    assert fake.heard[1]["srate"] == 48000  # the fake forces 48 kHz
+    # Not forced: REAPER would render at the audio device's rate, so the files' rate is set.
+    client.call('reaper.GetSetProjectInfo(0, "PROJECT_SRATE_USE", 0, true)')
+    client.call("local items = reaper._fake.items items[1] = {rate = 44100} items[2] = {rate = 96000} items[3] = {rate = 96000} items[4] = {midi = true}")
+    client.call(render)
+    assert fake.heard[2]["srate"] == 96000
+    assert client.call('return reaper.GetSetProjectInfo(0, "RENDER_SRATE", 0, false)') == 1  # put back after the render
 
 
 def test_project_guard_blocks_other_folder(fake, tmp_path):
@@ -386,6 +460,17 @@ def test_do_snapshots_and_reports_changes(fake, capsys, tmp_path):
     assert len(list((data / "chunks").glob("*.params"))) == 3 + 1
 
 
+def test_undone_edit_is_not_reported_as_a_change_by_hand(fake, capsys):
+    assert cli.main(["do", "eq on vocal", 'rx.fx_add("Vocal Lead", "VST:ReaEQ (Cockos)")']) == 0
+    assert cli.main(["undo"]) == 0
+    capsys.readouterr()
+    assert cli.main(["changes"]) == 0
+    assert capsys.readouterr().out.startswith("no changes since ")
+    client.call('rx.track_set("Kick", {mute = true})')
+    assert cli.main(["changes"]) == 0
+    assert capsys.readouterr().out.splitlines()[1:] == ["  2 Kick: mute False → True"]
+
+
 def test_changes_since_last_snapshot(fake, capsys):
     assert cli.main(["snapshot", "start"]) == 0
     assert cli.main(["changes"]) == 0
@@ -416,7 +501,13 @@ def test_changes_skip_automated_params(fake, lua, capsys):
 
 def test_undo_only_reverts_own_edits(fake, capsys, tmp_path):
     assert cli.main(["undo"]) == 1
-    assert "not a reamix edit" in capsys.readouterr().err
+    assert capsys.readouterr().err == "error: nothing to undo: the undo history is empty\n"
+    assert cli.main(["ab"]) == 1
+    assert capsys.readouterr().err == "error: nothing to undo: the undo history is empty\n"
+    client.call('rx.fx_enable("Kick", 1, false)')  # outside reamix do, like a click in REAPER
+    assert cli.main(["undo"]) == 1
+    assert "not a reamix edit: FX bypass toggle: Kick" in capsys.readouterr().err
+    client.call("reaper.Undo_DoUndo2(0)")
     assert cli.main(["do", "mute", 'rx.track_set("Kick", {mute = true})', "--no-snapshot"]) == 0
     assert cli.main(["undo"]) == 0
     assert "undone: reamix: mute" in capsys.readouterr().out
@@ -570,7 +661,7 @@ def test_reference_compares_part_with_part(fake, capsys, tmp_path):
     lines = capsys.readouterr().out.splitlines()
     assert lines[0] == "analysis a · 0:30.0–0:36.0 vs ref.wav (0:06.0–0:12.0)"
     # The 4–8 kHz band, where the high end sounds, matches; the other bands are empty in both.
-    assert len(lines) == 5 and lines[-1].split("|")[7].strip() in ("+0", "-0")
+    assert len(lines) == 5 and lines[-1].split("|")[7].strip() == "0"
 
     # Without ranges: the latest analysis against the whole file; the length difference is mentioned.
     assert cli.main(["reference"]) == 0
@@ -627,12 +718,38 @@ def test_gain_ladder_and_trim_table_name_what_to_fix():
 
     rows = [
         {"n": 2, "name": "Kick", "avg": -24.1, "peak": -8.0, "old": None, "new": 2.0, "by_peak": True},
+        {"n": 4, "name": "Bass", "avg": -12.0, "peak": 1.5, "old": None, "new": -6.0, "by_peak": False},
         {"n": 7, "name": "Pad", "avg": -18.4, "peak": -9.9, "old": -3.0, "new": -3.0, "by_peak": False},
         {"n": 3, "name": "Hats", "avg": None, "peak": -120.0, "old": None, "note": "silent in the range"},
     ]
     assert fmt.trim_table((0.0, 60.0), rows, -18.0, -6.0, ["9 Old"]).splitlines()[1:] == [
         "  2 Kick  input  -24.1  peak   -8.0  trim +2.0 (by peaks)",
+        "  4 Bass  input  -12.0  peak   +1.5  trim -6.0",  # peaks carry a sign, as in analyze
         "  7 Pad   input  -18.4  peak   -9.9  trim -3.0 — unchanged",
         "  3 Hats  silent in the range",
         "skipped (mute): 9 Old",
     ]
+
+
+def test_gain_deletes_its_renders_after_measuring(fake, monkeypatch, tmp_path):
+    import argparse
+
+    import numpy as np
+    import soundfile as sf
+
+    def chain_render(code, **kwargs):
+        render_dir = Path(code.split('"')[1])
+        steps = []
+        for k, name in enumerate(["", "VST: ReaEQ (Cockos)"]):
+            (render_dir / str(k)).mkdir(parents=True)
+            path = render_dir / str(k) / "stem-02.wav"
+            sf.write(path, np.full((4800, 2), 0.1), 48000)
+            steps.append({"fx": k, "name": name, "file": str(path)})
+        return {"steps": steps, "off": [], "trim": False}
+
+    monkeypatch.setattr(client, "call", chain_render)
+    data = tmp_path / "song" / ".reamix"
+    args = argparse.Namespace(any_project=True, timeout=15.0)
+    chain = cli.chain_levels(args, data, {"n": 2}, 0.0, 0.1)
+    assert [s["fx"] for s in chain["steps"]] == [0, 1] and chain["steps"][1]["peak"] == pytest.approx(-20.0, abs=0.1)
+    assert not (data / "renders").exists() or list((data / "renders").iterdir()) == []

@@ -2,7 +2,13 @@
 -- Models exactly what bridge/*.lua uses: tracks, plugins with parameters,
 -- undo history, ExtState and defer. Real API behaviour is verified only live.
 
-local F = { rev = 100, ext = {}, undo = {}, redo = {}, renders = {}, audio = 1, audio_log = {}, path = '/music/song/main.rpp' }
+local F = {
+  rev = 100, ext = {}, undo = {}, redo = {}, renders = {}, heard = {}, audio = 1, audio_log = {}, path = '/music/song/main.rpp',
+  -- Project settings: GetSetProjectInfo reads and writes them; a key not here reads as 1.
+  proj = { PROJECT_SRATE = 48000, PROJECT_SRATE_USE = 1 },
+  -- Media items: { rate = 44100 } is an audio file at that rate, { midi = true } a MIDI item.
+  items = {},
+}
 
 local function hz(norm) return string.format('%.1f Hz', 20 * 1000 ^ norm) end
 local function khz(norm)
@@ -28,7 +34,7 @@ local function track(name, depth, plugins)
     name = name, guid = guid(), depth = depth or 0, fx = plugins or {},
     vals = {
       D_VOL = 1, D_PAN = 0, D_WIDTH = 1, B_MUTE = 0, I_SOLO = 0, B_PHASE = 0,
-      B_MAINSEND = 1, I_NCHAN = 2, I_AUTOMODE = 0, I_FOLDERDEPTH = 0,
+      B_MAINSEND = 1, I_NCHAN = 2, I_AUTOMODE = 0, I_FOLDERDEPTH = 0, I_FXEN = 1,
       I_PLAY_OFFSET_FLAG = 1, D_PLAY_OFFSET = 0,
     },
   }
@@ -145,7 +151,10 @@ end
 function R.EnumProjects() return F, F.path end
 function R.GetProjectStateChangeCount() return F.rev end
 function R.GetProjectTimeSignature2() return 120, 4 end
-function R.GetSetProjectInfo(_, key) return key == 'PROJECT_SRATE' and 48000 or 1 end
+function R.GetSetProjectInfo(_, key, value, set)
+  if set then F.proj[key] = value end
+  return F.proj[key] or 1
+end
 function R.GetAudioDeviceInfo() return false, '' end
 function R.GetProjectLength() return 205.5 end
 function R.IsProjectDirty() return 0 end
@@ -157,13 +166,52 @@ function R.TimeMap_GetMeasureInfo(_, m) return m * 2, m * 4, (m + 1) * 4, 4, 4, 
 function R.TimeMap2_QNToTime(_, qn) return qn / 2 end
 function R.EnumProjectMarkers3() return 1, true, 30, 60, 'Chorus', 1, 0 end
 
-function R.Undo_BeginBlock2() F.saved = { tracks = copy(F.tracks), master = copy(F.master), rev = F.rev } end
-function R.Undo_EndBlock2(_, label)
-  if F.rev ~= F.saved.rev then
-    F.undo[#F.undo + 1] = { label = label, state = F.saved }
-    F.redo = {}  -- a new history entry clears redo, as in REAPER
+-- Undo, as seen live (REAPER 7.84, docs/CURRENT.md): an undo block makes a point when what it
+-- compares differs from the last point. With flags 0 it compares only what notified the undo system
+-- (here: a plugin bypassed, added or deleted, a track inserted or deleted), and such a change makes a
+-- point even when it was put back. Track properties, names and keys notify nothing: with flags 0 they
+-- make no point at all, with -1 only when the state really changed. Outside a block, adding a plugin
+-- and bypassing one make a point of their own; the other changes make none.
+local function state_text()
+  local out = {}
+  for _, tr in ipairs({ F.master, table.unpack(F.tracks) }) do
+    local keys = {}
+    for k in pairs(tr.vals) do keys[#keys + 1] = k end
+    for k in pairs(tr.ext or {}) do keys[#keys + 1] = k end
+    table.sort(keys)
+    out[#out + 1] = tr.guid .. ' ' .. tr.name
+    for _, k in ipairs(keys) do out[#out + 1] = k .. '=' .. tostring(tr.vals[k] or tr.ext[k]) end
+    for _, plugin in ipairs(tr.fx) do
+      out[#out + 1] = plugin.guid .. ' ' .. tostring(plugin.enabled) .. ' ' .. (plugin.lazy and plugin.saved or live_state(plugin))
+    end
   end
+  return table.concat(out, '\n')
+end
+
+local function point(label, before)
+  F.undo[#F.undo + 1] = { label = label, state = before }
+  F.redo = {}  -- a new history entry clears redo, as in REAPER
+end
+
+local function snapshot() return { tracks = copy(F.tracks), master = copy(F.master) } end
+
+F.depth = 0
+function R.Undo_BeginBlock2()
+  if F.depth == 0 then F.saved, F.saved_text, F.notified, F.flags = snapshot(), state_text(), false, 0 end
+  F.depth = F.depth + 1
+end
+function R.Undo_EndBlock2(_, label, flags)
+  F.flags = F.flags | ((flags or 0) ~= 0 and 1 or 0)
+  F.depth = F.depth - 1
+  if F.depth > 0 then return end
+  if F.notified or (F.flags ~= 0 and state_text() ~= F.saved_text) then point(label, F.saved) end
   F.saved = nil
+end
+
+-- A change that notifies the undo system: inside a block it makes the block's point, outside one
+-- it makes a point named label at once (or none when label is nil).
+local function notify(label, before)
+  if F.depth > 0 then F.notified = true elseif label then point(label, before) end
 end
 function R.Undo_CanUndo2() return F.undo[#F.undo] and F.undo[#F.undo].label or nil end
 function R.Undo_CanRedo2() return F.redo[#F.redo] and F.redo[#F.redo].label or nil end
@@ -208,12 +256,29 @@ function R.GetSetProjectInfo_String() return true, '' end
 function R.CountSelectedTracks() return 0 end
 function R.SetTrackSelected() end
 function R.SetOnlyTrackSelected() end
-function R.CountMediaItems() return 0 end
+function R.CountMediaItems() return #F.items end
+function R.GetMediaItem(_, i) return F.items[i + 1] end
+function R.GetActiveTake(item) return item end
+function R.GetMediaItemTake_Source(take) return take end
+function R.GetMediaSourceType(src) return src.midi and 'MIDI' or 'WAVE' end
+function R.GetMediaSourceSampleRate(src) return src.midi and 0 or src.rate end
+function R.GetMediaSourceLength() return 10 end
+function R.GetMediaSourceFileName() return '' end
+-- Each render notes who was soloed (renders) and what each track sounded like (heard): its active
+-- plugins, none while the track's FX are bypassed, and the render's sample rate.
 function R.Main_OnCommand(id)
   if id ~= 42230 then return end
-  local solo = {}
-  for _, t in ipairs(F.tracks) do if t.vals.I_SOLO ~= 0 then solo[#solo + 1] = t.name end end
+  local solo, heard = {}, { srate = F.proj.RENDER_SRATE }
+  for _, t in ipairs(F.tracks) do
+    if t.vals.I_SOLO ~= 0 then solo[#solo + 1] = t.name end
+    local on = {}
+    for _, plugin in ipairs(t.fx) do
+      if t.vals.I_FXEN ~= 0 and plugin.enabled then on[#on + 1] = plugin.name end
+    end
+    heard[t.name] = table.concat(on, ', ')
+  end
   F.renders[#F.renders + 1] = table.concat(solo, ',')
+  F.heard[#F.heard + 1] = heard
 end
 
 function R.GetTrackNumSends() return 0 end
@@ -239,7 +304,12 @@ function R.TrackFX_GetPreset() return false, '' end
 function R.TrackFX_GetFXGUID(tr, i) return tr.fx[i + 1].guid end
 function R.TrackFX_GetEnabled(tr, i) return tr.fx[i + 1].enabled end
 function R.TrackFX_GetOffline(tr, i) return tr.fx[i + 1].offline end
-function R.TrackFX_SetEnabled(tr, i, on) tr.fx[i + 1].enabled = on touch() end
+function R.TrackFX_SetEnabled(tr, i, on)
+  local before = snapshot()
+  tr.fx[i + 1].enabled = on
+  touch()
+  notify('FX bypass toggle: ' .. tr.name, before)
+end
 function R.TrackFX_GetNumParams(tr, i) return #tr.fx[i + 1].params end
 function R.TrackFX_GetParamName(tr, i, p) return true, tr.fx[i + 1].params[p + 1].name end
 function R.TrackFX_GetParam(tr, i, p) return tr.fx[i + 1].params[p + 1].norm, 0, 1 end
@@ -264,8 +334,10 @@ function R.TrackFX_SetParam(tr, i, p, v) return set_param(tr, i, p, v) end
 function R.TrackFX_AddByName(tr, name, _, instantiate)
   if name:find('Missing') then return -1 end
   local at = instantiate and instantiate <= -1000 and math.min(-1000 - instantiate, #tr.fx) or #tr.fx
+  local before = snapshot()
   table.insert(tr.fx, at + 1, installed(name))
   touch()
+  notify('Add FX: ' .. tr.name, before)
   return at
 end
 function R.TrackFX_GetNamedConfigParm(tr, i, key)
@@ -283,12 +355,13 @@ function R.TrackFX_GetNamedConfigParm(tr, i, key)
   end
   return false, ''
 end
-function R.InsertTrackAtIndex(i) table.insert(F.tracks, i + 1, track('')) touch() end
+function R.InsertTrackAtIndex(i) table.insert(F.tracks, i + 1, track('')) touch() notify() end
 function R.DeleteTrack(tr)
   for i, t in ipairs(F.tracks) do if t == tr then table.remove(F.tracks, i) end end
   touch()
+  notify()
 end
-function R.TrackFX_Delete(tr, i) table.remove(tr.fx, i + 1) touch() return true end
+function R.TrackFX_Delete(tr, i) table.remove(tr.fx, i + 1) touch() notify() return true end
 
 function R.GetTrackStateChunk(tr)
   local lines = { '<TRACK ' .. tr.guid, 'NAME ' .. tr.name }

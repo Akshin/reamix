@@ -371,17 +371,53 @@ function rx.ensure_no_preview()
   end
 end
 
--- Runs fn and erases its trace, both in the project and in the undo history. For scratch actions
--- that must not get between edits (otherwise reamix undo would undo the wrong thing).
+-- A key on the master track that nothing reads: changing it is a change nobody sees (rx.drop_last).
+local MARK = 'P_EXT:reamix_mark'
+
+-- Takes the undo point on top of the history away, so that neither undo nor redo can bring back
+-- the state it holds. REAPER cannot delete a history entry: undoing moves it to redo, where
+-- Cmd+Shift+Z would replay it, and only a new undo point clears redo. So a point is made from a
+-- change nobody sees, the key on the master track, and undone in turn: redo then holds only that
+-- key. Whatever the user had in redo is gone either way: the point being dropped already cleared it.
+function rx.drop_last()
+  r.Undo_DoUndo2(0)
+  r.Undo_BeginBlock2(0)
+  r.GetSetMediaTrackInfo_String(r.GetMasterTrack(0), MARK, string.format('%.6f', r.time_precise()), true)
+  r.Undo_EndBlock2(0, SCRATCH, -1)
+  if r.Undo_CanUndo2(0) == SCRATCH then r.Undo_DoUndo2(0) end
+end
+
+-- Runs fn(set) and leaves no trace of it, in the project or in the undo history, the user's redo
+-- included: for scratch actions, which must not get between edits (reamix undo would undo the wrong
+-- thing) or into redo (Cmd+Shift+Z would bring the scratch state back).
+-- set(track, key, value) changes a track property (SetMediaTrackInfo_Value: mute, I_FXEN, ...) until
+-- fn returns; rx.scratch puts the old values back, even when fn fails. Anything else fn changes it
+-- puts back itself before it returns.
+-- The block is closed with flags 0: then REAPER makes an undo point only from changes that notify the
+-- undo system, and track properties, render settings and track selection do not (live, REAPER 7.84).
+-- A plugin bypassed, a parameter written, a plugin or track added or deleted do, even when put back:
+-- such a point is dropped (rx.drop_last), and the user's redo is lost with it.
 function rx.scratch(fn)
   rx.ensure_no_preview()
-  local label = SCRATCH
+  local undo, redo, rev = r.Undo_CanUndo2(0), r.Undo_CanRedo2(0), r.GetProjectStateChangeCount(0)
+  local saved = {}
+  local function set(track, key, value)
+    local tr = rx.track(track)
+    saved[#saved + 1] = { tr, key, r.GetMediaTrackInfo_Value(tr, key) }
+    r.SetMediaTrackInfo_Value(tr, key, value)
+  end
   r.Undo_BeginBlock2(0)
   r.PreventUIRefresh(1)
-  local ok, res = pcall(fn)
+  local ok, res = pcall(fn, set)
+  for i = #saved, 1, -1 do r.SetMediaTrackInfo_Value(table.unpack(saved[i])) end
   r.PreventUIRefresh(-1)
-  r.Undo_EndBlock2(0, label, -1)
-  if r.Undo_CanUndo2(0) == label then r.Undo_DoUndo2(0) end
+  r.Undo_EndBlock2(0, SCRATCH, 0)
+  -- A point made here has this label, clears redo, and comes from a change that moved the change counter
+  -- (silent changes do not move it). An older scratch entry on top is dropped too: it is no edit.
+  local top = r.Undo_CanUndo2(0)
+  if top == SCRATCH and (undo ~= SCRATCH or r.Undo_CanRedo2(0) ~= redo or r.GetProjectStateChangeCount(0) ~= rev) then
+    rx.drop_last()
+  end
   if not ok then error(res, 0) end
   return res
 end
@@ -393,6 +429,10 @@ local TEMP = 'P_EXT:reamix_temp'
 -- plugin is created on a temporary track. The next request removes the track
 -- (rx.temp_cleanup): a plugin deleted in the same call that created it can crash REAPER —
 -- Hammer Mk2 ran its deferred handler after the instance was already gone.
+-- Adding a plugin always makes an undo point (live, REAPER 7.84), so the block has a label of its
+-- own, and the cleanup drops it (rx.drop_last). An instance made from a plugin block without state
+-- (SetTrackStateChunk makes no point) is not the same: ReaEQ comes up with no bands, and the
+-- user's default preset, which TrackFX_AddByName applies, is skipped.
 function rx.fx_defaults(track, fxref)
   local tr, fx = rx.fx(track, fxref)
   local _, name = r.TrackFX_GetNamedConfigParm(tr, fx, 'fx_name')
@@ -416,7 +456,7 @@ function rx.fx_defaults(track, fxref)
     return out
   end)
   r.PreventUIRefresh(-1)
-  r.Undo_EndBlock2(0, SCRATCH, -1)
+  r.Undo_EndBlock2(0, SCRATCH, 0)
   -- The instance was not created: the empty track can be removed right away.
   if not created then rx.temp_cleanup() end
   if not ok then error(res, 0) end
@@ -424,8 +464,9 @@ function rx.fx_defaults(track, fxref)
 end
 
 -- Removes temporary tracks older than min_age seconds (all by default). If their undo block
--- is still at the top of the history, it is undone and no trace stays in the history;
--- otherwise the track is deleted directly. Returns how many tracks were removed.
+-- is still at the top of the history, it is dropped (rx.drop_last) and no trace stays in the
+-- history; otherwise the track is deleted directly: outside an undo block, DeleteTrack makes no
+-- undo point (live, REAPER 7.84). Returns how many tracks were removed.
 function rx.temp_cleanup(min_age)
   local now, found = r.time_precise(), {}
   for i = 0, r.CountTracks(0) - 1 do
@@ -434,7 +475,7 @@ function rx.temp_cleanup(min_age)
     if born ~= '' and now - (tonumber(born) or 0) >= (min_age or 0) then found[#found + 1] = tr end
   end
   if #found == 0 then return 0 end
-  if is_scratch(r.Undo_CanUndo2(0)) then r.Undo_DoUndo2(0) end
+  if is_scratch(r.Undo_CanUndo2(0)) then rx.drop_last() end
   -- After the undo the track pointers are invalid: look up what is left again.
   for i = r.CountTracks(0) - 1, 0, -1 do
     local tr = r.GetTrack(0, i)
@@ -843,6 +884,14 @@ function rx.history()
   return { undo = r.Undo_CanUndo2(0) or '', redo = r.Undo_CanRedo2(0) or '' }
 end
 
+-- The label of the reamix edit on top of the undo history; fails when the top is something else.
+local function last_edit()
+  local top = r.Undo_CanUndo2(0)
+  if top == nil then fail('nothing to undo: the undo history is empty') end
+  if not is_edit(top) then fail('the last action in the history is not a reamix edit: ' .. top) end
+  return top
+end
+
 -- Toggles the last edit: 'before' is the state before it, 'after' is with it,
 -- no argument switches to the other state. Goes through undo/redo, so it is instant and exact.
 function rx.ab(want)
@@ -853,8 +902,7 @@ function rx.ab(want)
     r.SetExtState('reamix', 'preview', '', false)
     return { state = 'after', label = preview }
   end
-  local top = r.Undo_CanUndo2(0)
-  if not is_edit(top) then fail('the last action in the history is not a reamix edit: ' .. tostring(top)) end
+  local top = last_edit()
   if want == 'after' then return { state = 'after', label = top } end
   r.Undo_DoUndo2(0)
   r.SetExtState('reamix', 'preview', top, false)
@@ -869,8 +917,7 @@ function rx.undo_edit()
     r.SetExtState('reamix', 'preview', '', false)
     return preview
   end
-  local top = r.Undo_CanUndo2(0)
-  if not is_edit(top) then fail('the last action in the history is not a reamix edit: ' .. tostring(top)) end
+  local top = last_edit()
   r.Undo_DoUndo2(0)
   return top
 end
@@ -1035,6 +1082,27 @@ local function offline_sources()
   return out
 end
 
+-- The sample rate renders are made at. RENDER_SRATE 0 means the project rate only when the project
+-- forces it (PROJECT_SRATE_USE); otherwise REAPER renders at the audio device's rate, 44.1 kHz while
+-- the device is closed in the background, whatever the files (live, REAPER 7.84). Then the rate most
+-- of the project's audio files have is taken: analysis hears the sources without resampling.
+local function render_srate()
+  if r.GetSetProjectInfo(0, 'PROJECT_SRATE_USE', 0, false) ~= 0 then
+    return r.GetSetProjectInfo(0, 'PROJECT_SRATE', 0, false)
+  end
+  local count, best = {}, 0
+  for i = 0, r.CountMediaItems(0) - 1 do
+    local take = r.GetActiveTake(r.GetMediaItem(0, i))
+    local src = take and r.GetMediaItemTake_Source(take)
+    local rate = src and r.GetMediaSourceSampleRate(src) or 0
+    if rate > 0 then
+      count[rate] = (count[rate] or 0) + 1
+      if best == 0 or count[rate] > count[best] or (count[rate] == count[best] and rate > best) then best = rate end
+    end
+  end
+  return best
+end
+
 -- The project's recording folder. Computed here: GetProjectPath creates it when called.
 local function record_dir()
   local _, rec = r.GetSetProjectInfo_String(0, 'RECORD_PATH', '', false)
@@ -1094,7 +1162,7 @@ function rx.render(opts)
     str('RENDER_FORMAT', opts.format or 'ZXZhdyAAAA==')
     str('RENDER_FORMAT2', '')
     num('RENDER_CHANNELS', 2)
-    num('RENDER_SRATE', 0)
+    num('RENDER_SRATE', render_srate())
     num('RENDER_TAILFLAG', 0)
     num('RENDER_ADDTOPROJ', 0)
     num('RENDER_DITHER', 0)
@@ -1153,36 +1221,55 @@ function rx.trim(track, db)
   return rx.fx_set(tr, 1, 0, { raw = db })
 end
 
--- Pre-fader stems at each stage of a track's FX chain: the input (all plugins disabled),
--- then after each active plugin. Plugins are disabled only for the duration of the render.
+-- Pre-fader stems at each stage of a track's FX chain: the input (the chain bypassed), then after
+-- each active plugin. The input goes through the track's FX bypass (I_FXEN), which makes no undo point;
+-- the later stages are taken from the end of the chain to its start, each with one more plugin
+-- bypassed, and bypassing a plugin does make one (see rx.scratch). The last stage is the chain as it is,
+-- so a chain with one active plugin is measured without a single undo point.
 function rx.chain_render(track, dir, range)
   local tr = rx.track(track)
   local n = r.TrackFX_GetCount(tr)
-  local on, off = {}, A {}
+  local on, off, active = {}, A {}, {}
   for fx = 0, n - 1 do
     on[fx] = fx_active(tr, fx)
-    if not on[fx] then
+    if on[fx] then
+      active[#active + 1] = fx
+    else
       local _, name = r.TrackFX_GetFXName(tr, fx, '')
       off[#off + 1] = { fx = fx + 1, name = name }
     end
   end
-  local steps = rx.scratch(function()
-    local steps = A {}
-    for k = 0, n do
-      if k == 0 or on[k - 1] then
-        for fx = 0, n - 1 do r.TrackFX_SetEnabled(tr, fx, on[fx] and fx < k) end
-        local res = rx.render({ dir = dir .. '/' .. k, tracks = { tr }, range = range, prefader = true })
-        local name = ''
-        if k > 0 then _, name = r.TrackFX_GetFXName(tr, k - 1, '') end
-        steps[#steps + 1] = { fx = k, name = name, file = res.files[1] }
-      end
+  local steps = rx.scratch(function(set)
+    local stages = {}
+    local function stage(k)
+      local res = rx.render({ dir = dir .. '/' .. k, tracks = { tr }, range = range, prefader = true })
+      local name = ''
+      if k > 0 then _, name = r.TrackFX_GetFXName(tr, k - 1, '') end
+      stages[#stages + 1] = { fx = k, name = name, file = res.files[1] }
     end
+    local bypassed = {}
+    local ok, err = pcall(function()
+      for i = #active, 1, -1 do
+        stage(active[i] + 1)
+        if i > 1 then
+          r.TrackFX_SetEnabled(tr, active[i], false)
+          bypassed[#bypassed + 1] = active[i]
+        end
+      end
+    end)
+    for _, fx in ipairs(bypassed) do r.TrackFX_SetEnabled(tr, fx, true) end
+    if not ok then error(err, 0) end
+    set(tr, 'I_FXEN', 0)
+    stage(0)
+    local steps = A {}
+    for i = #stages, 1, -1 do steps[#steps + 1] = stages[i] end
     return steps
   end)
   return { steps = steps, off = off, trim = has_trim(tr) and on[0] }
 end
 
--- Pre-FX, pre-fader track stems: the source level the trim is set for.
+-- Pre-FX, pre-fader track stems: the source level the trim is set for. The plugins are bypassed
+-- through the track's FX bypass (I_FXEN): it makes no undo point.
 -- For each track: the correction of an existing trim and the other active plugins.
 function rx.input_render(tracks, dir, range)
   local list, info = {}, A {}
@@ -1198,10 +1285,8 @@ function rx.input_render(tracks, dir, range)
     list[#list + 1] = tr
     info[#info + 1] = { n = track_number(tr), trim = trim and r.TrackFX_GetParam(tr, 0, 0) or nil, others = others }
   end
-  local res = rx.scratch(function()
-    for _, tr in ipairs(list) do
-      for fx = 0, r.TrackFX_GetCount(tr) - 1 do r.TrackFX_SetEnabled(tr, fx, false) end
-    end
+  local res = rx.scratch(function(set)
+    for _, tr in ipairs(list) do set(tr, 'I_FXEN', 0) end
     return rx.render({ dir = dir, tracks = list, range = range, prefader = true })
   end)
   return { files = res.files, tracks = info }

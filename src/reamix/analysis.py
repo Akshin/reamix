@@ -99,6 +99,11 @@ def true_peak_db(audio: Audio) -> float:
     return float(20 * np.log10(max(np.abs(over).max(), 1e-10)))
 
 
+# Stereo correlation below this is out of phase. Between it and zero the channels are nearly
+# unrelated: a very wide sound (reverb, wideners), not one that cancels itself.
+OUT_OF_PHASE = -0.2
+
+
 def correlation(left: np.ndarray, right: np.ndarray) -> float | None:
     denom = np.sqrt((left**2).sum() * (right**2).sum())
     return float((left * right).sum() / denom) if denom > 1e-12 else None
@@ -462,7 +467,7 @@ def compare(mix: dict, ref: dict, ref_name: str) -> str:
         row("mix".ljust(width), mix),
         row(f"ref: {ref_name}".ljust(width), ref),
         "band balance, mix minus ref (aligned by overall level), Hz: " + " | ".join(BAND_LABELS),
-        " " * width + "  " + " | ".join(f"{v:+.0f}" for v in diff),
+        " " * width + "  " + " | ".join(fmt.signed(v, 0) for v in diff),
     ])
 
 
@@ -512,8 +517,10 @@ def warnings(report: dict) -> list[str]:
         if low is not None and low < 0.5 and m["bands_db"][0] > -60:
             out.append(f"{name}: correlation below 120 Hz {low:.2f} — the lows drop out in mono")
         corr = m["stereo"]["correlation"]
-        if corr is not None and corr < 0:
-            out.append(f"{name}: correlation {corr:.2f} — out of phase")
+        if corr is not None and corr < OUT_OF_PHASE:
+            out.append(f"{name}: correlation {corr:+.2f} — out of phase: the channels cancel in mono")
+        elif corr is not None and corr < 0:
+            out.append(f"{name}: correlation {corr:+.2f} — nearly uncorrelated, very wide: check it in mono")
         if m["dc"] > 0.01:
             out.append(f"{name}: DC offset {m['dc']:.3f}")
     return out

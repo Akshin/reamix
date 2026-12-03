@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from reamix import analysis
+from reamix import analysis, fmt
 from reamix.analysis import Audio
 
 SR = 48000
@@ -215,7 +215,7 @@ def test_compare_aligns_balance_by_overall_level():
     loud, _ = analysis.measure(stereo(sine(100, 0.5) + sine(3000, 0.5)), [])
     bright, _ = analysis.measure(stereo(sine(100, 0.1) + sine(3000, 0.4)), [])
     same = analysis.compare(quiet, loud, "ref").splitlines()[-1].split("  ")[-1]
-    assert same.split(" | ")[1] == "+0" and same.split(" | ")[6] == "+0"
+    assert same.split(" | ")[1] == "0" and same.split(" | ")[6] == "0"
     tilt = analysis.compare(quiet, bright, "ref").splitlines()[-1].split("  ")[-1].split(" | ")
     assert tilt[1] == "+9" and tilt[6] == "-3"
 
@@ -244,3 +244,23 @@ def test_report_and_summary(tmp_path):
     assert text[1].startswith("mix     ") and "width mono" in text[1]
     assert "Verse" in text[3] and "Chorus" in text[3]
     assert text[-3] == "  2 Kick masked by 4 Bass  44-56 Hz  100% of time  +18 dB  · longest: 0:16.0–0:21.7"
+
+
+def test_signed_numbers_have_no_negative_zero():
+    assert [fmt.signed(v, 0) for v in (-0.4, 0.0, 0.4, -0.6, 2.2)] == ["0", "0", "0", "-1", "+2"]
+    assert [fmt.signed(v) for v in (-0.04, 0.04, -0.06)] == ["+0.0", "+0.0", "-0.1"]
+    assert fmt.signed(-0.02, 1, 5) == " +0.0" and fmt.db(0.9999) == "+0.0"
+
+
+def test_correlation_near_zero_is_wide_not_out_of_phase():
+    def file(corr):
+        return {
+            "silent": False, "true_peak_db": -6.0, "bands_db": [-30.0] * 9, "dc": 0.0,
+            "stereo": {"correlation": corr, "correlation_low": 0.9},
+        }
+
+    report = {"range": [0, 10], "files": {"7 Pad": file(-0.08), "9 Vox": file(-0.5), "mix": file(0.4)}}
+    assert analysis.warnings(report) == [
+        "7 Pad: correlation -0.08 — nearly uncorrelated, very wide: check it in mono",
+        "9 Vox: correlation -0.50 — out of phase: the channels cancel in mono",
+    ]

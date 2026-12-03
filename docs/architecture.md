@@ -34,7 +34,7 @@ A request is Lua code with headers in the first lines:
 |---|---|
 | `--@id <id>` | returns it in the response, so the CLI doesn't take someone else's response |
 | `--@project <folder>` | refuses if the active project does not lie in this folder (or above it) |
-| `--@undo <description>` | wraps the code in an undo block "reamix: description"; on error, rolls it back |
+| `--@undo <description>` | wraps the code in an undo block "reamix: description"; on error, rolls it back and leaves nothing in redo that would bring it back (`rx.drop_last`) |
 | `--@snap <folder>` | snapshots the track state into `<folder>/before` and `<folder>/after` |
 | `--@reload` | runs the bridge's own file anew instead of the code: the new instance displaces this one (version 4) |
 
@@ -190,7 +190,9 @@ really do move. If neither the skeleton nor the parameters changed but the chunk
 `reamix analyze` → `rx.render` → `analysis.analyze`:
 
 1. **Render** uses REAPER's standard render (action 42230) with temporarily swapped
-   project settings: WAV 32-bit float, project sample rate, no tail and no normalization.
+   project settings: WAV 32-bit float, no tail and no normalization, at the project's sample rate when the
+   project forces one, otherwise at the rate most of its audio files have (REAPER's "project rate" would be
+   the audio device's, 44.1 kHz while it is closed). A project built from a multitrack forces the stems' rate.
    The mix is one pass, stems of the selected tracks (post-FX and post-fader) — a second one.
    Render settings and track selection are restored as they were. Solo is cleared for the duration
    of the render and then restored: it's a listening state, and with it the "mix" would consist only of the
@@ -265,11 +267,26 @@ With `--vs-mix` the goal is different: a constant distance between the track and
 of the mix is a render with the track muted inside `rx.scratch`; it doesn't change when the track is edited,
 so it is rendered once.
 
+## Scratch actions
+
+`rx.scratch(fn)` runs a temporary change (a track muted or its plugins bypassed for a render) and leaves
+no trace in the project or the undo history, the user's redo included. `fn` gets `set(track, key, value)` for
+track properties, which `rx.scratch` puts back afterwards; anything else `fn` puts back itself. The block is
+closed with flags 0: REAPER then makes an undo point only from changes that notify its undo system, and track
+properties, render settings and selection do not. Bypassing a plugin, writing a parameter, adding or deleting a
+plugin or a track do, even when put back: such a point is dropped by `rx.drop_last` — undone, and the redo
+entry that would replay it replaced by an undone point that only changes a hidden key on the master track
+(`P_EXT:reamix_mark`). REAPER cannot delete a history entry, so that harmless redo entry and the loss of the
+user's redo are the price. Measured live in REAPER 7.84: docs/CURRENT.md, "Undo and redo".
+
 ## Gain staging
 
 `reamix gain` and `reamix trim` (gain staging): pre-fader stems (`rx.render` with `prefader`);
-plugins are bypassed only for the duration of the render, inside `rx.scratch`. `gain` — one render per
-chain stage: the input, then after each active plugin. `trim` — one render of all
+plugins are bypassed only for the duration of the render, inside `rx.scratch`. `trim` bypasses the whole
+chain through the track's FX bypass (`I_FXEN`): no undo point at all. `gain` — one render per
+chain stage: the input (the chain bypassed the same way), then after each active plugin, taken from the end
+of the chain with one more plugin bypassed each time; a chain with one active plugin needs no plugin
+bypassed. The renders are deleted once measured. `trim` — one render of all
 source tracks with plugins bypassed; buses — each in a separate pass, because
 their input receives the sound of other tracks already after those tracks' plugins. Level (`analysis.level`) —
 mean square in 0.4 s windows on the louder channel, gated as in BS.1770, without
@@ -355,9 +372,9 @@ produces a warning in the response, not an error: there is nothing to roll back.
 Reading parameters: `reamix fx` shows only those that differ from the defaults
 (for Pro-Q 4 — 4 lines instead of 740). The REAPER API doesn't expose defaults, so
 `rx.fx_defaults` once creates a clean instance of the plugin on a temporary track ("reamix temp",
-tag `P_EXT:reamix_temp`) in its own undo block. It is removed not by `rx.fx_defaults` but by `rx.temp_cleanup` in
-the next request, which the CLI sends a second later: the block at the top of the history is undone, and
-no trace remains. At the start of every request the bridge removes forgotten temporary tracks older than 2 s.
+tag `P_EXT:reamix_temp`) in its own undo block: adding a plugin always makes an undo point. It is removed not by
+`rx.fx_defaults` but by `rx.temp_cleanup` in the next request, which the CLI sends a second later: the block at
+the top of the history is dropped (`rx.drop_last`), so neither undo nor redo brings the track back. At the start of every request the bridge removes forgotten temporary tracks older than 2 s.
 The result is cached in `~/.reamix/defaults/` — one file per plugin, shared by all projects.
 
 ## Envelopes

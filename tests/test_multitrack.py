@@ -160,6 +160,9 @@ def test_project_is_assembled_from_layout(stems):
 
     text = rpp.render(project)
     assert "TEMPO 92.5 6 8" in text and 'MARKER 2 5.217 "Verse 1" 1' in text and 'MARKER 2 62 "" 1' in text
+    # The project runs at the stems' rate, forced: otherwise REAPER plays and renders at the device's.
+    assert project.srate == 48000 and "SAMPLERATE 48000 1 0" in text
+    assert "SAMPLERATE" not in rpp.render(rpp.Project())
 
     fail = lambda body: multitrack.assemble(multitrack.parse_layout("tempo 90\n" + body), result, stems / "reaper")  # noqa: E731
     with pytest.raises(multitrack.MultitrackError, match="file from the layout is not in the folder: nope.wav"):
@@ -170,6 +173,15 @@ def test_project_is_assembled_from_layout(stems):
         fail("A <- Song muted.wav\n")
     with pytest.raises(multitrack.MultitrackError, match="has no tempo"):
         multitrack.assemble(multitrack.parse_layout("tempo ?\nA <- Song KICK.wav\n"), result, stems / "reaper")
+
+
+def test_mixed_rates_take_the_rate_most_files_have(stems):
+    result = multitrack.scan(stems)
+    build = lambda body: multitrack.assemble(multitrack.parse_layout("tempo 90\n" + body), result, stems / "reaper")  # noqa: E731
+    project, notes = build("Gtr <- gtr/Song GTR.wav\nKick <- Song KICK.wav\nVox <- Song VOX.wav\n")
+    assert project.srate == 48000 and "sample rates differ: the project runs at 48000 Hz, REAPER resamples the other files" in notes
+    project, _ = build("Gtr <- gtr/Song GTR.wav\n")
+    assert project.srate == 44100
 
 
 def test_cli_scan_then_build(stems, monkeypatch, capsys):

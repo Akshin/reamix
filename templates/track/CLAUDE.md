@@ -20,7 +20,8 @@
      Also what must not be touched. -->
 
 ## Work
-Mixing goes through `reamix` (the reamix skill). Snapshots and the edit log are in `.reamix/`.
+Mixing goes through `reamix` (the reamix skill). Snapshots and the edit log are in `.reamix/` next to
+the REAPER project: `reaper/.reamix/` when the project was built from a multitrack.
 
 ## Documentation
 - [docs/CURRENT.md](docs/CURRENT.md) — open problems and what is waiting to be listened to

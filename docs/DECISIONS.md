@@ -360,3 +360,37 @@ taking it away under a running render is worse than leaving it to the next pruni
 ride tables). `doctor` shows the size of the song's `.reamix` and points to `clean` above 1 GB.
 Rejected: pruning snapshots and chunks by age — they are the way back to any earlier state, and the
 user decides when a song is done.
+
+## 2026-12-03 — Scratch actions make no undo point; one they cannot avoid is dropped, not undone
+An end-to-end run found that `rx.scratch` closed its undo block and undid it: that cleared the user's
+redo and left the scratch state there, so Cmd+Shift+Z after `reamix trim --dry-run` bypassed every plugin
+on the measured tracks; the same for the defaults' temporary track and for a failed `reamix do`. What REAPER
+does was measured live (CURRENT.md, "Undo and redo after an end-to-end run"): a block closed with flags 0
+makes a point only from changes that notify the undo system, and track properties, render settings and the
+render do not. So `rx.scratch` closes its block with flags 0, hands `fn` a `set` for track properties and puts
+them back itself; `trim` and the input stage of `gain` bypass the chain with `I_FXEN` instead of each plugin,
+and `gain` bypasses plugins from the end of the chain, so a chain with one active plugin needs none. These
+leave no trace at all, the user's redo included.
+Bypassing a plugin, writing a parameter and adding a plugin notify, so a point can still appear (`gain` with
+several plugins, `fx_options` on a plugin that cannot format a value, every clean instance for defaults), and
+a failed edit has one too. Such a point is dropped (`rx.drop_last`): undone, then a point that only sets a
+key on the master track (`P_EXT:reamix_mark`) is made and undone too — a new point is the only thing that
+clears redo, and redo is left holding a change nobody sees. The user's redo is lost in these cases: the
+point being dropped already cleared it. The bridge is version 6.
+Rejected: restoring inside the block with flags −1 so the state compares equal — a plugin bypassed and enabled
+again still made a point when a render ran in between; `Undo_OnStateChange*` to clear redo — it makes no point
+for an unchanged state; changes outside any undo block — bypassing and adding a plugin make points of their
+own there, one per call; the defaults' instance from a plugin block without state (`SetTrackStateChunk` makes
+no point) — it is not a clean instance (ReaEQ comes up without bands, the user's default preset is skipped);
+the monitoring FX chain for that instance — it is global, audible and outlives a crash; only telling the user
+not to press redo after a failed edit — the dropped point makes it safe instead.
+
+## 2026-12-03 — A project from a multitrack forces the stems' sample rate; renders follow the files
+Without a `SAMPLERATE` line REAPER saved `44100 0 0`: the project followed the audio device, rendered "at the
+project rate" at 44.1 kHz while the device was closed, and every analysis of 48 kHz stems was resampled. A
+project's rate means something to REAPER only when it is forced (`PROJECT_SRATE_USE`), so the build writes
+`SAMPLERATE <rate> 1 0` with the rate most stems have: playback, the mixdown and analysis run at the stems' rate,
+as a session in another DAW would. `rx.render` sets the render rate itself: the forced rate, otherwise the rate
+most of the project's audio files have (projects not built by reamix), otherwise REAPER's default.
+Rejected: leaving the project unforced and only fixing the render rate — the user would mix at the device's rate
+and REAPER would resample the stems in real time; forcing in `rx.render` — it would switch the user's audio device.

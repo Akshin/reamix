@@ -84,6 +84,8 @@ layout are listed.
 One track per file, an item from zero over the whole file length, faders at zero, pan in the center:
 the balance is already in the files. Top-level folders get a color, and the tracks inside get the same one. Paths to
 files are relative (`../Song KICK.wav`). There are no plugins, so the build doesn't need REAPER.
+The project forces the stems' sample rate (`SAMPLERATE 48000 1 0`; mixed rates — the one most files have):
+REAPER plays and renders at it instead of resampling to the audio device's rate (DECISIONS.md).
 
 Opening (`multitrack.open_in_reaper`):
 

@@ -3,7 +3,7 @@
 -- and writes the response to .ipc/response.json. Protocol: docs/architecture.md.
 -- REAPER runs the copy in ~/.reamix/bridge, and .ipc is next to that folder: ~/.reamix/.ipc.
 
-local VERSION = 5
+local VERSION = 6
 
 local source = debug.getinfo(1, 'S').source:gsub('^@', '')
 local bridge_dir = source:match('^(.*)[/\\][^/\\]*$')
@@ -86,12 +86,13 @@ reaper.SetExtState('reamix', 'instance', instance, false)
 -- the next edit needs no "before" snapshot.
 local last_snap = {}
 
+-- rename replaces the old file in one step (macOS): a reader never finds the file missing, which the
+-- CLI would take for a stopped bridge.
 local function write_atomic(path, text)
   local tmp = path .. '.tmp'
   local f = assert(io.open(tmp, 'w'))
   f:write(text)
   f:close()
-  os.remove(path)
   assert(os.rename(tmp, path))
 end
 
@@ -169,9 +170,10 @@ local function handle(text)
     if undo then
       reaper.PreventUIRefresh(-1)
       reaper.Undo_EndBlock2(0, label, -1)
-      -- The edit failed midway: undo what was already applied.
+      -- The edit failed midway: undo what was already applied, and leave nothing in redo that
+      -- would bring the half-done edit back (rx.drop_last).
       if not ok and reaper.Undo_CanUndo2(0) == label then
-        reaper.Undo_DoUndo2(0)
+        rx.drop_last()
         resp.rolled_back = true
       end
       reaper.UpdateArrange()

@@ -87,6 +87,9 @@ class Project:
     master_envelopes: list[Envelope] = field(default_factory=list)
     master_fxchain: str | None = None
     tracks: list[Track] = field(default_factory=list)
+    # The project's sample rate, forced: REAPER runs the audio device and renders at it. None leaves
+    # REAPER's default, which follows the audio device (44.1 kHz while it is closed).
+    srate: int | None = None
 
 
 def num(x: float) -> str:
@@ -188,6 +191,8 @@ def render(project: Project) -> str:
         "DEFPITCHMODE 589824 0",  # stretching: élastique Pro, closest to Complex in Ableton
         f"TEMPO {num(project.tempo)} {num_} {den}", f"MASTER_VOLUME {num(project.master_vol)} {num(project.master_pan)} -1 -1 1",
     ]
+    if project.srate:
+        lines.append(f"SAMPLERATE {project.srate} 1 0")  # rate, "force project sample rate", as REAPER writes it
     if project.tempo_points:
         lines += ["<TEMPOENVEX", f"EGUID {guid('tempo')}", "ACT 1 -1", "VIS 1 0 1", "LANEHEIGHT 0 0", "ARM 0", "DEFSHAPE 1 -1 -1"]
         lines += [f"PT {num(t)} {num(bpm)} 1" for t, bpm in project.tempo_points]

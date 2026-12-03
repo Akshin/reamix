@@ -391,6 +391,12 @@ def assemble(layout: Layout, result: dict, out_dir: Path) -> tuple[rpp.Project, 
         notes.append(f"not in the layout ({len(left)}): " + ", ".join(left[:8]) + (" …" if len(left) > 8 else ""))
     if not used:
         raise MultitrackError("the layout has no tracks")
+    # The project runs at the stems' rate: otherwise REAPER plays and renders them resampled to the
+    # audio device's rate. Mixed rates: the one most files have.
+    rates = [known[file]["sr"] for file in used]
+    project.srate = max(set(rates), key=lambda rate: (rates.count(rate), rate))
+    if len(set(rates)) > 1:
+        notes.append(f"sample rates differ: the project runs at {project.srate} Hz, REAPER resamples the other files")
     return project, notes
 
 

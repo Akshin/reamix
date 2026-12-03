@@ -13,7 +13,7 @@
 - **Installation** — a Claude Code plugin since 0.2.0: `/reamix:setup` (`reamix setup`), `uninstall`, `doctor`
   (see "Plugin" below). Public docs: README, CHANGELOG, issue template, CI (see "Public docs" below).
 - **Analysis** `src/reamix/analysis.py` — render metrics and masking detection.
-- **Tests** — 176: the bridge against a fake REAPER API (including what a request cannot reach),
+- **Tests** — 186: the bridge against a fake REAPER API (including what a request cannot reach),
   accuracy of analysis and groove measurement, catalog, import, multitrack, setup, permissions and the
   runtime copy, what stays on disk, the release (`uv run pytest`).
 
@@ -326,6 +326,73 @@ advice (warnings left: CLAUDE.md at the root, no icon).
 Not verified: the workflow on GitHub (not pushed yet); the README's install steps against the live
 marketplace and the desktop app's menus.
 
+## Undo and redo after an end-to-end run (2026-12-03, bridge 6, REAPER 7.84)
+Fixed from a live end-to-end run on a test song:
+- Scratch actions (`trim`, `gain`, `fx` defaults, `ride --vs-mix`) used to close an undo block and undo
+  it: that cleared the user's redo and left "reamix: scratch" there, and Cmd+Shift+Z replayed the
+  scratch state — after `reamix trim Pad --dry-run` it bypassed every plugin on the measured tracks.
+  Now `rx.scratch` closes its block with flags 0 and puts back what it changed (`set`); a point it
+  cannot avoid is dropped by `rx.drop_last` (DECISIONS.md). `trim` bypasses chains with `I_FXEN`.
+- A failed `reamix do` was rolled back with an undo, and redo re-applied half of the failed edit. The
+  rollback now drops the point the same way.
+- A project built from a multitrack had no sample rate: REAPER saved `SAMPLERATE 44100 0 0`, `state` showed
+  44100 Hz for 48 kHz stems and every analysis render was resampled to 44.1 kHz. The project now forces the
+  stems' rate; renders use the forced rate or the rate most of the project's files have.
+- `undo` and `ab` with an empty history say "nothing to undo"; `changes` after `undo` compares with the state
+  after the undo (it is snapshotted), not with the undone edit; numbers never print as "-0" (reference band
+  balance, phase low end, gain deltas); peaks carry a sign in `trim` and `gain` as in `analyze`; stereo
+  correlation between −0.2 and 0 reads "nearly uncorrelated, very wide", only below −0.2 "out of phase";
+  `gain` deletes its renders once measured; the song template says where `.reamix/` is.
+- The bridge wrote `alive.json` by removing it and renaming the new one in: a CLI reading in between
+  said "bridge is not running". The rename alone replaces it.
+
+Verified live (test song, all edits undone, the project reopened from disk at the end):
+- `reamix do 'rx.fx_add("Pad","VST:ReaEQ (Cockos)")'`, then `reamix trim Pad --dry-run`: undo/redo
+  before `{u: "reamix: add eq", r: false}`, after — the same. With a user's undone edit in redo
+  (`r: "reamix: user-like edit"`) it is still there after `trim --dry-run` and after `gain` (one and two
+  active plugins), and redo brings back that edit with ReaEQ on. `trim` with a +12 dB plugin after ReaEQ:
+  input −17.9 as without it; `gain`: input −17.9, ReaEQ +0.0, Volume Adjustment +12.0; the renders folder
+  is empty afterwards.
+- A failed `reamix do` (fader −6 dB, then a missing plugin): "(edit rolled back)", redo holds
+  "reamix: scratch", and redoing it changes only `P_EXT:reamix_mark` on the master; the fader stays at 0 dB.
+- `rx.fx_defaults` then `rx.temp_cleanup()`: the temporary track is gone, redo holds "reamix: scratch",
+  redoing it does not bring the track back (9 tracks). The user's redo is lost here: adding a plugin
+  always makes a point.
+- The mix without a track (`ride --vs-mix`'s render): mute put back, history untouched, rendered at 48 kHz.
+- A copy of the song rebuilt with `reamix multitrack --build`: `SAMPLERATE 48000 1 0`, kept by REAPER's save,
+  `PROJECT_SRATE_USE` 1, `state` 48000 Hz, `analyze` renders at 48 kHz; no dialog on load with the
+  audio device closed. The original test song still has `SAMPLERATE 44100 0 0` (built before the fix).
+- `reamix undo` and `reamix ab` on a freshly opened project: "nothing to undo: the undo history is empty".
+- `reamix do` (ReaEQ on Kick), `reamix undo`, `reamix changes`: "no changes since …".
+
+Found live (REAPER 7.84):
+- An undo block makes a point when what it compares differs from the last point. With flags −1 it compares
+  everything: a mute toggled and put back makes no point (unless something else already differs from the
+  last point: the first try on the test song made one). With flags 0 it compares only what notified the
+  undo system: `SetMediaTrackInfo_Value` (mute, `I_FXEN`), track names and `P_EXT`, render settings,
+  selection and the render itself notify nothing — no point even when a change is left in place, and the
+  project's change counter does not move.
+- `TrackFX_SetEnabled`, `TrackFX_AddByName`, `TrackFX_SetParam` (`:bypass`), `SetTrackStateChunk`,
+  `InsertTrackAtIndex` and `DeleteTrack` notify: inside a flags-0 block they make a point, often even when
+  put back. A plugin bypassed and enabled again made a point with flags 0, with flags −1 when a render
+  ran in between (the track chunks before and after were identical) and in one of two tries without one;
+  `gain` in the run made none. Restoring is no guarantee against a point.
+- Outside any block `TrackFX_SetEnabled` makes "FX bypass toggle: Track N …" and `TrackFX_AddByName` makes
+  "Add FX: Track N …" at once; `InsertTrackAtIndex`, `DeleteTrack` and `SetTrackStateChunk` make none.
+- `Undo_OnStateChange2` and `Undo_OnStateChangeEx2(…, -1, -1)` make no point when nothing changed: a no-op
+  point cannot be made to clear redo. A change to a `P_EXT` key on the master inside a −1 block does make one,
+  and undoing it removes the key.
+- Render with `RENDER_SRATE` 0: the project rate only with `PROJECT_SRATE_USE` 1; without it 44.1 kHz with
+  the audio device closed, even with `PROJECT_SRATE` 48000.
+- A plugin block without state through `SetTrackStateChunk` instantiates the plugin, but not as
+  `TrackFX_AddByName` does: ReaEQ came up with 3 parameters (no bands) instead of 19.
+- `GetProjectStateChangeCount` does not move on `SetMediaTrackInfo_Value` from `reamix eval`, so
+  `reamix changes` reports no change after it (a change by hand in REAPER does move it).
+
+Not verified: the point-dropping path of `rx.scratch` live (`gain` with two plugins made no point in the run;
+`rx.drop_last` itself was checked through the failed `do` and the defaults cleanup); a forced 48 kHz
+project while the audio interface is locked to another rate.
+
 ## Not verified
 1. Installing from scratch on someone else's machine as a plugin (see "Plugin" above); the old
    `git clone` install was verified on three testers' Macs.
@@ -353,7 +420,8 @@ marketplace and the desktop app's menus.
 - CLAP plugins accept parameter values only in the audio thread: the display value right after
   the write is stale, and with the audio device closed the write is lost. `rx.fx_set` checks this.
 - A scratch action through the API (`TrackFX_AddByName` etc.) leaves an entry in the undo
-  history even if its result is deleted immediately — hence `rx.scratch`.
+  history even if its result is deleted immediately — hence `rx.scratch` (what does and does not make an
+  undo point: "Undo and redo after an end-to-end run" above).
 - Changing render settings bumps the `rev` counter, so the analysis cache relies on
   track state hashes, not on `rev`.
 

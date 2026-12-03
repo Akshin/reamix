@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from lupa import LuaRuntime
 
-from reamix import cli, client, fmt, paths, store
+from reamix import cli, client, fmt, paths, runtime, store
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -21,18 +21,18 @@ def lua():
 
 @pytest.fixture
 def fake(tmp_path, monkeypatch, lua):
-    """A running bridge: a fake REAPER whose defer loop is driven by a background thread."""
-    root = tmp_path / "reamix"
-    shutil.copytree(REPO / "bridge", root / "bridge")
-    monkeypatch.setattr(paths, "IPC", root / ".ipc")
+    """A running bridge: a fake REAPER whose defer loop is driven by a background thread.
+    As in REAPER, it runs the runtime copy in the (test) ~/.reamix/bridge and exchanges through ~/.reamix/.ipc."""
+    runtime.sync()
     song = tmp_path / "song"
     song.mkdir()
     monkeypatch.chdir(song)
 
     lua.globals().reaper = lua.execute(f'return dofile("{REPO}/tests/fake_reaper.lua")')
     state = lua.globals().reaper._fake
+    state.now = time.monotonic
     state.path = str(song / "main.rpp")
-    lua.execute(f'dofile("{root}/bridge/reamix_bridge.lua")')
+    lua.execute(f'dofile("{paths.BRIDGE}")')
 
     stop = threading.Event()
 
@@ -85,6 +85,36 @@ def test_status_tells_to_reload_an_old_bridge(fake, capsys, monkeypatch):
 def test_heartbeat_names_project(fake):
     beat = client.alive()
     assert beat["project"].endswith("main.rpp") and beat["age"] < 5
+    assert beat["file"] == str(paths.BRIDGE) and beat["version"] == client.BRIDGE_VERSION
+
+
+def test_reload_runs_the_bridge_file_anew(fake):
+    """--@reload: the bridge runs its own file again, and the new instance takes over the requests."""
+    edited = paths.BRIDGE.read_text().replace("local VERSION = 4", "local VERSION = 99")
+    assert edited != paths.BRIDGE.read_text()
+    paths.BRIDGE.write_text(edited)
+    first = fake.ext["reamix/instance"]
+    client.reload()
+    assert client.alive()["version"] == 99 and fake.ext["reamix/instance"] != first
+    assert client.call("return 1 + 1", sync=False) == 2
+    # The old instance stopped: only the new one is left in the defer loop.
+    time.sleep(0.05)
+    assert len(fake.queue) == 1
+
+
+def test_old_bridge_is_reloaded_by_running_its_file(fake, monkeypatch):
+    """A bridge before version 4 does not know --@reload: it gets the file to run as a request."""
+    sent = []
+    monkeypatch.setattr(client, "alive", lambda ipc=None: {"version": 3, "age": 0})
+    monkeypatch.setattr(client, "call", lambda code, **kw: sent.append((code, kw)))
+    client.reload()
+    assert sent == [(f'dofile("{paths.BRIDGE}")', {"sync": False, "timeout": 15.0})]
+
+
+def test_import_workbench_loads_next_to_lib(fake):
+    """Requests get import.lua through rx.import(): they don't need to know where the bridge lives."""
+    assert client.call('return rx.import().b64_encode("reamix")') == "cmVhbWl4"
+    assert client.call("return type(rx.import().host)") == "function"
 
 
 def test_track_is_found_by_number_name_and_guid(fake):

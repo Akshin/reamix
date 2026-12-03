@@ -288,3 +288,26 @@ Rejected: an MCP server / Claude Desktop extension (the chat has no file access,
 and the skill's stages would have to be rebuilt inside the server; numpy/scipy are hard to
 bundle); keeping `git clone` + `install.sh` (users see git and PATH, updates are manual);
 Windows in this release (no tester, macOS paths and tools throughout).
+
+## 2026-12-03 — The plugin runs from a stable home: ~/.reamix
+REAPER's `__startup.lua` needs a path to the bridge that does not move, and the CLI and the bridge
+need one exchange folder. A plugin installed by Claude Code lives in
+`~/.claude/plugins/cache/<marketplace>/<plugin>/<version>/`: every update makes a new folder and
+orphans the old one. So the plugin folder holds only code; everything that runs lives in
+`~/.reamix/` next to the user data: `bridge/` (a copy of `bridge/*.lua`, brought up to date by every
+command — a manifest of hashes, so an unchanged file is not rewritten), `.ipc/`, and `venv/` — one
+Python environment for all plugin versions, so the ~110 MB download happens once. The bridge finds
+`.ipc` from its own location, so the Lua side did not change for this. A changed `reamix_bridge.lua`
+restarts a running bridge by itself (`--@reload`, bridge version 4); requests load `import.lua`
+through `rx.import()` and no longer need the path to the bridge. `reamix install` became
+`reamix setup` (`/reamix:setup`); it also moves an older `git clone` install over: removes its
+startup line and its links (with the plugin they would show each skill twice and shadow the
+plugin's command — Claude Code puts plugin `bin/` last on PATH) and, if its bridge is running,
+has it start the new one, so REAPER does not need a restart. A git checkout keeps its own `.venv`
+and its skill and command links: the owner develops without installing the plugin.
+Rejected: `CLAUDE_PLUGIN_DATA` / `CLAUDE_PLUGIN_ROOT` (not set inside the Bash tool, where the CLI runs,
+and REAPER knows nothing about Claude Code); the plugin folder itself (changes with every update,
+the startup line would point at a deleted folder); a symlink `~/.reamix/current` to the plugin folder
+(still breaks when Claude Code removes an old version while REAPER runs it, and `lib.lua` edits in the
+cache would not be ours to make); a `.venv` per plugin version (110 MB on every update); asking
+users to restart REAPER after every update (the copy plus `--@reload` makes it unnecessary).

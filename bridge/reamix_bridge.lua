@@ -1,8 +1,9 @@
 -- reamix: the bridge between REAPER and the CLI.
 -- Runs in the background (defer), waits for .ipc/request.lua, runs it as Lua code
 -- and writes the response to .ipc/response.json. Protocol: docs/architecture.md.
+-- REAPER runs the copy in ~/.reamix/bridge, and .ipc is next to that folder: ~/.reamix/.ipc.
 
-local VERSION = 3
+local VERSION = 4
 
 local source = debug.getinfo(1, 'S').source:gsub('^@', '')
 local bridge_dir = source:match('^(.*)[/\\][^/\\]*$')
@@ -58,12 +59,22 @@ local function header(text, name)
   return text:match('%-%-@' .. name .. ' ([^\n]*)')
 end
 
+-- A header without a value, on a line of its own.
+local function flag(text, name)
+  return text:find('%-%-@' .. name .. '\n') ~= nil
+end
+
 local function handle(text)
   local t0 = reaper.time_precise()
   local resp = { id = header(text, 'id') or '' }
   local undo, snap, expected = header(text, 'undo'), header(text, 'snap'), header(text, 'project')
 
   local function run()
+    if flag(text, 'reload') then
+      -- The bridge's own file runs anew: the new instance displaces this one (see tick).
+      dofile(source)
+      return true
+    end
     if expected then
       local mismatch = check_project(expected)
       if mismatch then error(mismatch, 0) end
@@ -134,6 +145,7 @@ end
 local function heartbeat()
   write_atomic(alive_path, json.encode({
     version = VERSION,
+    file = source,
     time = os.time(),
     project = project_path(),
     rev = reaper.GetProjectStateChangeCount(0),

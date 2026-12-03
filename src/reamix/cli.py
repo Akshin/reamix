@@ -4,21 +4,21 @@ import argparse
 import hashlib
 import json
 import math
-import re
 import os
+import platform
+import plistlib
+import re
 import shutil
+import subprocess
 import sys
 import time
 from pathlib import Path
 
-from . import client, fmt, paths, plugins, store
+from . import client, fmt, paths, plugins, runtime, store
 
 def lua(value) -> str:
     """A Lua literal: a number as is, anything else as a quoted string."""
-    if isinstance(value, (int, float)):
-        return repr(value)
-    escaped = value.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\r", "\\r")
-    return f'"{escaped}"'
+    return repr(value) if isinstance(value, (int, float)) else client.lua_string(value)
 
 
 def ref(text: str):
@@ -78,8 +78,9 @@ def cmd_status(args):
 
 
 def cmd_reload(args):
-    """Restarts the bridge from within the bridge: the new instance displaces the old one."""
-    client.call(f"dofile({lua(str(paths.BRIDGE))})", timeout=args.timeout)
+    """Restarts the bridge from its file in ~/.reamix: the new instance displaces the old one."""
+    runtime.sync(reload=False)
+    client.reload(timeout=args.timeout)
     print("bridge restarted")
 
 
@@ -828,16 +829,128 @@ def scan_plugins() -> str:
     return "\n".join(lines)
 
 
+# ── Setup ────────────────────────────────────────────────────────────────────
+
 STARTUP_COMMENT = "-- reamix: bridge for mixing with Claude"
-# Older versions wrote this comment above the startup line; uninstall still removes it.
+# Older versions wrote this comment above the startup line; setup and uninstall still recognise it.
 LEGACY_STARTUP_COMMENT = "-- reamix: мост для сведения с Claude"
+# The bridge file a reamix startup line runs: this install's, or an old one's in a git clone.
+STARTUP_BRIDGE = re.compile(r'"([^"\n]*[/\\]bridge[/\\]reamix_bridge\.lua)"')
+
+
+def setup_hint() -> str:
+    return "reamix setup" if paths.IS_CHECKOUT else "/reamix:setup"
+
+
+def tilde(value) -> str:
+    """A path without the user's name in it: doctor's output goes into bug reports."""
+    home = str(Path.home())
+    return str(value).replace(home, "~") if home != "/" else str(value)
 
 
 def startup_line() -> str:
+    """Runs the bridge if its file is there: a reamix removed by hand leaves REAPER silent."""
     return (
-        f'do local ok, err = pcall(dofile, "{paths.BRIDGE}") '
-        'if not ok then reaper.ShowConsoleMsg("reamix: " .. tostring(err) .. "\\n") end end'
+        f"do local f = {client.lua_string(paths.BRIDGE)} if reaper.file_exists(f) then local ok, err = pcall(dofile, f) "
+        'if not ok then reaper.ShowConsoleMsg("reamix: " .. tostring(err) .. "\\n") end end end'
     )
+
+
+def reamix_line(line: str) -> str | None:
+    """A line of __startup.lua: the bridge file it runs if it is reamix's, "" for our comment, None for someone else's line."""
+    if line.strip() in (STARTUP_COMMENT, LEGACY_STARTUP_COMMENT):
+        return ""
+    found = STARTUP_BRIDGE.search(line)
+    return found.group(1) if found and "dofile" in line else None
+
+
+def startup_lines() -> list[str]:
+    # surrogateescape: other scripts' lines go back byte for byte, whatever their encoding.
+    return paths.STARTUP.read_bytes().decode("utf-8", "surrogateescape").splitlines() if paths.STARTUP.exists() else []
+
+
+def read_startup() -> tuple[list[str], list[Path]]:
+    """__startup.lua: other scripts' lines, and the bridge files reamix's lines run."""
+    foreign, bridges = [], []
+    for line in startup_lines():
+        found = reamix_line(line)
+        if found is None:
+            foreign.append(line)
+        elif found:
+            bridges.append(Path(found))
+    return foreign, bridges
+
+
+def write_startup(foreign: list[str], ours: bool) -> bool:
+    """__startup.lua with other scripts' lines as they were, plus ours. Returns whether the file changed."""
+    lines = foreign + ([STARTUP_COMMENT, startup_line()] if ours else [])
+    if lines == startup_lines():
+        return False
+    if not any(line.strip() for line in lines):
+        paths.STARTUP.unlink(missing_ok=True)
+        return True
+    paths.STARTUP.parent.mkdir(parents=True, exist_ok=True)
+    runtime.write_atomic(paths.STARTUP, ("\n".join(lines) + "\n").encode("utf-8", "surrogateescape"))
+    return True
+
+
+def startup_state() -> tuple[bool, str]:
+    """Whether REAPER starts this bridge, once, and nothing older."""
+    _, bridges = read_startup()
+    old = [b for b in bridges if b != paths.BRIDGE]
+    if old:
+        return False, "REAPER autostart runs an old install's bridge: " + ", ".join(map(str, old)) + f" — {setup_hint()}"
+    if not bridges:
+        return False, f"no bridge autostart in REAPER: {setup_hint()}"
+    if len(bridges) > 1:
+        return False, f"bridge autostart is written {len(bridges)} times: {setup_hint()}"
+    return True, f"bridge autostart is set up: {paths.STARTUP}"
+
+
+def skill_links() -> list[tuple[Path, Path]]:
+    """reamix's skills and where a checkout links them for Claude Code."""
+    return [(paths.CLAUDE_SKILLS / s.name, s) for s in sorted(paths.SKILLS.iterdir()) if (s / "SKILL.md").is_file()]
+
+
+def link_target(link: Path) -> Path:
+    return Path(os.path.normpath(link.parent / os.readlink(link)))
+
+
+def reamix_tree(link: Path) -> Path | None:
+    """The reamix folder a symlink points into, if the link is one reamix made: <root>/bin/reamix,
+    <root>/skills/<name>, or <root>/skill and <root>/skill-ableton from before skills/. A link into
+    a folder that is gone counts too: a deleted clone left it."""
+    if not link.is_symlink():
+        return None
+    target = link_target(link)
+    if (target.parent.name == "bin" and target.name == "reamix") or target.parent.name == "skills":
+        root = target.parent.parent
+    elif target.name in ("skill", "skill-ableton"):
+        root = target.parent
+    else:
+        return None
+    return root if not root.exists() or (root / "bridge" / "reamix_bridge.lua").is_file() else None
+
+
+def own_links() -> list[tuple[Path, Path]]:
+    """Each link reamix may own, with what it points to in this reamix."""
+    return skill_links() + [(folder / "reamix", paths.LAUNCHER) for folder in paths.BIN_DIRS]
+
+
+def migrate_links() -> list[str]:
+    """Removes links an older install left. With the plugin, a clone's skill links show each skill twice and
+    its command link shadows the plugin's command (Claude Code puts plugin commands last on PATH).
+    A checkout keeps its links to itself."""
+    notes = []
+    for link, own in own_links():
+        if reamix_tree(link) is None:
+            continue  # someone else's, or not a link
+        if paths.IS_CHECKOUT and link.exists() and link.resolve() == own.resolve():
+            continue
+        target = link_target(link)
+        link.unlink()
+        notes.append(f"removed a link of an old install: {tilde(link)} → {tilde(target)}")
+    return notes
 
 
 def bin_link() -> Path | None:
@@ -852,114 +965,253 @@ def bin_link() -> Path | None:
     return None
 
 
-def skills() -> list[tuple[Path, Path]]:
-    """Skills for Claude Code: a link in ~/.claude/skills → a folder in the repository."""
-    return [(paths.SKILL_LINK, paths.SKILL), (paths.SKILL_ABLETON_LINK, paths.SKILL_ABLETON)]
-
-
-def cmd_install(args):
-    """Bridge autostart in REAPER, skills for Claude Code, the command on PATH, user data."""
-    if not paths.REAPER.is_dir():
-        print(f"REAPER folder not found: {paths.REAPER}\nif REAPER lives elsewhere, set REAPER_RESOURCE_PATH")
-        return 1
-    text = paths.STARTUP.read_text() if paths.STARTUP.exists() else ""
-    if str(paths.BRIDGE) in text:
-        print(f"autostart already set up: {paths.STARTUP}")
-    else:
-        paths.STARTUP.parent.mkdir(parents=True, exist_ok=True)
-        tail = "" if not text or text.endswith("\n") else "\n"
-        paths.STARTUP.write_text(text + tail + STARTUP_COMMENT + "\n" + startup_line() + "\n")
-        print(f"autostart added: {paths.STARTUP}")
-
-    for link, folder in skills():
-        # A dangling link into this repository is a skill that moved (skill/ → skills/reamix/).
-        if link.is_symlink() and not link.exists() and Path(os.readlink(link)).parent in (paths.ROOT, paths.ROOT / "skills"):
-            link.unlink()
+def link_checkout() -> list[str]:
+    """A checkout links its skills into ~/.claude/skills and its command onto PATH, as before the plugin."""
+    notes = []
+    for link, folder in skill_links():
         if link.is_symlink() or link.exists():
-            print(f"skill already present: {link}")
+            notes.append(f"skill already present: {tilde(link)}")
         else:
             link.parent.mkdir(parents=True, exist_ok=True)
             link.symlink_to(folder)
-            print(f"skill linked: {link} → {folder}")
-
+            notes.append(f"skill linked: {tilde(link)} → {tilde(folder)}")
     link = bin_link()
     if link is None:
-        print(f"no writable folder on PATH: call {paths.LAUNCHER} by its full path")
+        notes.append(f"no writable folder on PATH: call {tilde(paths.LAUNCHER)} by its full path")
     elif link.is_symlink() or link.exists():
-        print(f"command already present: {link}")
+        notes.append(f"command already present: {tilde(link)}")
     else:
         link.symlink_to(paths.LAUNCHER)
-        print(f"command on PATH: {link} → {paths.LAUNCHER}")
+        notes.append(f"command on PATH: {tilde(link)} → {tilde(paths.LAUNCHER)}")
+    return notes
+
+
+def reaper_running() -> bool:
+    return subprocess.run(["pgrep", "-x", "REAPER"], capture_output=True).returncode == 0
+
+
+def fresh(beat: dict | None) -> bool:
+    return beat is not None and beat["age"] < client.STALE
+
+
+def hand_over(old: list[Path]) -> str:
+    """Brings up the bridge from ~/.reamix without restarting REAPER where it can. Returns what is left for the user."""
+    beat = client.alive()
+    if fresh(beat):
+        if beat.get("version", 1) < client.BRIDGE_VERSION:
+            try:
+                client.reload()
+            except client.BridgeError:
+                return "Restart REAPER: an old bridge version is running."
+        return "the bridge is running"
+    # An old install's bridge is still running in REAPER: it starts the new one, which displaces it.
+    for bridge in old:
+        ipc = bridge.parent.parent / ".ipc"
+        if not fresh(client.alive(ipc)):
+            continue
+        try:
+            client.call(f"dofile({client.lua_string(paths.BRIDGE)})", ipc=ipc, timeout=15)
+        except client.BridgeError as e:
+            print(f"the old bridge did not hand over: {e}")
+            continue
+        if fresh(client.alive()):
+            return f"the bridge moved to {tilde(paths.BRIDGE.parent)} without restarting REAPER"
+    if reaper_running():
+        return "Restart REAPER: the bridge starts with it."
+    return "Open REAPER: the bridge starts with it."
+
+
+def cmd_setup(args):
+    """Bridge autostart in REAPER, moving over from an older install, user data, plugin catalog."""
+    if not paths.REAPER.is_dir():
+        print(
+            f"REAPER folder not found: {tilde(paths.REAPER)}\n"
+            "install REAPER and open it once, then run setup again; if REAPER keeps its settings elsewhere, set REAPER_RESOURCE_PATH"
+        )
+        return 1
+    changed = runtime.sync()
+    print(f"bridge files: {tilde(paths.BRIDGE.parent)}" + (f" (updated: {', '.join(changed)})" if changed else " (up to date)"))
+
+    foreign, bridges = read_startup()
+    old = list(dict.fromkeys(b for b in bridges if b != paths.BRIDGE))
+    written = write_startup(foreign, True)
+    print(f"autostart {'set up' if written else 'already set up'}: {tilde(paths.STARTUP)}")
+    for bridge in old:
+        print(f"removed the autostart line of an old install: {tilde(bridge)}")
+    for note in migrate_links() + (link_checkout() if paths.IS_CHECKOUT else []):
+        print(note)
 
     paths.USER.mkdir(parents=True, exist_ok=True)
     if not paths.PREFERENCES.exists():
         shutil.copy(paths.TEMPLATES / "preferences.md", paths.PREFERENCES)
-        print(f"preferences: {paths.PREFERENCES} (an empty template for now)")
+        print(f"preferences: {tilde(paths.PREFERENCES)} (an empty template for now)")
     print(scan_plugins())
     if not shutil.which("ffmpeg"):
         print("ffmpeg not found: only needed for reamix reference (brew install ffmpeg)")
-    print("\nRestart REAPER: the bridge starts with it. Check with reamix doctor")
+    print("\n" + hand_over(old) + "\nCheck with: reamix doctor")
 
 
 def cmd_uninstall(args):
-    """Removes the autostart, skills and command. User data and .reamix folders in songs stay."""
-    if paths.STARTUP.exists():
-        lines = paths.STARTUP.read_text().splitlines()
-        kept = [l for l in lines if str(paths.BRIDGE) not in l and l.strip() not in (STARTUP_COMMENT, LEGACY_STARTUP_COMMENT)]
-        if len(kept) != len(lines):
-            if any(l.strip() for l in kept):
-                paths.STARTUP.write_text("\n".join(kept) + "\n")
-            else:
-                paths.STARTUP.unlink()
-            print(f"autostart removed: {paths.STARTUP}")
-    for link, folder in skills():
-        if link.is_symlink() and link.resolve() == folder.resolve():
+    """Removes the autostart and reamix's links. User data and .reamix folders in songs stay."""
+    foreign, _ = read_startup()
+    if write_startup(foreign, False):
+        print(f"autostart removed: {tilde(paths.STARTUP)}")
+    here = paths.ROOT.resolve()
+    for link, _ in own_links():
+        root = reamix_tree(link)
+        if root is not None and (not root.exists() or root.resolve() == here):
             link.unlink()
-            print(f"skill unlinked: {link}")
-    for folder in paths.BIN_DIRS:
-        link = folder / "reamix"
-        if link.is_symlink() and link.resolve() == paths.LAUNCHER.resolve():
-            link.unlink()
-            print(f"command removed: {link}")
-    print(f"the bridge stops at the next REAPER start; your data stays in {paths.USER}")
+            print(f"link removed: {tilde(link)}")
+    if args.purge:
+        if fresh(client.alive()):
+            # A bridge whose folder vanished would fail on its next heartbeat: it is stopped first
+            # (a bridge stops when the instance mark in ExtState is no longer its own).
+            try:
+                client.call("reaper.SetExtState('reamix', 'instance', 'stopped', false)", sync=False, timeout=5)
+                time.sleep(0.5)
+            except client.BridgeError:
+                pass
+        for folder in (paths.BRIDGE.parent, paths.IPC, paths.VENV):
+            if folder.exists():
+                shutil.rmtree(folder)
+                print(f"removed: {tilde(folder)}")
+    print("the bridge is stopped" if args.purge else "the bridge stops at the next REAPER start")
+    print(f"your data stays in {tilde(paths.USER)}: plugin catalog, defaults, preferences; songs keep their .reamix folders")
+    if not args.purge:
+        print("runtime files stay there too (bridge/, .ipc/, venv/): reamix uninstall --purge removes them")
+    if not paths.IS_CHECKOUT:
+        print("the plugin itself is removed in Claude Code: /plugin")
+
+
+# ── Doctor ───────────────────────────────────────────────────────────────────
+
+
+def install_kind() -> str:
+    """plugin, or checkout with its commit: which code a bug report is about."""
+    if not paths.IS_CHECKOUT:
+        return "plugin"
+    git = ["git", "-C", str(paths.ROOT)]
+    try:
+        sha = subprocess.run(git + ["rev-parse", "--short", "HEAD"], capture_output=True, text=True, timeout=5).stdout.strip()
+        dirty = subprocess.run(git + ["status", "--porcelain", "--untracked-files=no"], capture_output=True, text=True, timeout=5).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return "checkout"
+    return f"checkout {sha or '?'}" + (" with local changes" if dirty else "")
+
+
+def uv_version() -> str:
+    """bin/reamix passes the uv it found in REAMIX_UV; otherwise it is looked for where the launcher looks."""
+    found = os.environ.get("REAMIX_UV") or shutil.which("uv")
+    if not found:
+        found = next((str(d / "uv") for d in (Path.home() / ".local/bin", Path("/opt/homebrew/bin"), Path("/usr/local/bin")) if (d / "uv").is_file()), None)
+    if not found:
+        return "not found"
+    try:
+        words = subprocess.run([found, "--version"], capture_output=True, text=True, timeout=10).stdout.split()
+    except (OSError, subprocess.SubprocessError):
+        return "?"
+    return words[1] if len(words) > 1 else "?"
+
+
+def reaper_app_version() -> str | None:
+    """REAPER's version from the app itself, when the bridge cannot ask it."""
+    for app in (Path("/Applications"), Path.home() / "Applications"):
+        for name in ("REAPER.app", "REAPER64.app"):
+            try:
+                with open(app / name / "Contents" / "Info.plist", "rb") as f:
+                    info = plistlib.load(f)
+            except (OSError, ValueError, plistlib.InvalidFileException):
+                continue
+            return str(info.get("CFBundleShortVersionString") or info.get("CFBundleVersion") or "?")
+    return None
 
 
 def cmd_doctor(args):
-    """Environment check: what is installed, what is running, what is missing."""
+    """Environment check: versions for a bug report, what is set up, what runs, what is missing."""
     problems = 0
+
+    def say(text: str):
+        print(tilde(text))
 
     def check(ok: bool, good: str, bad: str):
         nonlocal problems
         problems += not ok
-        print(("  ok   " if ok else "  FAIL ") + (good if ok else bad))
+        say(("  ok   " if ok else "  FAIL ") + (good if ok else bad))
 
-    check(paths.REAPER.is_dir(), f"REAPER folder: {paths.REAPER}", f"REAPER folder not found: {paths.REAPER}")
-    startup = paths.STARTUP.exists() and str(paths.BRIDGE) in paths.STARTUP.read_text()
-    check(startup, "bridge autostart is set up", "no autostart: reamix install")
-    for link, _ in skills():
-        check(link.exists(), f"skill linked: {link}", f"skill {link.name} not linked: reamix install")
-    check(shutil.which("reamix") is not None, "reamix command on PATH", f"command not on PATH: call {paths.LAUNCHER}")
-    check(shutil.which("ffmpeg") is not None, "ffmpeg found", "ffmpeg not found: needed for reamix reference")
-    check(paths.CATALOG.is_file(), f"plugin catalog: {paths.CATALOG}", "no plugin catalog: reamix plugins scan")
+    try:
+        runtime.sync()
+        sync_error = None
+    except OSError as e:
+        sync_error = str(e)
 
     beat = client.alive()
-    if beat is None:
-        check(False, "", "bridge is not running: open REAPER (or restart it after installing)")
-    else:
+    info, call_error = None, None
+    if fresh(beat):
         try:
             info = client.call(
                 "return {version = reaper.GetAppVersion(), offline = ({reaper.get_config_var_string('offlineinact')})[2]}",
                 timeout=3,
             )
-            version = info["version"]
-            check(True, f"bridge is responding · REAPER {version} · {beat['project'] or 'project not saved'}", "")
-            major = int(re.match(r"\d+", version).group())
-            check(major >= 7, "REAPER version is supported", f"REAPER {version}: verified only on 7 and newer")
-            check(beat.get("version", 1) >= client.BRIDGE_VERSION, "bridge is up to date", "an old bridge version is running — reamix reload")
-            if info.get("offline") == "1":
-                print("  info REAPER sets media offline when inactive; rendering brings it back online")
         except client.BridgeError as e:
-            check(False, "", f"bridge is running but not responding: {e}")
+            call_error = str(e)
+    running = f"bridge {beat.get('version', 1)}" if fresh(beat) else "bridge not running"
+    say(f"reamix {runtime.version()} · {install_kind()} · bridge files {runtime.manifest().get('version', 'none')} · {running}")
+    reaper_version = (info or {}).get("version") or reaper_app_version() or "not found"
+    say(f"REAPER {reaper_version} · macOS {platform.mac_ver()[0] or '?'} · Python {platform.python_version()} · uv {uv_version()}")
+
+    check(paths.REAPER.is_dir(), f"REAPER folder: {paths.REAPER}", f"REAPER folder not found: {paths.REAPER}")
+    ok, text = startup_state()
+    check(ok, text, text)
+    try:
+        expected = {name: runtime.digest(paths.BRIDGE_SRC / name) for name in runtime.FILES}
+    except OSError as e:
+        expected, sync_error = None, sync_error or str(e)
+    check(
+        sync_error is None and runtime.manifest().get("files") == expected,
+        f"bridge files are up to date: {paths.BRIDGE.parent}",
+        f"bridge files in {paths.BRIDGE.parent} are not up to date: {sync_error or setup_hint()}",
+    )
+    if paths.IS_CHECKOUT:
+        for link, folder in skill_links():
+            linked = link.exists() and link.resolve() == folder.resolve()
+            check(linked, f"skill linked: {link}", f"skill {link.name} is not linked to this checkout: reamix setup")
+    else:
+        stale = [link for link, _ in skill_links() if reamix_tree(link) is not None]
+        check(not stale, "skills come with the plugin", f"an old install's skills are linked in {paths.CLAUDE_SKILLS} (each skill shows up twice): /reamix:setup")
+    # uv run puts this environment's own reamix first on PATH: what matters is what a shell finds.
+    own_bin = Path(sys.prefix) / "bin"
+    search = os.pathsep.join(d for d in os.environ.get("PATH", "").split(os.pathsep) if d and Path(d) != own_bin)
+    found = shutil.which("reamix", path=search)
+    if found and Path(found).resolve() != paths.LAUNCHER.resolve():
+        check(False, "", f"another reamix comes first on PATH: {found} → {Path(found).resolve()}: {setup_hint()}")
+    elif found:
+        check(True, "reamix command on PATH", "")
+    elif paths.IS_CHECKOUT:
+        check(False, "", f"command not on PATH: call {paths.LAUNCHER}")
+    else:
+        say("  info the reamix command is on PATH inside Claude Code sessions only")
+    if not shutil.which("ffmpeg"):
+        say("  info ffmpeg not found: only reamix reference needs it (brew install ffmpeg)")
+    check(paths.CATALOG.is_file(), f"plugin catalog: {paths.CATALOG}", "no plugin catalog: reamix plugins scan")
+
+    if not fresh(beat):
+        _, bridges = read_startup()
+        legacy = [b for b in bridges if b != paths.BRIDGE and fresh(client.alive(b.parent.parent / ".ipc"))]
+        if legacy:
+            check(False, "", f"REAPER runs an old install's bridge ({legacy[0]}): {setup_hint()} moves it over")
+        else:
+            check(False, "", "bridge is not running: open REAPER (or restart it after setup)")
+    elif info is None:
+        check(False, "", f"bridge is running but not responding: {call_error}")
+    else:
+        version = info["version"]
+        project = Path(beat["project"]).name if beat.get("project") else "project not saved"
+        check(True, f"bridge is responding · REAPER {version} · {project}", "")
+        major = int(re.match(r"\d+", version).group())
+        check(major >= 7, "REAPER version is supported", f"REAPER {version}: verified only on 7 and newer")
+        check(beat.get("version", 1) >= client.BRIDGE_VERSION, "bridge is up to date", "an old bridge version is running — reamix reload")
+        if info.get("offline") == "1":
+            say("  info REAPER sets media offline when inactive; rendering brings it back online")
     return 1 if problems else 0
 
 
@@ -977,6 +1229,7 @@ def main(argv=None) -> int:
     common.add_argument("--timeout", type=float, default=15.0, help="seconds to wait for the bridge's response")
 
     parser = argparse.ArgumentParser(prog="reamix", description="Mixing in REAPER with Claude")
+    parser.add_argument("--version", action="version", version=f"reamix {runtime.version()}")
     sub = parser.add_subparsers(dest="command", required=True)
 
     def add(name, func, help):
@@ -1075,12 +1328,16 @@ def main(argv=None) -> int:
     p.add_argument("--copy-media", action="store_true", help="copy files that lie outside the Ableton project folder into the project")
     p.add_argument("--ignore-freeze", action="store_true", help="for frozen tracks, use the source clips and live plugins instead of the freeze audio")
     add("init", cmd_init, "set up documentation and reamix's data folder in the song folder")
-    add("install", cmd_install, "bridge autostart, skills, command on PATH, plugin catalog")
-    add("uninstall", cmd_uninstall, "remove the autostart, skills and command (data stays)")
+    add("setup", cmd_setup, "set up or update: bridge autostart in REAPER, user data, plugin catalog; moves over an older install")
+    p = add("uninstall", cmd_uninstall, "remove the bridge autostart and reamix's links (data stays)")
+    p.add_argument("--purge", action="store_true", help="also remove the runtime files in ~/.reamix: bridge/, .ipc/, venv/")
     add("doctor", cmd_doctor, "check the environment and the connection to REAPER")
     p = add("prefs", cmd_prefs, "user preferences shared by all songs")
     p.add_argument("--path", action="store_true", help="only the file path")
 
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:1] == ["install"]:
+        argv[0] = "setup"  # the command's name before 0.2.0, kept for old instructions
     args = parser.parse_args(argv)
     try:
         return args.func(args) or 0

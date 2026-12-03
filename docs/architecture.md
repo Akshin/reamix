@@ -6,9 +6,9 @@
 Claude Code (in the song folder)
    │  reamix <command>
    ▼
-CLI (Python) ── .ipc/request.lua ──▶ bridge (Lua inside REAPER) ──▶ REAPER API
-   ▲                                      │
-   └────────── .ipc/response.json ◀───────┘
+CLI (Python) ── ~/.reamix/.ipc/request.lua ──▶ bridge (Lua inside REAPER) ──▶ REAPER API
+   ▲                                               │
+   └────────── ~/.reamix/.ipc/response.json ◀──────┘
    │
    ▼
 <project folder>/.reamix/ snapshots, edit log, renders, analysis reports
@@ -20,7 +20,8 @@ several `rx.*` calls in one request; there is no separate command language.
 
 ## Exchange protocol
 
-One pair of files in the repository's `.ipc/`, one request at a time (the CLI holds the `.ipc/lock` lock).
+One pair of files in `~/.reamix/.ipc/`, one request at a time (the CLI holds the `.ipc/lock` lock).
+The bridge finds `.ipc` next to its own folder: it runs from `~/.reamix/bridge` (see "Runtime home").
 
 1. The CLI writes `request.tmp` and renames it to `request.lua` — the bridge only ever sees a complete file.
 2. On every tick of the defer loop (~30 times a second) the bridge tries to open `request.lua`,
@@ -35,18 +36,73 @@ A request is Lua code with headers in the first lines:
 | `--@project <folder>` | refuses if the active project does not lie in this folder (or above it) |
 | `--@undo <description>` | wraps the code in an undo block "reamix: description"; on error, rolls it back |
 | `--@snap <folder>` | snapshots the track state into `<folder>/before` and `<folder>/after` |
+| `--@reload` | runs the bridge's own file anew instead of the code: the new instance displaces this one (version 4) |
 
 Response: `{id, ok, result | error, rolled_back, snap_before, snap_after, warnings, project, rev, ms}`.
 `warnings` — what `lib.lua` wants to say besides the result (`rx.warnings`); the CLI prints
 them to stderr as "warning: …" lines.
 `rev` — REAPER's project change counter: it shows whether anything changed between requests.
 
-Every 2 seconds the bridge writes `.ipc/alive.json` (project, `rev`, time) — this is how the CLI tells
+Every 2 seconds the bridge writes `.ipc/alive.json` (`version`, `file`, project, `rev`, time) — this is how the CLI tells
 "bridge is not running" apart from "REAPER is busy". A request the bridge hasn't picked up by the timeout is deleted by the CLI;
 one left over from a previous run is deleted by the bridge on startup. A stale edit will not run.
 
 The bridge script runs on REAPER's main thread: during a render and while modal dialogs are open it
 doesn't respond, and the CLI waits until the timeout.
+
+Only one bridge instance works at a time: each new one writes its mark into the `reamix/instance`
+ExtState, and an instance whose mark is gone stops at its next tick. That is how `--@reload`, a
+bridge started by hand and setup's handover replace a running bridge without restarting REAPER.
+Requests reach `import.lua` through `rx.import()`; `lib.lua` finds it next to itself.
+
+## Runtime home and setup
+
+An installed plugin lives in Claude Code's cache, in a folder that changes with every version,
+while REAPER's startup line needs a path that stays put. So everything that runs lives in
+`~/.reamix/` (next to the user data):
+
+| Path | What |
+|---|---|
+| `bridge/` | the copy of `bridge/*.lua` REAPER runs, and `.manifest.json` — the version and sha256 of each file |
+| `.ipc/` | the exchange folder |
+| `venv/` | the plugin's Python environment, one for all its versions (a checkout keeps its own `.venv`) |
+
+`runtime.sync()` runs at the start of every request, in `setup`, `reload` and `doctor`: it compares
+the files reamix runs from with the manifest and copies what changed (a temporary file + rename,
+`reamix_bridge.lua` last, the manifest after it), under the `.ipc/lock` lock. `lib.lua` and `import.lua`
+need nothing more — the bridge reads them on every request. A changed `reamix_bridge.lua` restarts a
+running bridge (`--@reload`, or running the file as a request for a bridge older than version 4).
+
+`bin/reamix` follows its links to its own folder and finds uv on PATH or in `~/.local/bin`,
+`/opt/homebrew/bin`, `/usr/local/bin` (exit code 127 with instructions when there is none). In a git
+checkout it runs `uv run` in the repository's `.venv`; in a plugin folder it sets
+`UV_PROJECT_ENVIRONMENT=~/.reamix/venv` and `--no-dev`. A folder under `…/plugins/cache/` is never a
+checkout, even with `.git` in it.
+
+`reamix setup` (the `/reamix:setup` command; `install` is its old name):
+1. stops if there is no REAPER folder;
+2. syncs the bridge files;
+3. rewrites `Scripts/__startup.lua` atomically: other scripts' lines as they were, plus one line of
+   ours that runs `~/.reamix/bridge/reamix_bridge.lua` if the file exists (a reamix removed by hand
+   leaves REAPER silent). One function (`cli.reamix_line`) recognises our lines for setup,
+   uninstall and doctor: our comment (also the Russian one of older versions) and any line that
+   `dofile`s a `…/bridge/reamix_bridge.lua`. Lines that run another file are an older install's;
+   they are removed;
+4. removes links an older install left: `~/.claude/skills/{reamix,ableton-to-reaper}` and
+   `reamix` in `~/.local/bin`, `/opt/homebrew/bin`, `/usr/local/bin` that point into a reamix folder
+   (one with `bridge/reamix_bridge.lua`) or into one that is gone. With the plugin, such skill links
+   show each skill twice, and such a command shadows the plugin's (Claude Code adds plugin `bin/`
+   at the end of PATH). A checkout keeps links to itself and creates missing ones, as before the plugin;
+5. user data (preferences template) and the plugin catalog;
+6. the bridge: running already — done; an older install's bridge is alive in its own `.ipc` (found
+   from the removed startup line) — it is sent `dofile("~/.reamix/bridge/reamix_bridge.lua")`, and the
+   new bridge takes over without restarting REAPER; otherwise setup asks to restart (or open) REAPER.
+
+`reamix uninstall` removes the startup line and the links pointing into this reamix (or into folders
+that are gone); `--purge` also stops the bridge and removes `bridge/`, `.ipc/` and `venv/`. User
+data stays. `reamix doctor` starts with a header for bug reports — versions of reamix, the
+bridge files, the running bridge, REAPER, macOS, Python and uv, and plugin or checkout with its
+commit — and prints paths with `~` instead of the home folder.
 
 ## Three levels of data
 
@@ -263,7 +319,7 @@ becomes a trim on top of the envelope.
 ## Plugin catalog
 
 The catalog, parameter defaults and preferences are user data; they live in `~/.reamix/`
-(`REAMIX_DATA`), not in the repository: everyone has their own plugins.
+(`REAMIX_DATA`), not in the plugin folder: everyone has their own plugins.
 
 `reamix plugins scan` reads the lists REAPER itself builds when scanning plugin
 folders and checks them against the files in `/Library/Audio/Plug-Ins` and `~/Library/Audio/Plug-Ins`.

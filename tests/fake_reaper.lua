@@ -116,9 +116,20 @@ local function touch() F.rev = F.rev + 1 end
 local R = {}
 
 -- Tests move the clock through F.clock to check "older than N seconds" without waiting.
+-- F.now is the base clock: tests give it wall time (os.clock is CPU time of all the process's
+-- threads, and it runs ahead while other threads are busy).
 F.clock = 0
-function R.time_precise() return os.clock() + F.clock end
-function R.defer(fn) F.deferred = fn end
+F.now = os.clock
+function R.time_precise() return F.now() + F.clock end
+-- REAPER runs each deferred function once on its next cycle; a script started from a request
+-- (reload) defers its own loop alongside the one that started it.
+F.queue = {}
+function R.defer(fn) F.queue[#F.queue + 1] = fn end
+function F.deferred()
+  local queue = F.queue
+  F.queue = {}
+  for _, fn in ipairs(queue) do fn() end
+end
 function R.atexit(fn) F.atexit = fn end
 function R.GetExtState(section, key) return F.ext[section .. '/' .. key] or '' end
 function R.SetExtState(section, key, value) F.ext[section .. '/' .. key] = value end

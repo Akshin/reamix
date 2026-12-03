@@ -1,5 +1,57 @@
 #!/bin/sh
-# Runs the CLI from any folder: the reamix project's environment, the current folder as working directory.
-target=$(readlink "$0" 2>/dev/null || echo "$0")
-root=$(cd "$(dirname "$target")/.." && pwd)
-exec uv run --quiet --project "$root" reamix "$@"
+# Runs the CLI from any folder: reamix's Python environment, the current folder as working directory.
+# Claude Code puts the plugin's bin/ on PATH; a checkout's setup links this file onto PATH.
+
+# The real file behind the links, one link at a time (macOS before 12.3 has no readlink -f).
+self=$0
+while [ -L "$self" ]; do
+  target=$(readlink "$self")
+  case $target in
+    /*) self=$target ;;
+    *) self=$(dirname "$self")/$target ;;
+  esac
+done
+root=$(cd "$(dirname "$self")/.." && pwd -P)
+
+# uv: on PATH, or where its installers put it (Claude Code may start without the shell's PATH).
+uv=$(command -v uv 2>/dev/null)
+if [ -z "$uv" ]; then
+  for dir in "$HOME/.local/bin" /opt/homebrew/bin /usr/local/bin; do
+    if [ -x "$dir/uv" ]; then
+      uv=$dir/uv
+      break
+    fi
+  done
+fi
+if [ -z "$uv" ]; then
+  cat >&2 <<'EOF'
+reamix needs uv, the tool that runs its Python, and uv is not installed.
+Install it with Homebrew:            brew install uv
+or with the official installer:      curl -LsSf https://astral.sh/uv/install.sh | sh
+then run the command again (in Claude Code: /reamix:setup).
+EOF
+  exit 127
+fi
+REAMIX_UV=$uv
+export REAMIX_UV
+
+# A git checkout runs in its own .venv with the dev tools. An installed plugin lives in a folder that
+# changes with every update: its environment is one for all versions, in ~/.reamix.
+checkout=
+if [ -e "$root/.git" ]; then
+  case $root in
+    */plugins/cache/* | */plugins/marketplaces/*) ;;
+    *) checkout=1 ;;
+  esac
+fi
+if [ -n "$checkout" ]; then
+  exec "$uv" run --quiet --project "$root" reamix "$@"
+fi
+
+venv=${REAMIX_VENV:-${REAMIX_DATA:-$HOME/.reamix}/venv}
+if [ ! -d "$venv" ]; then
+  echo "first run: downloading Python and libraries (~110 MB)" >&2
+fi
+UV_PROJECT_ENVIRONMENT=$venv
+export UV_PROJECT_ENVIRONMENT
+exec "$uv" run --quiet --no-dev --project "$root" reamix "$@"

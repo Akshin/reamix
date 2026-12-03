@@ -23,8 +23,7 @@ and what did not, and help close the gaps.
 1. **Find the `.als`.** The path from the user's message; if there is none — `ls *.als` in the
    current folder. Leave the `Backup/` folder alone. Several files — ask which one.
 2. **Check REAPER:** `reamix status`. "bridge is not running" — ask the user to open REAPER. No
-   `reamix` command — the tool is not installed: it is installed with `reamix install` from the
-   reamix repository.
+   `reamix` command — reamix is not set up yet: ask the user to run `/reamix:setup`.
 3. **Prepare the user** in one message, before the run:
    - an **empty tab** must be active in REAPER: File → New project tab (close the Project Settings
      window if it appears). The plugins are assembled there and the finished project opens in it;

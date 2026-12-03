@@ -410,7 +410,7 @@ def open_in_reaper(rpp_path: Path, timeout: float) -> tuple[dict | None, str]:
     REAPER is closed: it is launched with this project. It is open with a blank active tab:
     the project goes into it. Another project is in the tab: we leave it alone; the user opens the file.
     """
-    load = f'local imp = loadfile("{paths.ROOT / "bridge" / "import.lua"}")(rx, A) '
+    load = "local imp = rx.import() "
     path = str(rpp_path).replace("\\", "\\\\").replace('"', '\\"')
     if not reaper_running():
         if subprocess.run(["open", "-a", "REAPER", str(rpp_path)], capture_output=True).returncode != 0:

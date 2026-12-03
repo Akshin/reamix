@@ -8,12 +8,13 @@
   sends, reading and writing envelopes, track snapshot and restore, render.
 - **CLI** — `status`, `doctor`, `reload`, `state`, `fx`, `eval`, `do`, `undo`, `ab`, `play`, `stop`,
   `snapshot`, `changes`, `analyze`, `ride`, `groove`, `phase`, `trim`, `gain`, `reference`, `plugins scan|find`, `prefs`, `init`,
-  `multitrack`, `import-als`, `install`, `uninstall`.
+  `multitrack`, `import-als`, `setup`, `uninstall`.
 - **Plugin catalog** and other user data — in `~/.reamix/`.
-- **Installation** — `reamix install` / `uninstall` / `doctor`; README for new users.
+- **Installation** — a Claude Code plugin since 0.2.0: `/reamix:setup` (`reamix setup`), `uninstall`, `doctor`
+  (see "Plugin" below); the README still describes the `git clone` install until it is rewritten.
 - **Analysis** `src/reamix/analysis.py` — render metrics and masking detection.
-- **Tests** — 119: the bridge against a fake REAPER API, accuracy of analysis and groove measurement, catalog,
-  import, multitrack (`uv run pytest`).
+- **Tests** — 157: the bridge against a fake REAPER API, accuracy of analysis and groove measurement, catalog,
+  import, multitrack, setup and the runtime copy, the release (`uv run pytest`).
 
 ## Verified in live REAPER (2026-10-01, REAPER 7.81, test project)
 - Bridge via Load ReaScript; a request round trip — about 50 ms; `reamix reload` restarts
@@ -235,9 +236,43 @@ Found live:
 - A project opened from an `.rpp` written as text is considered modified by REAPER — that is why
   the import saves it right away.
 
+## Plugin (2026-12-03, 0.2.0)
+Done: `.claude-plugin/plugin.json` + `marketplace.json` (`source: "./"`), `commands/setup.md` and
+`commands/doctor.md`; the runtime home `~/.reamix` (`bridge/` copy with a manifest, `.ipc/`, `venv/`) and
+`runtime.sync()` before every request; bridge version 4 (`--@reload`, `rx.import()`, `file` in
+`alive.json`); `reamix setup` with the move-over from a `git clone` install (startup line, skill and
+command links, handing over a running bridge); `uninstall --purge`; `doctor` with a header for bug
+reports; `reamix --version`; `bin/reamix` finds uv outside PATH and explains its absence (exit 127).
+`install.sh` and `INSTALL.md` are gone.
+
+Verified: tests (fake REAPER: `--@reload`, `rx.import()`, handover from an old bridge's `.ipc`, purge
+stops the bridge first; setup idempotent, foreign lines and links kept, old install moved over in
+plugin and checkout modes; sync copies only what changed and restarts only for a new bridge;
+the launcher without uv, with uv only in `~/.local/bin`, in a plugin folder and in a checkout);
+`claude plugin validate .` passes (warnings: CLAUDE.md at the root is not plugin context — it is
+the repository's; no icon); `doctor` and `--version` on the owner's machine in checkout mode, and in
+plugin mode from a copy under a `plugins/cache/` path (shared venv created, plugin folder untouched).
+
+Not verified yet:
+- `reamix setup` on the owner's machine (old install: startup line → repository, skill links,
+  `/opt/homebrew/bin/reamix`) — the move-over and the handover to a running bridge without
+  restarting REAPER were only tested against the fake REAPER;
+- `--@reload`, `rx.import()` and `reaper.file_exists` in the startup line in a live REAPER;
+- installing the plugin from the marketplace (local folder, then GitHub) and an update to a new version;
+- whether `${CLAUDE_PLUGIN_ROOT}` is substituted in command files (setup.md does not rely on it);
+- a clean macOS user without Homebrew, uv and git.
+
+## Plugin packaging, live (2026-12-03, REAPER 7.84)
+Migration of the owner's checkout install with REAPER closed: `bin/reamix setup` replaced the old
+`__startup.lua` line (legacy Russian comment included) with the guarded `~/.reamix/bridge` line and
+kept the checkout's skill and command links. After a cold REAPER start the new line launched bridge 4;
+`doctor` all ok, `reload` (`--@reload`), `rx.import()`, `fx` on Hammer Mk2 with defaults and temp
+track cleanup work. Not verified live: handing over from a running old bridge without restarting
+REAPER (REAPER was closed), install from the GitHub marketplace, a clean Mac.
+
 ## Not verified
-1. Installing from scratch on someone else's machine (`git clone` → `reamix install`): install and
-   uninstall were verified on a fake home folder and with tests, but not on another computer.
+1. Installing from scratch on someone else's machine as a plugin (see "Plugin" above); the old
+   `git clone` install was verified on three testers' Macs.
 2. Large project: snapshot time (chunks with samplers — tens of megabytes), render time and size,
    usefulness of the analysis summary on a real mix.
 3. Masking and warning thresholds were tuned on synthetic material — refine them on real songs.

@@ -5,6 +5,8 @@
 local json, root, host = ...
 local r = reaper
 local A = json.array
+-- The folder lib.lua was loaded from: import.lua lies next to it.
+local dir = debug.getinfo(1, 'S').source:gsub('^@', ''):match('^(.*)[/\\]') or '.'
 
 local rx = {}
 
@@ -1296,6 +1298,13 @@ function rx.params_describe(list)
     out[#out + 1] = entry
   end
   return out
+end
+
+-- The Ableton import workbench (import.lua), loaded on demand: requests don't need to know where the bridge lives.
+function rx.import()
+  local chunk, err = loadfile(dir .. '/import.lua')
+  if not chunk then fail('cannot load import.lua: ' .. tostring(err)) end
+  return chunk(rx, A)
 end
 
 -- Restores a track's state from a chunk file.

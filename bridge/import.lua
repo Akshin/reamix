@@ -4,7 +4,7 @@
 -- workbench: plugins are added, receive their state from Ableton and their parameter
 -- automation, and the finished <FXCHAIN block goes to a file. Instances live until the import
 -- ends: a plugin created and deleted within one call can crash REAPER with its deferred handler.
--- Loaded by a request: loadfile(path)(rx, A).
+-- Loaded by a request through rx.import() (lib.lua), which calls it as chunk(rx, A).
 
 local rx, A = ...
 local r = reaper

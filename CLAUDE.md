@@ -6,21 +6,27 @@ The tool is shared with other people: macOS only, everything in English (Claude 
 user in the user's language), nothing personal in the repository.
 
 ## Stack
-- Bridge: Lua script inside REAPER (ReaScript, Lua 5.4), file exchange through `.ipc/`
+- Bridge: Lua script inside REAPER (ReaScript, Lua 5.4), file exchange through `~/.reamix/.ipc/`
 - CLI: Python ≥ 3.11, uv; analysis — numpy, scipy, soundfile, pyloudnorm; tests — pytest + lupa (Lua in Python)
+- Distribution: a Claude Code plugin; this repository is both the plugin and its marketplace
 
 ## Layout
 ```
+.claude-plugin/           plugin.json and marketplace.json (version = pyproject.toml's)
+commands/                 /reamix:setup and /reamix:doctor
+bin/reamix                launcher: finds uv, picks the Python environment; Claude Code puts it on PATH
 bridge/reamix_bridge.lua  background loop in REAPER: take a request, run it, respond
 bridge/lib.lua            rx.* functions over the project (reloaded on every request)
 bridge/json.lua           Lua → JSON without losing precision
-bridge/import.lua         builds FX chains for the Ableton import (loaded by a request)
-src/reamix/               CLI: client (exchange), store (snapshots), fmt (compact view), plugins (catalog),
+bridge/import.lua         builds FX chains for the Ableton import (loaded by rx.import())
+src/reamix/               CLI: client (exchange), runtime (copy of the bridge in ~/.reamix),
+                          store (snapshots), fmt (compact view), plugins (catalog),
                           analysis (render metrics), groove (onsets and how they sit on the grid),
                           multitrack (project from a folder of stems),
                           rpp (writing REAPER projects); Ableton import: ableton (.als parsing),
                           importer (conversion and order of work)
-~/.reamix/                user data, outside the repo: plugins.tsv (plugin catalog),
+~/.reamix/                outside the repo. Runtime: bridge/ (the copy REAPER runs), .ipc/, venv/
+                          (the plugin's Python). User data: plugins.tsv (plugin catalog),
                           defaults/ (parameter defaults), preferences.md (how the user likes to mix)
 skills/reamix/SKILL.md    mixing stages and command reference for sessions in song folders
 skills/ableton-to-reaper/ skill ableton-to-reaper: moving an Ableton project with reamix import-als
@@ -29,11 +35,18 @@ tests/fake_reaper.lua     fake REAPER API for tests
 ```
 
 ## Commands
-- Tests: `uv run pytest`
+- Tests: `uv run pytest`; plugin manifests: `claude plugin validate .`
 - CLI from the repo: `bin/reamix <command> --any-project` (in a song folder — just `reamix <command>`)
-- Is the bridge running? `reamix status`. Edits to `bridge/lib.lua` apply without a restart;
-  after editing `reamix_bridge.lua` — `reamix reload`
-- Environment and REAPER connection check: `reamix doctor`
+- Development install: `bin/reamix setup` from this checkout. A checkout keeps its own `.venv`, links
+  its skills into `~/.claude/skills` and its command onto PATH — no plugin install is needed.
+  `claude --plugin-dir .` loads the checkout as a plugin instead (to try `/reamix:setup` and the
+  plugin's PATH); with the skill links in place each skill then shows up twice
+- Every command that talks to the bridge first copies changed `bridge/*.lua` to `~/.reamix/bridge`:
+  edits to `lib.lua` and `import.lua` apply with the next command; a changed `reamix_bridge.lua`
+  restarts a running bridge by itself (`reamix reload` does it by hand)
+- Is the bridge running? `reamix status`. Environment, versions, REAPER connection: `reamix doctor`
+- Version: `pyproject.toml` is the source (`reamix --version`); copy it into `.claude-plugin/plugin.json`
+  and `marketplace.json` and run `uv lock` — a test checks that all of them match
 
 ## Rules
 - Heavy data bypasses Claude: everything lossless goes to disk, command output is a compact summary

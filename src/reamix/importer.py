@@ -784,7 +784,7 @@ def to_lua(value) -> str:
 
 
 def _load() -> str:
-    return f"local imp = loadfile({to_lua(str(paths.ROOT / 'bridge' / 'import.lua'))})(rx, A) "
+    return "local imp = rx.import() "
 
 
 def workbench(unsaved_ok: bool, timeout: float) -> str:

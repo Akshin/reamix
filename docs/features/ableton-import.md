@@ -25,7 +25,7 @@ clips, plugins with their settings, automation. For Claude — the `ableton-to-r
    workbench; REAPER immediately saves it in its full form.
 
 The project goes to `<Ableton project folder>/reaper/<name>.rpp`. Samples are not copied: the paths to
-them are relative (`../Samples/...`, `..\Samples\...` on Windows), and both projects read the same
+them are relative (`../Samples/...`, with `/` on Windows too), and both projects read the same
 files. The import's service data is in `reaper/.reamix/import/<name>/`: `report.json`, `native.json`
 (parameters of native devices), `plan.json`, plugin states, envelope points, chain blocks.
 

@@ -878,11 +878,11 @@ def cmd_init(args):
         if src.is_dir():
             dst.mkdir(exist_ok=True)
         elif dst.exists():
-            print(f"exists, leaving it alone: {dst.relative_to(cwd)}")
+            print(f"exists, leaving it alone: {dst.relative_to(cwd).as_posix()}")
         else:
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(src, dst)
-            print(f"created: {dst.relative_to(cwd)}")
+            print(f"created: {dst.relative_to(cwd).as_posix()}")
     (project / paths.TRACK_DATA).mkdir(exist_ok=True)
 
 
@@ -942,14 +942,14 @@ def cmd_clean(args):
     if caches:
         found = [(data / name, tree_size(data / name)) for name in CACHES if (data / name).is_dir()]
         if not found and not snaps:
-            print(f"nothing to clean: {os.path.relpath(data)} has no renders or caches ({fmt.size(tree_size(data))})")
+            print(f"nothing to clean: {compat.relative(data)} has no renders or caches ({fmt.size(tree_size(data))})")
             return
         for folder, size in found:
             if not args.dry_run:
                 compat.rmtree(folder)
-            print(f"{did} {os.path.relpath(folder)}/ ({fmt.size(size)})")
+            print(f"{did} {compat.relative(folder)}/ ({fmt.size(size)})")
         if not found:
-            print(f"no renders or caches in {os.path.relpath(data)}")
+            print(f"no renders or caches in {compat.relative(data)}")
         freed += sum(size for _, size in found)
     if snaps:
         done = store.prune(data, keep, args.dry_run)
@@ -1681,7 +1681,7 @@ def cmd_doctor(args):
         caches = sum(tree_size(data / name) for name in CACHES)
         snaps = sum(tree_size(data / name) for name in SNAPSHOT_DIRS)
         say(
-            f"  info this song's {os.path.relpath(data)} folder: {fmt.size(total)} "
+            f"  info this song's {compat.relative(data)} folder: {fmt.size(total)} "
             f"(renders and caches {fmt.size(caches)}, snapshots {fmt.size(snaps)}){clean_hint(data, total, caches)}"
         )
 

@@ -424,7 +424,7 @@ def test_not_an_ableton_file_is_refused(tmp_path):
         ableton.load(bad)
 
 
-def test_project_structure_routing_and_items(song):
+def test_project_structure_routing_and_items(song, backslashes):
     out, plan, report, _ = build(song)
     drums, kick, bass, synth, verb = out.tracks
     assert [t.folder for t in out.tracks] == [(1, 1), (2, -1), (0, 0), (0, 0), (0, 0)]
@@ -441,12 +441,12 @@ def test_project_structure_routing_and_items(song):
     # Bass sidechain from the kick: post-FX send to channels 3/4.
     assert [(r.src, r.mode, r.dst_chan) for r in bass.receives] == [(1, 3, 2)] and bass.channels == 4 and bass.pan == -0.5
     (item,) = kick.items
-    assert (item.file, item.offset, item.rate, item.gain) == (os.path.join("..", "Samples", "kick.wav"), 0, pytest.approx(1.0), 0.5)
+    assert (item.file, item.offset, item.rate, item.gain) == ("../Samples/kick.wav", 0, pytest.approx(1.0), 0.5)
     assert [(i.position, i.length, i.offset, i.rate) for i in bass.items] == [(1.0, pytest.approx(3.0), 1.0, 1.0)]
     # The fixture's full paths are macOS ones: on Windows too the missing file is reported as it was written.
     assert report["media"]["missing"] == ["/nowhere/Samples/lost.wav"] and report["media"]["inside"] == 3
     # Frozen track: frozen audio instead of MIDI; the plugin is in place but disabled.
-    assert [i.file for i in synth.items] == [os.path.join("..", "Samples", "frozen.wav")] and report["frozen"] == [{"track": "4 Synth", "used": True}]
+    assert [i.file for i in synth.items] == ["../Samples/frozen.wav"] and report["frozen"] == [{"track": "4 Synth", "used": True}]
     assert out.master_vol == 1.0 and [e.tag for e in out.master_envelopes] == ["VOLENV2"]
     assert report["items"] == 3 and report["midi_items"] == 0 and report["folders"] == 1
 
@@ -658,13 +658,13 @@ def test_project_saved_on_the_other_system_finds_samples_by_relative_path(tmp_pa
     data = out_dir / ".reamix" / "import" / "song"
     out, _, report, _ = importer.build(project, out_dir, data, FakeResolver(), importer.Options())
     kick, snare, hat = out.tracks[0].items
-    assert (kick.file, snare.file) == (os.path.join("..", "Samples", "kick.wav"), os.path.join("..", "Samples", "Imported", "snare.wav"))
+    assert (kick.file, snare.file) == ("../Samples/kick.wav", "../Samples/Imported/snare.wav")
     assert report["media"]["outside"] == [hat.file] and Path(hat.file).name == "hat.wav"
     assert report["media"]["missing"] == missing
     assert "files not found (2), their clips skipped: gone.wav, lost.wav" in importer.summary(report, out_dir / "song.rpp", data)
 
 
-def test_media_outside_project_is_linked_or_copied(song, tmp_path):
+def test_media_outside_project_is_linked_or_copied(song, tmp_path, backslashes):
     outside = tmp_path / "elsewhere" / "bass.wav"
     outside.parent.mkdir()
     outside.write_bytes(b"RIFFRIFF")
@@ -675,7 +675,7 @@ def test_media_outside_project_is_linked_or_copied(song, tmp_path):
     out, _, report, _ = build(song)
     assert out.tracks[2].items[0].file == str(outside) and report["media"]["outside"] == [str(outside)]
     out, _, report, _ = build(song, copy_media=True)
-    assert out.tracks[2].items[0].file == os.path.join("media", "bass.wav") and (song.parent / "reaper/media/bass.wav").read_bytes() == b"RIFFRIFF"
+    assert out.tracks[2].items[0].file == "media/bass.wav" and (song.parent / "reaper/media/bass.wav").read_bytes() == b"RIFFRIFF"
 
 
 def test_cli_writes_project_and_refuses_to_overwrite(song, monkeypatch, capsys):

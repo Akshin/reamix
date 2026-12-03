@@ -183,7 +183,10 @@ either slash, doubled backslashes included).
 What differs between the systems under the commands lives in `src/reamix/compat.py` (`compat.WINDOWS`):
 the file lock, `replace` and `discard` that wait out a file another process holds, UTF-8 standard streams,
 `absolute()` (links resolved on macOS; on Windows `abspath`, which keeps a mapped or `subst` drive letter
-that `resolve()` would turn into a path REAPER never reports), `shortcut()` (Cmd+ or Ctrl+ in messages),
+that `resolve()` would turn into a path REAPER never reports), `relative()` (a relative path with `/` on
+every system: what the multitrack scan and layout name, media paths in a built `.rpp` — REAPER on macOS
+does not read `..\a.wav` — and the `clean` and `doctor` listings; full paths stay as the system writes
+them), `shortcut()` (Cmd+ or Ctrl+ in messages),
 folder links (symlinks, or junctions on Windows: `is_link`, `read_link` without the `\\?\` prefix,
 `link_dir`, `remove_link`), `writable()` (Windows: a temporary file is tried, `os.access` only reads the
 read-only flag), `rmtree()` (read-only files and a file held for a moment), `reaper_running()` (True,

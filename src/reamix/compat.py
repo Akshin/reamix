@@ -1,7 +1,7 @@
 """What differs between macOS and Windows under the commands: file locks, replacing a file another
-process holds open, the console's encoding, full paths the way REAPER writes them, path arguments
-in Git Bash's form, folder links
-(junctions on Windows), whether REAPER runs and where its program is, removing a folder in use."""
+process holds open, the console's encoding, full paths the way REAPER writes them, relative paths with /
+on both, path arguments in Git Bash's form, folder links (junctions on Windows), whether REAPER runs and
+where its program is, removing a folder in use."""
 
 import codecs
 import errno
@@ -99,6 +99,13 @@ def absolute(path) -> Path:
     """A full path the way REAPER writes it. macOS: links resolved, as before. Windows: the drive letter
     kept — resolve() turns a mapped or subst drive into its UNC or real path, which REAPER never reports."""
     return Path(os.path.abspath(path)) if WINDOWS else Path(path).resolve()
+
+
+def relative(path, start=os.curdir) -> str:
+    r"""A relative path the way reamix writes and prints one: / between folders on every system. A layout,
+    a scan, a listing reads the same on both, and a .rpp built on Windows opens on a Mac (REAPER on Windows
+    reads ../a.wav; REAPER on macOS takes ..\a.wav for a file name). Full paths stay as the system writes them."""
+    return os.path.relpath(path, start).replace(os.sep, "/")
 
 
 MSYS_DRIVE = re.compile(r"/([A-Za-z])(?:/(.*))?", re.S)

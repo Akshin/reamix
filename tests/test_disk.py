@@ -41,7 +41,7 @@ def song(tmp_path, monkeypatch) -> Path:
 
 
 def files(data: Path) -> set[str]:
-    return {str(p.relative_to(data)) for p in data.rglob("*") if p.is_file()}
+    return {p.relative_to(data).as_posix() for p in data.rglob("*") if p.is_file()}
 
 
 def names(folder: Path) -> list[str]:
@@ -67,6 +67,13 @@ def test_clean_removes_caches_and_keeps_history(song, capsys):
 
     assert cli.main(["clean"]) == 0
     assert capsys.readouterr().out.strip() == "nothing to clean: reaper/.reamix has no renders or caches (45 B)"
+
+
+def test_listings_have_forward_slashes_on_every_system(song, backslashes, capsys):
+    r"""Windows makes reaper\.reamix: clean and doctor print reaper/.reamix on both systems."""
+    assert cli.main(["clean", "--dry-run"]) == 0
+    assert capsys.readouterr().out.splitlines()[0] == "would remove reaper/.reamix/renders/ (5 KB)"
+    assert size_line(capsys).startswith("  info this song's reaper/.reamix folder: ")
 
 
 def test_clean_outside_a_song_folder(tmp_path, monkeypatch, capsys):

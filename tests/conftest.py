@@ -1,5 +1,6 @@
 """Every test gets its own machine: tests never touch the real ~/.reamix, REAPER folder or links."""
 
+import os
 import threading
 import time
 from pathlib import Path
@@ -33,6 +34,15 @@ def home(tmp_path, monkeypatch):
     }.items():
         monkeypatch.setattr(paths, name, value)
     return user
+
+
+@pytest.fixture
+def backslashes(monkeypatch):
+    r"""Relative paths as Windows makes them (..\a.wav): os.path.relpath answers with \, os.sep is \. Lets a
+    test on macOS see what reamix writes on Windows; on Windows it changes nothing."""
+    relpath = os.path.relpath
+    monkeypatch.setattr(os, "sep", "\\")
+    monkeypatch.setattr(os.path, "relpath", lambda path, start=os.curdir: relpath(path, start).replace("/", "\\"))
 
 
 @pytest.fixture

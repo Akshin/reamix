@@ -458,16 +458,19 @@ Done (why — [DECISIONS.md](DECISIONS.md), how — [architecture.md](architectu
   takes `Thumbs.db` and `desktop.ini`, the venv it runs from is removed after the command
   (`remove_after_exit`) and the manual `rm -rf` is printed; `/reamix:uninstall` checks and runs it;
   `/reamix:setup` installs uv with winget or PowerShell;
-- multitrack: `reaper.exe <rpp>` detached, or `os.startfile`; Ctrl+S in the hint;
+- multitrack: `reaper.exe <rpp>` detached, or `os.startfile`; Ctrl+S in the hint; relative paths with `/`
+  on both systems (`compat.relative`: scan, layout, media in the `.rpp`, `clean`/`doctor` listings; a
+  layout line written with `\` finds its file);
 - plugin catalog: Windows folders, `reaper.ini` plugin paths, `.dll` built in only from Cockos, every file
   in REAPER's VST list counts as seen; Ableton import: AU → VST3 always on Windows, ARA in Windows VST3
   layouts, samples of a project from the other system found by the relative path;
 - CI: `macos-latest` and `windows-latest` (Git Bash).
 
-Verified: tests on macOS — 308 passed, 2 skipped (a real junction, the launcher and the command script
+Verified: tests on macOS — 311 passed, 2 skipped (a real junction, the launcher and the command script
 under a real Git Bash); the Windows branches run on macOS with `compat.WINDOWS` switched on and the bridge
-against the fake REAPER with `GetOS()` "Win64". The Windows CI job has not run yet (not pushed).
-Nothing has run on a real Windows machine.
+against the fake REAPER with `GetOS()` "Win64". The same suite runs on `windows-latest` in CI (its first
+run found relative paths written with `\` and host-dependent tests; fixed). Nothing has run on a real
+Windows machine with REAPER and Claude Code.
 
 Needs live verification on Windows (REAPER 7, Claude Code with Git for Windows):
 
@@ -510,6 +513,8 @@ Setup, uninstall, doctor
 - [ ] `tasklist` output on a non-English system; `reaper.exe` found through the registry and Program
   Files; its `ProductVersion`
 - [ ] `reaper.exe <rpp>` opens the project (`reamix multitrack --build` with REAPER closed)
+- [ ] REAPER finds the media at relative paths written with `/` (`../Song KICK.wav`; multitrack and
+  import-als), and saving keeps them working
 - [ ] default and portable REAPER resource folders
 - [ ] `doctor` hides the user name in every path; the encoding of REAPER's ini files
 

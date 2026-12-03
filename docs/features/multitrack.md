@@ -71,7 +71,9 @@ DRUMS
 Bass <- Song BASS.wav
 ```
 
-A line without `<-` is a folder, a two-space indent is nesting, `Name <- file` is a track.
+A line without `<-` is a folder, a two-space indent is nesting, `Name <- file` is a track. A file is named
+relative to the multitrack folder with `/` on every system, as the scan writes it (`gtr/Song GTR.wav`);
+a name written with `\` (as Windows writes paths) finds the same file.
 Region time is in seconds or `m:ss.mmm`. `tempo ?` — the tempo is unknown, and the build will refuse.
 The scan writes the draft once and doesn't overwrite an edited layout (`--force` — from scratch).
 
@@ -83,8 +85,9 @@ layout are listed.
 
 One track per file, an item from zero over the whole file length, faders at zero, pan in the center:
 the balance is already in the files. Top-level folders get a color, and the tracks inside get the same one. Paths to
-files are relative (`../Song KICK.wav`; `..\Song KICK.wav` on Windows). There are no plugins, so the build
-doesn't need REAPER.
+files are relative, with `/` on every system (`../Song KICK.wav`): REAPER on Windows reads them, and REAPER
+on macOS would take `..\Song KICK.wav` for a file name, so a project built on Windows opens on a Mac too.
+There are no plugins, so the build doesn't need REAPER.
 The project forces the stems' sample rate (`SAMPLERATE 48000 1 0`; mixed rates — the one most files have):
 REAPER plays and renders at it instead of resampling to the audio device's rate (DECISIONS.md).
 
@@ -116,4 +119,5 @@ files; `reamix state` run from the song folder found the project in `reaper/`.
 - A real export from Ableton: how it names the files of tracks with the same name and whether
   the file names match the track names in the `.als`.
 - Formats other than WAV: `.m4a` can't be read (libsndfile), `.mp3` depends on the library version.
-- Windows: starting REAPER with `reaper.exe <rpp>`, finding it through the registry, relative paths with `\`.
+- Windows: starting REAPER with `reaper.exe <rpp>`, finding it through the registry, REAPER on Windows
+  opening relative paths written with `/`.

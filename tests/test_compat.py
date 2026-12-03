@@ -5,13 +5,14 @@ import argparse
 import errno
 import io
 import json
+import os
 import re
 import subprocess
 import sys
 import threading
 import time
 import types
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import pytest
 
@@ -21,6 +22,12 @@ from reamix import cli, client, compat, paths
 @pytest.fixture
 def windows(monkeypatch):
     monkeypatch.setattr(compat, "WINDOWS", True)
+
+
+@pytest.fixture
+def macos(monkeypatch):
+    """The macOS branches, also when the tests run on Windows."""
+    monkeypatch.setattr(compat, "WINDOWS", False)
 
 
 # ── Locks ────────────────────────────────────────────────────────────────────
@@ -146,7 +153,8 @@ def test_console_in_a_windows_code_page_becomes_utf8(monkeypatch):
     compat.utf8_console()
     print("vol −3 → −6 dB")
     out.flush()
-    assert out.buffer.getvalue().decode("utf-8") == "vol −3 → −6 dB\n"
+    # Line ends stay the system's: \r\n on Windows, as any program there writes them to a pipe.
+    assert out.buffer.getvalue().decode("utf-8") == "vol −3 → −6 dB" + os.linesep
     assert (err.encoding, err.errors) == ("utf-8", "backslashreplace")
 
 
@@ -158,12 +166,24 @@ def test_absolute_keeps_the_path_as_given_on_windows(monkeypatch, tmp_path):
     the path as it is (made absolute); macOS resolves links as before (/tmp is /private/tmp)."""
     real = tmp_path / "real"
     real.mkdir()
-    (tmp_path / "drive").symlink_to(real)
+    try:
+        (tmp_path / "drive").symlink_to(real)
+    except OSError:  # Windows without Developer Mode or admin rights
+        pytest.skip("this system does not let the tests make a symlink")
     monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(compat, "WINDOWS", False)
     assert compat.absolute("drive/song") == (tmp_path / "real" / "song").resolve()
     monkeypatch.setattr(compat, "WINDOWS", True)
     assert compat.absolute("drive/song") == Path.cwd() / "drive" / "song"
     assert cli.track_dir() == Path.cwd()
+
+
+def test_relative_paths_have_forward_slashes_on_every_system(backslashes, monkeypatch, tmp_path):
+    r"""Windows makes ..\gtr\a.wav: reamix writes and prints ../gtr/a.wav on both systems."""
+    song = tmp_path / "song"
+    assert compat.relative(song / "gtr" / "Song GTR.wav", song / "reaper") == "../gtr/Song GTR.wav"
+    monkeypatch.chdir(tmp_path)
+    assert compat.relative(song / "reaper" / ".reamix") == "song/reaper/.reamix"
 
 
 def test_reaper_folder_and_uv_folders_on_windows(monkeypatch, tmp_path):
@@ -192,8 +212,8 @@ def test_tilde_hides_a_windows_home_however_it_is_written(windows, monkeypatch):
     assert cli.tilde("C:\\Users\\Anna\\x") == "C:\\Users\\Anna\\x"
 
 
-def test_tilde_on_macos_is_a_plain_replace(monkeypatch):
-    monkeypatch.setattr(Path, "home", classmethod(lambda cls: Path("/Users/ann")))
+def test_tilde_on_macos_is_a_plain_replace(macos, monkeypatch):
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: PurePosixPath("/Users/ann")))
     assert cli.tilde("/Users/ann/Library/Application Support/REAPER") == "~/Library/Application Support/REAPER"
     assert cli.tilde("/users/ann/x") == "/users/ann/x"
 
@@ -255,7 +275,7 @@ def test_native_path_without_cygpath_leaves_the_path_as_given(windows, monkeypat
     assert compat.native_path("/c/x") == "C:\\x"
 
 
-def test_native_path_on_macos_is_the_text_as_given(monkeypatch):
+def test_native_path_on_macos_is_the_text_as_given(macos, monkeypatch):
     monkeypatch.setattr(compat.subprocess, "run", lambda *a, **k: pytest.fail("cygpath asked on macOS"))
     for text in ("/c/Users/ann/song.als", "/tmp/edit.lua", "/Users/ann/Music", "song.als", "@x"):
         assert compat.native_path(text) == text
@@ -304,7 +324,7 @@ def test_heartbeat_being_replaced_on_windows_is_not_a_stopped_bridge(windows, tm
     assert found and found["version"] == 7 and found["age"] < 5
 
 
-def test_missing_heartbeat_on_macos_is_answered_at_once(tmp_path):
+def test_missing_heartbeat_on_macos_is_answered_at_once(macos, tmp_path):
     started = time.monotonic()
     assert client.alive(tmp_path) is None and time.monotonic() - started < client.REPLACE_GAP
 

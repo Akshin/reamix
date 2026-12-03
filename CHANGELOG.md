@@ -47,6 +47,9 @@ import of projects saved on Windows and the uninstall fix below.
 - Text files, requests to the bridge and command output are UTF-8 on every system (Windows' default code
   page would garble `→`, `−` and names in other languages).
 - Shortcuts in messages, skills and docs name Ctrl on Windows (Ctrl+Z, Ctrl+S) and Cmd on macOS.
+- Relative paths are written with `/` on Windows too: the multitrack scan and layout, media paths in the
+  projects `reamix multitrack` and `reamix import-als` build, and what `clean`, `doctor` and `init` print.
+  A project built on Windows opens on a Mac, and a layout line written with `\` still finds its file.
 - CI runs the tests on macOS and Windows.
 
 ### Fixed

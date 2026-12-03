@@ -14,7 +14,7 @@ import subprocess
 import time
 import uuid
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from . import ableton, client, compat, fmt, paths, rpp
 
@@ -163,13 +163,14 @@ def scan(folder: Path) -> dict:
     for rel in files:
         stat = (folder / rel).stat()
         stamp = [stat.st_size, int(stat.st_mtime)]
-        entry = cache.get(str(rel))
+        path = rel.as_posix()  # gtr/Song GTR.wav on Windows too: the layout names files this way
+        entry = cache.get(path)
         if not entry or entry.get("stamp") != stamp:
             try:
                 entry = measure(folder / rel)
             except Exception as e:  # libsndfile words the reason differently for each format
                 entry = {"unreadable": str(e)[:120]}
-            entry |= {"path": str(rel), "stamp": stamp}
+            entry |= {"path": path, "stamp": stamp}
         entry.pop("als", None)
         entry["name"] = clean_name(rel.stem, prefix)
         out.append(entry)
@@ -219,7 +220,7 @@ def draft(result: dict) -> str:
 
     tree: dict = {}
     for f in files:
-        groups = f["als"]["groups"] if f.get("als") else list(Path(f["path"]).parts[:-1])
+        groups = f["als"]["groups"] if f.get("als") else list(PurePosixPath(f["path"]).parts[:-1])
         node = tree
         for g in groups:
             node = node.setdefault(g, {})
@@ -348,7 +349,7 @@ def parse_layout(text: str) -> Layout:
             file = file.strip()
             if not file:
                 raise fail('no file after "<-"')
-            layout.rows.append((depth, name.strip() or Path(file).stem, file))
+            layout.rows.append((depth, name.strip() or PurePosixPath(file.replace("\\", "/")).stem, file))
         else:
             layout.rows.append((depth, body, None))
         parent = next((r for r in reversed(layout.rows[:-1]) if r[0] < depth), None)
@@ -376,15 +377,17 @@ def assemble(layout: Layout, result: dict, out_dir: Path) -> tuple[rpp.Project, 
             color = COLORS[top % len(COLORS)] if file is None else None
         track = rpp.Track(name, color, folder=(1, 1) if after > depth else (2, after - depth) if after < depth else (0, 0))
         if file is not None:
-            info = known.get(file)
-            if info is None or not (folder / file).is_file():
+            # The scan names files with /; a layout written with \ (by hand on Windows) names the same file.
+            path = file if file in known else file.replace("\\", "/")
+            info = known.get(path)
+            if info is None or not (folder / path).is_file():
                 raise MultitrackError(f"file from the layout is not in the folder: {file}")
-            if file in used:
+            if path in used:
                 raise MultitrackError(f"file appears twice in the layout: {file}")
             if info.get("silent") or info.get("unreadable"):
                 raise MultitrackError(f"file is empty or unreadable, remove it from the layout: {file}")
-            used.add(file)
-            track.items.append(rpp.Item(0.0, info["seconds"], name, file=os.path.relpath(folder / file, out_dir)))
+            used.add(path)
+            track.items.append(rpp.Item(0.0, info["seconds"], name, file=compat.relative(folder / path, out_dir)))
         project.tracks.append(track)
     left = [f["path"] for f in good(result["files"]) if f["path"] not in used]
     if left:

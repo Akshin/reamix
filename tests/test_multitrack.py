@@ -184,6 +184,20 @@ def test_mixed_rates_take_the_rate_most_files_have(stems):
     assert project.srate == 44100
 
 
+def test_paths_have_forward_slashes_on_every_system(stems, backslashes):
+    r"""The scan names files with /, the .rpp points to them with / (REAPER on macOS takes ..\Song KICK.wav for
+    a file name; REAPER on Windows reads ../Song KICK.wav), and a layout written with \ names the same file."""
+    result = multitrack.scan(stems)
+    assert "gtr/Song GTR.wav" in {f["path"] for f in result["files"]}
+    build = lambda body: multitrack.assemble(multitrack.parse_layout("tempo 90\n" + body), result, stems / "reaper")  # noqa: E731
+    project, notes = build("Gtr <- gtr\\Song GTR.wav\n<- Song KICK.wav\n")
+    gtr, kick = project.tracks
+    assert (gtr.items[0].file, kick.items[0].file, kick.name) == ("../gtr/Song GTR.wav", "../Song KICK.wav", "Song KICK")
+    assert "\\" not in rpp.render(project) and notes[0] == "not in the layout (3): Samples/sample.wav, Song HAT.wav, Song VOX.wav"
+    with pytest.raises(multitrack.MultitrackError, match=r"file appears twice in the layout: gtr\\Song GTR.wav"):
+        build("A <- gtr/Song GTR.wav\nB <- gtr\\Song GTR.wav\n")
+
+
 def test_cli_scan_then_build(stems, monkeypatch, capsys):
     monkeypatch.setattr(paths, "IPC", stems.parent / ".ipc")  # no bridge
     monkeypatch.setattr(multitrack, "reaper_running", lambda: True)

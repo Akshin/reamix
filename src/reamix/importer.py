@@ -13,7 +13,6 @@ import functools
 import json
 import math
 import mmap
-import os
 import plistlib
 import re
 import shutil
@@ -554,7 +553,7 @@ def build(project: ableton.Project, out_dir: Path, data: Path, resolver: Resolve
             elif real.is_relative_to(als_dir):
                 report["media"]["inside"] += 1
                 # A relative path survives moving the project folder, if the REAPER project lives inside it.
-                files[path] = os.path.relpath(real, out_dir) if out_dir.is_relative_to(als_dir) else str(real)
+                files[path] = compat.relative(real, out_dir) if out_dir.is_relative_to(als_dir) else str(real)
             elif options.copy_media:
                 target = out_dir / "media" / real.name
                 n = 1
@@ -565,7 +564,7 @@ def build(project: ableton.Project, out_dir: Path, data: Path, resolver: Resolve
                 if not target.exists():
                     shutil.copy2(real, target)
                 report["media"]["copied"] += 1
-                files[path] = os.path.relpath(target, out_dir)
+                files[path] = compat.relative(target, out_dir)
             else:
                 report["media"]["outside"].append(str(real))
                 files[path] = str(real)

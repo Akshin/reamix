@@ -311,3 +311,52 @@ the startup line would point at a deleted folder); a symlink `~/.reamix/current`
 (still breaks when Claude Code removes an old version while REAPER runs it, and `lib.lua` edits in the
 cache would not be ours to make); a `.venv` per plugin version (110 MB on every update); asking
 users to restart REAPER after every update (the copy plus `--@reload` makes it unnecessary).
+
+## 2026-12-03 — Requests run in a whitelisted environment; it is not a sandbox
+A request is Lua that the CLI sends and Claude largely writes. Until bridge 4 it saw all of the
+bridge's globals (`__index = _G`): `os.execute`, `io.popen`, `reaper.ExecProcess` were one line away,
+so `reamix eval` or `reamix do` could start any program. Bridge 5 gives requests a whitelist instead:
+`rx`, `json`, `A`, the REAPER API without the functions that start programs or register scripts
+(`ExecProcess`, SWS `CF_ShellExecute` and `BR_Win32_ShellExecute`, `AddRemoveReaScript`, any name with
+"Exec" or "Shell"), the pure Lua libraries, `os` with the clock only, and `load` that takes text only
+into the same environment (no bytecode, no other environment). Each request gets fresh copies, so a
+request cannot leave globals or replaced functions behind for the next one. `lib.lua` and `import.lua`
+keep the full environment — they are ours and need files. Requests no longer need `dofile`: the bridge
+reloads itself (`--@reload`) and loads `import.lua` (`rx.import()`); an old install's bridge of
+version 5 is no longer handed over by a request — setup asks to restart REAPER.
+What it closes: the direct path from a request to a shell, which a prompt injection in a song's notes
+or a careless edit would take first. What it does not close: the REAPER API itself writes files (saves
+a project or renders anywhere), runs any action including scripts the user registered, and `rx.*`
+writes where it is told. The real guard stays Claude Code's permission prompt before `do` and `eval`.
+Rejected: a full sandbox (it would have to wrap hundreds of REAPER functions by what they touch, and
+`rx.*` takes paths by design — a sandbox with holes would promise more than it keeps); a fixed command
+set instead of Lua (decided against on 2026-10-01: every new action would mean changes in three places,
+and a batch would no longer be one undo block).
+
+## 2026-12-03 — Read-only commands are allowed by name; edits keep asking
+Claude Code asks before every `reamix` command, and a mixing session runs dozens of `state`, `fx` and
+`analyze`. The commands that never change the REAPER project (`cli.READ_ONLY`: reading, measuring
+renders, playback, reamix's own data) are allowed by name as `Bash(reamix <command>:*)`: the reamix
+skill pre-approves them in `allowed-tools` — which holds only for the turn the skill is loaded in — and
+`/reamix:setup` offers to add the same rules to `~/.claude/settings.json` (`reamix permissions --apply`)
+and does it only on the user's yes. The file is merged, not rewritten: other settings stay, a backup is
+saved once, a file that is not valid JSON is left alone. `do`, `eval`, `undo`, `ab`, `ride`, `trim`,
+building and importing, `init`, `clean` and the install commands keep asking, and setup explains in one
+line what each question means.
+Rejected: a blanket `Bash(reamix:*)` — it would also allow `eval` and `do`, which run arbitrary Lua in
+REAPER (see the entry above: the environment is not a sandbox), so the permission prompt is the guard
+that matters; writing to `settings.json` during setup without asking — it is the user's file, and the
+rules outlive reamix.
+
+## 2026-12-03 — Renders do not outlive a failed command; reamix clean removes caches
+A stem weighs about 23 MB per minute, and a command that failed after rendering (a crash in the
+metrics, a missing file) used to leave its whole render set: only a successful command pruned
+`renders/`. Now the commands that render run inside `cli.rendering`: on failure the folders they
+created are removed, and the cache is pruned either way. Not when REAPER did not answer in time
+(`BridgeBusy`) or the command was interrupted: REAPER may still be rendering into the folder, and
+taking it away under a running render is worse than leaving it to the next pruning.
+`reamix clean` removes the caches that commands rebuild (`renders/`, `analysis/`, `groove/`,
+`reference/`) and nothing that is history (snapshots, chunks, the edit log, layouts, import data,
+ride tables). `doctor` shows the size of the song's `.reamix` and points to `clean` above 1 GB.
+Rejected: pruning snapshots and chunks by age — they are the way back to any earlier state, and the
+user decides when a song is done.

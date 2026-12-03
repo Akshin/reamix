@@ -38,6 +38,8 @@ REAPER = Path(os.environ.get("REAPER_RESOURCE_PATH") or Path.home() / "Library/A
 STARTUP = REAPER / "Scripts" / "__startup.lua"
 # Skills of a checkout are linked here; an installed plugin brings its own.
 CLAUDE_SKILLS = Path.home() / ".claude" / "skills"
+# Claude Code's user settings: reamix permissions --apply adds its read-only commands to permissions.allow.
+CLAUDE_SETTINGS = Path.home() / ".claude" / "settings.json"
 # Folders on PATH where the command link can go, in order of preference.
 BIN_DIRS = [Path.home() / ".local/bin", Path("/opt/homebrew/bin"), Path("/usr/local/bin")]
 

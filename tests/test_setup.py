@@ -1,6 +1,7 @@
 """Setup and uninstall touch only their own things, lose nothing of anyone else's, and move an older
 install (a git clone with its own startup line and links) over to the runtime home."""
 
+import json
 import threading
 import time
 from pathlib import Path
@@ -172,15 +173,28 @@ def test_startup_state_names_what_is_wrong(machine, old_clone):
     assert cli.startup_state()[0]
 
 
-@pytest.fixture
-def reaper_with_old_bridge(old_clone, lua_reaper):
-    """REAPER is open and runs the old clone's bridge, which exchanges through <clone>/.ipc."""
-    for name in ("json.lua", "lib.lua", "import.lua", "reamix_bridge.lua"):
+OLD_ENV = "local env = setmetatable({ rx = rx, json = json, A = json.array }, { __index = _G })"
+
+
+def start_old_bridge(old_clone: Path, lua_reaper, version: int) -> None:
+    """The old clone's bridge: before version 5 a request saw all of the bridge's globals, dofile included."""
+    for name in ("json.lua", "lib.lua", "import.lua"):
         (old_clone / "bridge" / name).write_bytes((REPO / "bridge" / name).read_bytes())
+    text = (REPO / "bridge" / "reamix_bridge.lua").read_text()
+    assert text.count("local env = request_env(rx)") == 1 and text.count(f"local VERSION = {client.BRIDGE_VERSION}\n") == 1
+    if version < 5:
+        text = text.replace("local env = request_env(rx)", OLD_ENV)
+    (old_clone / "bridge" / "reamix_bridge.lua").write_text(text.replace(f"local VERSION = {client.BRIDGE_VERSION}\n", f"local VERSION = {version}\n"))
     lua_reaper.execute(f'dofile("{old_clone}/bridge/reamix_bridge.lua")')
     deadline = time.monotonic() + 2
     while client.alive(old_clone / ".ipc") is None and time.monotonic() < deadline:
         time.sleep(0.01)
+
+
+@pytest.fixture
+def reaper_with_old_bridge(old_clone, lua_reaper):
+    """REAPER is open and runs the old clone's bridge (version 4), which exchanges through <clone>/.ipc."""
+    start_old_bridge(old_clone, lua_reaper, 4)
     return old_clone
 
 
@@ -220,6 +234,16 @@ def test_old_bridge_hands_over_without_restarting_reaper(machine, reaper_with_ol
     assert client.call("return 1 + 1") == 2  # the new bridge answers in ~/.reamix/.ipc
 
 
+def test_a_running_bridge_of_version_5_is_not_asked_to_run_a_file(machine, old_clone, lua_reaper, monkeypatch, capsys):
+    """Requests can't run files since version 5: such an old bridge goes with a REAPER restart."""
+    start_old_bridge(old_clone, lua_reaper, 5)
+    monkeypatch.setattr(cli, "reaper_running", lambda: True)
+    assert cli.main(["setup"]) == 0
+    out = capsys.readouterr().out
+    assert "Restart REAPER: the bridge starts with it." in out and "did not hand over" not in out
+    assert client.alive() is None
+
+
 def test_setup_asks_to_restart_reaper_when_no_bridge_answers(machine, old_clone, monkeypatch, capsys):
     monkeypatch.setattr(cli, "reaper_running", lambda: True)
     assert cli.main(["setup"]) == 0
@@ -251,3 +275,62 @@ def test_doctor_report_has_versions_and_no_home_paths(machine, monkeypatch, caps
     assert "  ok   bridge files are up to date: ~/reamix-home/bridge" in lines
     assert lines[-1] == "  FAIL bridge is not running: open REAPER (or restart it after setup)"
     assert str(machine) not in out
+
+
+# ── reamix permissions ───────────────────────────────────────────────────────
+
+
+def test_permissions_only_print_without_apply(capsys):
+    assert cli.main(["permissions"]) == 0
+    out = capsys.readouterr().out
+    assert all(f"  {rule}\n" in out for rule in cli.permission_rules())
+    assert "16 of 16 — reamix permissions --apply adds them" in out
+    assert not paths.CLAUDE_SETTINGS.exists()
+
+
+def test_permissions_apply_creates_settings_once(capsys):
+    assert cli.main(["permissions", "--apply"]) == 0
+    assert json.loads(paths.CLAUDE_SETTINGS.read_text()) == {"permissions": {"allow": cli.permission_rules()}}
+    # There was nothing to back up; a second run changes nothing.
+    assert not paths.CLAUDE_SETTINGS.with_name("settings.json.reamix-backup").exists()
+    written = paths.CLAUDE_SETTINGS.read_text()
+    assert cli.main(["permissions", "--apply"]) == 0
+    assert paths.CLAUDE_SETTINGS.read_text() == written and "nothing changed" in capsys.readouterr().out
+    assert cli.main(["permissions"]) == 0
+    assert "all of them are allowed" in capsys.readouterr().out
+
+
+def test_permissions_apply_keeps_the_rest_of_settings_and_backs_up_once():
+    original = (
+        '{\n    "model": "opus",\n    "permissions": {\n        "deny": ["Bash(rm:*)"],\n'
+        '        "allow": ["Bash(git status:*)", "Bash(reamix state:*)"]\n    },\n    "env": {"A": "ж"}\n}\n'
+    )
+    paths.CLAUDE_SETTINGS.parent.mkdir(parents=True)
+    paths.CLAUDE_SETTINGS.write_text(original)
+    assert cli.main(["permissions", "--apply"]) == 0
+    text = paths.CLAUDE_SETTINGS.read_text()
+    settings = json.loads(text)
+    assert list(settings) == ["model", "permissions", "env"] and list(settings["permissions"]) == ["deny", "allow"]
+    assert settings["model"] == "opus" and settings["env"] == {"A": "ж"} and settings["permissions"]["deny"] == ["Bash(rm:*)"]
+    allow = settings["permissions"]["allow"]
+    assert allow[:2] == ["Bash(git status:*)", "Bash(reamix state:*)"] and sorted(allow[2:] + allow[1:2]) == sorted(cli.permission_rules())
+    assert text.startswith('{\n    "model"')  # the file's own indentation
+    backup = paths.CLAUDE_SETTINGS.with_name("settings.json.reamix-backup")
+    assert backup.read_text() == original
+
+    # The backup is made once: it keeps the file as it was before reamix first touched it.
+    settings["permissions"]["allow"] = ["Bash(git status:*)"]
+    paths.CLAUDE_SETTINGS.write_text(json.dumps(settings))
+    assert cli.main(["permissions", "--apply"]) == 0
+    assert backup.read_text() == original
+    assert json.loads(paths.CLAUDE_SETTINGS.read_text())["permissions"]["allow"] == ["Bash(git status:*)"] + cli.permission_rules()
+
+
+@pytest.mark.parametrize("text", ['{"permissions": {"allow": [}', "[]", '{"permissions": {"allow": "Bash(ls)"}}'])
+def test_permissions_refuse_settings_they_cannot_read(text, capsys):
+    paths.CLAUDE_SETTINGS.parent.mkdir(parents=True)
+    paths.CLAUDE_SETTINGS.write_text(text)
+    assert cli.main(["permissions", "--apply"]) == 1
+    assert "Nothing was changed" in capsys.readouterr().err
+    assert paths.CLAUDE_SETTINGS.read_text() == text
+    assert not paths.CLAUDE_SETTINGS.with_name("settings.json.reamix-backup").exists()

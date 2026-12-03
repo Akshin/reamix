@@ -27,6 +27,16 @@ def clock(seconds: float) -> str:
     return f"{int(minutes)}:{rest:04.1f}"
 
 
+def size(n: int) -> str:
+    """Bytes in decimal units, as Finder shows them."""
+    if n >= 1e9:
+        return f"{n / 1e9:.1f} GB"
+    for unit, scale in (("MB", 1e6), ("KB", 1e3)):
+        if n >= scale:
+            return f"{n / scale:.0f} {unit}"
+    return f"{n} B"
+
+
 def fx_short(name: str) -> str:
     """'VST3: Pro-Q 3 (FabFilter)' → 'Pro-Q 3'."""
     return _FX_VENDOR.sub("", _FX_PREFIX.sub("", name))

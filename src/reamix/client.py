@@ -16,7 +16,11 @@ class BridgeError(Exception):
     pass
 
 
-BRIDGE_VERSION = 4  # VERSION in bridge/reamix_bridge.lua: the running bridge may be older than the code
+class BridgeBusy(BridgeError):
+    """The bridge took the request but did not answer in time: REAPER may still be running it (a render)."""
+
+
+BRIDGE_VERSION = 5  # VERSION in bridge/reamix_bridge.lua: the running bridge may be older than the code
 STALE = 10.0  # s: a heartbeat older than this is a bridge that stopped (heartbeats come every 2 s)
 
 
@@ -109,7 +113,7 @@ def request(
             picked_up = True
 
     if picked_up:
-        raise BridgeError(
+        raise BridgeBusy(
             f"the bridge took the request but did not answer within {timeout:g} s — REAPER is busy "
             "(rendering, an open dialog); the result is unknown, check the state"
         )

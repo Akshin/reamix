@@ -48,7 +48,26 @@ Every 2 seconds the bridge writes `.ipc/alive.json` (`version`, `file`, project,
 one left over from a previous run is deleted by the bridge on startup. A stale edit will not run.
 
 The bridge script runs on REAPER's main thread: during a render and while modal dialogs are open it
-doesn't respond, and the CLI waits until the timeout.
+doesn't respond, and the CLI waits until the timeout. A request the bridge took but did not answer in
+time raises `client.BridgeBusy` (a `BridgeError`): REAPER may still be running it.
+
+### Request environment (bridge version 5)
+
+Request code runs in a whitelist built once when the bridge starts, copied afresh for every request
+(`request_env` in `reamix_bridge.lua`): `rx`, `json`, `A`; `reaper` — a copy of the API table without
+`ExecProcess`, `CF_ShellExecute`, `BR_Win32_ShellExecute`, `AddRemoveReaScript` and any name with
+"Exec" or "Shell" in it; `math`, `string`, `table`, `utf8`, `coroutine` (copies); the base functions
+(`pairs` … `print`, `pcall`, `setmetatable`, `getmetatable`, `raw*`); `os` with `time`, `clock`, `date`,
+`difftime` only; `load` that takes text only and always loads into the same environment; `_G` — the
+environment itself. There is no `io`, `os.execute`, `debug`, `package`/`require`, `dofile`/`loadfile`.
+Globals a request sets, and library functions it replaces, do not reach the next request. `lib.lua` and
+`import.lua` are loaded by the bridge with the full environment: they read and write files.
+
+This is not a sandbox. It takes away the obvious path from a request to a shell, but the REAPER API
+itself writes files (a project saved or rendered anywhere), runs any action — including scripts the
+user has registered — and `rx.*` functions write files where they are told. `reamix do` and `reamix eval`
+still run arbitrary Lua in REAPER; what protects the user is that Claude Code asks before running them
+(see "Claude Code permissions").
 
 Only one bridge instance works at a time: each new one writes its mark into the `reamix/instance`
 ExtState, and an instance whose mark is gone stops at its next tick. That is how `--@reload`, a
@@ -98,11 +117,33 @@ checkout, even with `.git` in it.
    from the removed startup line) — it is sent `dofile("~/.reamix/bridge/reamix_bridge.lua")`, and the
    new bridge takes over without restarting REAPER; otherwise setup asks to restart (or open) REAPER.
 
+An old install's bridge of version 5 or newer is not asked to run the new file — a request can no
+longer `dofile` — so setup asks to restart REAPER instead.
+
 `reamix uninstall` removes the startup line and the links pointing into this reamix (or into folders
 that are gone); `--purge` also stops the bridge and removes `bridge/`, `.ipc/` and `venv/`. User
 data stays. `reamix doctor` starts with a header for bug reports — versions of reamix, the
 bridge files, the running bridge, REAPER, macOS, Python and uv, and plugin or checkout with its
 commit — and prints paths with `~` instead of the home folder.
+
+## Claude Code permissions
+
+Claude Code asks before every Bash command. `cli.READ_ONLY` lists the commands that never change the
+REAPER project: `status`, `state`, `fx`, `changes`, `snapshot`, `analyze`, `groove`, `phase`, `gain`,
+`reference`, `plugins`, `doctor`, `prefs`, `play`, `stop`, `--version` (they read the project, render
+into the song's `.reamix`, play and stop, or touch reamix's own data). As rules — `Bash(reamix <name>:*)`:
+- `skills/reamix/SKILL.md` has them in `allowed-tools`. That pre-approval holds only for the turn in
+  which the skill is loaded;
+- `reamix permissions` prints them; `--apply` adds the missing ones to `permissions.allow` in
+  `~/.claude/settings.json` (`paths.CLAUDE_SETTINGS`): the file is created if missing, other keys and
+  their order stay, the indentation is the file's own, a symlinked file is written at its target, the
+  first change saves `settings.json.reamix-backup`; a file that is not valid JSON (or whose
+  `permissions.allow` is not a list) is left alone with an explanation and exit code 1;
+- `/reamix:setup` explains them after setup and runs `--apply` only if the user says yes.
+
+Everything else asks every time: `do`, `eval`, `undo`, `ab`, `ride`, `trim`, `multitrack`, `import-als`,
+`init`, `setup`, `uninstall`, `clean`, `reload`, `permissions --apply`. A test keeps the skill's
+`allowed-tools`, `cli.READ_ONLY` and the list in `commands/setup.md` in step.
 
 ## Three levels of data
 
@@ -172,6 +213,18 @@ really do move. If neither the skeleton nor the parameters changed but the chunk
 .reamix/analysis/<run>/   report.json (all metrics), series.npz (loudness series and
                           third-octave spectrogram of each file)
 ```
+
+Commands that render (`analyze`, `ride`, `phase`, `gain`, `trim`, `groove`) run inside
+`cli.rendering`: if the command fails, the folders it created in `renders/`, `analysis/` and `groove/`
+are removed; either way `renders/` is pruned to the latest two sets. When the bridge took the request
+but did not answer in time (`BridgeBusy`), or the command was interrupted, the new folder stays — REAPER
+may still be rendering into it — and the next command's pruning removes it. `reference` converts the
+reference in a temporary folder that goes away by itself.
+
+`reamix clean [--dry-run]` removes the caches from the song's `.reamix` (next to the `.rpp`): `renders/`,
+`analysis/`, `groove/`, `reference/`, and prints what it removed and how much it freed. Snapshots,
+chunks, `edits.tsv`, `multitrack/`, `import/`, `chains/` and `rides/` stay. `reamix doctor` run in a
+song folder shows the size of its `.reamix`, and above 1 GB how much `clean` would free.
 
 Problems are tied to project time: places above 0 dBFS in the mix (how many, and the
 strongest ones) and ranges where at least half of the bands in the frequency range are masked (the three longest).

@@ -126,3 +126,17 @@ def test_launcher_in_a_checkout_keeps_its_own_environment(launcher, tmp_path):
     done = run(launcher, tmp_path, "doctor")
     assert done.stdout.strip() == f"env= args=run --quiet --project {launcher.parent.parent.resolve()} reamix doctor"
 
+
+
+def test_read_only_commands_are_the_skill_s_and_setup_s():
+    """One list: the skill pre-approves it, reamix permissions writes it, /reamix:setup explains it."""
+    skill = frontmatter(REPO / "skills" / "reamix" / "SKILL.md")
+    assert skill["allowed-tools"].split(", ") == cli.permission_rules()
+    setup = (REPO / "commands" / "setup.md").read_text()
+    assert all(f"`{name}`" in setup or f"`reamix {name}`" in setup for name in cli.READ_ONLY)
+    edits = {"do", "eval", "undo", "ab", "ride", "trim", "multitrack", "import-als", "init", "setup", "uninstall", "clean", "reload", "permissions"}
+    assert not edits & set(cli.READ_ONLY)
+    for name in cli.READ_ONLY[:-1]:  # each one is a real command; the last is --version
+        with pytest.raises(SystemExit) as done:
+            cli.main([name, "--help"])
+        assert done.value.code == 0

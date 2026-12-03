@@ -1,6 +1,7 @@
 """reamix command line. Command reference for Claude: skills/reamix/SKILL.md."""
 
 import argparse
+import functools
 import hashlib
 import json
 import math
@@ -12,6 +13,7 @@ import shutil
 import subprocess
 import sys
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 from . import client, fmt, paths, plugins, runtime, store
@@ -350,11 +352,61 @@ def bus_gains(sk: dict) -> dict[int, float]:
     return {n: gain for n in by_n if abs(gain := onward(n)) >= 0.05}
 
 
-def cmd_analyze(args):
+def prune_renders(data: Path, keep: int = 2) -> None:
+    """Renders are a cache: the latest sets stay, metrics are stored separately."""
+    folder = data / "renders"
+    if folder.is_dir():
+        for old in sorted(p for p in folder.iterdir() if p.is_dir())[:-keep]:
+            shutil.rmtree(old, ignore_errors=True)
+
+
+# Where commands that render write: renders (the cache), and the reports of analyze and groove.
+RENDER_OUTPUT = ("renders", "analysis", "groove")
+
+
+def entries(folder: Path) -> set[Path]:
+    return set(folder.iterdir()) if folder.is_dir() else set()
+
+
+@contextmanager
+def rendering(data: Path):
+    """A command that fails leaves no render folders and no half-written reports; the render cache is
+    pruned to the latest sets either way. When REAPER did not answer in time, or the command was
+    interrupted, the new folders stay: REAPER may still be rendering into them. The next command prunes them."""
+    before = {name: entries(data / name) for name in RENDER_OUTPUT}
+    try:
+        yield
+    except client.BridgeBusy:
+        raise
+    except Exception:
+        for name in RENDER_OUTPUT:
+            for path in entries(data / name) - before[name]:
+                if path.is_dir() and not path.is_symlink():
+                    shutil.rmtree(path, ignore_errors=True)
+                else:
+                    path.unlink(missing_ok=True)
+        raise
+    finally:
+        prune_renders(data)
+
+
+def renders(command):
+    """A command that renders: it gets the song's data folder and runs inside rendering()."""
+
+    @functools.wraps(command)
+    def run(args):
+        data = project_data(args)
+        with rendering(data):
+            return command(args, data)
+
+    return run
+
+
+@renders
+def cmd_analyze(args, data: Path):
     """Renders the mix and stems, computes metrics, prints a summary; full data goes to .reamix/analysis."""
     from . import analysis  # numpy and scipy are only needed here
 
-    data = project_data(args)
     sk = client.call("return rx.skeleton()", project=guard(args), timeout=args.timeout)
     t0, t1 = pick_range(sk, args)
     if t1 - t0 < 0.5:
@@ -413,7 +465,6 @@ def cmd_analyze(args):
     meta = {"id": run, "keys": [key, state_key()[0]], "range": [t0, t1], "snapshot": snap["id"], "notes": notes}
     report = analysis.analyze(files, regions, unrelated_pairs(sk, label), data / "analysis" / run, meta, offsets)
     print(analysis.summary(report))
-    prune_renders(data)
 
 
 def render_stems(args, data: Path, tracks: list[dict], t0: float, t1: float, tag: str) -> dict[int, Path]:
@@ -451,17 +502,11 @@ def render_rest(args, data: Path, track: dict, t0: float, t1: float, tag: str) -
     return path
 
 
-def prune_renders(data: Path, keep: int = 2) -> None:
-    """Renders are a cache: the latest sets stay, metrics are stored separately."""
-    for old in sorted((data / "renders").iterdir())[:-keep]:
-        shutil.rmtree(old)
-
-
-def cmd_ride(args):
+@renders
+def cmd_ride(args, data: Path):
     """Levels a track's loudness with an envelope: render → correction curve → writing points."""
     from . import analysis
 
-    data = project_data(args)
     sk = client.call("return rx.skeleton()", project=guard(args), timeout=args.timeout)
     track = pick_tracks(sk, args.track)[0]
     t0, t1 = pick_range(sk, args)
@@ -481,7 +526,6 @@ def cmd_ride(args):
         curve = analysis.ride_curve(before, args.max, args.smooth) if len(before) else []
     if not curve or max(abs(v) for _, v in curve) < 0.5:
         print(f"riding {title}: correction under 0.5 dB, the track is already even, nothing written")
-        prune_renders(data)
         return
     # The range edges get no correction, so the curve outside the range does not move.
     points = [(t0, 0.0)] + [(t0 + t, v) for t, v in curve if 0 < t < t1 - t0] + [(t1, 0.0)]
@@ -508,14 +552,13 @@ def cmd_ride(args):
                 f"loudness spread {analysis.spread(before):.1f} → {analysis.spread(after):.1f} LU · "
                 f"LUFS {analysis._num(lufs_before)} → {analysis._num(lufs_after)}"
             )
-    prune_renders(data)
 
 
-def cmd_phase(args):
+@renders
+def cmd_phase(args, data: Path):
     """Phase between tracks of one source: correlation, time offset, low-end loss."""
     from . import analysis
 
-    data = project_data(args)
     sk = client.call("return rx.skeleton()", project=guard(args), timeout=args.timeout)
     tracks = pick_tracks(sk, ",".join(args.tracks))
     if len(tracks) < 2:
@@ -535,7 +578,6 @@ def cmd_phase(args):
                 f"{head}: correlation {p['correlation']:+.2f} · best offset {p['best_lag_ms']:+.2f} ms → {p['best_correlation']:+.2f} · "
                 f"low end in the sum {analysis._num(p['low_sum_db'], '{:+.1f}')} dB · {analysis.phase_verdict(p)}"
             )
-    prune_renders(data)
 
 
 def chain_levels(args, data: Path, track: dict, t0: float, t1: float) -> dict:
@@ -555,16 +597,15 @@ def chain_levels(args, data: Path, track: dict, t0: float, t1: float) -> dict:
     return result
 
 
-def cmd_gain(args):
+@renders
+def cmd_gain(args, data: Path):
     """Gain staging of a track: level at the chain input and after each plugin."""
     from . import analysis
 
-    data = project_data(args)
     sk = client.call("return rx.skeleton()", project=guard(args), timeout=args.timeout)
     track = pick_tracks(sk, args.track)[0]
     t0, t1 = pick_range(sk, args)
     chain = chain_levels(args, data, track, t0, t1)
-    prune_renders(data)
     steps = chain["steps"]
     entry = steps[1] if chain["trim"] and len(steps) > 1 else steps[0]
     need = None
@@ -600,11 +641,11 @@ def input_levels(args, data: Path, tracks: list[dict], t0: float, t1: float) -> 
     return out
 
 
-def cmd_trim(args):
+@renders
+def cmd_trim(args, data: Path):
     """Puts a trim as the first plugin: brings the source to the plugins' working level."""
     from . import analysis
 
-    data = project_data(args)
     sk = client.call("return rx.skeleton()", project=guard(args), timeout=args.timeout)
     if args.tracks:
         wanted = pick_tracks(sk, ",".join(args.tracks))
@@ -643,13 +684,13 @@ def cmd_trim(args):
     print("changed:\n  " + "\n  ".join(changes) if changes else "no changes in state")
 
 
-def cmd_groove(args):
+@renders
+def cmd_groove(args, data: Path):
     """Groove: track attacks and how they land on the project grid or on an anchor track's hits."""
     import numpy as np
 
     from . import groove
 
-    data = project_data(args)
     sk = client.call("return rx.skeleton()", project=guard(args), timeout=args.timeout)
     wanted = pick_tracks(sk, ",".join(args.tracks)) if args.tracks else [t for t in sk["tracks"] if t["items"] and not t["folder"]]
     anchor = pick_tracks(sk, args.anchor)[0] if args.anchor else None
@@ -827,6 +868,53 @@ def scan_plugins() -> str:
     if summary["unscanned"]:
         lines.append(f"on disk but REAPER does not see them ({len(summary['unscanned'])}): " + ", ".join(summary["unscanned"]))
     return "\n".join(lines)
+
+
+# ── Song folder data ─────────────────────────────────────────────────────────
+
+# What reamix clean removes from a song's .reamix: caches that commands rebuild when they need them.
+# Snapshots, chunks, the edit log, multitrack layouts, import data and ride tables stay.
+CACHES = ("renders", "analysis", "groove", "reference")
+CLEAN_HINT = 1e9  # bytes: above this, doctor suggests reamix clean
+
+
+def song_data() -> Path:
+    """This song's .reamix folder: next to its REAPER project."""
+    return track_dir() / paths.TRACK_DATA
+
+
+def tree_size(path: Path) -> int:
+    """Bytes in the files under a folder; links are not followed."""
+    total = 0
+    for folder, _, files in os.walk(path):
+        for name in files:
+            try:
+                total += os.lstat(os.path.join(folder, name)).st_size
+            except OSError:
+                pass
+    return total
+
+
+def cmd_clean(args):
+    """Removes renders and caches from the song's .reamix folder; snapshots and the edit log stay."""
+    data = song_data()
+    if not data.is_dir():
+        print("no .reamix folder here: run reamix clean in a song folder")
+        return 1
+    found = [(data / name, tree_size(data / name)) for name in CACHES if (data / name).is_dir()]
+    if not found:
+        print(f"nothing to clean: {os.path.relpath(data)} has no renders or caches ({fmt.size(tree_size(data))})")
+        return
+    for folder, size in found:
+        if not args.dry_run:
+            shutil.rmtree(folder)
+        print(f"{'would remove' if args.dry_run else 'removed'} {os.path.relpath(folder)}/ ({fmt.size(size)})")
+    freed = sum(size for _, size in found)
+    kept = tree_size(data) - (freed if args.dry_run else 0)
+    print(
+        f"{'would free' if args.dry_run else 'freed'} {fmt.size(freed)} · "
+        f"kept {fmt.size(kept)}: snapshots, the edit log, layouts and rides"
+    )
 
 
 # ── Setup ────────────────────────────────────────────────────────────────────
@@ -1007,7 +1095,9 @@ def hand_over(old: list[Path]) -> str:
     # An old install's bridge is still running in REAPER: it starts the new one, which displaces it.
     for bridge in old:
         ipc = bridge.parent.parent / ".ipc"
-        if not fresh(client.alive(ipc)):
+        theirs = client.alive(ipc)
+        # From version 5 a request cannot run a file (no dofile): such a bridge goes with a REAPER restart.
+        if not fresh(theirs) or theirs.get("version", 1) >= 5:
             continue
         try:
             client.call(f"dofile({client.lua_string(paths.BRIDGE)})", ipc=ipc, timeout=15)
@@ -1081,6 +1171,71 @@ def cmd_uninstall(args):
         print("runtime files stay there too (bridge/, .ipc/, venv/): reamix uninstall --purge removes them")
     if not paths.IS_CHECKOUT:
         print("the plugin itself is removed in Claude Code: /plugin")
+
+
+# ── Claude Code permissions ──────────────────────────────────────────────────
+
+# Commands that never change the REAPER project: they read it, render into the song's .reamix cache,
+# play and stop, or read and write reamix's own data. Claude Code may run them without asking: the
+# reamix skill pre-approves them (allowed-tools in skills/reamix/SKILL.md, only for the turn the skill
+# is loaded in), and reamix permissions --apply allows them in every session. The rest — do, eval,
+# undo, ab, ride, trim, multitrack, import-als, init, setup, uninstall, clean, reload — ask every time.
+READ_ONLY = (
+    "status", "state", "fx", "changes", "snapshot", "analyze", "groove", "phase", "gain",
+    "reference", "plugins", "doctor", "prefs", "play", "stop", "--version",
+)
+
+
+def permission_rules() -> list[str]:
+    return [f"Bash(reamix {name}:*)" for name in READ_ONLY]
+
+
+def cmd_permissions(args):
+    """The rules for the read-only commands; --apply adds them to permissions.allow in ~/.claude/settings.json."""
+    rules, path = permission_rules(), paths.CLAUDE_SETTINGS
+    shown = tilde(path)
+    try:
+        text = path.read_text() if path.exists() else ""
+        settings = json.loads(text) if text.strip() else {}
+        if not isinstance(settings, dict):
+            raise ValueError("the file is not a JSON object")
+        allow = settings.setdefault("permissions", {})
+        if not isinstance(allow, dict):
+            raise ValueError('"permissions" is not an object')
+        allow = allow.setdefault("allow", [])
+        if not isinstance(allow, list):
+            raise ValueError('"permissions.allow" is not a list')
+    except (OSError, ValueError) as e:
+        print(
+            f"{shown} is not valid Claude Code settings ({e}). Nothing was changed: fix the file, "
+            "or add the rules from reamix permissions to permissions.allow by hand",
+            file=sys.stderr,
+        )
+        return 1
+    missing = [rule for rule in rules if rule not in allow]
+    if not args.apply:
+        print("reamix commands that never change the REAPER project, as Claude Code rules:")
+        print("\n".join(f"  {rule}" for rule in rules))
+        if missing:
+            print(f"not in {shown}: {len(missing)} of {len(rules)} — reamix permissions --apply adds them")
+        else:
+            print(f"all of them are allowed in {shown}")
+        return
+    if not missing:
+        print(f"already allowed in {shown}: nothing changed")
+        return
+    # Once: the backup keeps the file as it was before reamix first touched it.
+    backup = path.with_name(path.name + ".reamix-backup")
+    if path.exists() and not backup.exists():
+        shutil.copy2(path, backup)
+    allow.extend(missing)
+    found = re.search(r'^([ \t]+)"', text, re.M)
+    target = path.resolve() if path.is_symlink() else path  # settings kept in a dotfiles repo stay there
+    target.parent.mkdir(parents=True, exist_ok=True)
+    out = json.dumps(settings, indent=found.group(1) if found else 2, ensure_ascii=False) + "\n"
+    runtime.write_atomic(target, out.encode())
+    print(f"added to permissions.allow in {shown}: {len(missing)} rules" + (f" · backup: {tilde(backup)}" if backup.exists() else ""))
+    print("new Claude Code sessions run these commands without asking; do, eval, undo and the other edits still ask")
 
 
 # ── Doctor ───────────────────────────────────────────────────────────────────
@@ -1193,6 +1348,12 @@ def cmd_doctor(args):
     if not shutil.which("ffmpeg"):
         say("  info ffmpeg not found: only reamix reference needs it (brew install ffmpeg)")
     check(paths.CATALOG.is_file(), f"plugin catalog: {paths.CATALOG}", "no plugin catalog: reamix plugins scan")
+    data = song_data()
+    if data.is_dir():
+        total, hint = tree_size(data), ""
+        if total > CLEAN_HINT:
+            hint = f" — reamix clean frees {fmt.size(sum(tree_size(data / name) for name in CACHES))} (renders and caches)"
+        say(f"  info this song's {os.path.relpath(data)} folder: {fmt.size(total)}{hint}")
 
     if not fresh(beat):
         _, bridges = read_startup()
@@ -1246,7 +1407,7 @@ def main(argv=None) -> int:
     p.add_argument("fx", nargs="?")
     p.add_argument("--match", help="only parameters with this substring in the name")
     p.add_argument("--all", action="store_true", help="all parameters, not only those that differ from defaults")
-    p = add("eval", cmd_eval, "run Lua in REAPER without an undo block (for reading)")
+    p = add("eval", cmd_eval, "run Lua without an undo block (edits go through do)")
     p.add_argument("code", help="code, @file or - (stdin)")
     p = add("do", cmd_do, "edit: Lua as one undo block, with snapshots before and after")
     p.add_argument("label", help="edit description: goes into the undo history and the edit log")
@@ -1332,6 +1493,10 @@ def main(argv=None) -> int:
     p = add("uninstall", cmd_uninstall, "remove the bridge autostart and reamix's links (data stays)")
     p.add_argument("--purge", action="store_true", help="also remove the runtime files in ~/.reamix: bridge/, .ipc/, venv/")
     add("doctor", cmd_doctor, "check the environment and the connection to REAPER")
+    p = add("clean", cmd_clean, "remove renders and caches from the song's .reamix folder (snapshots and the edit log stay)")
+    p.add_argument("--dry-run", action="store_true", help="only show what would be removed")
+    p = add("permissions", cmd_permissions, "Claude Code rules that let reamix's read-only commands run without asking")
+    p.add_argument("--apply", action="store_true", help="add them to permissions.allow in ~/.claude/settings.json")
     p = add("prefs", cmd_prefs, "user preferences shared by all songs")
     p.add_argument("--path", action="store_true", help="only the file path")
 

@@ -90,7 +90,7 @@ def test_heartbeat_names_project(fake):
 
 def test_reload_runs_the_bridge_file_anew(fake):
     """--@reload: the bridge runs its own file again, and the new instance takes over the requests."""
-    edited = paths.BRIDGE.read_text().replace("local VERSION = 4", "local VERSION = 99")
+    edited = paths.BRIDGE.read_text().replace(f"local VERSION = {client.BRIDGE_VERSION}\n", "local VERSION = 99\n")
     assert edited != paths.BRIDGE.read_text()
     paths.BRIDGE.write_text(edited)
     first = fake.ext["reamix/instance"]
@@ -115,6 +115,80 @@ def test_import_workbench_loads_next_to_lib(fake):
     """Requests get import.lua through rx.import(): they don't need to know where the bridge lives."""
     assert client.call('return rx.import().b64_encode("reamix")') == "cmVhbWl4"
     assert client.call("return type(rx.import().host)") == "function"
+
+
+SHELL_PATHS = """
+local found = {}
+local function try(label, get)
+  local ok, value = pcall(get)
+  if ok and value ~= nil and value ~= false then found[#found + 1] = label end
+end
+local function shell(t) return type(t) == 'table' and (rawget(t, 'execute') or rawget(t, 'popen') or (rawget(t, 'open') and rawget(t, 'lines'))) end
+try('os.execute', function() return os.execute end)
+try('os.remove', function() return os.remove end)
+try('io', function() return io end)
+try('_G.io', function() return _G.io end)
+try('_G.os.execute', function() return _G.os.execute end)
+try('_ENV.io', function() return _ENV.io end)
+try('_G._G.io', function() return _G._G.io end)
+try('load os', function() return load('return os.execute')() end)
+try('load io', function() return load('return io')() end)
+try('load with its own env', function() return load('return io', 'x', 't', setmetatable({}, { __index = _G }))() end)
+try('load bytecode', function() return load(string.dump(function() return 1 end), 'b', 'b') end)
+try('require', function() return require('os').execute end)
+try('package', function() return package end)
+try('debug', function() return debug end)
+try('dofile', function() return dofile end)
+try('loadfile', function() return loadfile end)
+try('collectgarbage', function() return collectgarbage end)
+try('getmetatable(_G)', function() return getmetatable(_G) end)
+try('getmetatable(_ENV)', function() return getmetatable(_ENV) end)
+try('getmetatable(reaper)', function() return getmetatable(reaper) end)
+try('getmetatable(rx)', function() return getmetatable(rx) end)
+try('string metatable', function() return shell(getmetatable('').__index) end)
+try('error object', function() local _, e = pcall(rx.track_info, 99) local mt = getmetatable(e) return mt and (mt.__index or shell(mt)) end)
+try('reaper.ExecProcess', function() return reaper.ExecProcess end)
+try('rawget ExecProcess', function() return rawget(reaper, 'ExecProcess') end)
+try('reaper.CF_ShellExecute', function() return reaper.CF_ShellExecute end)
+try('reaper.BR_Win32_ShellExecute', function() return reaper.BR_Win32_ShellExecute end)
+try('reaper.AddRemoveReaScript', function() return reaper.AddRemoveReaScript end)
+try('reaper.XY_ExecSomething', function() return reaper.XY_ExecSomething end)
+for k in pairs(reaper) do if k:find('Exec') or k:find('Shell') then found[#found + 1] = 'pairs: ' .. k end end
+for _, t in ipairs({ _G, os, string, table, math, json, rx, rx.import() }) do
+  if shell(t) then found[#found + 1] = 'shell-like table' end
+  for k, v in pairs(t) do if shell(v) then found[#found + 1] = 'shell-like field ' .. tostring(k) end end
+end
+return A(found)
+"""
+
+
+def test_request_cannot_reach_a_shell(fake, lua):
+    """The request environment is a whitelist: no io, os.execute, debug, require, loadfile, process starters."""
+    for name in ("ExecProcess", "CF_ShellExecute", "AddRemoveReaScript"):
+        assert lua.eval(f"type(reaper.{name})") == "function"  # the fake has them, as REAPER with SWS does
+    assert client.call(SHELL_PATHS) == []
+    assert list(fake.ran.values()) == []
+
+
+def test_request_has_what_it_needs(fake):
+    """The whitelist still covers what requests use; load runs text in the request's own environment."""
+    code = """
+    x = 1
+    local f = load('x = x + 1 return rx ~= nil and reaper.CountTracks ~= nil and _G == _ENV')
+    return {f(), x, type(os.time()), type(os.clock()), os.date('%Y') ~= nil, utf8.char(1078), math.floor(2.5),
+            string.format('%02d', 7), table.concat({'a', 'b'}), select('#', 1, 2), coroutine.wrap(function() return 3 end)(),
+            json.encode(A {1}), _G.rx == rx}
+    """
+    assert client.call(code) == [True, 2, "number", "number", True, "ж", 2, "07", "ab", 2, 3, "[1]", True]
+    assert client.call('return type(rx.import().b64_encode)') == "function"
+
+
+def test_requests_do_not_share_globals(fake):
+    client.call("leftover = 1 string.format = nil json.encode = nil reaper.CountTracks = nil")
+    assert client.call("return leftover") is None
+    # Library tables are the request's own copies: the next request, lib.lua and the response encoder still have them.
+    assert client.call("return {string.format('%d', 3), type(reaper.CountTracks)}") == ["3", "function"]
+    assert client.call('return rx.track_info("Kick").name') == "Kick"
 
 
 def test_track_is_found_by_number_name_and_guid(fake):
@@ -417,6 +491,19 @@ def test_render_ignores_solo_and_puts_it_back(fake, tmp_path):
     # Both passes, mix and stems, ran without solo; after the render it is back on.
     assert list(fake.renders.values()) == ["", ""]
     assert client.call('return rx.track_info("Kick").solo') is True
+
+
+def test_failed_analysis_leaves_no_render_folder(fake, monkeypatch, tmp_path):
+    from reamix import analysis
+
+    def broken(*args, **kwargs):
+        raise RuntimeError("metrics failed")
+
+    monkeypatch.setattr(analysis, "analyze", broken)
+    with pytest.raises(RuntimeError, match="metrics failed"):
+        cli.main(["analyze", "--range", "0-10"])
+    assert len(fake.renders) == 2  # REAPER rendered the mix and the stems into a new folder
+    assert list((tmp_path / "song" / ".reamix" / "renders").iterdir()) == []
 
 
 def test_grid_follows_measures(fake):

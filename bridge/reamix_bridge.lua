@@ -3,7 +3,7 @@
 -- and writes the response to .ipc/response.json. Protocol: docs/architecture.md.
 -- REAPER runs the copy in ~/.reamix/bridge, and .ipc is next to that folder: ~/.reamix/.ipc.
 
-local VERSION = 4
+local VERSION = 5
 
 local source = debug.getinfo(1, 'S').source:gsub('^@', '')
 local bridge_dir = source:match('^(.*)[/\\][^/\\]*$')
@@ -15,6 +15,64 @@ local resp_path = ipc .. '/response.json'
 local alive_path = ipc .. '/alive.json'
 
 local json = dofile(bridge_dir .. '/json.lua')
+
+-- ── What a request sees ──────────────────────────────────────────────────
+-- Request code is whatever the CLI sends, and Claude writes much of it (reamix do, reamix eval). It
+-- gets a whitelist instead of the bridge's globals: rx, json, A, the reaper.* API without the functions
+-- below, math, string, table, utf8, coroutine, the base functions, and os with only the clock. No io,
+-- os.execute, debug, package/require, dofile/loadfile; load takes text only, into this same environment.
+-- lib.lua and import.lua are our own code and keep the full environment: they read and write files.
+--
+-- This is NOT a sandbox. It closes the obvious path from a request to a shell, nothing more: the
+-- REAPER API itself writes files (it saves a project or renders anywhere it is told), runs any action,
+-- including scripts already registered in REAPER, and rx.* functions write files where they are told.
+--
+-- reaper.* functions a request does not get:
+--   ExecProcess            (REAPER) runs a command line
+--   CF_ShellExecute        (SWS) opens a file, program or URL with the system
+--   BR_Win32_ShellExecute  (SWS) the same through ShellExecute
+--   AddRemoveReaScript     (REAPER) registers any script file as an action, and Main_OnCommand
+--                          would then run it with the full environment
+-- and any other name with "Exec" or "Shell" in it: a function an extension adds later under such a name.
+local BLOCKED = { ExecProcess = true, CF_ShellExecute = true, BR_Win32_ShellExecute = true, AddRemoveReaScript = true }
+
+local function blocked(name)
+  return type(name) == 'string' and (BLOCKED[name] or name:find('Exec') or name:find('Shell')) and true or false
+end
+
+local function copy(t)
+  local out = {}
+  for k, v in pairs(t) do out[k] = v end
+  return out
+end
+
+-- The whitelist, built once.
+local SAFE = {
+  reaper = {},
+  json = copy(json),
+  os = { time = os.time, clock = os.clock, date = os.date, difftime = os.difftime },
+}
+for name, value in pairs(reaper) do
+  if not blocked(name) then SAFE.reaper[name] = value end
+end
+for _, name in ipairs({ 'math', 'string', 'table', 'utf8', 'coroutine' }) do SAFE[name] = copy(_G[name]) end
+for _, name in ipairs({
+  'pairs', 'ipairs', 'next', 'select', 'type', 'tostring', 'tonumber', 'error', 'assert', 'pcall', 'xpcall',
+  'setmetatable', 'getmetatable', 'rawget', 'rawset', 'rawequal', 'rawlen', 'print',
+}) do
+  SAFE[name] = _G[name]
+end
+
+-- Fresh tables per request, library tables included: what one request sets or replaces (a global,
+-- string.format, json.encode) does not reach the next request, lib.lua or the response encoder.
+local function request_env(rx)
+  local env = {}
+  for name, value in pairs(SAFE) do env[name] = type(value) == 'table' and copy(value) or value end
+  env.rx, env.A = rx, json.array
+  env._G = env
+  env.load = function(chunk, name) return load(chunk, name, 't', env) end
+  return env
+end
 
 reaper.RecursiveCreateDirectory(ipc, 0)
 -- A request left over from the previous run must not be run: it may be stale.
@@ -81,7 +139,7 @@ local function handle(text)
     end
     -- lib.lua is re-read on every request: edits to it don't need a bridge restart.
     local rx = assert(loadfile(bridge_dir .. '/lib.lua'))(json, root, { releases = true })
-    local env = setmetatable({ rx = rx, json = json, A = json.array }, { __index = _G })
+    local env = request_env(rx)
     local chunk, syntax = load(text, '=request', 't', env)
     if not chunk then error(syntax, 0) end
 

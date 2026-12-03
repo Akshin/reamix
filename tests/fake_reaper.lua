@@ -135,6 +135,13 @@ function R.GetExtState(section, key) return F.ext[section .. '/' .. key] or '' e
 function R.SetExtState(section, key, value) F.ext[section .. '/' .. key] = value end
 function R.RecursiveCreateDirectory(path) os.execute('mkdir -p "' .. path .. '"') return 1 end
 
+-- Functions that start programs or scripts in REAPER (and SWS): the bridge keeps them out of requests.
+-- Here they only note that someone reached them.
+F.ran = {}
+for _, name in ipairs({ 'ExecProcess', 'CF_ShellExecute', 'BR_Win32_ShellExecute', 'AddRemoveReaScript', 'XY_ExecSomething' }) do
+  R[name] = function() F.ran[#F.ran + 1] = name return 0, 'ran' end
+end
+
 function R.EnumProjects() return F, F.path end
 function R.GetProjectStateChangeCount() return F.rev end
 function R.GetProjectTimeSignature2() return 120, 4 end

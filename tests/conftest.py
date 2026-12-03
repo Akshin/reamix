@@ -21,6 +21,7 @@ def home(tmp_path, monkeypatch):
         "REAPER": reaper,
         "STARTUP": reaper / "Scripts" / "__startup.lua",
         "CLAUDE_SKILLS": tmp_path / ".claude" / "skills",
+        "CLAUDE_SETTINGS": tmp_path / ".claude" / "settings.json",
         "BIN_DIRS": [tmp_path / "bin"],
     }.items():
         monkeypatch.setattr(paths, name, value)

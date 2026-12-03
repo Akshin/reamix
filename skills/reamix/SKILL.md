@@ -1,6 +1,7 @@
 ---
 name: reamix
 description: Mixing music in REAPER — a project from a multitrack folder, reading the project state, plugins, parameters, automation through the reamix command. Use when the session is opened in a song folder (it has an .rpp, or the tracks' audio files lie there and a project has to be built from them) or the user talks about mixing, a mix, a multitrack, tracks, plugins or automation in REAPER (in any language).
+allowed-tools: Bash(reamix status:*), Bash(reamix state:*), Bash(reamix fx:*), Bash(reamix changes:*), Bash(reamix snapshot:*), Bash(reamix analyze:*), Bash(reamix groove:*), Bash(reamix phase:*), Bash(reamix gain:*), Bash(reamix reference:*), Bash(reamix plugins:*), Bash(reamix doctor:*), Bash(reamix prefs:*), Bash(reamix play:*), Bash(reamix stop:*), Bash(reamix --version:*)
 ---
 
 # Mixing in REAPER with reamix
@@ -466,7 +467,7 @@ The difference is there in the numbers but the transition isn't audible — tell
 | `reamix undo` | undo the last edit (only if it was made through reamix) |
 | `reamix ab [before\|after] [--region name]` | toggle the last edit: before / after; with a range — loop it right away |
 | `reamix play [--region name \| --range 16-32]` / `reamix stop` | playback; a range plays in a loop. A range is given everywhere in seconds (`16-32`) or minutes (`1:04-1:36`) |
-| `reamix eval '<lua>'` | read with arbitrary Lua, without an undo block |
+| `reamix eval '<lua>'` | run Lua without an undo block: for reading; edits go through `do` |
 | `reamix changes` | what changed since the last snapshot, including by the user's hand: for plugins — which knob and from which display value to which |
 | `reamix analyze [--tracks …] [--region name \| --range 16-32] [--fresh]` | render of the mix and stems + metrics; without `--tracks` — top-level tracks |
 | `reamix snapshot [label]` | save the full state of the tracks |
@@ -480,6 +481,7 @@ The difference is there in the numbers but the transition isn't audible — tell
 | `reamix plugins find <words>` | search the plugin catalog; `*` — used recently; `--inst` — include instruments |
 | `reamix prefs` | user preferences shared by all songs (`--path` — the file's path) |
 | `reamix doctor` | check the environment and the connection to REAPER |
+| `reamix clean [--dry-run]` | remove renders and caches from the song's `.reamix` (snapshots and the edit log stay); `reference` then needs a new `analyze` |
 
 A track and a plugin are given by number (from 1) or by part of the name; a parameter — by number (from 0) or by part of the
 name. An ambiguous name is an error with a list of candidates. Pass code longer than a couple of lines
@@ -539,7 +541,9 @@ rx.restore_track(track, path)           -- restore the state from .reamix/chunks
 
 The envelope `target`: `'volume'`, `'pan'`, `'mute'` or `{fx = ..., param = ...}`.
 `points` — a list of `{t = sec, v = value, shape?, tension?}` or a path to a TSV file.
-What `rx` doesn't have is available directly as `reaper.*` (the whole ReaScript API).
+What `rx` doesn't have is available directly as `reaper.*` (the ReaScript API without the functions that
+start programs). Requests have no `io`, `os.execute`, `require` or `dofile`: files are read and written
+by `rx.*` and the CLI.
 
 Example:
 

@@ -8,13 +8,14 @@
   sends, reading and writing envelopes, track snapshot and restore, render.
 - **CLI** — `status`, `doctor`, `reload`, `state`, `fx`, `eval`, `do`, `undo`, `ab`, `play`, `stop`,
   `snapshot`, `changes`, `analyze`, `ride`, `groove`, `phase`, `trim`, `gain`, `reference`, `plugins scan|find`, `prefs`, `init`,
-  `multitrack`, `import-als`, `setup`, `uninstall`.
+  `multitrack`, `import-als`, `setup`, `uninstall`, `clean`, `permissions`.
 - **Plugin catalog** and other user data — in `~/.reamix/`.
 - **Installation** — a Claude Code plugin since 0.2.0: `/reamix:setup` (`reamix setup`), `uninstall`, `doctor`
   (see "Plugin" below); the README still describes the `git clone` install until it is rewritten.
 - **Analysis** `src/reamix/analysis.py` — render metrics and masking detection.
-- **Tests** — 157: the bridge against a fake REAPER API, accuracy of analysis and groove measurement, catalog,
-  import, multitrack, setup and the runtime copy, the release (`uv run pytest`).
+- **Tests** — 176: the bridge against a fake REAPER API (including what a request cannot reach),
+  accuracy of analysis and groove measurement, catalog, import, multitrack, setup, permissions and the
+  runtime copy, what stays on disk, the release (`uv run pytest`).
 
 ## Verified in live REAPER (2026-10-01, REAPER 7.81, test project)
 - Bridge via Load ReaScript; a request round trip — about 50 ms; `reamix reload` restarts
@@ -269,6 +270,43 @@ kept the checkout's skill and command links. After a cold REAPER start the new l
 `doctor` all ok, `reload` (`--@reload`), `rx.import()`, `fx` on Hammer Mk2 with defaults and temp
 track cleanup work. Not verified live: handing over from a running old bridge without restarting
 REAPER (REAPER was closed), install from the GitHub marketplace, a clean Mac.
+
+## Safety (2026-12-03, bridge 5)
+Done (why — [DECISIONS.md](DECISIONS.md), how — [architecture.md](architecture.md)):
+- requests run in a whitelisted environment: no `io`, `os.execute`, `debug`, `require`, `dofile`/`loadfile`;
+  `load` text-only into the same environment; `reaper.*` without `ExecProcess`, `CF_ShellExecute`,
+  `BR_Win32_ShellExecute`, `AddRemoveReaScript` and names with "Exec"/"Shell"; fresh copies per request.
+  Not a sandbox — the REAPER API still writes files and runs actions; said so in the bridge and the docs;
+- `reamix eval` help: "run Lua without an undo block", not "for reading";
+- `allowed-tools` in the reamix skill for the read-only commands (`cli.READ_ONLY`); `reamix permissions`
+  prints the rules, `--apply` merges them into `~/.claude/settings.json` (backup once, invalid JSON refused);
+  `/reamix:setup` explains the permissions, asks, and applies only on yes;
+- commands that render remove their render folders and partial reports when they fail
+  (`cli.rendering`), except on `BridgeBusy` or an interrupt; pruning no longer trips on a missing
+  `renders/` or a `.DS_Store` in it;
+- `reamix clean [--dry-run]` removes `renders/`, `analysis/`, `groove/`, `reference/` from the song's
+  `.reamix`; `doctor` shows the size of that folder in a song folder and suggests `clean` above 1 GB;
+- setup no longer asks an old install's bridge of version 5 to run a file (it can't): restart REAPER.
+
+Verified: tests — a request cannot reach `os.execute`, `io`, `require`, `debug`, `dofile`/`loadfile`,
+`ExecProcess` and the other removed functions directly, through `_G`/`_ENV`, `load` (also with its own
+environment or bytecode), metatables (`_G`, `reaper`, `rx`, strings, error objects) or `rx.import()`;
+globals and replaced library functions don't leak to the next request; `rx.import()`, `--@reload` and the
+old-bridge handover still work. `claude plugin validate .` passes (same two warnings as before).
+Live (REAPER 7.84, empty unsaved project, no SWS): `doctor` restarted the bridge to version 5 by itself;
+`eval` gets `nil` for `os.execute`, `io`, `reaper.ExecProcess`, `reaper.AddRemoveReaScript`, `require`,
+`debug`; the test's whole escape probe returns nothing; `reaper` in a request has 740 of REAPER's 742
+functions; `rx.import()` returns its table; `state` works; the project's `rev` did not move.
+
+Not verified:
+- that `allowed-tools` in the skill really spares the prompts in a live Claude Code session, and whether a
+  running session picks up `reamix permissions --apply` or only new sessions do;
+- `reamix permissions --apply` on a real `~/.claude/settings.json` (only on test files) and the
+  permissions step of `/reamix:setup` in a real setup conversation;
+- removal of render folders after a failure with a live REAPER (only the fake and unit tests);
+  `reamix clean` and the size line of `doctor` on a real song folder;
+- SWS functions: SWS is not installed here, `CF_ShellExecute` / `BR_Win32_ShellExecute` were checked
+  only against the fake.
 
 ## Not verified
 1. Installing from scratch on someone else's machine as a plugin (see "Plugin" above); the old

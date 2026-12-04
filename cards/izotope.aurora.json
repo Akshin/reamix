@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "id": "izotope.aurora",
+  "plugin": "VST3:Aurora (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["reverb"],
+  "type": ["algorithmic", "hall", "chamber", "room", "plate"],
+  "color": "clean",
+  "tone": ["lush", "smooth", "wide"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["gui-only-controls"],
+  "sound": "A simple algorithmic reverb (hall, chamber, room, plate, ambience, cathedral) with built-in unmasking that ducks the reverb spectrally wherever it would cover the dry signal. Made to drop on a track or bus as an insert; it keeps a vocal or instrument clear while adding space.",
+  "params": [
+    {
+      "name": "Reverb Mode Algorithm",
+      "does": "kind of space: Hall large and grand, Chamber smaller and controlled, Room natural and restrained, Plate dense and smooth, Ambience a subtle sense of space, Cathedral huge and dramatic",
+      "options": ["Hall", "Chamber", "Room", "Plate", "Ambience", "Cathedral"]
+    },
+    {
+      "name": "Reverb Amount",
+      "does": "level of the internal reverb bus added to the full dry signal, not a dry/wet: 0 % silent, 50 % about -6 dB, 100 % 0 dB"
+    },
+    {
+      "name": "Pre-Delay",
+      "does": "gap in ms between the direct sound and the reverb; separates the source from its reverb"
+    },
+    {"name": "Decay", "does": "length of the tail in seconds"},
+    {
+      "name": "Width",
+      "does": "stereo spread of the tail: low keeps it central, high envelops but fades in mono"
+    },
+    {
+      "name": "Tone",
+      "does": "tilt of the reverb: Dark side more lows and fewer highs, Bright side the reverse"
+    },
+    {"name": "Low-cut Filter", "does": "24 dB/oct high-pass on the reverb only (set on the display)"},
+    {"name": "High-cut Filter", "does": "24 dB/oct low-pass on the reverb only (set on the display)"},
+    {
+      "name": "Unmask Amount",
+      "does": "depth of the spectral ducking of the reverb where it masks the dry signal; the dry signal is never touched"
+    },
+    {"name": "Attack", "does": "how fast the unmask ducking responds"},
+    {"name": "Release", "does": "how fast the unmask ducking lets go"},
+    {
+      "name": "Sensitivity",
+      "does": "masking threshold of the unmask model: higher unmasks more; depends on the input level"
+    },
+    {"name": "Power", "does": "unmask on/off, for a before/after comparison"},
+    {
+      "name": "Delta",
+      "does": "plays only what the unmasking removes from the reverb (silent when unmask Power is off)"
+    },
+    {"name": "Solo Reverb", "does": "mutes the dry signal: use it on a send bus"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "reverb",
+      "set": {"Solo Reverb": "Off", "Reverb Mode Algorithm": "Plate"},
+      "aim": "as an insert on a vocal: raise Reverb Amount from 0 until the space is felt, set Pre-Delay and Decay, then Unmask Amount until the words come forward"
+    },
+    {
+      "for": "reverb",
+      "set": {"Solo Reverb": "On", "Reverb Mode Algorithm": "Hall"},
+      "aim": "on a send bus: Reverb Amount is now just the return level; raise Sensitivity if the sends are low and the unmasking does nothing"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Solo Reverb",
+      "text": "Reverb Amount adds reverb on top of the full dry signal: on a send bus turn Solo Reverb on, or the dry signal comes back through the return and doubles the source",
+      "source": "manual"
+    },
+    {
+      "param": "Reverb Amount",
+      "text": "Reverb Amount is a bus gain, not a wet percentage: half way is about -6 dB of reverb, and the dry level never drops as it rises",
+      "source": "manual"
+    },
+    {
+      "param": "Sensitivity",
+      "text": "Unmask depends on the level coming in: with a low send level it may do nothing until Sensitivity is raised",
+      "source": "manual"
+    },
+    {
+      "param": "Delta",
+      "text": "Delta plays only the removed part of the reverb: leave it off before a render; it is silent while unmask Power is off",
+      "source": "manual"
+    },
+    {
+      "param": "Width",
+      "text": "A wide tail sounds big in stereo but loses level in mono: check in mono when Width is high",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

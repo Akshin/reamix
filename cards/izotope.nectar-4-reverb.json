@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "izotope.nectar-4-reverb",
+  "plugin": "VST3:Nectar 4 Reverb (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["reverb"],
+  "type": ["plate"],
+  "color": "subtle",
+  "tone": ["bright", "smooth"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["EMT 140"],
+  "practical": [],
+  "sound": "A model of the EMT 140 stereo plate with added pre-delay and width: the classic bright, dense, smooth vocal plate. Use it for lead vocal space, from a short sheen to a long ballad tail.",
+  "params": [
+    {
+      "name": "Pre-Delay",
+      "does": "delay before the reverb starts, 0-200 ms: keeps the dry voice clear of the tail"
+    },
+    {"name": "Decay", "does": "reverb time, 1.00-5.00 s; not equal at all frequencies"},
+    {"name": "Width", "does": "stereo width of the reverb, 0-100 %"},
+    {"name": "Saturation", "does": "subtle harmonic distortion of the reverb only, 0-100 %"},
+    {
+      "name": "Post Filter",
+      "does": "high-pass, low-pass and a bell on the reverb only; the pass filters have a fixed slope"
+    },
+    {"name": "Mix", "does": "dry/wet of the module"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "reverb",
+      "set": {"Pre-Delay": "30 ms", "Decay": "1.50 s", "Mix": "15 %"},
+      "aim": "a plate felt rather than heard on a lead; high-pass the reverb around 200-400 Hz to keep the low end clear (Mix 100 % on a send)"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Decay",
+      "text": "Decay cannot go below 1 s: for a short room or slap ambience use another reverb or the Delay",
+      "source": "manual"
+    },
+    {
+      "param": "Mix",
+      "text": "On an insert Mix decides the reverb level and Pre-Delay the clarity; on a send set Mix to 100 %",
+      "source": "knowledge"
+    },
+    {
+      "param": "Saturation",
+      "text": "Saturation dirties only the tail; it brightens and thickens the reverb, which can read as harshness on sibilant vocals",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

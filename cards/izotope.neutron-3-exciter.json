@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "id": "izotope.neutron-3-exciter",
+  "plugin": "VST3:Neutron 3 Exciter (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["exciter", "saturation"],
+  "type": ["multiband", "waveshaper"],
+  "color": "colored",
+  "tone": ["warm", "bright"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["latency", "gui-only-controls"],
+  "sound": "A multiband harmonic exciter: per band, an X/Y pad blends Retro, Tape, Tube and Warm for presence, body or light fuzz. Only these subtle Classic flavors: the Trash distortions, Tone and Tame arrived in Neutron 4.",
+  "params": [
+    {"name": "Drive", "does": "amount of excitation in the band"},
+    {
+      "name": "X/Y Pad",
+      "does": "blends four profiles: Retro (biting transistor fuzz, slowly decaying odd harmonics), Tape (bright, odd harmonics), Tube (clear, follows transients, least harsh), Warm (like Tube with quickly decaying even harmonics)"
+    },
+    {"name": "Mix", "does": "dry/wet: high for an obvious effect, middle or lower to blend it in"},
+    {
+      "name": "Post Filter",
+      "does": "gentle high shelf on the wet signal, down to -12 dB, 1–20 kHz: tames added fizz"
+    },
+    {
+      "name": "Pre-Emphasis",
+      "does": "where the saturation is pushed: Full (low-mid bump, body), Defined (high-mid bump, presence), Clear (gentle low-mid dip)"
+    },
+    {
+      "name": "Learn",
+      "does": "places the crossovers at natural dips of the spectrum; needs more than one band"
+    },
+    {"name": "Input Gain", "does": "level into the plug-in, dB"},
+    {
+      "name": "Output Gain",
+      "does": "level after processing, dB; the Neutron 3 Visual Mixer moves this one too"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "exciter",
+      "set": {"Mix": "30 %"},
+      "aim": "pick a flavor on the X/Y Pad, Drive up until the part gains presence or body, then set Mix so it is felt rather than heard"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Drive",
+      "source": "knowledge",
+      "text": "Drive raises the level and there is no Tame here: compare with bypass at matched loudness"
+    },
+    {
+      "param": "Drive",
+      "source": "knowledge",
+      "text": "Distortion follows the input level, so loud passages saturate more than soft ones and the dynamics shrink a little"
+    },
+    {
+      "param": "Post Filter",
+      "source": "manual",
+      "text": "Post Filter acts on the whole wet signal, across all bands"
+    },
+    {
+      "source": "manual",
+      "text": "With more than one band the split uses the crossover type set in Options (the module's tab): Zero Latency (Analog) has some phase shift, Transparent (Hybrid) is cleaner; the header's Zero Latency switch forces Analog, so Hybrid costs latency (the manual gives no figure). One band has no crossover"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

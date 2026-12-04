@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "id": "jmgsound.cyberdrive",
+  "plugin": "VST3:Cyberdrive (JMGSound)",
+  "aliases": ["unitedplugins.cyberdrive"],
+  "checked": {"format": "VST3", "params": 240, "fingerprint": "c08626c1af4d", "date": "2026-12-04"},
+  "roles": ["saturation", "amp", "lofi"],
+  "type": ["waveshaper", "amp-sim"],
+  "color": "heavy",
+  "tone": ["aggressive", "gritty", "warm"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["oversampling", "gui-only-controls", "presets-matter"],
+  "sound": "A distortion multi-effect: three stackable distortion slots with 64 models (tube, tape, diode, pedals, amps, bitcrushers, extreme and experimental), plus feedback, dynamics, EQ, cab/resonator, modulation and space modules. Reach for it for anything from tape warmth to amp tones and lo-fi wrecks.",
+  "params": [
+    {
+      "name": "MODEL (DIST 1)",
+      "does": "model of distortion slot 1 (default CLASSIC - # WARM TAPE), one of 64 in families CLASSIC (tube, tape, diode, transistor, opamp, soft clip), MODERN (multiband, folding), SHAPE (wave-shapers), PIXEL (bit/rate crush, glitch), AMP, PEDAL, DOOM (extreme), FREAK (ring mod, FM, spectral); slots 2 and 3 have the same controls"
+    },
+    {
+      "name": "DRIVE (DIST 1)",
+      "does": "how hard the model is pushed, 0–100 % (default 50 %): more harmonics and compression; what it does exactly depends on the model"
+    },
+    {
+      "name": "CONTROL (DIST 1)",
+      "does": "the model's character control, 0–100 % (default 50 %): bias, curve, bit depth or filter, depending on the model"
+    },
+    {"name": "MIX (DIST 1)", "does": "dry/wet of slot 1, default 100 %"},
+    {"name": "OUT (DIST 1)", "does": "output of slot 1, ±24 dB: the way to level-match the slot"},
+    {
+      "name": "AGC (DIST 1)",
+      "does": "automatic gain compensation of slot 1, 0–100 % (default 0): keeps loudness steady but changes the dynamics"
+    },
+    {
+      "name": "MODE (DIST 1)",
+      "does": "FILTER (default) cuts outside HP–LP; MULTI turns HP and LP into crossovers and passes the bands outside them dry (distort only the mids, keep the lows clean)",
+      "options": ["MULTI", "FILTER"]
+    },
+    {"name": "HP (DIST 1)", "does": "high-pass or lower crossover of slot 1, 20 Hz–20 kHz (default 20 Hz)"},
+    {"name": "LP (DIST 1)", "does": "low-pass or upper crossover of slot 1, default 20 kHz"},
+    {
+      "name": "MIX (DIST 2)",
+      "does": "dry/wet of slot 2, default 0 % (slot 2 is loaded with PEDAL - # BLACK RAT, slot 3 with DOOM - # TOTAL OBLIVION, MIX (DIST 3) also 0 %)"
+    },
+    {"name": "MIX", "does": "dry/wet of the whole plugin, default 100 %: lower for parallel distortion"},
+    {"name": "OUT", "does": "output level of the plugin, ±24 dB"},
+    {"name": "CLIP", "does": "hard clipper on the plugin output, default 100 % (on): no peak above 0 dBFS"},
+    {
+      "name": "WIDTH",
+      "does": "stereo width of the wet signal, from Mono through the default 0 % (unchanged) to 100 % wider"
+    },
+    {
+      "name": "OS",
+      "does": "oversampling of the whole plugin (default OFF): cleaner high-drive sound, fewer aliasing artefacts, more CPU",
+      "options": ["OFF", "2X", "4X", "8X"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "OUT", "auto_gain": "AGC"},
+  "start": [
+    {
+      "for": "saturation",
+      "set": {"MODEL (DIST 1)": "CLASSIC - # FAT TUBE", "DRIVE (DIST 1)": "30.0%", "MIX": "50.0%", "OS": "2X"},
+      "aim": "parallel tube grit on a drum or synth bus: thicker and more forward, transients still intact; match the level with OUT"
+    },
+    {
+      "for": "saturation",
+      "set": {"MODE (DIST 1)": "MULTI", "HP (DIST 1)": "120.0 Hz", "DRIVE (DIST 1)": "40.0%"},
+      "aim": "on bass: the default tape model distorts only above 120 Hz, so the low end stays clean and the bass reads on small speakers"
+    },
+    {
+      "for": "amp",
+      "set": {
+        "MODEL (DIST 1)": "AMP - # BRITISH BROWN",
+        "DRIVE (DIST 1)": "60.0%",
+        "TYPE (PROFILE)": "GUITAR # CAB A",
+        "DEPTH (PROFILE)": "100.0%",
+        "OS": "4X"
+      },
+      "aim": "a DI guitar through an amp and cabinet; try other AMP/PEDAL models and cabinets, and check in the window that PROFILE sits after the distortion"
+    }
+  ],
+  "traps": [
+    {
+      "param": "MIX (DIST 1)",
+      "text": "Not neutral when inserted: slot 1 runs CLASSIC - # WARM TAPE at DRIVE 50 % and MIX 100 %, so a fresh instance already distorts; slots 2 and 3 hold heavy models at MIX 0 %, and raising their MIX stacks them on top",
+      "source": "reamix"
+    },
+    {
+      "text": "The AU version (UnitedPlugins) crashed REAPER 7.84 about 2 s after a fresh instance was removed: its timer ran a pending bank load on the freed instance. Leave a new instance in place; the VST3 did not crash",
+      "source": "reamix"
+    },
+    {
+      "text": "Writes by displayed value or option text fail ('did not accept'): this plugin applies parameters only while audio runs and a moment later. Set values as normalized numbers (0–1, e.g. DRIVE 30 % = 0.30) and read them back",
+      "source": "reamix"
+    },
+    {
+      "param": "ORDER",
+      "text": "Module order and on/off live in the window (drag and double-click in ORDER); the ORDER parameter is that order packed into one number and the ENABLE parameters (0–100 %) are on/off switches: do not set them by value",
+      "source": "reamix"
+    },
+    {
+      "param": "RANDOM",
+      "text": "RANDOM and RANDOM MODE randomise parameters (the whole plugin by default): never set or automate them",
+      "source": "manual"
+    }
+  ],
+  "source": "United Plugins manual + live parameter list"
+}

@@ -1,0 +1,138 @@
+{
+  "schema": 1,
+  "id": "soundtoys.filterfreak2",
+  "plugin": "VST3:FilterFreak2 (Soundtoys)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 24, "fingerprint": "dac9964fb602", "date": "2026-12-04"},
+  "roles": ["eq.filter", "modulation"],
+  "type": ["filter"],
+  "color": "colored",
+  "tone": ["warm"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": [],
+  "practical": ["latency", "gui-only-controls", "presets-matter"],
+  "sound": "FilterFreak with two analog-style resonant filters, in parallel or in series, driven by one modulator (LFO, tempo rhythm, envelope, random, step, ADSR) with its own amount per filter. Reach for it for band-limited lo-fi and telephone sounds, vowel-like double-peak wahs and complex sweeps.",
+  "params": [
+    {
+      "name": "Frequency1",
+      "does": "cutoff or centre of filter 1, 20 Hz–20 kHz, default 440 Hz (Frequency2 likewise, default 880 Hz)"
+    },
+    {
+      "name": "Resonance1",
+      "does": "peak of filter 1, shown 0.0–180.0 dB on a steep curve (default 0.0); a few dB to the low teens gives a clear peak, the top self-oscillates (Resonance2 likewise)"
+    },
+    {
+      "name": "Filter1Shape",
+      "does": "type of filter 1, default Lowpass",
+      "options": ["Lowpass", "Bandpass", "Highpass", "Notch"]
+    },
+    {
+      "name": "Filter2Shape",
+      "does": "type of filter 2, default Bandpass",
+      "options": ["Lowpass", "Bandpass", "Highpass", "Notch"]
+    },
+    {
+      "name": "Filter1Order",
+      "does": "poles of filter 1, 6 dB/oct each: 2 (default) = 12 dB/oct, 4 = 24, 8 = 48 (Filter2Order likewise)",
+      "options": ["2", "3", "4", "5", "6", "7", "8"]
+    },
+    {
+      "name": "Gain1",
+      "does": "level of filter 1, ±24 dB (default 0); with Gain2 it balances the two filters, mostly in Parallel"
+    },
+    {
+      "name": "FilterRouting",
+      "does": "Parallel (default): both filters hear the input and their outputs are summed; Series: filter 1 feeds filter 2, so their curves combine",
+      "options": ["Series", "Parallel"]
+    },
+    {
+      "name": "FilterLink",
+      "does": "Off (default) / On: moves Frequency, Resonance and Gain of both filters together by the same amount, keeping their spacing",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "ModulationDepth",
+      "does": "the Mod knob, 0.00–1.00, default 0.50: scales how far the modulator sweeps both filters; each filter's range and direction (Freq Mod 1 and 2) are set in the window"
+    },
+    {
+      "name": "LFO Rate",
+      "does": "LFO speed in LFO mode, 0.01–256 Hz (default 0.25); 0.1–1 Hz for slow sweeps, a few Hz for wah"
+    },
+    {
+      "name": "Tempo",
+      "does": "the BPM the Rhythm and Random modes count from, 30–240 bpm (default 120); the window's MIDI switch replaces it with the host tempo"
+    },
+    {"name": "Mix", "does": "dry/filtered balance, 0–100 % (default 100 = filtered only)"},
+    {
+      "name": "InputGain",
+      "does": "drive into the filters, ±24 dB (default 0 = unity); with the window's Analog Style it sets the saturation"
+    },
+    {
+      "name": "OutputGain",
+      "does": "level after the filters, ±24 dB (default 0); turn it down before raising Resonance, and to match the level after"
+    },
+    {"name": "Bypass", "p": 0, "does": "the plugin's own bypass (Off/On); REAPER's Bypass is index 21"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "OutputGain", "auto_gain": null},
+  "start": [
+    {
+      "for": "eq.filter",
+      "set": {
+        "FilterRouting": "Series",
+        "Filter1Shape": "Highpass",
+        "Frequency1": "400",
+        "Filter1Order": "4",
+        "Filter2Shape": "Lowpass",
+        "Frequency2": "3500",
+        "Filter2Order": "4",
+        "ModulationDepth": "0.00"
+      },
+      "aim": "a band-limited radio or telephone sound on a vocal, a guitar or a drum loop: move the two frequencies closer for a smaller sound, then match the level with OutputGain"
+    },
+    {
+      "for": "modulation",
+      "set": {
+        "FilterRouting": "Parallel",
+        "Filter1Shape": "Bandpass",
+        "Frequency1": "500",
+        "Resonance1": "9.0",
+        "Filter2Shape": "Bandpass",
+        "Frequency2": "1500",
+        "Resonance2": "9.0",
+        "ModulationDepth": "0.50"
+      },
+      "aim": "a vowel-like double-peak wah on guitar, clavinet or synth; pick LFO or Envelope mode in the window and give Freq Mod 1 and 2 opposite signs so the peaks move apart and together"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Frequency1",
+      "text": "A fresh instance filters hard at once: filter 1 is a Lowpass at 440 Hz and filter 2 a Bandpass at 880 Hz, in Parallel, at Mix 100 % and ModulationDepth 0.50. Set both filters' shapes and frequencies before judging the sound",
+      "source": "reamix"
+    },
+    {
+      "param": "FilterRouting",
+      "text": "In Series the filters multiply: a lowpass below a highpass can make the sound disappear, and resonance in both stages builds VERY loud peaks; lower OutputGain first",
+      "source": "manual"
+    },
+    {
+      "param": "ModulationDepth",
+      "text": "The modulation mode, LFO shape, Rhythm note value, envelope settings, Freq Mod 1 and 2 and the Analog Style are set only in the window; ModulationDepth just scales Freq Mod 1 and 2, and does nothing while they are at 0",
+      "source": "manual"
+    },
+    {
+      "param": "FilterLink",
+      "text": "With FilterLink On, a control of one filter already at its end blocks the linked move on the other; Link moves by the same amount, it does not copy values",
+      "source": "manual"
+    },
+    {
+      "param": "Tempo",
+      "text": "Rhythm and Random modes follow Tempo (120 bpm on a fresh instance), not the project, unless MIDI sync is switched on in the window",
+      "source": "manual"
+    }
+  ],
+  "source": "Soundtoys manual + live parameter list"
+}

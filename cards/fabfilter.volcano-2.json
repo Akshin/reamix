@@ -1,0 +1,150 @@
+{
+  "schema": 1,
+  "id": "fabfilter.volcano-2",
+  "plugin": "VST3:Volcano 2 (FabFilter)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 897, "fingerprint": "e50fc530ccd7", "date": "2026-12-04"},
+  "roles": ["eq.filter", "modulation"],
+  "type": ["filter"],
+  "color": "colored",
+  "tone": ["warm", "gritty"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["mid-side", "gui-only-controls", "presets-matter"],
+  "sound": "Up to four resonant multimode filters (low, high or band pass, 12–48 dB/oct) with eleven characters from clean to raw overdrive, in series, parallel, L/R or M/S, with deep modulation. Reach for it for character filtering, telephone and radio sounds, build-up sweeps, auto-filter and flanging.",
+  "params": [
+    {
+      "name": "Num Active Filters",
+      "does": "how many filters exist, 1–4 (fresh: 1); filters 2–4 wait as open low-pass filters (75.6 kHz, Gentle, Peak 0)",
+      "options": ["1", "2", "3", "4"]
+    },
+    {
+      "name": "Filter 1 Freq",
+      "does": "cutoff or centre (Filter 2–4 Freq likewise), 4.8 Hz–75.6 kHz (a low-pass above 20 kHz is fully open); fresh 5000 Hz"
+    },
+    {
+      "name": "Filter 1 Peak",
+      "does": "resonance, 0–1, fresh 0.500 (a clear bump); lower gives a plain slope, near the top most characteristics self-oscillate into a loud tone"
+    },
+    {"name": "Filter 1 Response", "does": "low-pass (fresh), high-pass or band-pass", "options": ["LP", "HP", "BP"]},
+    {"name": "Filter 1 Slope", "does": "12 (fresh), 24 or 48 dB/oct", "options": ["12", "24", "48"]},
+    {
+      "name": "Filter 1 Characteristic",
+      "does": "the filter's sound: Clean is linear with no clipping, Gentle and Smooth are clean and soft, Easy Going and Tube warm with overdrive, Hard, Hollow, Metal, Raw and Extreme distort more; FabFilter One (fresh) is the original synth filter",
+      "options": [
+        "FabFilter One",
+        "Smooth",
+        "Raw",
+        "Hard",
+        "Hollow",
+        "Extreme",
+        "Gentle",
+        "Tube",
+        "Metal",
+        "Easy Going",
+        "Clean"
+      ]
+    },
+    {
+      "name": "Filter 1 Pan",
+      "does": "-1 to +1, offsets the cutoff between the channels: negative filters the left lower and the right higher; fresh -0.120, so left and right already differ slightly"
+    },
+    {
+      "name": "Filter 1 Delay",
+      "does": "0–50 ms delay of the filter (default 0): with modulation, parallel or per-channel routing it makes flanging, chorus or Haas-style stereo effects"
+    },
+    {"name": "Filter 1 Enabled", "does": "Disabled bypasses the filter", "options": ["Disabled", "Enabled"]},
+    {
+      "name": "Routing",
+      "does": "0–7 (default 0): which of the routing pictures in the window (series, parallel or mixed) connects the filters; the list depends on Num Active Filters and Routing Mode"
+    },
+    {
+      "name": "Routing Mode",
+      "does": "Stereo (default): every filter on both channels; Per Channel: half of the filters on the left, half on the right; Mid/Side: half on the mid, half on the side. In the last two the filters come in pairs",
+      "options": ["Stereo", "Per Channel", "Mid/Side"]
+    },
+    {
+      "name": "Input Gain",
+      "does": "level into the filters, ±36 dB (default 0): more input drives the overdriving characteristics harder; lower Output Gain by as much to keep the level"
+    },
+    {"name": "Output Gain", "does": "level after the filters, ±36 dB (default 0)"},
+    {
+      "name": "Mix",
+      "does": "dry/wet, 0–100 % (default 100 %); the filter shifts the phase, so mixing it with the dry signal can partly cancel"
+    },
+    {
+      "name": "Auto Mute Self-Osc",
+      "does": "On damps the resonance when the input goes silent, so a self-oscillating filter stops; Off on a fresh instance",
+      "options": ["Off", "On"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "eq.filter",
+      "set": {
+        "Filter 1 Response": "BP",
+        "Filter 1 Freq": "1500.0 Hz",
+        "Filter 1 Peak": "0.300",
+        "Filter 1 Slope": "12",
+        "Filter 1 Characteristic": "Hard",
+        "Filter 1 Pan": "0.000"
+      },
+      "aim": "a thin, boxy telephone or radio voice: move Freq between 1 and 2.5 kHz for nasal or tinny, raise Input Gain (and lower Output Gain) for grit; match the level with Output Gain"
+    },
+    {
+      "for": "eq.filter",
+      "set": {
+        "Filter 1 Response": "LP",
+        "Filter 1 Freq": "3000.0 Hz",
+        "Filter 1 Peak": "0.200",
+        "Filter 1 Slope": "24",
+        "Filter 1 Characteristic": "Smooth",
+        "Filter 1 Pan": "0.000"
+      },
+      "aim": "a pad, loop or reverb return pushed back and darker; for a build-up, automate Filter 1 Freq up to 20 kHz in REAPER over the bars before the drop"
+    },
+    {
+      "for": "eq.filter",
+      "set": {
+        "Filter 1 Response": "HP",
+        "Filter 1 Freq": "400.0 Hz",
+        "Filter 1 Peak": "0.400",
+        "Filter 1 Slope": "24",
+        "Filter 1 Characteristic": "Tube",
+        "Filter 1 Pan": "0.000"
+      },
+      "aim": "a thin, resonant intro or breakdown version of drums or a whole mix; automate Filter 1 Freq down to 20 Hz to bring the low end back at the drop"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Filter 1 Freq",
+      "text": "A fresh instance already filters: a FabFilter One low-pass at 5 kHz with Peak 0.500 and Filter 1 Pan at -0.120, so the track turns dull and resonant, the left a little darker than the right, as soon as it is inserted",
+      "source": "reamix"
+    },
+    {
+      "param": "Auto Mute Self-Osc",
+      "text": "High Peak values make most characteristics self-oscillate into a loud tone, and Auto Mute Self-Osc is Off on a fresh instance, so the filter can keep howling after the input stops. Turn it On and raise Peak in small steps",
+      "source": "manual"
+    },
+    {
+      "param": "Routing",
+      "text": "Routing is only a number: what 0–7 means (series, parallel or mixed) depends on Num Active Filters and Routing Mode, and fewer filters offer fewer routings. Check the routing picture in the window after setting it",
+      "source": "manual"
+    },
+    {
+      "param": "Input Gain",
+      "text": "The overdrive comes from the level into the filters: a hot track distorts more with the same settings, and Input Gain up with Output Gain down by as much gives more grit at the same level; Clean never distorts",
+      "source": "manual"
+    },
+    {
+      "text": "Moving filters (auto-filter, wobble, envelope wah) are built from XLFOs, envelopes and slots in the window; a modulation source added from the host keeps flat defaults (an XLFO's steps all at 0), not the shape the window loads (not verified live). For a sweep in a mix, automate Filter 1 Freq in REAPER instead",
+      "source": "reamix"
+    }
+  ],
+  "source": "FabFilter manual + live parameter list"
+}

@@ -1,0 +1,151 @@
+{
+  "schema": 1,
+  "id": "xfer-records.serum-2",
+  "plugin": "VST3:Serum 2 (Xfer Records)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2626, "fingerprint": "b4520ef68f3f", "date": "2026-12-04"},
+  "roles": ["synth"],
+  "type": ["wavetable"],
+  "color": "clean",
+  "tone": ["bright", "aggressive", "wide"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["presets-matter", "gui-only-controls", "oversampling", "cpu-heavy"],
+  "sound": "A clean, bright, modern wavetable synth: three oscillators (wavetable, sample, multisample, granular, spectral), sub and noise, two filters of many types, deep modulation, an arpeggiator and an FX rack. Reach for it for electronic basses, leads, plucks, pads and moving textures.",
+  "params": [
+    {
+      "name": "Main Vol",
+      "does": "output level after the FX rack, 0–100 % (default 50 % = -9.0 dB, 100 % = +3.0 dB): the MAIN knob, the place to set the level. Direct Vol, Bus 1 Vol and Bus 2 Vol (50 % = 0 dB) set the direct and FX bus outputs"
+    },
+    {
+      "name": "A Level",
+      "does": "level of oscillator A, 0–100 % (default 75 % = -5.0 dB); B Level, C Level, Sub Level likewise. Only A is on in the Init patch: B Enable, C Enable, Sub Enable and Noise Enable are Off"
+    },
+    {
+      "name": "A Octave",
+      "does": "octave of oscillator A, -4 to +4 (default 0); A Semi ±12 semitones and A Fine ±100 cents tune it further",
+      "options": ["-2 oct", "-1 oct", "+1 oct", "+2 oct"]
+    },
+    {
+      "name": "A WT Pos",
+      "does": "position in the loaded wavetable, 1–256 (default 1): moves through its frames and so sweeps the timbre; does nothing on a single-frame table"
+    },
+    {
+      "name": "A Unison",
+      "does": "voices stacked per note, 1–16 (default 1); A Uni Detune (0–1, default 0.25) spreads their pitch, A Uni Width (default 100) their stereo, A Uni Blend (default 75) the level of the outer voices. Every unison voice counts toward polyphony and CPU"
+    },
+    {
+      "name": "Sub Enable",
+      "does": "the sub oscillator, Off by default; Sub Shape Sine (default), RoundRect, Triangle, Saw, Square or Pulse; Sub Octave (default 0) set to -1 oct puts it an octave under the oscillators. It goes to the main output, past the filters",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Filter 1 On",
+      "does": "Filter 1 is Off in the Init patch: its knobs move but nothing is filtered until this is On. Osc A feeds Filter 1 (A>Filter Balance -100 = all to Filter 1, +100 = all to Filter 2)",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Filter 1 Type",
+      "does": "default MG Low 12 (a Moog-style 12 dB low-pass); MG Low 6–24, Low/High 6–24, Band, Peak and Notch 12/24, combs, flangers, phasers, formants, EQ shapes, ladders (MG Ladder, Acid Ladder) and more"
+    },
+    {
+      "name": "Filter 1 Freq",
+      "does": "cutoff of Filter 1, 8 Hz–22050 Hz (default 425 Hz); Filter 2 Freq likewise"
+    },
+    {
+      "name": "Filter 1 Res",
+      "does": "resonance, 0–100 % (default 10 %); Filter 1 Drive 0–100 % (default 0) saturates the filter, Filter 1 Wet 0–100 % (default 100) blends it with the dry signal"
+    },
+    {
+      "name": "Env 1 Attack",
+      "does": "Env 1 is the amp envelope and always active: Attack 0 ms–32 s (default 1.0 ms), Hold 0, Env 1 Decay 1.00 s, Env 1 Sustain 0.0 dB (full level)"
+    },
+    {
+      "name": "Env 1 Release",
+      "does": "fade after the key is let go, 0 ms–32 s (default 15 ms: notes stop short); longer for pads"
+    },
+    {
+      "name": "Mono Toggle",
+      "does": "Off (default) is polyphonic, On plays one note at a time. Legato (Off by default) keeps the envelopes from retriggering between overlapping notes; with Mono off it makes Serum paraphonic",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Porta Time",
+      "does": "glide time, 0 ms–8 s (default 0); with Porta Always Off it glides only from a held note; Porta Curve bends the glide, Porta Scaled makes short intervals glide faster"
+    },
+    {
+      "name": "Macro 1",
+      "does": "Macro 1–8, 0–100 (default 0): move whatever the preset assigned to them in the window; in the Init patch they are unassigned"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Main Vol", "auto_gain": null},
+  "start": [
+    {
+      "for": "synth",
+      "set": {
+        "Mono Toggle": "On",
+        "Legato": "On",
+        "Porta Time": "30 ms",
+        "Sub Enable": "On",
+        "Sub Octave": "-1 oct",
+        "Filter 1 On": "On",
+        "Filter 1 Freq": "800 Hz"
+      },
+      "aim": "from the Init patch: a mono saw bass with a sine sub an octave down that glides only between overlapping notes; set Filter 1 Freq by ear against the kick and Sub Level for the weight; set Filter 1 Type to MG Low 24 in the window (too many options to set by name from REAPER)"
+    },
+    {
+      "for": "synth",
+      "set": {
+        "A Unison": "5",
+        "A Uni Detune": "0.20",
+        "Env 1 Attack": "400 ms",
+        "Env 1 Release": "1.50 s",
+        "Filter 1 On": "On",
+        "Filter 1 Freq": "2000 Hz"
+      },
+      "aim": "from the Init patch: a soft, wide saw pad; unison spreads it across the stereo field, so check it in mono, and lower Filter 1 Freq to push it back"
+    },
+    {
+      "for": "synth",
+      "set": {
+        "Mono Toggle": "On",
+        "Legato": "On",
+        "Porta Time": "60 ms",
+        "A Unison": "3",
+        "A Uni Detune": "0.15",
+        "Filter 1 On": "On",
+        "Filter 1 Freq": "3000 Hz"
+      },
+      "aim": "from the Init patch: a mono saw lead that glides between overlapping notes; it is dry, give it space with the mix's own delay and reverb"
+    }
+  ],
+  "traps": [
+    {
+      "text": "A fresh instance is the Init patch (one saw on Osc A, Filter 1 off, no effects) unless the user saved another default; a loaded preset brings its own wavetables, modulation, macros and FX rack, all set in the window. A modulated knob's parameter is only the base value that envelopes, LFOs and macros move from. It sounds only from MIDI notes on its track",
+      "source": "manual"
+    },
+    {
+      "param": "Sub Enable",
+      "text": "Only Osc A goes through the filters by default: Osc B, Osc C, Sub and Noise go to the main output past them, so enabling them adds unfiltered sound that Filter 1 Freq does not touch. Each source's routing (Filter, Main, Direct, None) is chosen in the window's Mix tab",
+      "source": "manual"
+    },
+    {
+      "param": "Main Vol",
+      "text": "Levels read as a percentage with the dB in brackets (Main Vol 50 % [-9.0 dB], A Level 75 % [-5.0 dB]); reamix sets them by the percentage shown, so a value in dB misses the scale. The scale is not linear in dB: Main Vol 50 % is -9 dB, 100 % +3 dB",
+      "source": "reamix"
+    },
+    {
+      "param": "FX Main Param 1",
+      "text": "Quality (Draft 1x, High 2x, Ultra 4x oversampling), Poly, the oscillator type and wavetable, routing and the FX rack's modules are set only in the window. FX Main Param 1–16, FX Bus 1/2 Param 1–16 and A/B/C Param44–55 are generic slots whose meaning follows the loaded FX module or oscillator type: do not set them blind",
+      "source": "reamix"
+    },
+    {
+      "text": "Parameters 541–2620 (Pitch Bend, Aftertouch and CC0–CC127 per MIDI channel, \"CC1 Chan 1\"…) carry incoming MIDI controllers, not settings: never set them. MIDI-learned CCs are saved with the session, and controller data in a MIDI item then moves those knobs over values set from reamix",
+      "source": "manual"
+    }
+  ],
+  "source": "Xfer Records manual + live parameter list"
+}

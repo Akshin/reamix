@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "id": "styx-audio.slap-happy",
+  "plugin": "VST3:Slap Happy (Styx Audio)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 10, "fingerprint": "0fdf3bf27a79", "date": "2026-12-04"},
+  "roles": ["delay"],
+  "type": ["digital-delay"],
+  "color": "colored",
+  "tone": ["warm", "wide"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": [],
+  "practical": ["zero-latency"],
+  "sound": "A pre-shaped slapback: one short repeat (60–120 ms) that is already saturated, EQ'd and cleaned of resonances so it sits behind the source, with built-in ducking and a little ambience. Reach for it on a vocal, guitar, sax or synth that needs a record-style slap without building a delay chain.",
+  "params": [
+    {
+      "name": "Mix",
+      "does": "how much slapback is blended in, 0–100 %; default 0 %, so a fresh instance plays the source unchanged"
+    },
+    {"name": "Delay", "does": "time of the repeat, 60–120 ms (default 90 ms)"},
+    {
+      "name": "SC Comp",
+      "does": "built-in ducking, 0–100 % (default 0): the repeat dips while the source plays and comes up in the gaps; no routing needed"
+    },
+    {
+      "name": "Ambience",
+      "does": "short reflections and stereo depth around the repeat, 0–100 % (default 30 %)"
+    },
+    {
+      "name": "Width",
+      "does": "stereo width of the repeat, 0–120 % (default 100 %); 0 gives the classic mono slap"
+    },
+    {
+      "name": "Wet Only",
+      "does": "On removes the dry signal, for use on a send/return track; Off (default) for an insert",
+      "options": ["Off", "On"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "delay",
+      "set": {"Mix": "20.00", "Delay": "100.0", "SC Comp": "50.00"},
+      "aim": "on a lead vocal: the slap is felt between phrases more than heard under the words; raise Mix until it adds size, then back off a little"
+    },
+    {
+      "for": "delay",
+      "set": {"Mix": "20.00", "Delay": "110.0", "Width": "0.0", "Ambience": "10.00"},
+      "aim": "a mono rockabilly-style slap right behind a guitar or vocal; tune Delay to the tempo feel"
+    },
+    {
+      "for": "delay",
+      "set": {"Wet Only": "On", "Mix": "100.00"},
+      "aim": "on a send shared by several tracks: set the amount with each track's send level"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Mix",
+      "text": "Mix defaults to 0 %: the plugin is inserted silent, and SC Comp also starts at 0, so the built-in ducking is off until it is raised",
+      "source": "reamix"
+    },
+    {
+      "param": "Wet Only",
+      "text": "Wet Only left Off on a send track adds a second copy of the dry signal to the mix; left On on an insert, the source disappears",
+      "source": "knowledge"
+    },
+    {
+      "text": "Saturation, EQ and resonance control of the repeat are fixed: there is no feedback, filter or tone control, so for more repeats or a darker echo use another delay",
+      "source": "reamix"
+    },
+    {
+      "param": 0,
+      "text": "Two parameters are named Bypass: 0 is the plugin's own (Off/On), 7 is REAPER's",
+      "source": "reamix"
+    }
+  ],
+  "source": "Styx Audio product page + knowledge + live parameter list"
+}

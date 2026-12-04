@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "id": "izotope.nectar-4-voices",
+  "plugin": "VST3:Nectar 4 Voices (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["double", "pitch.shift"],
+  "type": ["digital"],
+  "color": "colored",
+  "tone": ["wide", "lush"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["gui-only-controls", "presets-matter"],
+  "sound": "A harmony generator: up to eight pitch-shifted voices from the lead, from unison doubles and octaves to automatic scale-aware harmony styles, mixed on an XY pad or played by MIDI. Use it for stacks, doubles and harmony ideas without recording them.",
+  "params": [
+    {
+      "name": "Style",
+      "does": "the harmony rule: static Unison, Octaves, Thirds, Parallel; scale-aware Moody, Uplifting, Lush, Close, Closer, Happy, Sad; editable as a Custom Style in the window",
+      "options": [
+        "Unison",
+        "Octaves",
+        "Thirds",
+        "Parallel",
+        "Moody",
+        "Uplifting",
+        "Lush",
+        "Close",
+        "Closer",
+        "Happy",
+        "Sad"
+      ]
+    },
+    {"name": "Direction", "does": "voices above, below or around the lead"},
+    {"name": "Pitch Correction", "does": "speed and amount of tuning applied to the generated voices"},
+    {
+      "name": "Variation: Time",
+      "does": "random timing offsets of the voices: less phasing, more of a group sound"
+    },
+    {"name": "Variation: Pitch", "does": "random pitch offsets of the voices: more human, less phasing"},
+    {"name": "Filter", "does": "low and high shelves on the voices only"},
+    {"name": "Solo", "does": "mutes the lead and plays only the generated voices"},
+    {"name": "MIDI Mode", "does": "voices take their pitches from incoming MIDI notes instead of the style"},
+    {"name": "Gain", "does": "per voice, -20 to 0 dB"},
+    {"name": "Pan", "does": "per voice, -100 (left) to +100 (right)"},
+    {"name": "Fine", "does": "per voice detune, -100 to +100 cents"},
+    {"name": "Delay", "does": "per voice delay, 0-100 ms"},
+    {"name": "Mix", "does": "dry/wet of the module"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "double",
+      "set": {"Style": "Unison", "Mix": "30 %"},
+      "aim": "raise Variation: Time and Variation: Pitch until the doubles stop phasing and sound like separate takes; pan voices apart on the pad"
+    },
+    {
+      "for": "pitch.shift",
+      "set": {"Style": "Thirds", "Mix": "30 %"},
+      "aim": "set the key first; tuck the harmony under the lead and shelve its highs with the Filter"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Style",
+      "text": "Without a key (No Key, the default) only Unison and Octaves work; set the key in Pitch or the header first",
+      "source": "manual"
+    },
+    {"param": "Solo", "text": "Solo left on mutes the lead vocal entirely", "source": "manual"},
+    {
+      "param": "Variation: Time",
+      "text": "Unison voices with no time or pitch variation comb-filter against the lead; add variation before judging the sound",
+      "source": "manual"
+    },
+    {
+      "param": "MIDI Mode",
+      "text": "MIDI Mode needs MIDI routed to the plug-in; voices are taken in order of arriving notes, so a voice's pan and level follow the note order, not the pitch",
+      "source": "manual"
+    },
+    {
+      "text": "The style matrix, Custom Style editor and XY mixer are in the window; per-voice host parameter names carry the voice number",
+      "source": "knowledge"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

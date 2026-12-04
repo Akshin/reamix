@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "native-instruments.kontakt-8",
+  "plugin": "VST3:Kontakt 8 (Native Instruments)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 4148, "fingerprint": "db9c7ba3f75e", "date": "2026-12-04"},
+  "roles": ["sampler"],
+  "type": ["sampler"],
+  "color": "clean",
+  "tone": [],
+  "era": null,
+  "speed": null,
+  "emulates": [],
+  "practical": ["presets-matter", "gui-only-controls", "cpu-heavy"],
+  "sound": "Native Instruments' sampler and the host of most commercial sample libraries: pianos, orchestra, drums, guitars, vocals, scripted synths. It has no sound of its own: what it sounds like is the instrument loaded in its window, with that library's own controls and effects.",
+  "params": [
+    {
+      "name": "#000",
+      "does": "the first of 2048 host automation slots (#000–#2047), all n/a on a fresh instance: a slot moves a control only once the loaded instrument's script, or a drag from the Automation tab of the side pane onto a knob, assigned it. Instrument volume, pan, output and MIDI channel are in the instrument header in the window, not parameters"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [],
+  "traps": [
+    {
+      "param": "#000",
+      "text": "A fresh instance is empty: no instrument is loaded, every slot reads n/a and it makes no sound. The instrument, its articulations and mic mix are chosen in the window (or come with a saved FX preset); it plays only from MIDI notes on its track, on the instrument's MIDI channel (Omni or one channel, set in the instrument header)",
+      "source": "reamix"
+    },
+    {
+      "text": "Automation slots mean whatever was assigned: libraries pre-assign their main controls in their own order, and loading another instrument or multi re-maps them. Re-read the parameter names (reamix fx --all) after any change in the window before setting a slot; there is no master volume parameter, so set the level with the track fader or a trim after Kontakt",
+      "source": "manual"
+    },
+    {
+      "text": "Multiple outputs: the VST3 has up to 64 output channels. An instrument sent to another output than the first in its header or the Outputs section reaches REAPER on extra plugin pins and is silent on the track until those are routed; output configuration changes need the project saved and reloaded",
+      "source": "manual"
+    },
+    {
+      "param": 4129,
+      "text": "Indices 2049–4144 (Bank Select … Pitchbend per MIDI channel, and \"Kontakt\" program changes per channel) carry incoming MIDI, not settings: setting them sends controllers or program changes (which switch instruments inside a Kontakt bank). Many libraries ride dynamics on CC1 and CC11 and volume on CC7: controller data in a MIDI item moves those controls",
+      "source": "knowledge"
+    },
+    {
+      "text": "Heavy on RAM and disk: large libraries keep sample starts in memory and stream the rest from disk, so loading is slow and many instances fill RAM (the Purge menu frees unused samples). Without a full Kontakt license, a library that is not Player-licensed runs in demo mode and falls silent after 15 minutes",
+      "source": "knowledge"
+    }
+  ],
+  "source": "Native Instruments manual + live parameter list"
+}

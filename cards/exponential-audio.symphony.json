@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "exponential-audio.symphony",
+  "plugin": "VST3:Symphony (Exponential Audio)",
+  "aliases": ["izotope.symphony", "exponential-audio.symphony-3d", "izotope.symphony-3d"],
+  "checked": null,
+  "roles": ["reverb", "surround"],
+  "type": ["algorithmic", "hall", "chamber", "plate"],
+  "color": "subtle",
+  "tone": ["lush", "smooth", "wide"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": [],
+  "practical": ["latency", "presets-matter"],
+  "sound": "Exponential Audio's lush, vintage-flavoured algorithmic reverb (a plate, a chamber, two halls) with chorus, modulated filters, freeze and a gate on top of everything Stratus does; mono to 7.1, and Atmos, Auro and 22.2 in 3D. Reach for it for floating vocals, guitars, choirs and gated drums.",
+  "params": [
+    {
+      "name": "Mix",
+      "does": "wet/dry, for insert use only; on a send keep 100 % and set the amount with the return"
+    },
+    {
+      "name": "Predelay",
+      "does": "gap between the dry signal and the reverb, in ms or, with Predelay Tempo Mode, in note values; adds clarity"
+    },
+    {
+      "name": "Reverb Type",
+      "does": "the algorithm on the Attack page: a plate, a chamber or two halls (Hall 2 adds density modulation); not the same sounds as Stratus' types"
+    },
+    {
+      "name": "Reverb Time",
+      "does": "how reflective the walls are; works with Reverb Size: small size and long time is dense and may colour, large size and shorter time is more natural"
+    },
+    {
+      "name": "Reverb Size",
+      "does": "Tail page: the size of the space in metres; larger lowers the density of reflections"
+    },
+    {
+      "name": "Master Early Level",
+      "does": "level of all early reflections (the per-speaker levels on Main Balance follow it)"
+    },
+    {
+      "name": "Master Reverb Level",
+      "does": "level of all of the tail; its balance against Master Early Level suggests near or far miking"
+    },
+    {
+      "name": "Tail Filt Freq",
+      "does": "cutoff of the filter on the tail, the most used tone control; Reverb Filter Type: 6 or 12 dB/oct low-pass or high-pass, band-pass or notch"
+    },
+    {
+      "name": "Tail Modulation",
+      "does": "sweeps the tail filter cutoff upward by a share of the way to 20 kHz; its rate is Tail Rate on the Chorus page (Early Modulation does the same for the early filter)"
+    },
+    {
+      "name": "Chorus Type",
+      "does": "Pitch: regular pitch modulation of late-70s/80s reverbs; Rand: irregular; the (fat) versions move pitch both ways and thicken rather than wobble",
+      "options": ["Pitch", "Pitch(fat)", "Rand", "Rand(fat)"]
+    },
+    {"name": "Chorus Depth", "does": "strength of the chorus, from unnoticeable to a wide vibrato"},
+    {"name": "Chorus Rate", "does": "speed of the chorus"},
+    {
+      "name": "Gate Threshold",
+      "does": "input level that keeps the reverb gate open; all the way down the gate is off. Gate Hold, Gate Clamp (closing), Gate Recovery and Gate Cut (depth, Off = full mute) shape it"
+    },
+    {
+      "name": "Tail Suppress",
+      "does": "ducks the tail while the input is strong, Tail Recovery sets the return; Key picks the input, output or both as the sensor"
+    },
+    {"name": "Trim", "does": "master wet level of the preset; presets are built for 0 dB"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Trim", "auto_gain": null},
+  "start": [
+    {
+      "for": "reverb",
+      "set": {"Mix": "100 %", "Predelay": "30 ms", "Chorus Type": "Pitch(fat)"},
+      "aim": "a lush vocal or guitar hall on a send: Chorus Depth low so it thickens without audible pitch wobble, Tail Filt Freq to keep the tail soft; the send sets the amount"
+    },
+    {
+      "for": "reverb",
+      "set": {"Mix": "100 %", "Predelay": "0 ms"},
+      "aim": "gated drum reverb on a send: a dense plate or chamber, then raise Gate Threshold until the tail closes between hits; short Gate Clamp for the classic cut, Gate Hold for its length"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Mix",
+      "text": "Mix is not changed by loading presets (to keep auditioning fair): a send must already be at 100 %, or the dry signal also comes back through the return and can comb-filter",
+      "source": "manual"
+    },
+    {
+      "param": "Chorus Type",
+      "text": "Pitch and Rand audibly bend the pitch of the tail, which can sound out of tune on sustained notes; the (fat) types barely change pitch. Density Rate and Density Mod work only with the Hall 2 type",
+      "source": "manual"
+    },
+    {
+      "text": "Freeze holds the tail; it is always off when a preset or session loads and the frozen sound is not saved. With Pass Early off the early reflections stop during Freeze and the level drops, so freeze presets with low early level or turn Pass Early on",
+      "source": "manual"
+    },
+    {
+      "text": "Warp (switch on the main page) brings each preset's own compander, overdrive and reduced word size: switching it changes the sound and the level (Warp Trim matches it), and with its Limiter off the signal can pass 0 dBFS",
+      "source": "manual"
+    },
+    {
+      "text": "It delays the signal by 32 samples at 44.1/48 kHz (64 at 88.2/96, 128 at 176.4/192); the host compensates. Symphony and Symphony 3D share one plug-in name; in REAPER only even channel counts work and a surround format is picked in its Format Selector",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

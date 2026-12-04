@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "id": "arturia.analog-lab-v",
+  "plugin": "VST3:Analog Lab V (Arturia)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2648, "fingerprint": "bde5095f88e4", "date": "2026-12-04"},
+  "roles": ["synth"],
+  "type": ["subtractive", "fm", "physical-model", "sampler"],
+  "color": "colored",
+  "tone": ["warm", "lush"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": [],
+  "practical": ["presets-matter", "gui-only-controls", "latency", "cpu-heavy"],
+  "sound": "Arturia's preset player over its V Collection engines: thousands of presets of classic analog and digital synths, electric pianos, organs, pianos and sampled keyboards, each with four macros and built-in effects. Reach for it for a ready, period-correct synth or keyboard sound picked by ear.",
+  "params": [
+    {
+      "name": "Master",
+      "p": 0,
+      "does": "output level, -70 to +12 dB (default 0.0): the Master fader after all effects, the place to set the level"
+    },
+    {
+      "name": "P1 Volume",
+      "p": 45,
+      "does": "level of Part 1's channel strip, -70 to +12 dB (default 0.0); P2 Volume likewise for the second part of a Multi"
+    },
+    {"name": "P1 Pan", "does": "pan of Part 1, 0–1 (default 0.500, centre)"},
+    {
+      "name": "P1 Brightness",
+      "p": 2,
+      "does": "macro 1, 0–1 (0.223 on the default preset): usually opens the filter or adds harmonics; what each macro moves is set per preset in the Macros tab"
+    },
+    {
+      "name": "P1 Timbre",
+      "p": 4,
+      "does": "macro 2, 0–1 (0.423 on the default preset): changes the character, often resonance, waveform or a second layer"
+    },
+    {
+      "name": "P1 Time",
+      "p": 6,
+      "does": "macro 3, 0–1 (0.628 on the default preset): usually envelope times (attack, release) or effect times"
+    },
+    {
+      "name": "P1 Movement",
+      "p": 8,
+      "does": "macro 4, 0–1 (0 on the default preset): usually modulation depth or rate (LFO, vibrato, chorus)"
+    },
+    {
+      "name": "P1 Send Delay",
+      "does": "sends Part 1 to the Delay (On by default); P1 Send Reverb likewise to the Reverb",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Delay Active",
+      "does": "the send Delay unit, On by default; its return level Delay Volume (index 224, -70 to +12 dB) starts at -70.0 dB, silent",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Reverb Active",
+      "does": "the send Reverb unit, On by default",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Reverb Volume",
+      "p": 233,
+      "does": "return level of the send Reverb, -70 to +12 dB (default -36.1 dB); Reverb Decay, Reverb Size and Reverb Pre delay shape it"
+    },
+    {
+      "name": "FXA Dry/Wet",
+      "does": "mix of insert effect A, 0–100 % (default 0 %, dry); FXB Dry/Wet likewise. The effect type is picked in Studio View; the FXA/FXB parameters of the other types (Compressor, Chorus, Phaser…) do nothing until that type is loaded"
+    },
+    {
+      "name": "Master Bass",
+      "does": "master EQ low band, ±10 dB (default 0); Master Mid and Master Treble likewise"
+    },
+    {
+      "name": "P1 Active",
+      "does": "Part 1 on (default) or off; P2 Active for the second part of a Multi",
+      "options": ["Off", "On"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": 0, "auto_gain": null},
+  "start": [
+    {
+      "for": "synth",
+      "set": {"Delay Active": "Off", "Reverb Active": "Off"},
+      "aim": "a part dry of Analog Lab's send effects, for the mix's own reverb and delay; the preset's own instrument effects stay (the default preset's P1 Delay Mix and P1 Reverb Mix), lower them through those slots or in the window"
+    }
+  ],
+  "traps": [
+    {
+      "param": 12,
+      "text": "Parameters follow the preset: the 20 Part 1 slots (indices 1–20) take the names of the loaded preset's controls (on the default preset P1 Chorus Mode, P1 VCF Cutoff, P1 Attack…) and point at other controls once another preset is loaded; Part 2's slots stay P2 Param0–19 outside a Multi. Re-read the names after any preset change; Master, the P1/P2 strips, sends, FX and Master EQ stay put",
+      "source": "reamix"
+    },
+    {
+      "param": 332,
+      "text": "Names that appear twice: Master (0 in dB, 332 on 0–1), P1 Volume (45 the strip in dB, 1 the preset's volume control on 0–1), Delay Volume and Reverb Volume (224 and 233 in dB, 329 and 331 on 0–1), the macros (2, 4, 6, 8, mirrored at 324–330 for hardware controllers). Set the dB ones and the low indices",
+      "source": "reamix"
+    },
+    {
+      "param": 49,
+      "text": "The default preset is not dry: Part 1 is sent to the Delay and the Reverb (return at -36.1 dB), and the instrument itself carries chorus, delay and reverb (P1 Delay Mix 0.460, P1 Reverb Mix 0.212). Inserts FX A and B are on at 0 % wet",
+      "source": "reamix"
+    },
+    {
+      "param": 499,
+      "text": "Some parameters act as buttons: Next Preset, Previous Preset, Select Preset, Navigate through presets, VST_ProgramChange_0–15, Saves the current preset, Undo/Redo the last action. Setting or automating them switches or overwrites the preset: never set them",
+      "source": "reamix"
+    },
+    {
+      "text": "It reports 48 samples of latency on a fresh instance (REAPER compensates), plays only from MIDI notes, and a Multi runs two engines at once; heavy models (CS-80, Pigments-based presets) load the CPU. Deep editing in Instrument View needs a license of that instrument",
+      "source": "manual"
+    }
+  ],
+  "source": "Arturia manual + live parameter list"
+}

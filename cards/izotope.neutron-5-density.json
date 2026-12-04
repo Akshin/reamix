@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "izotope.neutron-5-density",
+  "plugin": "VST3:Neutron 5 Density (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["comp.vocal", "comp.bass", "comp.multiband"],
+  "type": ["multiband", "lookahead"],
+  "color": "clean",
+  "tone": ["transparent", "smooth"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["latency", "lookahead", "mid-side", "gui-only-controls"],
+  "sound": "An upward compressor: it lifts the quiet parts under Threshold and leaves everything above it untouched, for more presence, detail and fullness without squashing peaks. Keeps a vocal or bass steadily upfront; up to three bands.",
+  "params": [
+    {"name": "Threshold", "does": "level under which quiet signal is lifted; above it nothing changes"},
+    {
+      "name": "Ratio",
+      "does": "how strongly quiet signal is raised: 2:1 adds 1 dB for every 2 dB under Threshold"
+    },
+    {"name": "Range", "does": "most gain it may add, 0–20 dB; the Assistant's Density control"},
+    {
+      "name": "Speed",
+      "does": "1 ms (fast, aggressive) to 300 ms (slow, smooth); sets lookahead, attack and release together"
+    },
+    {"name": "Channel Mode", "does": "Stereo, Mid/Side or Transient/Sustain"},
+    {
+      "name": "Learn",
+      "does": "places the crossovers at natural dips of the spectrum; needs more than one band"
+    },
+    {"name": "Input Gain", "does": "level into the plug-in, dB"},
+    {"name": "Output Gain", "does": "level after processing, dB; Visual Mixer moves this one too"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "comp.vocal",
+      "set": {"Ratio": "2.0:1", "Range": "6.0 dB", "Speed": "50 ms"},
+      "aim": "Threshold just under the body of the phrases so soft words lift 3–6 dB on the gain trace"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Speed",
+      "text": "Moving Speed sounds phasey while it changes: set it, do not automate it",
+      "source": "manual"
+    },
+    {
+      "param": "Range",
+      "text": "Upward compression also lifts breaths, room and noise in the quiet parts; Range caps how much",
+      "source": "knowledge"
+    },
+    {
+      "param": "Speed",
+      "text": "Speed includes lookahead, so the plug-in adds latency; the manual gives no figure",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

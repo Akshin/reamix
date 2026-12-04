@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "id": "kush-audio.electra-dsp",
+  "plugin": "VST3:Electra DSP (Kush Audio)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 17, "fingerprint": "77601fa407c8", "date": "2026-12-04"},
+  "roles": ["eq.tone", "eq.filter"],
+  "type": ["parametric", "shelving", "filter"],
+  "color": "subtle",
+  "tone": ["punchy", "smooth"],
+  "era": null,
+  "speed": null,
+  "emulates": ["Kush Electra"],
+  "practical": ["latency", "oversampling", "gui-only-controls"],
+  "sound": "A model of Kush's Electra hardware EQ: resonant high-pass, fixed 90 Hz low shelf, two proportional-Q mids and a flexible 6 dB/oct high shelf. Fast, punchy and smooth even with big moves; reach for it to shape drums, bass and vocals, or to soften a digital top.",
+  "params": [
+    {
+      "name": "HPF Engage",
+      "does": "the 12 dB/oct high-pass with a slight resonant bump at its corner; On by default (at 25 Hz)"
+    },
+    {"name": "HPF Freq", "does": "high-pass corner, 25–400 Hz (default 25Hz)"},
+    {
+      "name": "Low Shelf Gain",
+      "does": "shelf with a fixed 90 Hz corner, ±9 dB (default 0.0dB): up adds thickness, down reduces proximity"
+    },
+    {"name": "Low Mid Freq", "does": "low-mid band, 30–730 Hz (default 104Hz)"},
+    {
+      "name": "Low Mid Gain",
+      "does": "±12 dB (default 0.0dB), proportional Q: wide at small gains, tighter at the peak as the gain grows"
+    },
+    {"name": "High Mid Freq", "does": "high-mid band, 250–5400 Hz (default 1522Hz); overlaps the low mid between 250 and 730 Hz"},
+    {"name": "High Mid Gain", "does": "±12 dB (default 0.0dB), proportional Q like the low mid"},
+    {"name": "High Shelf Freq", "does": "high shelf corner, 3800–20000 Hz (default 3800Hz), a gentle 6 dB/oct slope"},
+    {
+      "name": "High Shelf Gain",
+      "does": "±12 dB (default 0.0dB); a 6–9 dB cut high up works as a soft low-pass"
+    },
+    {"name": "EQ Engage", "does": "On (default): the four EQ bands in or out; the high-pass has its own HPF Engage"},
+    {"name": "Output", "does": "level after the EQ, ±18 dB (default 0.0dB)"},
+    {"name": "Phase Invert", "does": "flips the polarity of the output (default Off)"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "eq.filter",
+      "set": {"HPF Freq": "45Hz", "Low Mid Freq": "45Hz", "Low Mid Gain": "4.0dB"},
+      "aim": "a tighter, supported low end on kick or bass: high-pass at 40–60 Hz with a 3–6 dB low-mid boost at or just below the same frequency"
+    },
+    {
+      "for": "eq.tone",
+      "set": {"Low Mid Freq": "400Hz", "Low Mid Gain": "6.0dB"},
+      "aim": "a retro, papery note on a kick or snare mic: sweep 300–500 Hz (or the high mid through 600–900 Hz) with a big boost and keep what has character"
+    },
+    {
+      "for": "eq.tone",
+      "set": {"High Shelf Freq": "16000Hz", "High Shelf Gain": "-6.0dB", "High Mid Freq": "4000Hz", "High Mid Gain": "3.0dB"},
+      "aim": "a softer, less digital top with vintage presence on a vocal or bus: cut the shelf 6–9 dB between 13 and 20 kHz, boost the high mid at 3–5 kHz"
+    }
+  ],
+  "traps": [
+    {
+      "text": "REAPER cannot preview this VST3's values: asked how any position would read, it answers with the current one, so setting by display text or option name fails. Set a normalized number and read it back: switches 0/1; gains linear around 0.5 (mids and high shelf 0.5 + dB/24, low shelf 0.5 + dB/18, Output 0.5 + dB/36); frequencies log, ln(f/min)/ln(max/min). On macOS the AU, AU:Kush Audio: Electra, is the same plugin and reads its values normally",
+      "source": "reamix"
+    },
+    {
+      "param": "HPF Engage",
+      "text": "The high-pass is always in unless switched off: from insert it cuts below 25 Hz with a small resonant bump; on a sub-heavy source switch HPF Engage off or move it deliberately",
+      "source": "manual"
+    },
+    {
+      "text": "Oversampling is a switch in the window only, not a parameter, and it is session-wide: toggling it in one Electra DSP changes every instance, and presets do not store it. With it on the plugin reports 219 samples of latency",
+      "source": "manual"
+    },
+    {
+      "param": "Low Shelf Gain",
+      "text": "The low shelf has no frequency control (fixed at 90 Hz) and only ±9 dB; HPF Freq next to it in the window is the separate high-pass",
+      "source": "manual"
+    },
+    {
+      "param": 0,
+      "text": "Three parameters are named Bypass: 0 is Electra's own, 13 the VST3 host bypass, 14 REAPER's; EQ Engage switches only the four bands, not the high-pass",
+      "source": "reamix"
+    }
+  ],
+  "source": "Kush Audio manual + live parameter list"
+}

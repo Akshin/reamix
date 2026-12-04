@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "id": "sage-audio.sage-velvet",
+  "plugin": "VST3:Sage Velvet (Sage Audio)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 16, "fingerprint": "ca55f1158195", "date": "2026-12-04"},
+  "roles": ["saturation", "width"],
+  "type": ["transformer", "neural"],
+  "color": "colored",
+  "tone": ["warm", "smooth"],
+  "era": null,
+  "speed": null,
+  "emulates": [],
+  "practical": ["cpu-heavy", "oversampling"],
+  "sound": "Neural-captured transformer saturation of a texture/mix-bus unit with Red and Blue circuits, plus an extra Overdrive, an emphasis filter that steers where the harmonics form, and a width control that leaves the lows alone. Reach for it on the mix bus or a group to add density and sheen.",
+  "params": [
+    {
+      "name": "Texture",
+      "does": "amount of harmonic texture, stepped 0–30 (default 0)"
+    },
+    {
+      "name": "T Swicth",
+      "does": "the switch next to Texture (Off/On, default Off; the name is misspelled in the plugin); most likely chooses between the Red and Blue circuits, not documented: confirm in the window"
+    },
+    {
+      "name": "Overdrive",
+      "does": "extra drive beyond what the hardware could do, 0.0–8.0 (default 0)"
+    },
+    {
+      "name": "Hz.",
+      "does": "centre of the emphasis filter, 110–4200 Hz (default 110): the band boosted before the saturation and cut back after it, so the harmonics form mostly there"
+    },
+    {"name": "Q", "does": "width of the emphasis band, 0.70–2.10 (default 0.70, broadest)"},
+    {
+      "name": "Gain",
+      "does": "amount of emphasis, 0.0–8.0 (default 0 = no emphasis); auto-compensated, so it changes the harmonics more than the EQ curve"
+    },
+    {
+      "name": "Width",
+      "does": "switches the width control on (default Off)",
+      "options": ["Off", "On"]
+    },
+    {"name": "Width Amount", "does": "stereo width when Width is On, 0–100 % (default 50 %)"},
+    {
+      "name": "HPF",
+      "does": "20–350 Hz (default 20): the width control leaves everything below it untouched, keeping kick and bass centred"
+    },
+    {
+      "name": "Oversampling",
+      "does": "internal oversampling, cleaner saturation at more CPU; default Off",
+      "options": ["Off", "On"]
+    },
+    {"name": "Input", "does": "level into the saturation, ±12 dB: more input, more saturation"},
+    {"name": "Output", "does": "output level, ±12 dB; there is no auto gain"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "saturation",
+      "set": {"Texture": "8", "Input": "0.00", "Oversampling": "On"},
+      "aim": "on the mix bus: a little more density and glue that is felt rather than heard; try both T Swicth positions, then match the level with Output"
+    },
+    {
+      "for": "saturation",
+      "set": {"Texture": "10", "Hz.": "2500", "Gain": "3.0", "Q": "1.00"},
+      "aim": "harmonics focused in the presence range for a vocal or guitar group; move Hz. lower (300–800) for warmth instead of sheen"
+    },
+    {
+      "for": "width",
+      "set": {"Width": "On", "Width Amount": "65.0", "HPF": "150"},
+      "aim": "a slightly wider bus with kick and bass still in the centre; check the mix in mono afterwards"
+    }
+  ],
+  "traps": [
+    {
+      "text": "CPU-heavy: the vendor suggests one or two instances per session (mix bus, master), not one per track; the neural models are made at 48 kHz, which the vendor recommends for the best result",
+      "source": "knowledge"
+    },
+    {
+      "param": "HPF",
+      "text": "With Width On and HPF at its default 20 Hz the low end is widened too; raise HPF to 100–200 Hz so kick and bass stay mono",
+      "source": "knowledge"
+    },
+    {
+      "param": "T Swicth",
+      "text": "The circuit switch is named \"T Swicth\" (sic) in the plugin; refer to it by that exact name. Which position is Red and which is Blue is not documented",
+      "source": "reamix"
+    },
+    {
+      "param": "Output",
+      "text": "Texture, Overdrive and Input all raise the level; compare at matched loudness using Output, since a louder bus always sounds better",
+      "source": "knowledge"
+    },
+    {
+      "param": 0,
+      "text": "Two parameters are named Bypass: 0 is the plugin's own (Off/On), 13 is REAPER's",
+      "source": "reamix"
+    }
+  ],
+  "source": "Sage Audio product page + knowledge + live parameter list"
+}

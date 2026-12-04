@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "id": "waves.b360-stereo-quad",
+  "plugin": "VST3:B360 Stereo/Quad (Waves)",
+  "aliases": [
+    "waves.b360",
+    "waves.b360-mono-quad",
+    "waves.b360-5-0-quad",
+    "waves.b360-5-1-quad",
+    "waves.b360-7-1-quad",
+    "waves.b360-ambix-fuma",
+    "waves.b360-ambix-fuma-quad",
+    "waves.b360-fuma-ambix",
+    "waves.b360-fuma-ambix-quad"
+  ],
+  "checked": {"format": "VST3", "params": 138, "fingerprint": "ca8f9c4679e2", "date": "2026-12-04"},
+  "roles": ["surround", "pan", "width"],
+  "type": ["utility"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["zero-latency"],
+  "sound": "A first-order Ambisonics encoder and panner: it turns a mono, stereo, 5.0, 5.1 or 7.1 track into a four-channel AmbiX B-format stream and places it on a sphere by rotation, elevation and width. Reach for it on every track of a 360 or VR mix that is heard through an Ambisonics decoder.",
+  "params": [
+    {
+      "name": "Input Gain",
+      "does": "level into the encoder, -24 to +12 dB (default 0): encoding can raise the level, so lower it if the four output channels clip as the source is moved (the output meters are in the window only)"
+    },
+    {
+      "name": "Rotation",
+      "does": "turns all channels of the source together around the listener, -179.9 to 180° (default 0, straight ahead; ±180 behind); width and elevation are kept while rotating"
+    },
+    {
+      "name": "Elevation",
+      "does": "moves the source up or down the sphere, -90 to +90° (default 0, ear level; +90 overhead)"
+    },
+    {
+      "name": "L/R Width",
+      "does": "angle between the left and right channels, 0–180° (default 60°): 0 folds the stereo source to one point, 180 puts L and R at opposite sides"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Input Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "pan",
+      "set": {"L/R Width": "0", "Elevation": "0.0"},
+      "aim": "a single point source (dialogue, one instrument): turn Rotation until it sits where it belongs in the decoder, then confirm the side by turning the head (or the decoder's rotation)"
+    },
+    {
+      "for": "width",
+      "set": {"L/R Width": "100", "Rotation": "0.0"},
+      "aim": "a stereo bed, pad or music stem spread wider across the front without falling apart; more than about 120° starts to wrap it to the sides"
+    },
+    {
+      "for": "surround",
+      "set": {"L/R Width": "120", "Elevation": "30.0"},
+      "aim": "ambience or overheads lifted above ear level and spread around; check that the lift reads in the decoder and that the level of W does not clip"
+    }
+  ],
+  "traps": [
+    {
+      "text": "B360 writes four AmbiX channels (W, Y, Z, X) to track channels 1–4: the track, every bus it feeds and the master must have at least 4 channels, or Z and X are lost and the sphere collapses. The result is not for speakers or headphones as is: monitor through an Ambisonics decoder (Waves Nx or another) on the 4-channel bus",
+      "source": "manual"
+    },
+    {
+      "text": "It must be the last insert on the track: EQ, dynamics and noise reduction go before it; nothing may touch the four channels after it (no panner, width, compressor or sends that change one channel), since the phase and level between them carry the direction. Keep REAPER's track pan centred",
+      "source": "manual"
+    },
+    {
+      "param": "L/R Width",
+      "text": "Layouts are separate plugins with the same control names: Mono/Quad (and the AU B360 (1->4)) have no width; 5.0/Quad and 5.1/Quad add Lsr/Rsr Width for the surround pair (0–180°, default 60°); 7.1/Quad also has Lss/Rss Width for the side pair (0–360°, default 180°). Pick the one that matches the source's channels; indices differ between them",
+      "source": "reamix"
+    },
+    {
+      "text": "B360 AmbiX-FuMa and FuMa-AmbiX (Quad, and the AU 4->4) are format converters with no controls, not encoders: B360 works in AmbiX, so put FuMa-AmbiX on a FuMa B-format recording before mixing it with B360 tracks, and AmbiX-FuMa only at the very end when the delivery must be FuMa",
+      "source": "manual"
+    },
+    {
+      "param": 0,
+      "text": "Index 0 is Waves' own Bypass (Off/On); 135 is REAPER's. The sound-sphere display and the input and output meters are in the window only",
+      "source": "reamix"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

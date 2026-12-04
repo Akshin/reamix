@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from reamix import cli, client, fmt, paths, runtime, store
+from reamix import cards, cli, client, fmt, paths, runtime, store
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -264,6 +264,9 @@ def test_fx_params_filter(fake):
 def test_fx_lists_only_non_default_params(fake, capsys, tmp_path, monkeypatch):
     monkeypatch.setattr(paths, "DEFAULTS", tmp_path / "defaults")
     monkeypatch.setattr(cli, "TEMP_TRACK_DELAY", 0)
+    # The fake's Pro-C 2 stands for a plugin without a card: take the shipped card away.
+    shipped = cards.all()
+    monkeypatch.setattr(cards, "all", lambda: {k: v for k, v in shipped.items() if k != "fabfilter.pro-c-2"})
     tracks = client.call("return reaper.CountTracks(0)")
     assert cli.main(["fx", "Kick", "Pro-C"]) == 0
     assert capsys.readouterr().out.splitlines() == [

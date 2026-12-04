@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "id": "izotope.rx-8-de-plosive",
+  "plugin": "VST3:RX 8 De-plosive (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["noise.reduction", "eq.dynamic"],
+  "type": ["digital"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": [],
+  "sound": "Removes mic pops: it finds the low-frequency thump of p and b sounds and reduces only that, keeping the voice's own low end. Reach for it on vocals or voice-over recorded without a pop filter, before any high-pass.",
+  "params": [
+    {
+      "name": "Sensitivity",
+      "does": "how much of the signal is taken as plosive: low is narrow and safe, high catches more but starts to treat the voice as plosive. Moves the result more than Strength"
+    },
+    {
+      "name": "Strength",
+      "does": "how far detected plosives are reduced; high values cost clarity of the voice"
+    },
+    {
+      "name": "Frequency Limit",
+      "does": "upper edge in Hz of the reduction; plosives usually sit at 20–300 Hz, sometimes up to 500 Hz"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "noise.reduction",
+      "set": {"Frequency Limit": "300 Hz"},
+      "aim": "raise Sensitivity before Strength until the pops stop thumping; lower Frequency Limit to just above the pops' top so the voice keeps its chest"
+    }
+  ],
+  "traps": [
+    {
+      "text": "Detection looks for plosive energy at 20–80 Hz: a high-pass before it can stop it working. Put De-plosive first, the high-pass after",
+      "source": "manual"
+    },
+    {
+      "param": "Strength",
+      "text": "High Strength thins and blurs the voice: get more reduction from Sensitivity and keep Strength moderate",
+      "source": "manual"
+    },
+    {
+      "param": "Sensitivity",
+      "text": "Too much Sensitivity takes ordinary low end of the voice for plosives and reduces it too",
+      "source": "manual"
+    },
+    {
+      "param": "Frequency Limit",
+      "text": "A Frequency Limit far above the pops also cuts the voice's low mids during each plosive; set it just above where the pop ends",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual"
+}

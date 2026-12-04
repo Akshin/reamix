@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "id": "izotope.nectar-4-compressor",
+  "plugin": "VST3:Nectar 4 Compressor (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["comp.vocal", "comp.parallel"],
+  "type": ["digital", "vca", "opto"],
+  "color": "subtle",
+  "tone": ["transparent", "smooth"],
+  "era": null,
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["auto-gain"],
+  "sound": "A vocal compressor with four characters: clean Digital, program-dependent Vintage, smooth Optical with a fixed 4:1 and aggressive, colored Solid-state that brings out transients. Use it to steady a vocal's level and shape its attack; a built-in Mix allows parallel compression.",
+  "params": [
+    {
+      "name": "Mode",
+      "does": "the algorithm and the control ranges: Digital (clean, 1:1-50:1, 0.1-300 ms attack, 1-1200 ms release), Vintage (analog-style, same ranges), Optical (ratio fixed 4:1, 1-100 ms attack, 40-200 ms release), Solid-state (4:1-12:1, 0.2-80 ms, 50-1200 ms)",
+      "options": ["Digital", "Vintage", "Optical", "Solid-state"]
+    },
+    {
+      "name": "Level Detection Mode",
+      "does": "Peak reacts to instant peaks; RMS to the average level, smoother and closer to optical hardware",
+      "options": ["Peak", "RMS"]
+    },
+    {"name": "Threshold", "does": "level above which compression starts, dB"},
+    {
+      "name": "Ratio",
+      "does": "reduction above the threshold; 10:1 and up acts as a limiter; fixed in Optical"
+    },
+    {"name": "Attack", "does": "time to clamp down after the threshold is crossed, ms"},
+    {"name": "Release", "does": "time to let go after the level falls below the threshold, ms"},
+    {"name": "Makeup Gain", "does": "static gain after compression, dB"},
+    {"name": "Auto Gain", "does": "matches the output level to the input automatically"},
+    {"name": "Mix", "does": "dry/wet blend: parallel compression"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Makeup Gain", "auto_gain": "Auto Gain"},
+  "start": [
+    {
+      "for": "comp.vocal",
+      "set": {"Mode": "Optical", "Level Detection Mode": "RMS", "Attack": "10 ms", "Release": "100 ms"},
+      "aim": "smooth levelling: lower Threshold until phrases lose 3-6 dB, then match bypass with Makeup Gain"
+    },
+    {
+      "for": "comp.vocal",
+      "set": {
+        "Mode": "Solid-state",
+        "Level Detection Mode": "Peak",
+        "Ratio": "4:1",
+        "Attack": "5 ms",
+        "Release": "80 ms"
+      },
+      "aim": "upfront, edgy vocal: 3-6 dB on peaks; a slower Attack keeps consonants biting"
+    },
+    {
+      "for": "comp.parallel",
+      "set": {"Mode": "Digital", "Ratio": "10:1", "Attack": "1 ms", "Release": "50 ms", "Mix": "30 %"},
+      "aim": "Threshold low enough for 10+ dB of reduction, then bring the dry signal back with Mix 20-40 %"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Mode",
+      "text": "Mode sets the ranges of Ratio, Attack and Release: Optical locks Ratio at 4:1 and limits Release to 40-200 ms, Solid-state needs at least 4:1; recheck the times and the amount after switching",
+      "source": "manual"
+    },
+    {
+      "param": "Auto Gain",
+      "text": "Auto Gain makes up the level by itself, so the output waveform hides the reduction and bypass sounds quieter or louder; judge the amount by the gain reduction trace, and turn it off before matching with Makeup Gain",
+      "source": "manual"
+    },
+    {
+      "param": "Level Detection Mode",
+      "text": "Peak and RMS read different levels: the same Threshold compresses noticeably more in Peak; recheck the amount after switching",
+      "source": "manual"
+    },
+    {
+      "text": "Gain reduction is shown in the plug-in window (meter, trace, waveforms); no readout is known to reach the host: judge it with reamix gain or by ear",
+      "source": "knowledge"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

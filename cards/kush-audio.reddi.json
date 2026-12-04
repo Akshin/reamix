@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "id": "kush-audio.reddi",
+  "plugin": "VST3:REDDI (Kush Audio)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 11, "fingerprint": "bb898593bf9c", "date": "2026-12-04"},
+  "roles": ["preamp", "saturation"],
+  "type": ["tube", "transformer"],
+  "color": "colored",
+  "tone": ["warm", "punchy", "smooth"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["A-Designs REDDI"],
+  "practical": ["latency", "oversampling"],
+  "sound": "The A-Designs REDDI tube DI: hybrid tube and solid-state gain and a big transformer that round transients yet keep the punch, so bass, synths and guitars sit with less processing. Use it first in the chain; its added Bass shelf also thickens kicks, synths and even vocals.",
+  "params": [
+    {
+      "name": "Level",
+      "does": "the tube drive, 0.0–10.0 (default 0.0): the higher, the more of its punchy, smooth distortion; best just before hard breakup"
+    },
+    {
+      "name": "Input",
+      "does": "gain before the circuit, -16 to +16 dB (default 0.0dB): gain-stage with it first, then dial the colour with Level"
+    },
+    {
+      "name": "Bass",
+      "does": "gently sloped 100 Hz low shelf before the distortion, 0 to +16 dB (default 0.0dB): weight for bass, kick and synths without mud"
+    },
+    {
+      "name": "20dB Headroom",
+      "does": "Flat (default) or -20dB: 20 dB less into the circuit and 20 dB made up at the output, about a quarter of the distortion, for gentle rounding and warmth"
+    },
+    {
+      "name": "Output",
+      "does": "level after the plugin, -16 to +16 dB (default 0.0dB): set it so the level out matches the level in"
+    },
+    {
+      "name": "Phase",
+      "does": "polarity, Normal (default) or Inverted; flipping can help a bass lock with the kick even when the polarity is correct"
+    },
+    {
+      "name": "Wet",
+      "does": "REAPER's wet/dry (the plugin has no mix control of its own), 100 by default; lower it to blend the DI colour with the dry track"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "preamp",
+      "set": {"Level": "4.0"},
+      "aim": "first plugin on a DI or synth bass: rounder transients, more growl and an easier fit in the mix; raise Level until the tone thickens, stop before it fuzzes, then match the level with Output"
+    },
+    {
+      "for": "saturation",
+      "set": {"Level": "3.0", "Bass": "6.0dB"},
+      "aim": "weight and thickness on a kick, synth or guitar: the 100 Hz shelf feeds the tube stage, so the low end gets denser more than louder; check it against the kick and bass in the full mix"
+    }
+  ],
+  "traps": [
+    {
+      "text": "REAPER cannot preview this plugin's values: asked how any position would read, it answers with the current one, so setting by display text or option name fails (every scale looks like one point). Set a normalized number 0..1 and read the display back: Level = value × 10; Bass = value × 16 dB; Input and Output -16 dB at 0, 0 dB at 0.5, +16 dB at 1; 20dB Headroom Flat at 0, -20dB at 1; Phase Normal at 0, Inverted at 1",
+      "source": "reamix"
+    },
+    {
+      "param": "Level",
+      "text": "Not a fuzz box: it sounds best just before intense breakup; driven into hard clipping (high Level with Input up) it stops sounding good. For a subtler colour switch 20dB Headroom to -20dB rather than only lowering Level",
+      "source": "manual"
+    },
+    {
+      "param": "Bass",
+      "text": "Bass boosts before the distortion: a large boost adds much less level than its number (the lows saturate) but more density, so do not judge it by the meter; check the low end in the full mix",
+      "source": "manual"
+    },
+    {
+      "param": "Input",
+      "text": "Built to sit first in the chain, like a hardware DI: how hard Input and Level hit the tube stage sets the sound, so put it before compressors and EQ, and match Output to the input level before comparing with bypass",
+      "source": "manual"
+    },
+    {
+      "param": 0,
+      "text": "Three parameters are named Bypass: 0 the plugin's own (In), 7 a plugin-side bypass (Off/On), 8 REAPER's. REDDI runs oversampled (a switch in the window only, shared by every REDDI in the project) and reports 219 samples of latency",
+      "source": "reamix"
+    }
+  ],
+  "source": "Kush Audio manual + live parameter list"
+}

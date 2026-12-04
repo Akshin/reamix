@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "id": "izotope.ozone-9-maximizer",
+  "plugin": "VST3:Ozone 9 Maximizer (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["limiter"],
+  "type": ["brickwall", "lookahead"],
+  "color": "clean",
+  "tone": ["transparent", "punchy"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["latency", "lookahead", "cpu-heavy", "gui-only-controls"],
+  "sound": "Ozone 9's full-band IRC loudness maximizer, the last stage of a master: clean far into gain reduction, IRC IV the least pumping. Older than Ozone 10+: Threshold and Ceiling instead of Gain and Output Level, no IRC 5, Soft Clip or Upward Compress.",
+  "params": [
+    {
+      "name": "Mode",
+      "does": "limiting algorithm: IRC LL (least delay and CPU), IRC I, IRC II (keeps transients sharper), IRC III (most aggressive), IRC IV (spectrally shaped, least pumping, most CPU)",
+      "options": ["IRC LL", "IRC I", "IRC II", "IRC III", "IRC IV"]
+    },
+    {
+      "name": "Character Style",
+      "does": "release style for IRC III (Clipping, Crisp, Balanced, Pumping: most to least constrained; Pumping is the pre-5.01 behaviour) and IRC IV (Classic, Modern, Transient)"
+    },
+    {
+      "name": "Threshold",
+      "does": "level where limiting starts, dB; lowering it adds gain as well as limiting"
+    },
+    {"name": "Ceiling", "does": "maximum output level, dB"},
+    {"name": "Link", "does": "ties Threshold and Ceiling: moving one moves the other by the same amount"},
+    {
+      "name": "True Peak",
+      "does": "limits inter-sample peaks too, so the converted analog signal stays under Ceiling; a little more CPU"
+    },
+    {
+      "name": "Character",
+      "does": "attack and release, 0.0 (Fast) to 10.0 (Slow); the exact times depend on Mode"
+    },
+    {
+      "name": "Stereo Independence Transient",
+      "does": "how far left and right are limited apart on transients, %; default 0 (linked)"
+    },
+    {
+      "name": "Stereo Independence Sustain",
+      "does": "the same for sustained material; linked to Transient by default"
+    },
+    {
+      "name": "Transient Emphasis",
+      "does": "power and Amount of transient shaping before the limiter: higher keeps drums sharper after limiting"
+    },
+    {
+      "name": "Learn Threshold",
+      "does": "while on, keeps moving Threshold so the output loudness meets Target LUFS; stays on until switched off"
+    },
+    {"name": "Target LUFS", "does": "the loudness Learn Threshold aims for"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Ceiling", "auto_gain": null},
+  "start": [
+    {
+      "for": "limiter",
+      "set": {"Mode": "IRC IV", "Character Style": "Modern", "Ceiling": "-1.0 dB", "True Peak": "On"},
+      "aim": "streaming master (Master Assistant's Streaming ceiling): lower Threshold until loud passages lose 2–4 dB, then compare with Link on at equal level"
+    },
+    {
+      "for": "limiter",
+      "set": {"Mode": "IRC II", "Ceiling": "-0.3 dB"},
+      "aim": "CD or dithered master: transient-friendly limiting; a higher Character if it distorts on bass, Transient Emphasis if drums soften"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Mode",
+      "text": "IRC III and IRC IV are very CPU-heavy and add high latency, more at high sample rates; IRC III may not run in real time above 48 kHz. IRC LL has the least. The manual gives no figures: read the delay from REAPER's FX window",
+      "source": "manual"
+    },
+    {
+      "param": "Threshold",
+      "text": "Threshold adds gain even where it does not limit (input peaking at -15 dB with Threshold -4 dB comes out peaking at -11 dB): any comparison favours a lower Threshold. Use Link to judge the limiting at equal level",
+      "source": "manual"
+    },
+    {
+      "param": "Mode",
+      "text": "IRC IV limits the frequency bands that cause the peaks, so heavy limiting can shift the tone; compare with IRC II if the top or the low end changes",
+      "source": "manual"
+    },
+    {
+      "param": "Stereo Independence Transient",
+      "text": "Both Stereo Independence sliders at 100 % gets louder but narrows the stereo image; keep them low on a wide master",
+      "source": "manual"
+    },
+    {
+      "text": "This plug-in carries the Dither panel (I/O panel): dither only on the last slot, with the render's own dither off, Ceiling about -0.3 dB (-0.6 to -0.8 dB for MP3/AAC). Learn Threshold is not for loudness compliance; gain reduction shows only in the window",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "id": "izotope.rx-7-de-hum",
+  "plugin": "VST3:RX 7 De-hum (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["noise.reduction", "eq.surgical"],
+  "type": ["filter", "digital"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["latency", "gui-only-controls"],
+  "sound": "Removes steady mains hum with notch filters on its fundamental and up to 7 harmonics, plus high- and low-pass filters ahead of them for extreme hum or buzz. RX 7 has fixed notches only, without the later Dynamic mode, so a rich buzz is better left to Spectral De-noise.",
+  "params": [
+    {
+      "name": "Base Frequency",
+      "does": "the hum's fundamental, usually 50 Hz (Europe) or 60 Hz (USA); Free unlocks a manual notch frequency for other hum"
+    },
+    {"name": "Suggest", "does": "sets Base Frequency from a stretch of hum, best heard alone"},
+    {"name": "Adaptive Mode", "does": "lets the notches follow hum that drifts in pitch over time"},
+    {
+      "name": "Number of Harmonics",
+      "does": "how many harmonics above the fundamental also get notches, up to 7"
+    },
+    {
+      "name": "Link Harmonics",
+      "does": "how notch gains are set: All (default) one gain for every notch, Odd/Even two, None each notch alone",
+      "options": ["All", "Odd/Even", "None"]
+    },
+    {
+      "name": "Slope",
+      "does": "with linked harmonics: how quickly the cut of higher harmonics eases toward 0 dB; Odd/Even gets a slope each"
+    },
+    {
+      "name": "Harmonic Gains",
+      "does": "readout and entry of each notch's gain in dB; editable per notch with Link Harmonics None"
+    },
+    {"name": "Filter Q", "does": "width of all the notches; narrower spares more of the music but rings more"},
+    {
+      "name": "Linear-Phase Filters",
+      "does": "FIR filters with no phase shift, at the cost of latency and pre-ringing; off (default) uses minimum-phase IIR filters"
+    },
+    {
+      "name": "High-Pass Filter",
+      "does": "a high-pass ahead of the notches, with Frequency and Q; for extreme low hum"
+    },
+    {
+      "name": "Low-Pass Filter",
+      "does": "a low-pass ahead of the notches, with Frequency and Q; for high buzz"
+    },
+    {"name": "Filter DC Offset", "does": "removes DC offset from the converter or analog chain"},
+    {
+      "name": "Output Hum Only",
+      "does": "outputs only the removed hum, to tune Filter Q and Slope so no music is taken"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "noise.reduction",
+      "set": {"Linear-Phase Filters": "Off", "Link Harmonics": "All"},
+      "aim": "set Base Frequency to the mains (50 or 60 Hz) or Suggest on a gap of hum, add harmonics only while more hum goes; check with Output Hum Only that no notes come through"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Linear-Phase Filters",
+      "text": "Linear-Phase Filters add latency (no figure in the manual) and pre-ringing before transients; off is minimum-phase IIR with less latency. The delay is reported to the host only with Enable Delay Compensation on in the plug-in's Latency options",
+      "source": "manual"
+    },
+    {
+      "param": "Filter Q",
+      "text": "Narrow, deep notches ring, and too many harmonics eat into the music: add harmonics and depth only while hum is still heard",
+      "source": "manual"
+    },
+    {
+      "param": "High-Pass Filter",
+      "text": "With the default IIR filters a high Q on the high- or low-pass resonates at the cutoff like an analog filter; Linear-Phase Filters avoid it",
+      "source": "manual"
+    },
+    {
+      "param": "Output Hum Only",
+      "text": "Left on, the track plays only the removed hum; turn it off after tuning",
+      "source": "manual"
+    },
+    {
+      "text": "Handles hum with at most 7 harmonics: buzz reaching far up the spectrum needs Spectral De-noise's tonal reduction, and very high buzz may go with De-click",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

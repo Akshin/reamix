@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "id": "izotope.rx-12-monitor",
+  "plugin": "VST3:RX 12 Monitor (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["utility"],
+  "type": ["utility"],
+  "color": "clean",
+  "tone": [],
+  "era": null,
+  "speed": null,
+  "emulates": [],
+  "practical": ["gui-only-controls"],
+  "sound": "Does not process the track: it plays the RX 12 Audio Editor's output through the host's audio driver, for hosts that hold the audio device while RX is used alongside them. Put it on an empty aux or instrument track.",
+  "params": [
+    {
+      "name": "Status",
+      "does": "Disconnected until the RX Audio Editor's driver type is set to RX Monitor in its Audio preferences, then Connected"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [],
+  "traps": [
+    {
+      "text": "It brings the editor's playback into the track it sits on and is not an effect: keep it on its own aux or instrument track, never on a track being mixed",
+      "source": "manual"
+    },
+    {
+      "text": "Connects only after the editor's Preferences > Audio driver type is RX Monitor; a firewall or antivirus may have to allow it",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

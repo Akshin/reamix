@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "id": "izotope.neutron-4-compressor",
+  "plugin": "VST3:Neutron 4 Compressor (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["comp.vocal", "comp.drums", "comp.bass", "comp.multiband", "comp.parallel"],
+  "type": ["multiband", "digital"],
+  "color": "clean",
+  "tone": ["transparent", "punchy"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["sidechain", "auto-gain", "latency", "gui-only-controls"],
+  "sound": "A one-to-three-band compressor with three characters: Modern (clean), Vintage (livelier, colored) and the new Punch (one Amount knob that evens hits out or exaggerates them). RMS, Peak or True detection, detection filter, sidechain, per-band mix; no mid/side split yet.",
+  "params": [
+    {
+      "name": "Processing Mode",
+      "does": "Modern clean and transparent, Vintage more colored and lively, Punch threshold-free with Amount, Attack and Sustain",
+      "options": ["Punch", "Modern", "Vintage"]
+    },
+    {
+      "name": "Level Detection Mode",
+      "does": "RMS averages (level without changing character), Peak follows instantaneous peaks (taming transients), True averages like RMS but evenly across frequencies without its artifacts",
+      "options": ["RMS", "Peak", "True"]
+    },
+    {"name": "Threshold", "does": "level where compression begins; Modern and Vintage only"},
+    {
+      "name": "Ratio",
+      "does": "1:1 does nothing, 10:1 and above acts as a limiter; below 1:1 the band expands (the meter shows it inverted)"
+    },
+    {"name": "Attack", "does": "time to full compression, ms (in Punch: the rise time)"},
+    {"name": "Release", "does": "time back to unity, ms"},
+    {"name": "Auto Release", "does": "Modern only: release follows the material to avoid pumping"},
+    {"name": "Knee", "does": "Modern only: higher is a softer, gradual onset, lower a hard, obvious one"},
+    {"name": "Amount", "does": "Punch only: below 100 % compresses, above 100 % widens the dynamics of hits"},
+    {"name": "Sustain", "does": "Punch only: fall time of the processing"},
+    {"name": "Makeup Gain", "does": "static gain after compression, per band"},
+    {"name": "Auto Gain", "does": "makes up the level lost to compression automatically"},
+    {"name": "Mix", "does": "per-band dry/wet: parallel compression inside the plug-in"},
+    {
+      "name": "Sidechain",
+      "does": "the detector's source: Internal (a band, or Internal Full) or External (full, or through a band's filter)"
+    },
+    {
+      "name": "Detection Filter",
+      "does": "highpass and resonant lowpass nodes on the detector, e.g. so lows do not trigger it; Modern and Vintage only"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Makeup Gain", "auto_gain": "Auto Gain"},
+  "start": [
+    {
+      "for": "comp.vocal",
+      "set": {
+        "Processing Mode": "Modern",
+        "Level Detection Mode": "RMS",
+        "Ratio": "3.0:1",
+        "Attack": "10.0 ms",
+        "Release": "100.0 ms"
+      },
+      "aim": "lower Threshold for 3–6 dB of reduction on the loud phrases; Auto Release if it pumps"
+    },
+    {
+      "for": "comp.drums",
+      "set": {"Processing Mode": "Punch", "Amount": "120 %"},
+      "aim": "above 100 % the hits jump out, below 100 % they even out; shape with Attack and Sustain"
+    },
+    {
+      "for": "comp.parallel",
+      "set": {
+        "Processing Mode": "Vintage",
+        "Level Detection Mode": "Peak",
+        "Ratio": "8.0:1",
+        "Attack": "1.0 ms",
+        "Mix": "30 %"
+      },
+      "aim": "Threshold low enough for 8–10 dB of reduction, then Mix 20–40 %"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Sidechain",
+      "source": "manual",
+      "text": "Turning Sidechain on resets attack, release, ratio and threshold, selects External Full, switches Auto Gain off and Level Detection to Peak: re-check the settings afterwards. The external key is picked in the window (EXT. in the band's Sidechain menu), not by a host switch: route the key track with rx.sidechain to the plug-in's sidechain input (channels 3/4), then choose it there (not verified live in REAPER)"
+    },
+    {
+      "param": "Processing Mode",
+      "source": "manual",
+      "text": "Which knobs act depends on the mode: Threshold and the Detection Filter only in Modern and Vintage, Knee and Auto Release only in Modern, Amount and Sustain only in Punch"
+    },
+    {
+      "param": "Ratio",
+      "source": "manual",
+      "text": "A Ratio under 1:1 turns the band into an expander, not a gentler compressor"
+    },
+    {
+      "source": "manual",
+      "text": "With more than one band the split uses the crossover type set in Options (the module's tab): Zero Latency (Analog) has some phase shift, Transparent (Hybrid) is cleaner; the header's Zero Latency switch forces Analog, so Hybrid costs latency (the manual gives no figure). One band has no crossover"
+    },
+    {
+      "param": "Auto Gain",
+      "source": "manual",
+      "text": "Auto Gain lifts the output, so the output waveform hides the reduction and bypass comparisons are louder or quieter than they seem: read the gain-reduction trace. The module also has its own Output Gain after the bands, besides the per-band Makeup Gain"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

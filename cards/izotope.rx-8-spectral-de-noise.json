@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "id": "izotope.rx-8-spectral-de-noise",
+  "plugin": "VST3:RX 8 Spectral De-noise (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["noise.reduction"],
+  "type": ["fft"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["latency", "cpu-heavy", "gui-only-controls", "presets-matter"],
+  "sound": "Learned-profile spectral noise reduction for steady hiss, hum, buzz, fans and room tone on any source. Gentle amounts stay transparent; pushed hard it leaves watery, chirpy artifacts or a gated-sounding floor.",
+  "params": [
+    {
+      "name": "Learn",
+      "does": "captures a fixed noise profile while engaged and audio plays: loop a stretch of noise only, ideally a few seconds"
+    },
+    {
+      "name": "Adaptive Mode",
+      "does": "the profile follows the incoming noise instead of a learned one; for changing noise (traffic, outdoors, waves). Heavy on memory and CPU"
+    },
+    {"name": "Learning Time", "does": "seconds of look-ahead Adaptive Mode uses to follow the noise"},
+    {
+      "name": "Threshold (Noisy)",
+      "does": "dB offset of the noise profile for the random (hiss) part: higher removes more noise but also quiet signal detail; 0 dB is the usual start"
+    },
+    {"name": "Threshold (Tonal)", "does": "the same offset for the tonal (hum, buzz) part"},
+    {"name": "Reduction (Noisy)", "does": "how many dB the random (hiss) part is suppressed"},
+    {
+      "name": "Reduction (Tonal)",
+      "does": "how many dB the tonal (hum, buzz) part is suppressed; set it alone to remove a buzz and leave harmless hiss"
+    },
+    {
+      "name": "Quality",
+      "does": "algorithm A–D: A lightest and real-time, B smoother with more latency, C multi-resolution and very heavy, D adds high-frequency synthesis",
+      "options": ["A", "B", "C", "D"]
+    },
+    {
+      "name": "Artifact Control",
+      "does": "balance between spectral subtraction (low: precise, risks watery artifacts) and wide-band gating (high: fewer artifacts, noise bursts after the signal stops)"
+    },
+    {
+      "name": "Algorithm",
+      "does": "advanced smoothing algorithm: Simple is fast and low latency, Advanced and Extreme sound better at more latency and CPU",
+      "options": ["Simple", "Advanced", "Extreme"]
+    },
+    {
+      "name": "FFT Size",
+      "does": "advanced, in ms: larger resolves closely spaced harmonics, smaller reacts faster and smears transients less; Multi-Res picks it per segment"
+    },
+    {
+      "name": "Synthesis",
+      "does": "advanced: synthesizes harmonics at the noise-floor level after de-noising, adding back air; too much sounds distorted"
+    },
+    {
+      "name": "Enhancement",
+      "does": "advanced: eases reduction where harmonics may be buried in noise, brighter and more natural; high values let the highs' noise follow the signal"
+    },
+    {
+      "name": "Masking",
+      "does": "advanced psychoacoustic easing of reduction where the noise is inaudible; 0 turns it off (needed to cut inaudible highs), 10 otherwise"
+    },
+    {
+      "name": "Knee",
+      "does": "advanced: sharpness of the gating knee; high is abrupt and error-prone, low is gentler with less depth and fewer artifacts"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "noise.reduction",
+      "set": {
+        "Quality": "A",
+        "Threshold (Noisy)": "0 dB",
+        "Threshold (Tonal)": "0 dB",
+        "Reduction (Noisy)": "10 dB",
+        "Reduction (Tonal)": "10 dB"
+      },
+      "aim": "Learn on a noise-only stretch first, then raise Reduction only until the noise stops bothering; compare in context, not soloed"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Learn",
+      "text": "Nothing useful happens until a profile is learned (or Adaptive Mode is on). Learning is done in the plug-in window while the noise plays; the profile is not a host parameter",
+      "source": "manual"
+    },
+    {
+      "param": "Quality",
+      "text": "Quality and the advanced Algorithm change latency and CPU: A and Simple are the real-time choices; B adds latency, C and D, Advanced and Extreme may not keep up in real time (Enable Multicore in the options helps C and D). RX reports its delay to the host only with delay compensation on in its options",
+      "source": "manual"
+    },
+    {
+      "param": "FFT Size",
+      "text": "Changing FFT Size makes the learned profile inaccurate: learn again (not needed when switching to Multi-Res, which picks the size itself)",
+      "source": "manual"
+    },
+    {
+      "text": "Heavy reduction removes quiet detail along with the noise and leaves musical-noise artifacts; use as little Reduction as solves the problem. For dialogue on a track, Voice De-noise is the lighter, zero-latency choice",
+      "source": "manual"
+    },
+    {
+      "text": "The Reduction Curve (with its own Smoothing, separate from the advanced Smoothing and Whitening), Release (Simple only) and the noise spectrum display are in the plug-in window; learning from several spectral selections is an editor-only feature",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

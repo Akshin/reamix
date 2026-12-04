@@ -1,0 +1,132 @@
+{
+  "schema": 1,
+  "id": "tone-projects.uni-l",
+  "plugin": "VST3:Uni-L (Tone Projects)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 67, "fingerprint": "ebebf6122ba6", "date": "2026-12-04"},
+  "roles": ["limiter", "clipper"],
+  "type": ["lookahead", "brickwall"],
+  "color": "clean",
+  "tone": ["transparent", "punchy"],
+  "era": "modern",
+  "speed": "program-dependent",
+  "emulates": [],
+  "practical": ["latency", "lookahead", "oversampling", "auto-gain", "sidechain", "gui-only-controls", "presets-matter"],
+  "sound": "A transparent mastering limiter: wideband gain reduction steered by three-band detection, in three stages in series (slow limiter for average level, fast limiter for peaks, an integrated clipper), with adaptive lookahead and release. Reach for it last on the master for loud, open, punchy masters.",
+  "params": [
+    {
+      "name": "Gain",
+      "does": "0–20 dB of gain pushed into the limiter (default 0): the main loudness control; the output never exceeds Output"
+    },
+    {
+      "name": "Output",
+      "does": "the ceiling, -20 to 0 dB (default 0); -1.00 leaves room for streaming encoders"
+    },
+    {
+      "name": "True Peak",
+      "does": "keeps intersample peaks under Output too (costs some CPU); default Off",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Release",
+      "does": "release of the slow limiter, 10–8000 ms (default 650 ms); partly overridden by Auto Dynamics"
+    },
+    {
+      "name": "Balance",
+      "does": "share of gain reduction between the slow and fast limiters, 0–100 (default 16): lower is cleaner and more dynamic, higher is louder and more squashed; at 100 Release does nothing"
+    },
+    {
+      "name": "Auto Dynamics",
+      "does": "how much the adaptive system sets Release and Balance itself, 0–100 (default 76); at 100 the manual Release and Balance have no effect"
+    },
+    {
+      "name": "Fast Above Freq",
+      "does": "150–20000 Hz (default 8000): only content below it triggers the slow limiter's release; above it the fast limiter handles it"
+    },
+    {
+      "name": "Clip Above Freq",
+      "does": "150–20000 Hz (default 18700): content above it bypasses the limiters and goes to the clipper; lower is louder and more open but can distort (the clipper itself stays wideband)"
+    },
+    {
+      "name": "Clipper Oversampling",
+      "does": "linear-phase oversampling of the clipper (default 4x); 1x adds crunch, 16x–32x is cleanest and costs CPU",
+      "options": ["1x", "4x", "8x", "16x", "32x"]
+    },
+    {
+      "name": "Transient Fast Limit",
+      "does": "0–6 (default 2.30): how much of each detected transient goes to the fast limiter instead of the slow one; more keeps drums forward"
+    },
+    {
+      "name": "Transient Clip",
+      "does": "0–6 (default 0.27): how much of each detected transient passes on to the clipper; more adds bite"
+    },
+    {
+      "name": "Low Split",
+      "does": "0–100 (default 0, one wideband limiter): raises the low band's independence up to a two-band limiter at 100; even 1 changes the topology audibly"
+    },
+    {
+      "name": "Gain Match",
+      "does": "On turns the output down to unity gain to judge the limiting without the loudness gain; default Off",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Monitor",
+      "does": "what is heard: Stereo Out (default) is the result; Delta plays what the limiter removes; the band and sidechain options solo detector signals",
+      "options": ["Stereo Out", "Delta", "Low band", "Mid band", "High band"]
+    },
+    {
+      "name": "Dither",
+      "does": "TPDF dither at the output, + adds noise shaping; default OFF; only on the final render at that bit depth",
+      "options": ["OFF", "24bit", "16bit", "24bit+", "16bit+"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": "Gain Match"},
+  "start": [
+    {
+      "for": "limiter",
+      "set": {"Gain": "4.00", "Output": "-1.00", "True Peak": "On", "Clipper Oversampling": "8x"},
+      "aim": "raise Gain until the master reaches its loudness target with the punch intact; the SLOW/FAST/CLIP meters in the window show which stage works"
+    },
+    {
+      "for": "clipper",
+      "set": {
+        "Gain": "6.00",
+        "Output": "-1.00",
+        "True Peak": "On",
+        "Clip Above Freq": "6000.0",
+        "Transient Clip": "1.50",
+        "Clipper Oversampling": "16x"
+      },
+      "aim": "louder and more forward: transients and the highs go to the clipper; back Clip Above Freq up or lower Transient Clip as soon as the top end turns crunchy"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Gain Match",
+      "text": "Gain Match left On renders at unity gain: the limiter then adds no loudness. It is for auditioning only; switch it Off before the bounce",
+      "source": "manual"
+    },
+    {
+      "param": "Monitor",
+      "text": "Monitor left on Delta or a band/sidechain option plays only a part of the signal; set it back to Stereo Out",
+      "source": "manual"
+    },
+    {
+      "text": "Reports 2091 samples of latency (about 44 ms at 48 kHz) from lookahead and linear-phase oversampling: fine on the master, not on tracks monitored live",
+      "source": "reamix"
+    },
+    {
+      "param": "Auto Dynamics",
+      "text": "Auto Dynamics at 76 % by default means Release and Balance only partly do what they say; lower it when manual settings must stick",
+      "source": "manual"
+    },
+    {
+      "param": "True Peak",
+      "text": "True Peak is Off by default, so intersample peaks can pass Output; switch it on for delivery masters. The SC (external sidechain) button and the Quick Start presets are in the window only; Preset Adjustment is a macro that moves many parameters and stops working after a manual edit",
+      "source": "manual"
+    }
+  ],
+  "source": "Tone Projects manual + live parameter list"
+}

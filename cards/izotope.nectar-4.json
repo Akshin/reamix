@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "izotope.nectar-4",
+  "plugin": "VST3:Nectar 4 (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["comp.vocal", "eq.tone", "deess", "reverb", "pitch.correct", "double"],
+  "type": ["channel-strip"],
+  "color": "subtle",
+  "tone": [],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["gui-only-controls", "presets-matter", "sidechain"],
+  "sound": "A whole vocal chain in one plug-in: reorderable EQ, compression, de-essing, gate, saturation, modulation, delay, plate reverb, harmonies and AI backing voices, with Pitch and Auto-Level in front. Reach for it to get a finished lead vocal fast from Vocal Assistant, then refine per module.",
+  "params": [
+    {
+      "name": "Input Gain",
+      "does": "level into the chain, dB; Vocal Assistant moves it to reach a good working level"
+    },
+    {"name": "Output Gain", "does": "level after the chain, before the output limiter, dB"},
+    {
+      "name": "Limiter",
+      "does": "switches on a brickwall, zero-latency limiter at the very end, after Output Gain"
+    },
+    {"name": "Limiter Ceiling", "does": "the level the output limiter never lets the signal exceed"},
+    {
+      "name": "Match",
+      "does": "with the plug-in bypassed, sets the bypassed level to the processed level for a fair comparison; does nothing to the processed sound"
+    },
+    {
+      "name": "Width",
+      "does": "stereo width of the output, -100 % (mono) to wider than the source; stereo instances only"
+    },
+    {"name": "Pan", "does": "pans the output; stereo instances only"},
+    {
+      "name": "Mix",
+      "does": "every module tile has its own dry/wet slider; the host shows one per module, prefixed by the module (see the module cards)"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "comp.vocal",
+      "set": {"Limiter": "Off", "Width": "0 %", "Pan": "0"},
+      "aim": "open the window, play the song (loop a clip shorter than 20 s) and run Vocal Assistant; then adjust each module with its own card and match the output to bypass"
+    }
+  ],
+  "traps": [
+    {
+      "text": "Vocal Assistant, the Intent controls (Shape, Intensity, FX, Voices, Width), the Target Library, Unmask and adding, removing or reordering modules exist only in the plug-in window; Assistant and Unmask need playback, at least about 20 s or a loop",
+      "source": "manual"
+    },
+    {
+      "text": "The Intent controls drive the detailed modules: Shape moves EQ 2 band gains, Intensity rewrites Compressor 1 threshold, ratio, attack and release, FX moves the Reverb, Delay and Dimension settings. Touching them in the window overwrites values set from the host",
+      "source": "manual"
+    },
+    {
+      "text": "Unmask writes an EQ cut into another iZotope plug-in (Relay, Nectar or Neutron) on the masking track, not into this one: a quieter or duller accompaniment after Unmask comes from that plug-in",
+      "source": "manual"
+    },
+    {
+      "text": "The chain holds up to two EQs and two Compressors, the others once; host parameter names carry the module (and its number), so read the live list before setting anything. Key, scale and Vocal Register are shared by Pitch, Voices, Backer and EQ's harmonic tracking",
+      "source": "manual"
+    },
+    {
+      "param": "Match",
+      "text": "Match levels only the bypassed signal; Vocal Assistant raises Input Gain and the modules add gain, so an A/B against the plug-in's bypass without Match, or against REAPER's bypass, is biased by level",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

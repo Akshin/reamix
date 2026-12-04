@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "izotope.neutron-4-unmask",
+  "plugin": "VST3:Neutron 4 Unmask (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["eq.dynamic", "comp.multiband"],
+  "type": ["fft", "multiband"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["sidechain", "latency", "gui-only-controls"],
+  "sound": "New in Neutron 4: sidechain spectral ducking on 32 bands that dips this track only where and while it masks the key track, e.g. guitars under a vocal or bass under a kick. Transparent, and does nothing until a sidechain signal arrives.",
+  "params": [
+    {"name": "Amount", "does": "depth of the attenuation when masking is found"},
+    {"name": "Sensitivity", "does": "threshold for how much masking counts; set it together with Amount"},
+    {"name": "Attack", "does": "how fast the dip comes in once masking crosses the threshold"},
+    {"name": "Release", "does": "how fast it lets go when masking drops"},
+    {
+      "name": "Range",
+      "does": "the selectors limit processing to a frequency range, e.g. only the low end or the midrange"
+    },
+    {"name": "Input Gain", "does": "level into the plug-in, dB"},
+    {
+      "name": "Output Gain",
+      "does": "level after processing, dB; the Neutron 4 Visual Mixer moves this one too"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "eq.dynamic",
+      "set": {"Amount": "50 %", "Sensitivity": "50 %"},
+      "aim": "on the track that should make room, keyed from the one to promote: raise both until the key part clears, with the Difference Meter showing a few dB"
+    }
+  ],
+  "traps": [
+    {
+      "source": "manual",
+      "text": "It goes on the track that should step back, and the track to promote feeds its sidechain; with no signal at the sidechain input it does nothing. The key is set at the prompt shown on opening, not by a host switch: route the key track with rx.sidechain to the plug-in's sidechain input (channels 3/4), then choose it there (not verified live in REAPER)"
+    },
+    {
+      "source": "manual",
+      "text": "The component plug-in has no Zero Latency switch, so it always adds latency (the manual gives no figure); only in the Neutron 4 mothership does Zero Latency switch Unmask off"
+    },
+    {
+      "param": "Amount",
+      "source": "manual",
+      "text": "Amount and Sensitivity work together: a high Sensitivity with a high Amount carves deep holes all the time"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

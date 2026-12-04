@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "id": "fabfilter.timeless-2",
+  "plugin": "VST3:Timeless 2 (FabFilter)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 845, "fingerprint": "9756c7829698", "date": "2026-12-04"},
+  "roles": ["delay"],
+  "type": ["digital-delay", "tape-delay", "filter"],
+  "color": "colored",
+  "tone": ["warm", "dark", "gritty"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["mid-side", "presets-matter"],
+  "sound": "A stereo delay with two independent delay lines, cross feedback and two resonant, saturating filters inside the feedback loop; moving the time bends pitch like tape. Its default Raw filters darken and dirty every repeat. Reach for it for warm stereo echoes, filtered dub delays and modulated effects.",
+  "params": [
+    {
+      "name": "Delay 1 Time",
+      "does": "time of delay line 1 (fed by the left input; line 2 by the right), 5 ms–5 s, default 350 ms (Delay 2 Time 353.5 ms); used only with Delay 1 Sync Free"
+    },
+    {
+      "name": "Delay 1 Sync",
+      "does": "Free uses Delay 1 Time; a note value locks line 1 to the tempo and Delay 1 Offset scales it. Delay 2 Sync likewise",
+      "options": ["Free", "Two Notes", "Note", "Half Note", "Quarter Note"]
+    },
+    {
+      "name": "Delay 1 Offset",
+      "does": "factor on the synced note, 0.500–2.000 (default 1.000): with Quarter Note 0.500 is an eighth, 0.750 a dotted eighth, 0.667 a quarter triplet, 1.500 a dotted quarter. The shortest synced time is an eighth; for 1/16 use Free and set the time in ms"
+    },
+    {
+      "name": "Delay 1 Feedback",
+      "does": "share of line 1's filtered output fed back into line 1, 0–2.000 (1.000 = 100 %, default 0.058); Feedback Link Linked makes both lines share the feedback settings"
+    },
+    {
+      "name": "Delay 1 Cross Feedback",
+      "does": "share of line 1's output fed into line 2, 0–1.000 (default 0.540): the default's repeats bounce between the sides mostly through cross feedback; with Feedback it sets how many repeats are heard"
+    },
+    {
+      "name": "Delay 1 Pan",
+      "does": "where line 1's output sits, -1 left to +1 right (default -1; Delay 2 Pan +1): set both to 0 for repeats in the centre"
+    },
+    {
+      "name": "Delay Link",
+      "does": "Linked gives both lines one delay setting; the default Separate lets the two times differ",
+      "options": ["Separate", "Linked"]
+    },
+    {
+      "name": "Delay Buffer Read Style",
+      "does": "Tape (default) bends the pitch of the repeats when the time changes, like a tape echo; Stretch keeps the pitch while the time moves",
+      "options": ["Tape", "Stretch"]
+    },
+    {
+      "name": "Filter 1 Freq",
+      "does": "cutoff of filter 1, by default a 12 dB/oct Low Pass (Filter 1 Response LP) at 2.7 kHz: lower darkens every repeat further; the default XY Controller 1 also moves it"
+    },
+    {
+      "name": "Filter 2 Freq",
+      "does": "cutoff of filter 2, by default a 12 dB/oct High Pass at 391 Hz: raise it to thin the repeats and keep them out of the low end"
+    },
+    {
+      "name": "Filter 1 Characteristic",
+      "does": "Clean is linear; the others saturate: Gentle and Smooth softly, Easy Going and Tube warmly, Raw (the default of both filters), Hard, Hollow, Metal and Extreme more; FabFilter One is One's synth filter",
+      "options": ["FabFilter One", "Gentle", "Raw", "Tube", "Metal", "Easy Going", "Smooth", "Hard", "Hollow", "Extreme", "Clean"]
+    },
+    {
+      "name": "Filter 1 Peak",
+      "does": "resonance, 0–1.000 (default 0.115; Filter 2 0.015): a little adds character, high values whistle and make most characteristics self-oscillate"
+    },
+    {
+      "name": "Input Level",
+      "does": "level into the delay lines, ±36 dB (default 0): higher drives the saturating filters harder for a dirtier, denser echo"
+    },
+    {
+      "name": "Dry Enabled",
+      "does": "Disabled removes the dry signal (Dry Level, default 0 dB) for use on a send; not stored in presets, so browsing presets does not bring the dry back",
+      "options": ["Disabled", "Enabled"]
+    },
+    {
+      "name": "Wet Level",
+      "does": "level of the delayed, filtered signal, -INF to 0 dB (default -8.27 dB): the amount of echo on an insert; 0 dB on a send"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Wet Level", "auto_gain": null},
+  "start": [
+    {
+      "for": "delay",
+      "set": {
+        "Dry Enabled": "Disabled",
+        "Wet Level": "0.00",
+        "Delay 1 Sync": "Quarter Note",
+        "Delay 1 Offset": "0.750",
+        "Delay 2 Sync": "Quarter Note",
+        "Delay 2 Offset": "0.750"
+      },
+      "aim": "a dotted-eighth stereo echo on a send, wet only, repeats darkening as they bounce; the send level sets the amount, the two Cross Feedback knobs the number of repeats"
+    },
+    {
+      "for": "delay",
+      "set": {
+        "Delay 1 Time": "110 ms",
+        "Delay 2 Time": "125 ms",
+        "Delay 1 Feedback": "0.000",
+        "Delay 2 Feedback": "0.000",
+        "Delay 1 Cross Feedback": "0.000",
+        "Delay 2 Cross Feedback": "0.000",
+        "Wet Level": "-12.0"
+      },
+      "aim": "one slapback per side straight on a vocal or guitar track, dry at 0 dB; raise Wet Level until it thickens the part without being heard as an echo"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Dry Enabled",
+      "text": "A fresh instance passes the dry signal at 0 dB (Dry Enabled on, Dry Level 0 dB) with the echo at -8.27 dB: on a send that adds the track to the mix a second time. Set Dry Enabled to Disabled on a send",
+      "source": "reamix"
+    },
+    {
+      "param": "Delay 1 Feedback",
+      "text": "Feedback runs to 2.000 (200 %): above about 1.000, or with Feedback and Cross Feedback adding up near it, every pass gets louder into runaway. High Peak makes the filters self-oscillate and keep howling after the input stops; Auto Mute Self-Osc, Off by default here, silences that",
+      "source": "manual"
+    },
+    {
+      "param": "Filter 1 Characteristic",
+      "text": "Both filters are on by default, in the feedback loop, with the overdriving Raw characteristic: each repeat comes back darker, thinner and grittier. For clean repeats set both Characteristics to Clean, or switch Filter 1 Enabled / Filter 2 Enabled to Disabled",
+      "source": "manual"
+    },
+    {
+      "param": "Delay 1 Sync",
+      "text": "With a note value in Delay 1 Sync, Delay 1 Time is ignored and Delay 1 Offset sets the time. The two lines are set separately (Delay Link Separate): change Delay 1 and Delay 2 together, or the sides drift apart",
+      "source": "reamix"
+    },
+    {
+      "text": "The default setting wires three XY controllers to Filter 1 Freq and Peak, the delay times and both Cross Feedbacks; they rest at 0 and change nothing until moved. A loaded preset replaces all modulation and may bring its own Dry and Wet levels",
+      "source": "reamix"
+    }
+  ],
+  "source": "FabFilter manual + live parameter list"
+}

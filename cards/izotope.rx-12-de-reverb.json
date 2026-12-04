@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "izotope.rx-12-de-reverb",
+  "plugin": "VST3:RX 12 De-reverb (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["dereverb"],
+  "type": ["digital"],
+  "color": "clean",
+  "tone": ["transparent", "tight"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["cpu-heavy", "gui-only-controls"],
+  "sound": "Reduces the room captured in a recording by its wet/dry ratio: a roomy vocal or instrument sounds closer and drier, and resonant ringing can be tamed per band. Overdone it sounds dull, hollow or watery.",
+  "params": [
+    {
+      "name": "Learn",
+      "does": "analyses a few seconds of reverberant audio and sets Reverb Profile and Tail Length to suggested values"
+    },
+    {"name": "Reduction", "does": "target amount of reverb removed; negative values add reverb instead"},
+    {
+      "name": "Reverb Profile",
+      "does": "per-band amount of the effect (set by Learn): raise a band where the reverb is more present or rings longer, e.g. lows for a muddy, resonant bass"
+    },
+    {
+      "name": "Tail Length",
+      "does": "expected decay time, roughly RT60: raise it if tails come back or early reflections stay; lower it if tails sound over-processed or dull; minimum targets early reflections"
+    },
+    {
+      "name": "Artifact Smoothing",
+      "does": "frequency smoothing of the processing; high by default since reverb is smooth, lower it to target room resonances at the cost of more artifacts"
+    },
+    {
+      "name": "Enhance Dry Signal",
+      "does": "lifts the direct sound too: more dynamic range on voice and transient material"
+    },
+    {
+      "name": "Output Reverb Only",
+      "does": "outputs what is being removed instead of the result, to judge the settings"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "dereverb",
+      "set": {"Output Reverb Only": "Off"},
+      "aim": "Learn on about five seconds that start with room tone and hold both direct sound and tails, then lower Reduction until the result stops sounding unnatural"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Learn",
+      "text": "Learn needs a passage with room tone, direct signal and reverb tails (some rooms need up to ten seconds); learning on a dry or noise-only part gives a poor profile",
+      "source": "manual"
+    },
+    {
+      "param": "Output Reverb Only",
+      "text": "When on, the track plays only the removed reverb; turn it off after judging",
+      "source": "manual"
+    },
+    {
+      "param": "Reduction",
+      "text": "Negative Reduction adds reverb rather than removing it",
+      "source": "manual"
+    },
+    {
+      "text": "Heavy on CPU as a real-time plug-in; iZotope suggests processing in the RX Audio Editor for the best result. Complex rooms often clean better in two passes: long tails first, then early reflections with a short Tail Length",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

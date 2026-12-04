@@ -1,0 +1,139 @@
+{
+  "schema": 1,
+  "id": "fabfilter.pro-g",
+  "plugin": "VST3:Pro-G (FabFilter)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 175, "fingerprint": "7eb10dd1044d", "date": "2026-12-04"},
+  "roles": ["gate", "expander"],
+  "type": ["digital"],
+  "color": "clean",
+  "tone": ["transparent", "tight"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["zero-latency", "latency", "lookahead", "oversampling", "sidechain", "mid-side"],
+  "sound": "A clean, modern gate and expander with five styles, hold, range, optional lookahead and a filtered external side chain. Reach for it to cut bleed between drum hits, sink noise and breaths between vocal phrases, tighten a guitar before distortion, or key one track from another.",
+  "params": [
+    {
+      "name": "Threshold",
+      "does": "level where it opens, -60 to 0 dB (default -18): lower opens earlier; raise it until the bleed or noise stays out"
+    },
+    {
+      "name": "Ratio",
+      "does": "expansion below the threshold, 1:1 to 100:1 (default 10:1): 2–4:1 is a soft expander, above about 5:1 it acts as a gate"
+    },
+    {
+      "name": "Range",
+      "does": "the most it turns down, 0–100 dB (default 50): 10–15 dB leaves some bleed or room for a natural sound, 40 dB and more is near silence"
+    },
+    {
+      "name": "Style",
+      "does": "Classic (default): channel-strip gate, all-round, good on drums; Clean: least flutter and distortion; Vocal: opens gently on breaths, closes fast enough to cut noise; Guitar: for guitar before distortion, best at 2:1–5:1, follows the decay; Upward: upward expansion, lifts what is above Threshold (Upward) by Ratio (Upward) (1–3:1, defaults -6 dB and 1.5:1)",
+      "options": ["Classic", "Clean", "Vocal", "Guitar", "Upward"]
+    },
+    {
+      "name": "Ex Style",
+      "does": "the Expert-mode style: Ducking inverts the action, turning the track down while the detector is above the threshold (a voice-over or a kick ducking a bed); (Other), the default, leaves Style in charge",
+      "options": ["(Other)", "Ducking"]
+    },
+    {
+      "name": "Attack",
+      "does": "how fast it opens, 0 ms–1 s (default 1 ms): 0.1–1 ms keeps a drum's transient, longer softens the click on slow sources"
+    },
+    {
+      "name": "Hold",
+      "does": "minimum time fully open once the level has passed the threshold, 0–250 ms (default 2 ms): 20–60 ms stops chatter on drum decays"
+    },
+    {
+      "name": "Release",
+      "does": "how fast it closes to full reduction, 0 ms–5 s (default 100 ms): too short chops tails, too long lets bleed through after each hit"
+    },
+    {
+      "name": "Lookahead Enabled",
+      "does": "switches lookahead on (default Disabled); on, it adds 480 samples (10 ms at 48 kHz) of latency whatever the Lookahead time",
+      "options": ["Disabled", "Enabled"]
+    },
+    {
+      "name": "Lookahead",
+      "does": "pre-open time, 0–10 ms (default 0): opens before the signal crosses the threshold so the first transient stays whole without an ultra-fast Attack; acts only with Lookahead Enabled"
+    },
+    {
+      "name": "Expert Mode",
+      "does": "Off (default) / On: the side chain source, side chain filters and levels, Wet Level and Dry Level act only while it is On",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Side Chain Input Signal",
+      "does": "detector source: Normal input (the track, default) or Side chain input (the plugin's side chain pins, channels 3/4 in REAPER); needs Expert Mode On",
+      "options": ["Normal input", "Side chain input"]
+    },
+    {
+      "name": "High Pass Frequency",
+      "does": "48 dB/oct high-pass on the detector only, 5 Hz (default, off) to 30 kHz; Low Pass Frequency is the matching low-pass, 30000 Hz by default (off). 100–200 Hz on a snare keeps the kick from opening it; needs Expert Mode On"
+    },
+    {
+      "name": "Dry Level",
+      "does": "ungated signal mixed in, -INF (default) to +36 dB, beside Wet Level (the processed signal, default 0 dB): parallel gating; needs Expert Mode On"
+    },
+    {
+      "name": "Channel Mode",
+      "does": "Left/Right (default) or Mid/Side: mid goes through the left channel's gate, side through the right's, e.g. to expand only the stereo part",
+      "options": ["Left/Right", "Mid/Side"]
+    }
+  ],
+  "meters": [],
+  "sidechain": {"param": "Side Chain Input Signal", "value": "Side chain input"},
+  "output": {"param": "Output Level", "auto_gain": null},
+  "start": [
+    {
+      "for": "gate",
+      "set": {"Style": "Classic", "Attack": "0.5 ms", "Hold": "40 ms", "Release": "150 ms", "Range": "40.00 dB"},
+      "aim": "on a tom or snare close mic every wanted hit opens it whole and the bleed between hits drops away; raise Threshold from -18 dB until the bleed stays out"
+    },
+    {
+      "for": "expander",
+      "set": {"Style": "Vocal", "Ratio": "2.00:1", "Range": "12.00 dB", "Attack": "5 ms", "Hold": "50 ms", "Release": "250 ms"},
+      "aim": "noise, bleed or breaths between phrases sink about 12 dB instead of to silence; set Threshold just above the noise floor"
+    },
+    {
+      "for": "gate",
+      "set": {
+        "Expert Mode": "On",
+        "Side Chain Input Signal": "Side chain input",
+        "Style": "Clean",
+        "Attack": "0.5 ms",
+        "Hold": "20 ms",
+        "Release": "100 ms"
+      },
+      "aim": "a pad, bass or noise layer opens only on the key track's hits (kick, snare) routed into the side chain; set Threshold against the key's level"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Threshold",
+      "text": "It works as soon as it is inserted: Threshold -18 dB, Ratio 10:1 and Range 50 dB by default gate everything below -18 dB nearly to silence; set Threshold and Range for the source before judging",
+      "source": "reamix"
+    },
+    {
+      "param": "Expert Mode",
+      "text": "Expert Mode is Off by default, and then the side chain input, the side chain filters and levels, Wet Level and Dry Level are ignored: it triggers on the track itself, linked, unfiltered, fully wet. Switch Expert Mode On first",
+      "source": "manual"
+    },
+    {
+      "param": "Lookahead Enabled",
+      "text": "Lookahead Enabled adds 480 samples (10 ms at 48 kHz) of latency whatever the Lookahead time, 4x Oversampling 40 samples; with both off Pro-G has none, so keep them off on tracks monitored while recording",
+      "source": "manual"
+    },
+    {
+      "param": "Style",
+      "text": "Upward is upward expansion: it raises what is above Threshold (Upward) instead of cutting what is below, uses its own Threshold (Upward) and Ratio (Upward), and a low threshold with a high ratio boosts hard; watch the output level",
+      "source": "manual"
+    },
+    {
+      "param": "Audition Side Chain",
+      "text": "Left On, the track plays only the detector signal; set it Off. Two parameters are named Bypass: 32 is Pro-G's own, 172 is REAPER's",
+      "source": "reamix"
+    }
+  ],
+  "source": "FabFilter manual + live parameter list"
+}

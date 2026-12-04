@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "id": "waves.bass-fingers",
+  "plugin": "VST3:Bass Fingers Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 192, "fingerprint": "9a42071c9ce1", "date": "2026-12-04"},
+  "roles": ["sampler"],
+  "type": ["sampler"],
+  "color": "colored",
+  "tone": ["warm", "punchy"],
+  "era": null,
+  "speed": null,
+  "emulates": [],
+  "practical": ["latency", "presets-matter", "gui-only-controls"],
+  "sound": "A sampled finger-style 5-string bass that picks fretboard positions, legato and finger noises by itself, then runs through a pedalboard (comp, drive, wah, phaser, chorus), a DI and amp blend with a 4-band EQ, delay, reverb and a limiter. Reach for it for bass lines that sound played, from MIDI.",
+  "params": [
+    {
+      "name": "Vintage/Modern",
+      "does": "base tone of the samples, 0 warm and full in the lows to 10 detailed and punchy (default 5.0)"
+    },
+    {
+      "name": "Low Boost",
+      "does": "bass and sub lift added outside the effects chain, 0–10 (default 4.0), so the low end stays steady under drive and effects"
+    },
+    {
+      "name": "Sub Octave",
+      "does": "level of a synth layer one octave down, 0–10 (default 0); unlike Low Boost it goes through every effect"
+    },
+    {
+      "name": "Release/Decay Level",
+      "does": "note-end samples, -10 to 10 (default -3.8): negative plays the plucking hand's harmonic decays, positive the fretting hand's release noises, 0 none"
+    },
+    {"name": "Mechanical", "does": "level of the finger and fret noises between notes, 0–10 (default 3.7)"},
+    {
+      "name": "Amp Type",
+      "does": "cabinet IR of the amp path: 8x10 (810c, default; 810d), 1x15 (V115) or 4x10 (410d)",
+      "options": ["Amp 810c ", "Amp 810d ", "Amp V115 ", "Amp 410d "]
+    },
+    {
+      "name": "EQ Bass",
+      "does": "4-band EQ of the amp section, ±20 each (EQ Bass, EQ Lo Mid, EQ Hi Mid, EQ Treble); the default patch is not flat: Bass 5.0, Lo Mid 2.5, Hi Mid 3.0, Treble -4.5"
+    },
+    {"name": "Direct", "does": "level of the DI path, 0–10 (default 9.0)"},
+    {
+      "name": "Amp",
+      "does": "level of the amp-simulation path, parallel to Direct, 0–10 (default 7.0); pick Amp or Direct as the main tone and blend in the other"
+    },
+    {
+      "name": "Comp On/Off",
+      "does": "pedal compressor, first in the chain: On by default with Comp Amount 5.0 and Comp Ratio 2.0 (both 0–10)",
+      "options": ["Off ", "On "]
+    },
+    {
+      "name": "Drive On/Off",
+      "does": "parallel overdrive, Off by default: Drive Type LoGn, HiGn or FUZZ, Drive Gain the amount (2.0), Drive Mix the blend with the clean signal (1.0)",
+      "options": ["Off ", "On "]
+    },
+    {"name": "Limiter", "does": "threshold of the output limiter, 0–10 (default 3.0): higher squeezes more"},
+    {"name": "Output", "does": "output level of the instrument, 0–10 with no dB scale (default 6.5)"},
+    {
+      "name": "Legato Type",
+      "does": "Realistic (default) follows string rules: a new note on the same string stops the old one, overlapping notes play hammer-ons and pull-offs; Extended allows longer legato on a string; Force Legato and Always play legato samples everywhere; Off is polyphonic with no legato rules",
+      "options": ["Realistic ", "Extended ", "Force Legato ", "Always ", "Off "]
+    },
+    {
+      "name": "Position",
+      "does": "Manual (default) keeps the fretboard position chosen in the window; Adaptive moves it with the notes played. The position itself (20 steps, 5 frets each) is not a host parameter",
+      "options": ["Manual ", "Adaptive "]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "sampler",
+      "set": {"Vintage/Modern": "7.0", "Amp": "4.0", "Direct": "9.0", "Mechanical": "2.0", "EQ Treble": "0.0"},
+      "aim": "a clearer, modern bass that reads on small speakers, DI leading and fewer noises for a busy mix; bring Amp back up for more growl"
+    },
+    {
+      "for": "sampler",
+      "set": {
+        "Vintage/Modern": "2.0",
+        "Amp Type": "Amp V115 ",
+        "Amp": "9.0",
+        "Direct": "5.0",
+        "Release/Decay Level": "-6.0"
+      },
+      "aim": "a warm, round, older-record tone with the amp leading and natural note endings; lower EQ Hi Mid if it still sounds too present"
+    },
+    {
+      "for": "sampler",
+      "set": {
+        "Comp On/Off": "Off ",
+        "Limiter": "0.0",
+        "Low Boost": "0.0",
+        "EQ Bass": "0.0",
+        "EQ Lo Mid": "0.0",
+        "EQ Hi Mid": "0.0",
+        "EQ Treble": "0.0"
+      },
+      "aim": "the samples without the default patch's compression, limiting and EQ, for the mix's own bass chain; peaks grow, so recheck the level"
+    }
+  ],
+  "traps": [
+    {
+      "text": "It plays only with its Waves sample library (SD or HD, a separate download) installed and its folder chosen in the window; without it the instance is silent. It sounds only from MIDI notes on its track, and the lowest octave (C0–B0) holds keyswitches that change articulation instead of playing notes",
+      "source": "manual"
+    },
+    {
+      "param": "Comp On/Off",
+      "text": "A fresh instance is already processed: compressor On (Amount 5.0, Ratio 2.0), Limiter 3.0, amp path at 7.0 with EQ Bass +5, Lo Mid +2.5, Hi Mid +3, Treble -4.5, and Low Boost 4.0. Decide which stage compresses and EQs before stacking the mix's own on top",
+      "source": "reamix"
+    },
+    {
+      "param": "Legato Type",
+      "text": "With Legato Type Realistic a new note on the same string cuts the previous one and overlapping notes become hammer-ons or pull-offs, so chords and overlapping MIDI do not play as written; use Off for polyphonic parts, Mono Mode On for a strict mono line without legato samples",
+      "source": "manual"
+    },
+    {
+      "text": "The fretboard position, Dead Notes, the Sustain pedal button, the keyswitch map and the power switches of the Tone, FX Pre, Amp, FX Post and Limiter sections live only in the window; Position and Dead Notes cannot be automated (MIDI learn or keyswitches only). Amp power off bypasses Direct, Amp and the EQ",
+      "source": "manual"
+    },
+    {
+      "param": "Velocity Max",
+      "text": "Velocity Max defaults to 7 of 8 velocity layers, so the hardest layer never plays until it is set to 8. Output and the tone knobs are 0–10 with no dB scale: measure the level after the plugin",
+      "source": "reamix"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

@@ -1,0 +1,118 @@
+{
+  "schema": 1,
+  "id": "kush-audio.silika",
+  "plugin": "VST3:SILIKA (Kush Audio)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 20, "fingerprint": "60f87e702944", "date": "2026-12-04"},
+  "roles": ["comp.drums", "comp.vocal", "comp.bass", "comp.glue", "comp.parallel", "saturation"],
+  "type": ["diode", "transformer"],
+  "color": "colored",
+  "tone": ["gritty", "warm", "punchy"],
+  "era": "vintage",
+  "speed": "adjustable",
+  "emulates": ["Neve 2254", "ADR Compex"],
+  "practical": ["latency", "oversampling", "sidechain", "gui-only-controls"],
+  "sound": "A diode-bridge compressor behind a dense transformer-and-diode distortion stage: driven, the top end lays back instead of getting bright, with a hazy, crusty grind. Reach for it on drums, bass, vocals or a bus for compression with old-analog grit, from mild thickening to crunch.",
+  "params": [
+    {
+      "name": "Input Gain",
+      "does": "drive into the diode stage and the compressor together, dB, 0.0dB at the centre (normalized 0.5): more Input = more saturation and more compression"
+    },
+    {
+      "name": "Diode Type",
+      "does": "flavour of the distortion: Zener (normalized 0, default) brighter and more aggressive, Germanium (1) darker and mellower"
+    },
+    {
+      "name": "Zener Fury",
+      "does": "Fury mode, Off (0, default) / On (1): far more complex distortion, and attack and release run ten times faster than displayed; the factory presets use it only with Zener"
+    },
+    {
+      "name": "Diode Blend",
+      "does": "dry input vs saturated signal, 0–100% (default 100%, all saturated); this blend is what the compressor and Mix receive"
+    },
+    {
+      "name": "Threshold",
+      "does": "compression independent of Input: higher values lower the threshold and give more gain reduction; starts at 0.0 (normalized 0), where only a hot input compresses"
+    },
+    {
+      "name": "Ratio",
+      "does": "2, 4 (default), 12 or 20 at normalized 0, 0.33, 0.67, 1; the threshold is offset per ratio, so switching keeps the level and changes only the character"
+    },
+    {
+      "name": "Attack",
+      "does": "0.1–50 ms on a log scale, normalized = ln(ms/0.1)/ln 500 (1 ms ≈ 0.37, 3 ms ≈ 0.55, 10 ms ≈ 0.74, 30 ms ≈ 0.92); default 7.0ms"
+    },
+    {
+      "name": "Release",
+      "does": "15–5000 ms on a log scale, normalized = ln(ms/15)/ln 333 (50 ms ≈ 0.21, 200 ms ≈ 0.45, 500 ms ≈ 0.60, 1 s ≈ 0.72); default 100.0ms"
+    },
+    {
+      "name": "SC HPF",
+      "does": "high-pass on the detector only, Off to 300 Hz, linear (normalized = (Hz − 20)/280); default 80.0Hz. Higher lets the low end punch through uncompressed"
+    },
+    {
+      "name": "SC Boost",
+      "does": "a +9 dB bell in the detector only, Off (default) or 2.6–10 kHz: the compressor clamps down on nasal, brittle or harsh parts"
+    },
+    {
+      "name": "Mix",
+      "does": "uncompressed (saturated) signal vs its compressed version, 0–100% (default 100%); not a dry/wet: 0% still carries the diode distortion"
+    },
+    {"name": "Output Gain", "does": "level after Mix, dB, 0.0dB at the centre (normalized 0.5); use it to match the bypassed level"},
+    {
+      "name": "Link",
+      "does": "stereo detector link, On (normalized 1, default) or Off (0) for independent left and right"
+    },
+    {
+      "name": "Sidechain Mode",
+      "does": "In (normalized 0, default) or Ext (1) to key from the plugin's sidechain input (track channels 3/4); Ext turns SC HPF and SC Boost off"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "comp.drums",
+      "set": {"Input Gain": "6.0dB", "Attack": "10.0ms", "Release": "100.0ms", "SC HPF": "100.0Hz", "Output Gain": "-4.0dB"},
+      "aim": "drum bus or room: Input so the VU input needle peaks around −7 on the kick, Threshold up for 3–6 dB of reduction; Germanium for a darker, heavier version"
+    },
+    {
+      "for": "comp.vocal",
+      "set": {"Attack": "3.0ms", "Release": "200.0ms", "Diode Blend": "50.0%", "SC HPF": "120.0Hz"},
+      "aim": "input VU peaks near 0, Threshold up for 3–6 dB of reduction; SC Boost toward 3–5 kHz softens a nasal or hard voice"
+    },
+    {
+      "for": "saturation",
+      "set": {"Input Gain": "8.0dB", "Mix": "0.0%", "Output Gain": "-6.0dB"},
+      "aim": "Mix at 0% takes the compressor out and keeps the diode and transformer grit; set the amount with Input and Diode Blend, match the level with Output Gain"
+    }
+  ],
+  "traps": [
+    {
+      "text": "The plugin returns the text of its current value for any position, so reamix sees no ranges or switch options (the live list shows each default as the whole range) and setting by displayed value or option name fails. Set parameters by normalized value 0..1 (positions above) and read the shown value back",
+      "source": "reamix"
+    },
+    {
+      "param": "Input Gain",
+      "text": "Input drives the diodes and the compressor at once: turning it up adds distortion and compression together. Change compression alone with Threshold, saturation alone with Diode Blend",
+      "source": "manual"
+    },
+    {
+      "param": "Mix",
+      "text": "Mix blends saturated with saturated-and-compressed, not dry with wet: at 0% the distortion is still there. For a clean dry path lower Diode Blend",
+      "source": "manual"
+    },
+    {
+      "param": "Input Gain",
+      "text": "0 VU on the meter is −18 dBFS. Driven like a peak meter (input near 0 dBFS) it distorts and compresses hard; aim the input VU around −7 for drums and near 0 for other sources",
+      "source": "manual"
+    },
+    {
+      "param": "Zener Fury",
+      "text": "With Fury on, attack and release are ten times faster than the knobs show and the distortion much denser; reset the times when switching it",
+      "source": "manual"
+    }
+  ],
+  "source": "Kush Audio manual + live parameter list"
+}

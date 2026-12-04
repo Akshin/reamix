@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "izotope.rx-9-music-rebalance",
+  "plugin": "AU:iZotope: RX 9 Music Rebalance",
+  "aliases": [],
+  "checked": null,
+  "roles": ["stem.split"],
+  "type": ["neural"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["cpu-heavy", "gui-only-controls"],
+  "sound": "Machine-learning separation of a finished mix into Vocals, Bass, Percussion and Other, each with its own level, to rebalance a mix without stems. RX 9 has one Separation amount instead of later per-stem Sensitivity, Solo but no Mute, and as a plug-in only AudioSuite and Logic's ARA.",
+  "params": [
+    {"name": "Vocals", "does": "gain in dB of the separated vocals"},
+    {"name": "Bass", "does": "gain in dB of the separated bass"},
+    {"name": "Percussion", "does": "gain in dB of drums and percussion"},
+    {"name": "Other", "does": "gain in dB of everything else (mostly melodic instruments)"},
+    {"name": "Solo", "does": "button under each stem's slider: hear that stem alone"},
+    {
+      "name": "Separation",
+      "does": "0–100 %: low is the most natural with more bleed between stems, high isolates best but adds artifacts"
+    },
+    {
+      "name": "Quality",
+      "does": "Good is fastest (faster than real time); Better and Best are much slower than real time and cleaner. The ARA plug-in always uses Good",
+      "options": ["Good", "Better", "Best"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "trim",
+      "set": {"Quality": "Good"},
+      "aim": "move one stem a few dB at a time (e.g. Vocals +2 dB) and listen for artifacts on the others; raise Separation only if the change bleeds into the other stems"
+    }
+  ],
+  "traps": [
+    {
+      "text": "The RX 9 manual documents this plug-in only as AudioSuite (Pro Tools) and as an AU ARA plug-in in Logic Pro: no VST3 is described, and whether REAPER can list or run it is not verified",
+      "source": "manual"
+    },
+    {
+      "text": "As ARA it must be the first plug-in on an audio track, cannot sit on a bus or instrument track, and needs playback to analyse the audio (restart playback after an edit); host presets and automation are not supported",
+      "source": "manual"
+    },
+    {
+      "param": "Separation",
+      "text": "High Separation buys isolation with audible artifacts; large gain moves on one stem expose them too",
+      "source": "manual"
+    },
+    {
+      "param": "Solo",
+      "text": "A Solo left on plays only that stem; check all are off before a render",
+      "source": "knowledge"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

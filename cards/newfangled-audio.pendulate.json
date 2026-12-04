@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "id": "newfangled-audio.pendulate",
+  "plugin": "VST3:Pendulate (Newfangled Audio)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2489, "fingerprint": "1f8ffede0942", "date": "2026-12-04"},
+  "roles": ["synth"],
+  "type": ["waveshaper"],
+  "color": "colored",
+  "tone": ["gritty", "bright"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["presets-matter"],
+  "sound": "A West Coast-style monosynth: a chaotic double-pendulum oscillator that fades from a pure sine to noise-like chaos, a Buchla 259-style wavefolder and a low pass gate. Reach for it for woody plucks, gritty basses, metallic leads and unstable drones.",
+  "params": [
+    {
+      "name": "Chaos Amount",
+      "does": "blend from the keyed sine (0 %, default) to the chaotic generator (100 %), usually brighter"
+    },
+    {
+      "name": "Chaos Shape",
+      "does": "shape of the chaotic generator, 0–100 % (default 0): higher is less predictable, small steps can change a lot; Animate (±100 %) detunes it from the keyed sine for motion"
+    },
+    {
+      "name": "Interval",
+      "does": "interval of the generator against the keyed note in 49 steps, -2Oct … Uni … 5th … Oct … 2Oct (default Oct); heard mainly when Chaos Shape is near 0. Osc Sync On locks the generator to the keyed sine: often an octave lower and grittier"
+    },
+    {
+      "name": "Sub 1",
+      "does": "level of the sub oscillator one octave down, 0–100 % (default 0); Sub 2 two octaves down"
+    },
+    {"name": "Drive", "does": "drive into the wavefolder, 0–24 dB (default 0)"},
+    {
+      "name": "Folds",
+      "does": "number of folds, 0–3 (default 0): more folds, more harmonics, needing more Drive to show; Symmetry (±100 %) adds even harmonics, Wavefolder Mix (default 100 %) blends with the dry signal"
+    },
+    {
+      "name": "259 Cutoff",
+      "does": "gentle 6 dB/oct low-pass after the wavefolder, 900–8000 Hz (default 1330 Hz)"
+    },
+    {
+      "name": "LPG Frequency",
+      "does": "loosely the highest cutoff of the low pass gate, 8 Hz–20 kHz (default 20000 Hz, open); Key Track and Velocity Track (both 50 %) move it with pitch and velocity"
+    },
+    {
+      "name": "Poles",
+      "does": "1 (default) a VCA-style one-pole gate, up to 3 a resonant three-pole low-pass; Resonance (0–10) works only above 1"
+    },
+    {
+      "name": "Decay",
+      "does": "decay of the envelope driving the low pass gate, 1–3000 ms (default 256 ms); Attack (1 ms), Sustain (0–1, default 1.00) and Release (5 ms) likewise. Sustain 0 makes a plucked, decaying note"
+    },
+    {"name": "Release", "does": "release of the low pass gate's envelope, 1–3000 ms (default 5 ms, a hard stop)"},
+    {
+      "name": "Legato",
+      "does": "On (default): overlapping notes do not retrigger the envelope; Portamento 0–1000 ms (default 0) glides, on every note while Always is On (default), only between overlapping notes when Off",
+      "options": ["Off", "On"]
+    },
+    {"name": "Octave", "does": "base octave, -2 to 2 (default 0)", "options": ["-2", "-1", "0", "1", "2"]},
+    {"name": "Stereo Width", "does": "0 % (default) is mono output, up to 100 % stereo"},
+    {
+      "name": "Level",
+      "p": 393,
+      "does": "output level of the instrument, -100 dB (mute) to +6 dB (default 0); before an output limiter, so pushing it drives the limiter"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": 393, "auto_gain": null},
+  "start": [
+    {
+      "for": "synth",
+      "set": {
+        "Sustain": "0.00",
+        "Decay": "350 mS",
+        "Release": "250 mS",
+        "Chaos Amount": "25.00 %",
+        "Drive": "6.00 dB",
+        "Folds": "1.00",
+        "LPG Frequency": "6000 Hz"
+      },
+      "aim": "a woody West Coast pluck: the low pass gate closes tone and level together; more Folds or Drive for a brighter, metallic attack"
+    },
+    {
+      "for": "synth",
+      "set": {
+        "Octave": "-1",
+        "Sub 1": "40.00 %",
+        "Chaos Amount": "15.00 %",
+        "Drive": "3.00 dB",
+        "LPG Frequency": "1500 Hz",
+        "Release": "60 mS",
+        "Portamento": "40 mS",
+        "Always": "Off"
+      },
+      "aim": "a mono bass with sub weight and a little grit, gliding only between overlapping notes; keep Stereo Width at 0 so the low end stays mono"
+    },
+    {
+      "for": "synth",
+      "set": {
+        "Chaos Amount": "60.00 %",
+        "Chaos Shape": "35.00 %",
+        "Animate": "20.00 %",
+        "Poles": "2.50",
+        "Resonance": "3.00",
+        "Attack": "20 mS",
+        "Stereo Width": "60.00 %"
+      },
+      "aim": "a moving, gritty lead or texture with a resonant peak; set Chaos Shape by ear, it changes the most per step"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Chaos Amount",
+      "text": "A fresh instance is a plain sine: Chaos Amount, Chaos Shape, Animate, Drive, Folds and the subs at 0, the gate open at 20 kHz, a 5 ms release and mono output. It sounds like a test tone until those move; presets load only in the window's Library",
+      "source": "reamix"
+    },
+    {
+      "param": "Legato",
+      "text": "It is monophonic: chords play one note. Legato is On by default, so a legato MIDI part runs as one envelope with no new attacks; switch Legato Off for every note to pluck",
+      "source": "manual"
+    },
+    {
+      "param": 403,
+      "text": "Two parameters are named Level: 393 (-100 to +6 dB, internal id outputLevel2) is taken here as the Output knob, 403 (-100 to +12 dB) as an older copy kept for old sessions; both default to 0 dB. Not verified live: if moving 393 changes nothing, use 403",
+      "source": "reamix"
+    },
+    {
+      "text": "The modulation matrix is exposed as parameters named Source->Destination (Velocity->Cutoff, LFO 1 Tri->Master Pitch…), ±100 %, all 0 on a fresh instance; a preset may route many, and then a knob's own value is not what is heard. Read the non-zero -> parameters before changing a knob",
+      "source": "reamix"
+    },
+    {
+      "param": "Resonance",
+      "text": "Resonance does nothing while Poles is at 1 (the default); raise Poles toward 3 first. LPG Frequency is only loosely in Hz",
+      "source": "manual"
+    }
+  ],
+  "source": "Newfangled Audio manual + live parameter list"
+}

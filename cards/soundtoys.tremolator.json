@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "id": "soundtoys.tremolator",
+  "plugin": "VST3:Tremolator (Soundtoys)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 19, "fingerprint": "c6f0cf0d6656", "date": "2026-12-04"},
+  "roles": ["modulation"],
+  "type": ["digital"],
+  "color": "colored",
+  "tone": ["warm"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": [],
+  "practical": ["latency", "gui-only-controls", "presets-matter"],
+  "sound": "A tempo-locked tremolo modeled on amp and electric-piano tremolos, with rhythm patterns, swing, accents, stereo width and level-dependent depth and rate. Reach for it for a classic pulse on guitar or keys, rhythmic chopping and gating of pads and synths, or a pulse that grows as a part gets louder.",
+  "params": [
+    {
+      "name": "Depth",
+      "does": "how much the level is modulated, 0.00–1.00, default 1.00 (full, chopping with square or saw shapes); 0.30–0.60 is a classic amp tremolo. There is no Mix: Depth is the amount"
+    },
+    {
+      "name": "Tempo",
+      "does": "the Rate knob in BPM, 30–240 (default 120); the note value it is divided into (Rhythm, 1/32 to 4 bars) is chosen in the window, and the window's MIDI switch makes it follow the host tempo"
+    },
+    {
+      "name": "Width",
+      "does": "stereo spread of the pulse, 0–100 % (default 0 = centred); above about 80 % it adds out-of-phase content for a beyond-the-speakers spread"
+    },
+    {
+      "name": "Accent",
+      "does": "±20 dB, default 0: positive stresses the first beat of the bar and quiets the others (fully up, only the one pulses); negative drops the pulse on the one"
+    },
+    {
+      "name": "Groove",
+      "does": "-0.25 to +0.25, default 0: negative adds shuffle, positive swing, relative to the chosen rhythm"
+    },
+    {
+      "name": "Feel",
+      "does": "-0.50 to +0.50, default 0: negative drags the pulse behind the beat, positive rushes it ahead"
+    },
+    {
+      "name": "DepthMod",
+      "does": "-100 to +100, default 0: how much the input level above Threshold raises (positive) or lowers (negative) the depth"
+    },
+    {
+      "name": "RateMod",
+      "does": "±6 octaves, default 0: how much the input level above Threshold speeds up (positive) or slows down (negative) the rate; high values reach ring-mod territory"
+    },
+    {
+      "name": "Threshold",
+      "does": "-80 to 0 dB, default -40: the level the input must pass before DepthMod and RateMod act; the further above, the more they act"
+    },
+    {
+      "name": "Attack",
+      "does": "0.1–5000 ms, default 500: how fast DepthMod and RateMod reach their full amount once the input passes Threshold"
+    },
+    {
+      "name": "Release",
+      "does": "0.1–5000 ms, default 500: how fast they return once the input falls below Threshold"
+    },
+    {
+      "name": "EnvMode",
+      "does": "Envelope (default): the modulation follows how far the level is above Threshold; Gate: full modulation whenever it is above",
+      "options": ["Envelope", "Gate"]
+    },
+    {
+      "name": "InputGain",
+      "does": "level into the plugin, ±24 dB (default 0 = unity); higher drives the window's Analog Style saturation"
+    },
+    {"name": "OutputGain", "does": "output level, ±24 dB (default 0)"},
+    {
+      "name": "InOutMode",
+      "does": "Digital or Analog (default Analog) handling of the input/output stage; the manual does not describe it, leave it at Analog",
+      "options": ["Digital", "Analog"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "OutputGain", "auto_gain": null},
+  "start": [
+    {
+      "for": "modulation",
+      "set": {"Depth": "0.45", "Width": "0", "Accent": "0.00", "Groove": "0.00"},
+      "aim": "a classic amp-style pulse on a guitar or electric piano: Sine shape and 1/8 or 1/4 rhythm in the window, Tempo at the song's tempo (or MIDI sync on); 0.3–0.6 Depth"
+    },
+    {
+      "for": "modulation",
+      "set": {"Depth": "1.00", "Accent": "6.00", "Width": "0"},
+      "aim": "a rhythmic chop on a pad or synth: a square shape and a 1/16 rhythm or pattern in the window, locked to the song; the accent keeps the downbeat strong"
+    },
+    {
+      "for": "width",
+      "set": {"Depth": "0.60", "Width": "50"},
+      "aim": "a pulse that moves across the stereo field for life in a keys or guitar part; keep Width at or under 80 % and check the mix in mono"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Depth",
+      "text": "A fresh instance chops at full Depth (1.00) and there is no Mix control: lower Depth for a gentle tremolo, or blend with REAPER's Wet (index 17)",
+      "source": "reamix"
+    },
+    {
+      "param": "Tempo",
+      "text": "Tempo is the Rate knob, not the project tempo: unless MIDI sync is switched on in the window it runs at 120 bpm on a fresh instance. The note value (Rhythm), the wave Shape and custom patterns are set only in the window",
+      "source": "manual"
+    },
+    {
+      "param": "DepthMod",
+      "text": "Threshold, Attack, Release and EnvMode do nothing until DepthMod or RateMod is moved off 0; then only the part of the input above Threshold changes the depth or rate. A short, staccato part may never stay above Threshold long enough for a slow Attack",
+      "source": "manual"
+    },
+    {
+      "param": "Width",
+      "text": "Width above about 80 % uses out-of-phase content: a wide tremolo can thin out or partly cancel in mono; check the mix in mono",
+      "source": "manual"
+    },
+    {
+      "param": 0,
+      "text": "Two parameters are named Bypass: 0 is Soundtoys' own (Off/On), 16 is REAPER's",
+      "source": "reamix"
+    }
+  ],
+  "source": "Soundtoys manual + live parameter list"
+}

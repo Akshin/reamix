@@ -1,0 +1,133 @@
+{
+  "schema": 1,
+  "id": "fabfilter.pro-l-2",
+  "plugin": "VST3:Pro-L 2 (FabFilter)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 172, "fingerprint": "8b9d4ad3dc8e", "date": "2026-12-04"},
+  "roles": ["limiter", "meter.loudness"],
+  "type": ["lookahead", "brickwall"],
+  "color": "clean",
+  "tone": ["transparent", "punchy"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["latency", "lookahead", "oversampling", "sidechain"],
+  "sound": "A modern, very clean brickwall limiter with eight styles, from transparent to the deliberately pumping Bus, true-peak limiting, up to 32x oversampling and a loudness meter. Reach for it last on the master to set the loudness and the ceiling, or to catch peaks on a bus or track.",
+  "params": [
+    {
+      "name": "Gain",
+      "does": "0 to +30 dB (default 0), the main control: drives the signal into the limiter and raises the output by the same amount, up to Output Level"
+    },
+    {
+      "name": "Output Level",
+      "does": "the ceiling, -30 to 0 (default 0.00), read in dBTP while True Peak Limiting is On: -1.00 for streaming and EBU R128, -2.00 for ATSC A/85, -0.10 for CD"
+    },
+    {
+      "name": "Style",
+      "does": "Modern (default): clean and very loud even with short lookahead, all-purpose; Transparent: keeps sound and feel, rock and pop; Punchy: the most audible, a little pump, single tracks; Dynamic: lifts transients first, rock; Allround: safe and loud on most material; Aggressive: near clipping, forceful, EDM, metal, pop; Bus: deliberately not transparent, glue, pump or squash on drum buses and tracks; Safe: avoids distortion, acoustic, classical, single instruments",
+      "options": ["Transparent", "Punchy", "Dynamic", "Allround", "Aggressive", "Modern", "Bus", "Safe"]
+    },
+    {
+      "name": "Lookahead",
+      "does": "0–5 ms (default 0.18), the fast transient stage: shorter keeps transients and sounds louder but distorts sooner, longer is safer and softer; under 0.1 ms it comes close to hard clipping"
+    },
+    {
+      "name": "Attack",
+      "does": "0–10 s (default 275 ms), when the slower release stage sets in: short attack with long release is cleaner but can pump, long attack with short release is louder but can distort"
+    },
+    {
+      "name": "Release",
+      "does": "0–10 s (default 400 ms), how long the slower stage holds the level down; longer is smoother and less loud"
+    },
+    {
+      "name": "Channel Link Transients",
+      "does": "0–100 % (default 75 %): linking of the transient stage; under 100 % a short peak in one channel is removed in that channel only"
+    },
+    {
+      "name": "Channel Link Release",
+      "does": "0–100 % (default 100 %): linking of the release stage; keep it at 100 % so the stereo image stays still"
+    },
+    {
+      "name": "True Peak Limiting",
+      "does": "On (default) / Off: keeps inter-sample peaks under Output Level too; adds 235 samples (about 5 ms) of latency",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Oversampling",
+      "does": "Off (default), 2x to 32x: less aliasing and fewer inter-sample peaks under fast or heavy limiting; 4x or 8x for normal use, 16x and 32x for offline renders; costs CPU and a very slight pre-ring, and latency: 4x adds 231 samples with True Peak Off but only 23 with it On",
+      "options": ["Off", "2x", "4x", "8x", "16x", "32x"]
+    },
+    {
+      "name": "Unity Gain",
+      "does": "Off (default) / On: turns the output down by the Gain amount, to hear the limiting at matched level; meant to be used briefly",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Audition Limiting",
+      "does": "Off (default) / On: plays only what the limiter takes away (the difference between input and output)",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Dithering",
+      "does": "Off (default) or 16–24 Bits: dither to that bit depth, with Noise Shaping (Optimized by default); only on the very last plugin of the master",
+      "options": ["Off", "16 Bits", "24 Bits"]
+    },
+    {
+      "name": "Side Chain Triggering",
+      "does": "Off (default) / On: the side chain input drives the limiter instead of the track; for stem mastering, feed the unmastered full mix in so each stem is limited as the master would be",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Filter DC Offset",
+      "does": "Off (default) / On: removes a DC bias (e.g. after asymmetric saturation) so the limiter does not work harder on one half of the wave",
+      "options": ["Off", "On"]
+    }
+  ],
+  "meters": [],
+  "sidechain": {"param": "Side Chain Triggering", "value": "On"},
+  "output": {"param": "Output Level", "auto_gain": null},
+  "start": [
+    {
+      "for": "limiter",
+      "set": {"Style": "Modern", "True Peak Limiting": "On", "Oversampling": "4x", "Output Level": "-1.00"},
+      "aim": "raise Gain until the master reaches its loudness target with no more than 3–6 dB of reduction on the loudest peaks; compare with Unity Gain On, then switch it Off"
+    },
+    {
+      "for": "limiter",
+      "set": {"Style": "Punchy", "True Peak Limiting": "Off", "Oversampling": "Off", "Lookahead": "1.00 ms"},
+      "aim": "catch peaks on a vocal, bass or guitar track or a bus with less latency than the default: Gain only until the loudest peaks lose 1–3 dB"
+    },
+    {
+      "for": "limiter",
+      "set": {"Style": "Bus", "True Peak Limiting": "Off"},
+      "aim": "glue and a little pump on a drum bus: Gain for 2–4 dB of reduction, then lower Output Level so the bus keeps its level"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Unity Gain",
+      "text": "Gain raises the output by as much as it limits, so louder sounds better: compare with Unity Gain On, which takes the Gain back off the output, and switch it Off afterwards; left On, the limiter makes nothing louder",
+      "source": "manual"
+    },
+    {
+      "text": "A fresh instance (Modern, True Peak Limiting On) reports 3115 samples (65 ms at 48 kHz) of latency whatever the Lookahead, 2880 with True Peak Off. The manual says Aggressive, Modern, Bus and Safe need more latency than the other styles: for the least, use Transparent, Punchy, Dynamic or Allround with True Peak Limiting and Oversampling Off",
+      "source": "reamix"
+    },
+    {
+      "param": "Audition Limiting",
+      "text": "Left On, the track plays only what the limiter removes; set it Off",
+      "source": "manual"
+    },
+    {
+      "param": "Dithering",
+      "text": "Dither only on the very last plugin of the master, and only once: any later gain change, plugin or bit-depth conversion undoes it, and on a loud master it is rarely audible",
+      "source": "manual"
+    },
+    {
+      "param": 17,
+      "text": "Two parameters are named Bypass: 17 is Pro-L 2's own, 169 is REAPER's. The loudness, true-peak and gain-reduction readouts are in the window only; the Loudness and Meter parameters change only the display",
+      "source": "reamix"
+    }
+  ],
+  "source": "FabFilter manual + live parameter list"
+}

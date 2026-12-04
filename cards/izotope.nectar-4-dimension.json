@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "izotope.nectar-4-dimension",
+  "plugin": "VST3:Nectar 4 Dimension (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["modulation", "width"],
+  "type": ["chorus", "all-pass"],
+  "color": "colored",
+  "tone": ["wide", "lush"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": [],
+  "sound": "Chorus, flanger and phaser for vocals: a subtle chorus thickens and widens a lead, flanger and phaser add sweeping movement as an effect. Rate can follow the song tempo.",
+  "params": [
+    {
+      "name": "Effect Mode",
+      "does": "Chorus (modulated delay, a doubled-singer sound), Flanger (shorter delay, sweeping comb filter), Phaser (moving all-pass notches, no delay)",
+      "options": ["Chorus", "Flanger", "Phaser"]
+    },
+    {"name": "Rate", "does": "LFO speed, 0.01-4 Hz, or a note value from 1/64T to 8 bars with Tempo Sync"},
+    {"name": "Tempo Sync", "does": "Rate in note values of the project tempo"},
+    {"name": "Depth", "does": "LFO intensity, 0-100 %"},
+    {"name": "Feedback", "does": "how much of the effect is fed back into it: stronger, more resonant sweep"},
+    {"name": "Width", "does": "stereo widening of the effect output, 0-100 %"},
+    {"name": "Freq", "does": "Phaser only: starting frequency of the all-pass filters"},
+    {"name": "Mix", "does": "dry/wet of the module"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "modulation",
+      "set": {"Effect Mode": "Chorus", "Rate": "0.50 Hz", "Depth": "30 %", "Mix": "20 %"},
+      "aim": "a thickening you notice when bypassed rather than when on; raise Width for a wider lead"
+    }
+  ],
+  "traps": [
+    {"param": "Freq", "text": "Freq does nothing outside Phaser mode", "source": "manual"},
+    {
+      "param": "Width",
+      "text": "Widening on a lead vocal can thin it in mono; check mono after raising Width",
+      "source": "knowledge"
+    },
+    {
+      "param": "Feedback",
+      "text": "High Feedback with Flanger or Phaser gives a strong metallic resonance that reads as an effect, not a thickener",
+      "source": "knowledge"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

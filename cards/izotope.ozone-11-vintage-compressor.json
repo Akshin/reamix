@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "id": "izotope.ozone-11-vintage-compressor",
+  "plugin": "VST3:Ozone 11 Vintage Compressor (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["comp.glue", "comp.drums", "comp.bass"],
+  "type": [],
+  "color": "subtle",
+  "tone": ["warm", "smooth", "punchy"],
+  "era": "vintage",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["auto-gain", "mid-side", "gui-only-controls"],
+  "sound": "A feedback compressor built from traits of classic analog units, with a shapeable filter in the detector. Musical glue that can sharpen transients (Sharp) or thicken and smooth a mix or bus (Smooth); not a hardware clone. Same controls as the Ozone 12 module.",
+  "params": [
+    {
+      "name": "Mode",
+      "does": "Sharp: crisp, transients forward, body kept; Balanced: in between, depends on the signal; Smooth: evens transients, fuller and thicker",
+      "options": ["Sharp", "Balanced", "Smooth"]
+    },
+    {
+      "name": "Threshold",
+      "does": "level where compression starts, dB; soft-knee modes already compress a little below it"
+    },
+    {"name": "Ratio", "does": "amount of reduction above Threshold; higher compresses more"},
+    {"name": "Attack", "does": "how quickly it clamps down once over Threshold"},
+    {
+      "name": "Release",
+      "does": "recovery time after transients; under sustained compression the release runs much longer"
+    },
+    {"name": "Gain", "does": "make-up gain after compression, dB"},
+    {
+      "name": "Auto Gain",
+      "does": "make-up gain from the RMS difference of input and output, adapting over time"
+    },
+    {
+      "name": "Channel Processing Mode",
+      "does": "one compressor for both channels, or separate Mid and Side compressors",
+      "options": ["Stereo", "Mid/Side"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Gain", "auto_gain": "Auto Gain"},
+  "start": [
+    {
+      "for": "comp.glue",
+      "set": {"Mode": "Balanced", "Ratio": "2:1", "Auto Gain": "Off"},
+      "aim": "lower Threshold for 1–2 dB of reduction on the loud parts, then match bypass with Gain; a high-pass in the detection filter if the bass pumps it"
+    },
+    {
+      "for": "comp.drums",
+      "set": {"Mode": "Sharp", "Ratio": "4:1"},
+      "aim": "3–5 dB of reduction on a drum bus with a slow enough Attack that the hits keep their snap"
+    }
+  ],
+  "traps": [
+    {
+      "text": "The detection filter (high-pass, high shelf or wide treble boost in the feedback loop) is drawn with nodes in the Detection Filter view and auditioned with its S button: it decides what drives the compressor, and it lives in the window",
+      "source": "manual"
+    },
+    {
+      "param": "Threshold",
+      "text": "Some modes have a soft knee: mild compression happens below Threshold, so the meter may show reduction before the level reaches it",
+      "source": "manual"
+    },
+    {
+      "param": "Release",
+      "text": "Release sets the recovery after transients only; on sustained material the recovery is far longer, so a short Release does not mean fast recovery on pads or held chords",
+      "source": "manual"
+    },
+    {
+      "param": "Auto Gain",
+      "text": "Auto Gain follows RMS over time: the output level drifts as the material changes, and the level drop of the compression is hidden. Judge the amount with Delta or with Auto Gain off",
+      "source": "manual"
+    },
+    {
+      "text": "No external sidechain and no mix control are documented: for parallel use, blend in REAPER (the FX's wet knob) or on a send",
+      "source": "knowledge"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

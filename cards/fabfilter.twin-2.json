@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "id": "fabfilter.twin-2",
+  "plugin": "VST3:Twin 2 (FabFilter)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 1023, "fingerprint": "511ea15125bd", "date": "2026-12-04"},
+  "roles": ["synth"],
+  "type": ["subtractive"],
+  "color": "colored",
+  "tone": ["warm", "wide", "punchy"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["presets-matter", "gui-only-controls"],
+  "sound": "A fat, analog-sounding subtractive synth: three oscillators, two multimode filters with 11 characters from clean to raw and self-oscillating, unison, a built-in stereo delay and deep drag-and-drop modulation. Reach for it for big basses, leads, pads and moving synth parts.",
+  "params": [
+    {
+      "name": "Master Scale",
+      "does": "octave of all oscillators: 32\" lowest to 4\" highest, one step an octave (default 16\"); Master Tune shifts all by ±12 semitones",
+      "options": ["32\"", "16\"", "8\"", "4\""]
+    },
+    {
+      "name": "Osc 1 Wave Form",
+      "does": "wave of oscillator 1 (likewise Osc 2 and Osc 3): Sawtooth for bright, filterable tones (Osc 1 and 2 default), Square with Pulse Width, Sine (Osc 3 default) for a clean sub or body, noise for air and percussion",
+      "options": ["Triangle", "Sawtooth", "Square", "Sine", "White Noise", "Pink Noise"]
+    },
+    {
+      "name": "Osc 3 Level",
+      "does": "level of oscillator 3, -INF to 0 dB (default -7.49 dB, Osc 1 and 2 at 0 dB): the balance of the oscillators; Osc N Enabled switches one off, Osc N Scale lifts it by octaves"
+    },
+    {
+      "name": "Osc 2 Detune",
+      "does": "±12 semitones, very fine near 0: the default ±0.027 semitones between Osc 1 and 2 gives the slow beating that makes it fat; a few tenths sounds wider and more out of tune"
+    },
+    {
+      "name": "Filter 1 Freq",
+      "does": "cutoff or centre of the main filter, 4.8 Hz–75.6 kHz (default 3402.488 Hz, low-pass 12 dB/oct); a base value that the default patch's modulation moves around"
+    },
+    {
+      "name": "Filter 1 Peak",
+      "does": "resonance 0–1 (default 0.520); at the top most characteristics self-oscillate"
+    },
+    {
+      "name": "Filter 1 Characteristic",
+      "does": "the filter's sound and drive: Clean has no distortion, Smooth and Gentle are soft, Tube and Easy Going warm, Raw, Hard, Hollow, Metal and Extreme drive harder; FabFilter One (default) is One's filter",
+      "options": ["FabFilter One", "Gentle", "Raw", "Tube", "Metal", "Easy Going", "Smooth", "Hard", "Hollow", "Extreme", "Clean"]
+    },
+    {
+      "name": "Filter 1 Response",
+      "does": "LP (default), HP or BP; Filter 1 Slope sets 12 (default), 24 or 48 dB/oct. Filter 2 (HP at 307 Hz) is off by default (Filter 2 Enabled); Filter Routing: Serial, Parallel or Per Osc",
+      "options": ["LP", "HP", "BP"]
+    },
+    {
+      "name": "EG Main Attack",
+      "does": "attack of the amp envelope, 1 ms–18 s (default 1.000 ms); EG Main Decay 63.74 ms and EG Main Sustain -3.03 dB by default"
+    },
+    {"name": "EG Main Release", "does": "fade after the key is let go, 5.8 ms–23 s (default 21.67 ms, short)"},
+    {
+      "name": "Portamento",
+      "does": "glide time, 0 ms–5 s (default 0); Portamento Mode Legato glides only between overlapping notes, Normal on every note; works in Poly too"
+    },
+    {
+      "name": "Polyphony",
+      "does": "Poly (default) or Mono with last-note priority; Total Voices (default 16) caps the voices in Poly",
+      "options": ["Mono", "Poly"]
+    },
+    {
+      "name": "Unison Voices",
+      "does": "voices stacked per note, panned across the stereo field (default 2); Unison Spread (default 10 %) detunes them: more is wider and fatter"
+    },
+    {
+      "name": "Delay Enabled",
+      "does": "the built-in stereo delay, on by default (left 1/4 note, right 1/8 note, mixed in at Delay Level -6.02 dB, Dry Level 0 dB)",
+      "options": ["Disabled", "Enabled"]
+    },
+    {
+      "name": "Output Volume",
+      "does": "output level per voice, -INF to +10.80 dB (default -4.00 dB), the place to set the level; Stereo 0–1.5 (default 1.000) narrows or widens the output"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Volume", "auto_gain": null},
+  "start": [
+    {
+      "for": "synth",
+      "set": {
+        "Polyphony": "Mono",
+        "Unison Voices": "1",
+        "Delay Enabled": "Disabled",
+        "Portamento": "30 ms",
+        "Portamento Mode": "Legato",
+        "Filter 1 Freq": "600 Hz",
+        "Filter 1 Peak": "0.30",
+        "EG Main Release": "60 ms"
+      },
+      "aim": "a dry, tight mono bass that slides only on overlapping notes; set Filter 1 Freq by ear against the kick, Master Scale 32\" if the part sits an octave high, Filter 1 Characteristic Raw or Hard for more bite"
+    },
+    {
+      "for": "synth",
+      "set": {
+        "Unison Voices": "4",
+        "Unison Spread": "20 %",
+        "Total Voices": "32",
+        "EG Main Attack": "400 ms",
+        "EG Main Release": "1.5 sec",
+        "Filter 1 Freq": "2000 Hz",
+        "Filter 1 Characteristic": "Smooth"
+      },
+      "aim": "a soft, wide pad; 32 voices with unison 4 leave 8 notes for chords; switch Delay Enabled off if the mix gives the pad its own reverb or delay"
+    },
+    {
+      "for": "synth",
+      "set": {
+        "Polyphony": "Mono",
+        "Portamento": "60 ms",
+        "Portamento Mode": "Legato",
+        "Filter 1 Characteristic": "Tube",
+        "Filter 1 Peak": "0.40",
+        "Unison Voices": "2"
+      },
+      "aim": "a warm mono lead with legato glide; the default delay gives it echoes, lower Delay Level to sit it back or switch Delay Enabled off"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Delay Enabled",
+      "text": "A fresh instance loads FabFilter's default patch (the user may have saved another as default), and it is not dry: the delay is on with feedback (left 1/4, right 1/8 note) at -6 dB, two unison voices, a sine on Osc 3. Switch Delay Enabled off for a dry part or when the mix's own delay is used",
+      "source": "reamix"
+    },
+    {
+      "param": "Filter 1 Freq",
+      "text": "The default patch has 31 active modulation slots: velocity, key tracking, the mod wheel, XY 1 and EG 2 (a 1.6 s swell) move Filter 1 Freq and Peak, and EG 2 raises Osc 3 Level and its pan on held notes. Filter 1 Freq is only the base, and the sound changes with velocity and over long notes; the routing is edited in the window",
+      "source": "reamix"
+    },
+    {
+      "text": "Twin answers MIDI CCs out of the box (CC 7 volume, CC 74 and CC 71 filter 1 frequency and peak, CC 26 and 27 filter 2, CC 5 portamento, CC 103 polyphony): controller data in a MIDI item moves these knobs and overrides values set from reamix; MIDI control is turned off in the window's MIDI Learn menu (Enable MIDI). It sounds only from MIDI notes on its track",
+      "source": "manual"
+    },
+    {
+      "param": "Unison Voices",
+      "text": "Total Voices counts unison voices: at the default 16 voices and Unison 2 only 8 notes sound at once, and raising Unison without Total Voices makes chords and long releases cut off",
+      "source": "manual"
+    },
+    {
+      "param": "Delay L Feedback",
+      "text": "Delay feedback runs 0–2: with Delay L/R Feedback and Cross Feedback adding up near or above 1 the repeats grow instead of fading and the level runs away",
+      "source": "manual"
+    }
+  ],
+  "source": "FabFilter manual + live parameter list"
+}

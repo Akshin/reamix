@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "id": "kush-audio.blyss",
+  "plugin": "VST3:Blyss (Kush Audio)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 30, "fingerprint": "039fb1abfacd", "date": "2026-12-04"},
+  "roles": ["saturation", "eq.tone", "comp.glue"],
+  "type": ["channel-strip", "transformer"],
+  "color": "colored",
+  "tone": ["warm", "smooth", "lush"],
+  "era": "vintage",
+  "speed": "program-dependent",
+  "emulates": [],
+  "practical": ["latency", "oversampling"],
+  "sound": "A bus channel in three stages: transformer and op-amp saturation, a forgiving four-band EQ with three frequencies per band, and a gentle finishing compressor. Lush, mellow color that stays smooth when pushed; reach for it on the mix or drum bus, keys or bass to make them sound richer, not louder.",
+  "params": [
+    {
+      "name": "Saturation",
+      "does": "amount of the pre-EQ saturation, from 0.0 (default); it is the heart of the plugin. How hard it drives depends on the input level (0 VU = -18 dBFS)"
+    },
+    {
+      "name": "Blend",
+      "does": "wet/dry of the saturation stage only, 0–100 (default 100, all saturated); the EQ and compressor always get the blended signal"
+    },
+    {
+      "name": "Input Gain",
+      "does": "level into the saturator, default 0dB at the centre: more input means more saturation and more compression"
+    },
+    {"name": "Output Gain", "does": "level after all stages, default 0dB at the centre"},
+    {
+      "name": "LF Gain",
+      "does": "boost or cut of the low band, ±9 dB (default 0dB at the centre); the bands are broad and forgiving"
+    },
+    {
+      "name": "LF Freq",
+      "does": "one of three frequencies for the low band, default the middle one, 80Hz; LMF Freq, HMF Freq and HF Freq work alike (defaults 400Hz, 3KHz, 18KHz)"
+    },
+    {"name": "LMF Gain", "does": "low-mid band, ±9 dB (default 0dB)"},
+    {"name": "HMF Gain", "does": "high-mid band, ±9 dB (default 0dB)"},
+    {"name": "HF Gain", "does": "high band, ±9 dB (default 0dB)"},
+    {
+      "name": "HPF Freq",
+      "does": "gentle 6 dB/oct high-pass at 30, 40 (default) or 50 Hz; LPF Freq likewise picks a 6 dB/oct low-pass at 16k, 18k or 20KHz (default)"
+    },
+    {
+      "name": "HPF Bypass",
+      "does": "On (default) takes the high-pass out; Off puts it in. LPF Bypass is the same for the low-pass, the band Bypass switches (LF Bypass…) default to Off, i.e. band active"
+    },
+    {
+      "name": "Threshold",
+      "does": "compressor threshold, from 0 dB (default, no compression) down to -50 dB; the compressor works after saturation and EQ"
+    },
+    {
+      "name": "Timing",
+      "does": "Fast (default): 3 ms attack, program-dependent release around 80–200 ms; Slow: 10 ms attack, release around 250–500 ms"
+    },
+    {
+      "name": "Makeup",
+      "does": "gain after the compressor, 0 to +10 dB in 0.5 dB steps (default 0.0dB)"
+    },
+    {
+      "name": "Comp In/Out",
+      "does": "switches the compressor section; In by default, but it does nothing until Threshold is lowered"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "saturation",
+      "set": {"Saturation": "25.0"},
+      "aim": "with the bus feeding Blyss near -18 dBFS RMS (0 VU), raise Saturation until the bus thickens and the top smooths, then back off a little; Kush's mix-bus presets sit around 25–40, the aggressive drum-bus ones near 65"
+    },
+    {
+      "for": "comp.glue",
+      "set": {"Threshold": "-12.0dBu"},
+      "aim": "Timing to Slow for a mix bus (Fast for drums), then move Threshold until the gain-reduction needle shows 1–2 dB on peaks; win the level back with Makeup"
+    },
+    {
+      "for": "eq.tone",
+      "set": {"LF Gain": "2dB", "HF Gain": "2dB"},
+      "aim": "a broad lift of weight (80 Hz) and air (18 kHz) on a bus; take 1–2 dB out with LMF Gain (400 Hz) if it gets thick; the curves are gentle, so 2–4 dB moves stay smooth"
+    }
+  ],
+  "traps": [
+    {
+      "text": "REAPER cannot preview this plugin's values: asked how any position would read, it answers with the current one, so setting by display text or option name fails (every scale looks like one point). Set a normalized number 0..1, read the display back and correct: switches sit at 0 and 1, the three-way frequency selectors at 0, 0.5, 1 (low, middle = default, high), Makeup at dB/10",
+      "source": "reamix"
+    },
+    {
+      "param": "Input Gain",
+      "text": "Saturation and compression depend on the level coming in: Blyss is calibrated to 0 VU = -18 dBFS and its presets expect that. Too much saturation even at low settings means the input is too hot: lower Input Gain (or the track before it) rather than Saturation",
+      "source": "manual"
+    },
+    {
+      "param": "HPF Bypass",
+      "text": "The Bypass switches read backwards: HPF Bypass and LPF Bypass default to On, i.e. both filters are out; set them Off to use the filters. The band Bypass switches default Off, i.e. the bands are in",
+      "source": "reamix"
+    },
+    {
+      "param": "Saturation",
+      "text": "The saturation colors far more than the EQ does: on single tracks it gets too thick quickly; lower Saturation or Blend before reaching for EQ, and level-match with Output Gain before judging",
+      "source": "knowledge"
+    },
+    {
+      "param": 0,
+      "text": "Three parameters are named Bypass: 0 is Blyss's own, 26 the VST3 host bypass, 27 REAPER's. Blyss always runs 2x oversampled and reports 219 samples of latency",
+      "source": "reamix"
+    }
+  ],
+  "source": "Kush Audio manual + live parameter list"
+}

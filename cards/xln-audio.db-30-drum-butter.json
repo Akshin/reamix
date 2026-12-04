@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "id": "xln-audio.db-30-drum-butter",
+  "plugin": "VST3:DB-30 Drum Butter (XLN Audio)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 77, "fingerprint": "8d9bc68153e4", "date": "2026-12-04"},
+  "roles": ["comp.drums", "saturation", "transient", "exciter", "reverb"],
+  "type": ["digital", "multiband", "algorithmic"],
+  "color": "colored",
+  "tone": ["punchy", "warm", "gritty"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["latency", "presets-matter", "gui-only-controls"],
+  "sound": "A drum processor with one big knob per module: Boom adds a tuned low tone under the kick, Shack a noise layer on snares and hats, then pitch/formant Shift, Space reverb, six compressor and six saturation modes, More loudness, and a master EQ with Air and Attack/Sustain. For big drum buses and loops.",
+  "params": [
+    {
+      "name": "Magnitude",
+      "does": "scales the six module amounts and the master's variable controls together, 0–100 % (default 100 %): the quickest way to back the whole effect off; not a dry/wet"
+    },
+    {
+      "name": "BOOM Amount",
+      "does": "level of the low tone Boom adds on hits it detects between BOOM Detect Lo and Hi (20–80 Hz by default) above BOOM Threshold (-40 dB); fresh default 67 %. BOOM Decay (default 30 %) sets how long it rings"
+    },
+    {
+      "name": "BOOM Pitch",
+      "does": "pitch of the added tone, E0 20.6 Hz to E2 82.4 Hz (default G#0 26.0 Hz): tune it to the kick's note or the song's key"
+    },
+    {
+      "name": "SHACK Amount",
+      "does": "level of the noise layer Shack adds on hits detected between 440 and 900 Hz (the snare) by default; fresh default 25 %"
+    },
+    {
+      "name": "SPACE Amount",
+      "does": "reverb amount, fresh default 14 %; 0 % keeps the drums dry"
+    },
+    {
+      "name": "COMP Amount",
+      "does": "how hard the compressor works, 0–100 % (fresh default 69 %)"
+    },
+    {
+      "name": "COMP Mode",
+      "does": "compressor character (default Punch); OTT is the extreme upward/downward multiband kind",
+      "options": ["Punch", "Warm", "Glue", "Gentle", "Smack", "OTT"]
+    },
+    {
+      "name": "COMP Down<>Up",
+      "does": "-100 % pure downward to +100 % pure upward compression, both in between (default -47 %); COMP Single<>Multi likewise blends single-band to multiband (default -12 %)"
+    },
+    {
+      "name": "COMP Mix",
+      "does": "parallel blend of the compressor, 0–100 % (default 100 %)"
+    },
+    {"name": "SAT Amount", "does": "saturation drive, fresh default 14 %; SAT Mix blends it in parallel"},
+    {
+      "name": "SAT Mode",
+      "does": "saturation flavour (default Tape); SAT Flavor (±100 %) varies the character within the mode",
+      "options": ["Console", "4 Track", "Tape", "Tube", "Digital", "Flub"]
+    },
+    {
+      "name": "MORE Amount",
+      "does": "loudness and density with limiting, fresh default 16 %; MORE Transient<>Sustain (default 70 %) aims it at the tails"
+    },
+    {
+      "name": "MASTER EQ Tone",
+      "does": "-12 to +12 dB on the curve chosen with MASTER EQ Tone Mode (Tilt by default: positive brightens and thins, negative darkens); fresh default +3.5 dB"
+    },
+    {
+      "name": "MASTER Attack",
+      "does": "transient shaping of the whole output, ±100 % (default 0): positive brings punch back; MASTER Sustain (±100 %) lengthens or shortens the tails"
+    },
+    {
+      "name": "MASTER Output Gain",
+      "does": "output level, ±24 dB (default 0); MASTER Input Gain (±24 dB) sets how hard the modules are driven"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "MASTER Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "comp.drums",
+      "set": {"Magnitude": "50%", "COMP Mode": "Glue", "SPACE Amount": "0%"},
+      "aim": "a drum bus thicker and more glued but still the same kit; raise Magnitude until it is bigger without the cymbals turning harsh, then match the level with MASTER Output Gain against bypass"
+    },
+    {
+      "for": "saturation",
+      "set": {"SAT Mode": "4 Track", "SAT Amount": "35%", "SPACE Amount": "0%", "BOOM Amount": "0%"},
+      "aim": "a drum loop or room mic with tape-machine grit and density; move SAT Flavor for the character and back off SAT Mix if the transients go soft"
+    },
+    {
+      "for": "exciter",
+      "set": {"BOOM Amount": "40%", "BOOM Decay": "30%"},
+      "aim": "a kick with weight on small speakers: tune BOOM Pitch to the kick or the key, then raise BOOM Amount until it is felt but the low end does not boom on a sub; check in mono"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Magnitude",
+      "text": "A fresh instance loads the preset Better With Butter, not a neutral state: Boom 67 %, Comp 69 %, Shack 25 %, Space 14 %, Sat 14 %, More 16 %, master Tone +3.5 dB and Air 5 % all act at once. Set the modules you do not want to 0 % (Space adds reverb to the whole bus) or start from Initialize in the window",
+      "source": "manual"
+    },
+    {
+      "param": "MASTER Output Gain",
+      "text": "It gets louder as Magnitude and the amounts go up, so every step sounds better: compare at matched level. Loudness Match (sets the output to the input level) is a button in the window only; otherwise trim MASTER Output Gain",
+      "source": "knowledge"
+    },
+    {
+      "param": "BOOM Pitch",
+      "text": "Boom adds a synthesized tone below 83 Hz: out of tune with the key or the bass line it muddies the low end and eats headroom; tune it and watch the sub on a meter or in reamix analysis",
+      "source": "knowledge"
+    },
+    {
+      "text": "256 samples of latency on a fresh instance (5.3 ms at 48 kHz): REAPER compensates on playback, but keep it off tracks monitored live while recording. The module order (drag to rearrange) and the detection displays are in the window only",
+      "source": "reamix"
+    },
+    {
+      "param": 0,
+      "text": "Three parameters are named Bypass: 0 and 73 are the plugin's own (Off/On), 74 is REAPER's. REAPER's Wet (75) is the only dry/wet for the whole plugin; Magnitude scales the effect instead",
+      "source": "reamix"
+    }
+  ],
+  "source": "XLN Audio manual + live parameter list"
+}

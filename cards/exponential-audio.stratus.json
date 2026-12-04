@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "exponential-audio.stratus",
+  "plugin": "VST3:Stratus (Exponential Audio)",
+  "aliases": ["izotope.stratus", "exponential-audio.stratus-3d", "izotope.stratus-3d"],
+  "checked": null,
+  "roles": ["reverb", "surround"],
+  "type": ["algorithmic", "plate", "chamber", "hall"],
+  "color": "clean",
+  "tone": ["transparent", "smooth", "wide"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["latency", "presets-matter"],
+  "sound": "Exponential Audio's natural, transparent algorithmic reverb (two plates, a chamber, a hall) that blends a source into a believable space rather than sounding added on; mono to 7.1, and in the 3D version Atmos, Auro and 22.2. Reach for it for realistic rooms on music, dialogue and foley.",
+  "params": [
+    {
+      "name": "Mix",
+      "does": "wet/dry, for insert use only; on a send keep 100 % and set the amount with the return"
+    },
+    {
+      "name": "Predelay",
+      "does": "gap between the dry signal and the reverb, in ms or, with Predelay Tempo Mode, in note values; adds clarity"
+    },
+    {
+      "name": "Reverb Type",
+      "does": "the algorithm on the Attack page: two plates (densest, slight colour), a chamber (dense, uncoloured) or a hall (least dense, audible back wall)"
+    },
+    {
+      "name": "Reverb Time",
+      "does": "how reflective the walls are; works with Reverb Size: small size and long time is dense and may colour, large size and shorter time is more natural"
+    },
+    {
+      "name": "Reverb Size",
+      "does": "Tail page: the size of the space in metres; larger lowers the density of reflections"
+    },
+    {
+      "name": "Master Early Level",
+      "does": "level of all early reflections (the per-speaker levels on Main Balance follow it): more places a dry booth sound in a room"
+    },
+    {
+      "name": "Master Reverb Level",
+      "does": "level of all of the tail; its balance against Master Early Level suggests near or far miking"
+    },
+    {
+      "name": "Input Filt Freq",
+      "does": "cutoff of the filter before the reverb; Input Filter Type: 6 or 12 dB/oct low-pass or high-pass, band-pass or notch (with Input Filter Q)"
+    },
+    {
+      "name": "Tail Filt Freq",
+      "does": "cutoff of the filter on the tail, the most used tone control; Reverb Filter Type chooses the same six shapes"
+    },
+    {
+      "name": "Damp Frequency",
+      "does": "Tail page: above it the highs die away faster; Damping Factor sets how much (lower is darker)"
+    },
+    {
+      "name": "Low-Mid Balance",
+      "does": "Tail page: reverb time below against above Xover Frequency; lower values make the lows ring longer"
+    },
+    {
+      "name": "Tail Width",
+      "does": "width of the tail only (not the early reflections); high values can cancel when folded down to mono"
+    },
+    {
+      "name": "Tail Suppress",
+      "does": "ducks the tail while the input is strong, Tail Recovery sets the return; Key picks the input, output or both as the sensor"
+    },
+    {
+      "name": "Early Pattern",
+      "does": "Early page: the early reflection pattern (Smooth, Exterior, Slap…), with Early Density, Early Time and Early Distribution for placement"
+    },
+    {"name": "Trim", "does": "master wet level of the preset; presets are built for 0 dB"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Trim", "auto_gain": null},
+  "start": [
+    {
+      "for": "reverb",
+      "set": {"Mix": "100 %", "Predelay": "20 ms"},
+      "aim": "on a send: pick a hall or chamber preset by keyword, then Reverb Time until the tail clears before the next phrase and Tail Filt Freq to keep it out of the way; the send sets the amount"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Mix",
+      "text": "Mix is not changed by loading presets (to keep auditioning fair): a send must already be at 100 %, or the dry signal also comes back through the return and can comb-filter",
+      "source": "manual"
+    },
+    {
+      "param": "Reverb Time",
+      "text": "Reverb Time and Reverb Size work together: change one and the decay changes, so judge both with clicks or snare hits",
+      "source": "manual"
+    },
+    {
+      "text": "Warp (switch on the main page) brings each preset's own compander, overdrive and reduced word size: switching it changes the sound and the level (Warp Trim matches it), and with its Limiter off the signal can pass 0 dBFS",
+      "source": "manual"
+    },
+    {
+      "text": "It delays the signal by 32 samples at 44.1/48 kHz (64 at 88.2/96, 128 at 176.4/192); the host compensates. The processor threshold (default -108 dB) stops the reverb on silence; set too high (about -54 dB) the tails are audibly cut off",
+      "source": "manual"
+    },
+    {
+      "text": "Stratus and Stratus 3D share one plug-in name. In REAPER only even channel counts work, the plug-in opens in a default format, and a surround format must be chosen in its Format Selector with a fixed channel order; plain stereo needs nothing",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

@@ -1,0 +1,146 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.polymax-synth",
+  "plugin": "VST3:UADx PolyMAX Synth (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2149, "fingerprint": "47ac23eec5a1", "date": "2026-12-04"},
+  "roles": ["synth"],
+  "type": ["subtractive"],
+  "color": "colored",
+  "tone": ["warm", "lush", "wide"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": [],
+  "practical": ["latency", "presets-matter"],
+  "sound": "An eight-voice analog-style polysynth after the classic 1970s and 1980s polys: two drifting oscillators with linear FM and sync, a 2- or 4-pole multimode filter, unison, an arpeggiator, modulation effects and delay or reverb. Reach for it for pads, brass, poly stabs and big unison leads.",
+  "params": [
+    {
+      "name": "Polyphony",
+      "does": "POLY (default, 8 voices) or MONO; Note Trigger Mode (RETRIG or LEGATO) and Unison work only in MONO",
+      "options": ["POLY", "MONO"]
+    },
+    {
+      "name": "Unison",
+      "does": "OFF (default) or 0.0–100.0: in MONO stacks all 8 voices on one note, detuned more as it rises (low thick, middle chorus-like, high dissonant)"
+    },
+    {
+      "name": "Voice Panning",
+      "does": "spreads successive voices across the stereo field: OFF, 1 (default) or 2",
+      "options": ["OFF", "1", "2"]
+    },
+    {"name": "Glide Rate", "does": "portamento, 0–100 (default 0, off); higher is slower"},
+    {
+      "name": "Osc 1 Shape",
+      "does": "wave of oscillator 1 (Osc 2 Shape likewise), a continuous sweep TRIANGLE, TRI-SAW, SAWTOOTH (default), SAW-SQ, SQUARE, then narrowing pulses to PULSE99"
+    },
+    {
+      "name": "Osc 2 Volume",
+      "does": "mixer level of oscillator 2, 0–100 (default 0: silent); Osc 1 Volume defaults to 80, Noise Volume to 0"
+    },
+    {
+      "name": "Osc 2 Coarse Tune",
+      "does": "-24 to +24 semitones (default -12, an octave below oscillator 1); Osc 2 Fine Tune ±1 (default -0.02) for a beating detune"
+    },
+    {
+      "name": "Osc 1 FM Amount",
+      "does": "linear FM of oscillator 1 by oscillator 2, 0–100 (default 0); stays in tune best with Osc 2 on a triangle"
+    },
+    {
+      "name": "Osc 2 Sync",
+      "does": "0–36 semitones of sync from a silent internal oscillator (default 0, off): a harder, tearing tone as it rises"
+    },
+    {
+      "name": "Filter Cutoff Freq",
+      "does": "10 Hz–30 kHz (default 30.0 k, fully open); Filter Key Follow 0 % by default"
+    },
+    {
+      "name": "Filter Resonance",
+      "does": "0–100 (default 0); high settings self-oscillate. Filter Mode LP (default), BP, HP or NOTCH; Filter Slope 4P (default, 24 dB/oct) or 2P (gentler, more open)"
+    },
+    {
+      "name": "Filter Env Amt",
+      "does": "filter envelope on cutoff, -100 to 100 (default 0); the envelope: Filter Env Attack .001, Decay 0.30, Sustain 0 %, Release 1.00 s, Velocity 50 %"
+    },
+    {
+      "name": "Amp Env Release",
+      "does": "release in seconds, .002–32 (default .008, almost none); Amp Env Attack .001, Decay 0.30, Sustain 100 %, Amp Env Velocity 0 % by default"
+    },
+    {
+      "name": "Space FX Amount",
+      "does": "send level into the delay or reverb, 0–100 (default 0, off); Space FX Type HALL (default), SPRING, DELAY or DELAY BPM; Space FX Param1 is the time, Param2 the tone or feedback. Mod FX Enable (OFF) switches the PHASER, FLANGER or CHORUS"
+    },
+    {"name": "Master Volume", "does": "output level, 0–100 (default 47)"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Master Volume", "auto_gain": null},
+  "start": [
+    {
+      "for": "synth",
+      "set": {
+        "Osc 2 Volume": "60",
+        "Osc 2 Coarse Tune": "0",
+        "Osc 2 Fine Tune": "0.08",
+        "Filter Cutoff Freq": "2.00 k",
+        "Amp Env Attack": "0.40",
+        "Amp Env Release": "1.20",
+        "Mod FX Type": "CHORUS",
+        "Mod FX Enable": "ON"
+      },
+      "aim": "a warm, slowly breathing poly pad with two detuned saws and chorus; the mix's own reverb gives it space"
+    },
+    {
+      "for": "synth",
+      "set": {
+        "Osc 2 Volume": "70",
+        "Osc 2 Coarse Tune": "0",
+        "Filter Cutoff Freq": "600 Hz",
+        "Filter Env Amt": "50",
+        "Filter Env Decay": "0.50",
+        "Filter Env Sustain": "30%",
+        "Amp Env Release": "0.25"
+      },
+      "aim": "poly brass and chord stabs with a filter swell on each attack; raise Filter Env Attack for slower, brassier swells"
+    },
+    {
+      "for": "synth",
+      "set": {
+        "Polyphony": "MONO",
+        "Unison": "15.0",
+        "Voice Panning": "OFF",
+        "Filter Cutoff Freq": "500 Hz",
+        "Filter Env Amt": "40",
+        "Amp Env Release": "0.10"
+      },
+      "aim": "a thick unison bass or lead, kept in the centre; raise Unison for width, keep it low on bass"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Osc 2 Volume",
+      "text": "A fresh instance is a bare start: one sawtooth (Osc 2 Volume 0), the filter fully open with Filter Env Amt 0, and an 8 ms release, so it sounds raw, bright and clipped short. Presets are chosen in the window only",
+      "source": "reamix"
+    },
+    {
+      "param": "Voice Panning",
+      "text": "Voice Panning is 1 by default: each new note lands at another place in the stereo field, so a bass or lead wanders left and right. Set OFF for a part that should stay centred and mono-compatible",
+      "source": "manual"
+    },
+    {
+      "param": "Unison",
+      "text": "Unison and the LEGATO Note Trigger Mode work only with Polyphony MONO; in POLY they do nothing. Turning Unison down to OFF or 0 while a note is held silences that note",
+      "source": "manual"
+    },
+    {
+      "param": "Arp Enable",
+      "text": "Arp Enable OUT by default; IN turns held notes into an arpeggio locked to the host tempo (Arp Rate 1/16, Arp Mode UP, Arp Range 1 octave), so the MIDI part no longer plays as written",
+      "source": "manual"
+    },
+    {
+      "param": "Mod Wheel Amt",
+      "text": "CC1 in the MIDI part adds vibrato at Mod Wheel Amt 38 (Mod Wheel Dest VIBRATO; or the cutoff), a fairly deep setting; pitch bend spans 2 semitones. Controller data overrides values set from reamix, and the synth sounds only from MIDI notes on its track",
+      "source": "manual"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

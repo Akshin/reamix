@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "id": "izotope.rx-10-repair-assistant",
+  "plugin": "VST3:RX 10 Repair Assistant (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["noise.reduction", "dereverb"],
+  "type": ["neural"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["gui-only-controls", "cpu-heavy"],
+  "sound": "An assistant that listens to a track and builds a repair chain for the problems it finds (clipping, clicks, hum, noise, reverb), each with one amount control. New as a plug-in in RX 10; it has no tone, de-ess or de-harsh sections as RX 12's does.",
+  "params": [
+    {
+      "name": "Source Type",
+      "does": "what the audio is; decides how it is analysed and which repairs are built",
+      "options": ["Voice", "Musical", "Percussion", "Sound FX"]
+    },
+    {
+      "name": "Learn",
+      "does": "analyses the audio while the track plays; keep playing until the suggestion appears"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "noise.reduction",
+      "set": {"Source Type": "Voice"},
+      "aim": "Learn while the part plays, then switch off repairs that are not needed and turn each remaining one down by ear, using its Ear button to hear what it removes"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Learn",
+      "text": "Settings appear only after Learn has heard enough of the track while it plays; before that nothing reflects the material. Learn on the real programme, not on a noise-only gap",
+      "source": "manual"
+    },
+    {
+      "text": "Each suggested repair has one gauge for its amount, a Power button and an Ear button (plays only what is removed), all in the plug-in window; the manual does not name them as host parameters, so read the live list before setting anything",
+      "source": "manual"
+    },
+    {
+      "param": "Source Type",
+      "text": "Source Type changes the chain that is built: set it before Learn, and learn again after changing it",
+      "source": "manual"
+    },
+    {
+      "text": "Learning a clip shorter than 7 seconds (AudioSuite/AAX) never finishes and appears to hang; give it a longer stretch",
+      "source": "manual"
+    },
+    {
+      "text": "An Ear button left on plays only the removed noise; de-clipping can also change the level: compare against bypass at matched level",
+      "source": "knowledge"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

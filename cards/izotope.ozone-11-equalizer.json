@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "id": "izotope.ozone-11-equalizer",
+  "plugin": "VST3:Ozone 11 Equalizer (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["eq.tone", "eq.surgical", "eq.filter"],
+  "type": ["parametric", "shelving"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["latency", "mid-side", "gui-only-controls", "cpu-heavy"],
+  "sound": "Ozone's mastering parametric EQ: minimum-phase Analog or linear-phase Digital filters, with Baxandall, Pultec-style, resonant and brickwall shapes per band. Broad tone moves on a master or precise cuts on any track, in stereo, M/S, L/R or Transient/Sustain. Same controls as the Ozone 12 module.",
+  "params": [
+    {
+      "name": "Global Filter Mode",
+      "does": "Analog: minimum-phase IIR filters for every band; Digital: linear-phase FIR filters, heavier on CPU, and the only mode with the Surgical shapes and per-band Phase",
+      "options": ["Analog", "Digital"]
+    },
+    {
+      "name": "Channel Processing Mode",
+      "does": "Stereo (default) runs one set of bands; the others run two sets, one per channel, with a link switch between them",
+      "options": ["Stereo", "Mid/Side", "Left/Right", "Transient/Sustain"]
+    },
+    {
+      "name": "Amount",
+      "does": "scales the gain of every band at once, 0–200 %; 100 % (default) leaves them as set, 0 % is flat. Applies to both channels in Mid/Side or Left/Right"
+    },
+    {
+      "name": "Filter Shape",
+      "does": "per band. Bell: Bell, Proportional Q (narrows as the gain grows), Band Shelf (flat top). Low/High Shelf: Analog, Baxandall (gentle), Vintage (Pultec-style boost with a dip), Resonant. Highpass/Lowpass: Flat (Butterworth), Resonant, Brickwall (elliptic). Surgical in Digital mode"
+    },
+    {"name": "Frequency", "does": "per band: centre or cutoff, 20 Hz–20 kHz"},
+    {"name": "Gain", "does": "per band: -30 to +15 dB"},
+    {
+      "name": "Q/Slope",
+      "does": "per band: bandwidth for bells and shelves, dB/oct for pass filters; Baxandall shelves and Brickwall pass filters have none"
+    },
+    {
+      "name": "Phase",
+      "does": "per band, Digital mode only: 0 % linear phase, 100 % minimum phase; reached from the band's panel in the window"
+    },
+    {"name": "Delta", "does": "monitor only what the EQ adds or removes (before minus after)"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "eq.tone",
+      "set": {"Global Filter Mode": "Analog", "Amount": "100%"},
+      "aim": "broad moves of about 1–2 dB with Baxandall shelves or wide bells, then scale the whole curve with Amount while comparing at matched level"
+    },
+    {
+      "for": "eq.surgical",
+      "set": {"Global Filter Mode": "Digital"},
+      "aim": "narrow Bell or Surgical cuts on resonances found with alt-solo; leave Phase at 0 % where the phase of the band must not move; mind the latency"
+    },
+    {
+      "for": "eq.filter",
+      "set": {"Channel Processing Mode": "Mid/Side"},
+      "aim": "a Flat highpass on the Side channel only, around 100–150 Hz, keeps the low end centred without thinning the Mid"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Global Filter Mode",
+      "text": "Digital is linear-phase FIR: it adds latency (the size follows the EQ Buffer Size and Frequency Resolution in Options and is not stated in the manual) and costs more CPU; steep low boosts in it can pre-ring. Analog has no such delay",
+      "source": "knowledge"
+    },
+    {
+      "param": "Global Filter Mode",
+      "text": "Surgical shapes and per-band Phase exist only in Digital mode; in Analog the band's Phase panel is disabled. Recheck the curve after switching modes",
+      "source": "manual"
+    },
+    {
+      "param": "Amount",
+      "text": "Amount scales every band's gain: a curve that looks right can sound flat at 0 % or doubled at 200 %; read Amount before judging the bands. It never pushes a band past +15 / -30 dB",
+      "source": "manual"
+    },
+    {
+      "text": "Per-band controls are named here as the manual names them; in the host each carries its band (and channel in Mid/Side or Left/Right mode): read the real names with reamix fx --all. Bands are added in the window; a new band's shape depends on where it is made (Baxandall below 100 Hz and above 8 kHz, Proportional Q between)",
+      "source": "manual"
+    },
+    {
+      "text": "Soft Saturation (Options, EQ tab, not a host parameter) makes boosts that would clip saturate instead; the spectrum shown is Ozone's output, after the EQ",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "id": "xfer-records.serum-2-fx",
+  "plugin": "VST3:Serum 2 FX (Xfer Records)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2626, "fingerprint": "b4520ef68f3f", "date": "2026-12-04"},
+  "roles": ["saturation", "modulation", "delay", "reverb", "eq.filter", "comp.multiband"],
+  "type": ["digital", "waveshaper", "filter", "multiband", "algorithmic"],
+  "color": "colored",
+  "tone": ["aggressive", "wide", "gritty"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["presets-matter", "gui-only-controls", "latency"],
+  "sound": "Serum 2's effect rack as an insert: a Main chain and two FX buses, each with any order of distortion, filter, EQ, OTT-style multiband compressor, chorus, flanger, phaser, Hyper/Dimension, delay, reverb, convolution and frequency shifter. For bold synth-style processing, not transparent mixing.",
+  "params": [
+    {
+      "name": "Main Vol",
+      "does": "output level after the Main rack, 0–100 % (readout -∞ to +3.0 dB); a fresh instance sits at 46 % (reads -10.4 dB), Xfer's default for the effect version, which passes the input at about unity"
+    },
+    {
+      "name": "Direct Vol",
+      "does": "level of the Direct output that skips the effect racks, 50 % = 0 dB, up to +12 dB"
+    },
+    {"name": "Bus 1 Vol", "does": "return level of FX Bus 1, 50 % = 0 dB (default), up to +12 dB"},
+    {"name": "Bus 2 Vol", "does": "return level of FX Bus 2, 50 % = 0 dB (default), up to +12 dB"},
+    {
+      "name": "Macro 1",
+      "does": "0–100 (Macro 1–8 likewise): the knobs a preset maps onto its effect controls; the practical way to move or automate the rack from REAPER"
+    },
+    {
+      "name": "FX Main Param 1",
+      "does": "a generic 0–1 slot (FX Main Param 1–16, FX Bus 1 Param 1–16, FX Bus 2 Param 1–16): which effect control it drives depends on the rack and is not named to the host"
+    },
+    {"name": "Bypass", "p": 16, "does": "Serum's own bypass (Off/On); 2623 is REAPER's"},
+    {
+      "name": "Wet",
+      "does": "REAPER's dry/wet for the whole plugin; Serum itself has no global mix, only a MIX knob in each effect module"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Main Vol", "auto_gain": null},
+  "start": [
+    {
+      "for": "comp.multiband",
+      "set": {"Wet": "50"},
+      "aim": "a Compressor module in MULTIBAND mode in the Main rack (set in the window) for OTT-style upward/downward squash on a synth, bass or drum loop, blended in with Wet until it is dense but still breathes; match the level with Main Vol against bypass"
+    },
+    {
+      "for": "saturation",
+      "set": {"Wet": "35"},
+      "aim": "a Distortion module (Tube by default) in the Main rack, driven hard in the window, then tucked under the clean part with Wet for grit without losing the body"
+    }
+  ],
+  "traps": [
+    {
+      "text": "Nearly all of its 2626 parameters belong to the synth (oscillators, filters, envelopes, LFOs, mod slots, arp, MIDI CCs per channel): they do nothing to the audio passing through, but MIDI notes reaching the track can play the synth on top of the input. The effects themselves are built in the window or from rack presets",
+      "source": "reamix"
+    },
+    {
+      "param": "FX Main Param 1",
+      "text": "The rack's effect knobs reach the host only as unnamed 0–1 slots; do not set them blind. To automate an effect, map it to a Macro in the window and automate the Macro",
+      "source": "knowledge"
+    },
+    {
+      "param": "Main Vol",
+      "text": "Main Vol's dB readout is not the gain applied to the input: the fresh 46 % (-10.4 dB) is about unity (Xfer lowered it from 50 % to remove a 1.37 dB boost), so setting it to read 0 dB makes the track about 10 dB louder. Loading a preset also replaces Main Vol and the racks",
+      "source": "knowledge"
+    },
+    {
+      "text": "A Compressor module set to Limit (ratio at maximum) adds latency that REAPER is told about only when Limiter Latency Comp is ticked in that knob's right-click menu; otherwise the track plays late",
+      "source": "manual"
+    },
+    {
+      "param": 16,
+      "text": "Two parameters are named Bypass: 16 is Serum's own (Off/On), 2623 is REAPER's; Mod Wheel is likewise doubled (8, 2621)",
+      "source": "reamix"
+    }
+  ],
+  "source": "Xfer Records manual + live parameter list"
+}

@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "id": "izotope.ozone-9-imager",
+  "plugin": "VST3:Ozone 9 Imager (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["width"],
+  "type": ["multiband", "mid-side"],
+  "color": "clean",
+  "tone": ["wide"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["mono-to-stereo", "gui-only-controls"],
+  "sound": "Multiband stereo width: each of up to four bands is narrowed or widened by side-channel gain, with Stereoize to create width from mono. For a centred low end and a wider top on a mix or bus; Ozone 9's version has no global Amount, Recover Sides or Transient/Sustain mode.",
+  "params": [
+    {
+      "name": "Width",
+      "does": "per band: side-channel gain; positive widens, negative narrows, -100 makes the band mono"
+    },
+    {"name": "Link Bands", "does": "moving one band's Width moves the others by the same amount"},
+    {"name": "Stereoize", "does": "on/off for the stereoize effect, applied to all bands equally"},
+    {"name": "Stereoize Amount", "does": "how much width is generated from the centre; mono compatible"},
+    {
+      "name": "Stereoize Mode",
+      "does": "Mode I: Haas-style, a delayed copy of Mid fed into Side; Mode II: newer, different tone, keeps transients better at high settings",
+      "options": ["Mode I", "Mode II"]
+    },
+    {"name": "Sum to Mono", "does": "I/O panel of this component plug-in: listen in mono for compatibility"},
+    {"name": "Swap Channels", "does": "I/O panel of this component plug-in: swaps left and right"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "width",
+      "set": {"Width": "-100"},
+      "aim": "on the lowest band, after adding a crossover around 100–200 Hz: bass and kick sit in the centre; then a small positive Width on the upper band, checked with Sum to Mono"
+    },
+    {
+      "for": "width",
+      "set": {"Stereoize": "On", "Stereoize Mode": "Mode II"},
+      "aim": "on a mono or near-mono source: bring Stereoize Amount up until it opens without smearing, then shape with the bands' Width"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Width",
+      "text": "On a mono or dual-mono input there is no side signal: Width does nothing until Stereoize is on",
+      "source": "manual"
+    },
+    {
+      "text": "Widening pulls the correlation toward 0 and below: check the Correlation meter and Sum to Mono after every move. 'Prevent Antiphase' in Options blocks settings that would cancel in mono",
+      "source": "manual"
+    },
+    {
+      "text": "Single band by default; crossovers are added in the window (Learn places them), and Crossover Type, buffer size and Q live in Options. Per-band names in the host carry the band: read them with reamix fx --all",
+      "source": "manual"
+    },
+    {
+      "text": "The vectorscope, correlation and balance meters show the output after all processing and are only in the window; nothing of them reaches the host",
+      "source": "manual"
+    },
+    {
+      "param": "Sum to Mono",
+      "text": "Sum to Mono and Swap Channels change the output itself: switch them off before rendering",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "id": "izotope.rx-8-de-crackle",
+  "plugin": "VST3:RX 8 De-crackle (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["noise.reduction"],
+  "type": ["digital"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["cpu-heavy"],
+  "sound": "Removes crackle: dense, quiet clicks close together, as on worn vinyl, old recordings or a bad cable. Reach for it after De-click has taken out the big pops; pushed too far it dulls the top and detail.",
+  "params": [
+    {
+      "name": "Quality",
+      "does": "Low is the fastest; Medium also removes regular, rapidly repeating clicks; High keeps tonal material best",
+      "options": ["Low", "Medium", "High"]
+    },
+    {"name": "Strength", "does": "how much crackle is detected and repaired"},
+    {
+      "name": "Amplitude Skew",
+      "does": "aims at louder or quieter crackle: to the right for crackle riding on transients and loud passages (as with clipping), to the left for crackle in quiet passages"
+    },
+    {
+      "name": "Output Crackle Only",
+      "does": "outputs only what is removed (the difference), to check that no music is taken with the crackle"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "noise.reduction",
+      "set": {"Quality": "Low"},
+      "aim": "raise Strength until the crackle drops into the background; flip Output Crackle Only to check the removed part holds no notes or attacks, then try High for tonal material"
+    }
+  ],
+  "traps": [
+    {
+      "text": "Works best after De-click: large clicks left in mask the crackle and take the processing",
+      "source": "manual"
+    },
+    {
+      "param": "Strength",
+      "text": "Too much Strength removes high-frequency detail and transient edges along with the crackle: if Output Crackle Only lets notes or attacks through, back off",
+      "source": "knowledge"
+    },
+    {
+      "param": "Output Crackle Only",
+      "text": "Left on, the track plays only the removed crackle; turn it off after checking",
+      "source": "manual"
+    },
+    {
+      "param": "Amplitude Skew",
+      "text": "Amplitude Skew decides which passages get treated: to the right it targets loud passages and leaves crackle in quiet ones, and the other way round",
+      "source": "manual"
+    },
+    {
+      "param": "Quality",
+      "text": "Higher Quality costs more CPU in real time; the manual gives no latency for it",
+      "source": "knowledge"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

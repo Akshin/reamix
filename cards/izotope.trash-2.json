@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "id": "izotope.trash-2",
+  "plugin": "VST3:Trash 2 (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["saturation", "amp", "lofi", "delay"],
+  "type": ["waveshaper", "multiband", "convolution", "filter"],
+  "color": "heavy",
+  "tone": ["gritty", "aggressive", "warm"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["latency", "lookahead", "oversampling", "sidechain", "presets-matter", "gui-only-controls"],
+  "sound": "A six-module distortion system: two filters with LFO and envelope sweeps, dual-stage multiband waveshaping with drawable curves, cabinet and device convolution, multiband compressor-gate and a degrading delay. From subtle tape warmth on a vocal to fuzz bass, amp tones and wrecked lo-fi.",
+  "params": [
+    {
+      "name": "Pre",
+      "does": "input gain of the Trash (distortion) module: evens out the level coming in from earlier modules"
+    },
+    {"name": "Drive", "does": "amount of distortion for most algorithms"},
+    {
+      "name": "Style",
+      "does": "extra control on some algorithms: higher trashes the sound more and changes how it reacts"
+    },
+    {
+      "name": "Gain",
+      "does": "level after the distortion; turn it down as Drive goes up. Convolve and Dynamics have their own Gain"
+    },
+    {
+      "name": "Mix",
+      "does": "distortion blend, 0 % dry to 100 % distorted; Convolve and Dynamics have their own Mix"
+    },
+    {
+      "name": "Microphone Type",
+      "does": "for the built-in impulse responses: dynamic suits most cases, condenser is brighter, ribbon warmer"
+    },
+    {
+      "name": "Separate",
+      "does": "Convolve: offsets the distance between the channels, a small L/R delay that leans the image to one side"
+    },
+    {
+      "name": "Width",
+      "does": "Convolve output image from mono through stereo to 2 x stereo; stereo signals only"
+    },
+    {
+      "name": "Threshold",
+      "does": "Dynamics: where the compressor (and, separately, the gate) start; each band has its own"
+    },
+    {
+      "name": "Ratio",
+      "does": "Dynamics: above 1 compresses or gates, below 1:1 compresses upward (raises what is under the threshold)"
+    },
+    {
+      "name": "Mode",
+      "does": "Delay type: tape with wow and flutter, tape plus tube, smeared analog, early digital stomp box, a stuck-bit digital, or clean digital",
+      "options": ["Tape", "Tape/Tube", "Analog", "Lo-Fi Digital", "Broken Bit", "Digital"]
+    },
+    {"name": "Delay", "does": "delay time, milliseconds by default"},
+    {"name": "Feedback", "does": "amount fed back: higher gives more repeats"},
+    {
+      "name": "Wet",
+      "does": "level of the delayed signal; Dry sets the level of the direct signal through the Delay module"
+    },
+    {"name": "Output Gain", "does": "master output fader (left and right linked by default)"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "saturation",
+      "set": {"Mix": "100 %"},
+      "aim": "set the input so its meter peaks in the yellow, start from a Subtle preset or a tape/tube algorithm, raise Drive and lower Gain by about as much, then blend with Mix"
+    },
+    {
+      "for": "amp",
+      "set": {"Microphone Type": "Dynamic"},
+      "aim": "an amp-style algorithm in Trash, then a cabinet impulse in Convolve to smooth the fizz; try condenser for more top, ribbon for a warmer cab"
+    },
+    {
+      "for": "delay",
+      "set": {"Mode": "Tape"},
+      "aim": "set Delay and Feedback, raise the delay's Trash control for more saturation in the repeats, keep Wet well under Dry"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Output Gain",
+      "text": "Algorithms differ hugely in output level: turn the output down before trying new algorithms or presets. The output Limiter catches overs; its character (Quiet, Loud, Clipping) is chosen in Options",
+      "source": "manual"
+    },
+    {
+      "text": "Latency: the Limiter's look-ahead adds a small delay (shown as Total System Delay in Options) unless Zero Latency is ticked in Options; the Limiter sounds slightly different either way",
+      "source": "manual"
+    },
+    {
+      "param": "Pre",
+      "text": "Presets react strongly to the input level: too hot or too quiet and the Trash and Dynamics modules behave very differently. In dual-stage mode the First stage's Gain drives the Second stage",
+      "source": "manual"
+    },
+    {
+      "text": "Many names repeat across modules, stages (First/Second) and bands: Gain, Mix, Threshold, Attack, Release, Width. The host names will carry the module, stage or band: check them with --all once the plug-in is installed",
+      "source": "knowledge"
+    },
+    {
+      "text": "Window only: drawing the waveshaper curve, module order (Graph), Oversample Distortion and Zero Latency in Options, and the Sidechain buttons of the Dynamics compressor/gate and the filter envelope (a stereo key is summed to mono; route it with rx.sidechain)",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

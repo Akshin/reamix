@@ -1,0 +1,133 @@
+{
+  "schema": 1,
+  "id": "fabfilter.pro-mb",
+  "plugin": "VST3:Pro-MB (FabFilter)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 291, "fingerprint": "d08f3cbb5e54", "date": "2026-12-04"},
+  "roles": ["comp.multiband", "eq.dynamic", "expander", "deess"],
+  "type": ["multiband", "digital"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["latency", "lookahead", "sidechain", "mid-side", "oversampling"],
+  "sound": "A transparent multiband compressor and expander with up to six freely placed bands; in its default Dynamic Phase mode the spectrum without a band stays untouched. Reach for it to control one range only when it flares up (boomy lows, harsh mids), on a master, or for frequency-specific ducking.",
+  "params": [
+    {
+      "name": "Band 1 State",
+      "does": "whether the band slot exists: Unused (default for all six bands), Enabled, or Disabled (kept but bypassed); the same for Band 1–6 State",
+      "options": ["Disabled", "Enabled", "Unused"]
+    },
+    {
+      "name": "Band 1 Low Crossover",
+      "does": "lower edge of the band, 30 Hz–30 kHz (default 30 Hz, the bottom of the scale); Band 1 Low Slope sets its steepness, 6–48 dB/oct (default 24)"
+    },
+    {
+      "name": "Band 1 High Crossover",
+      "does": "upper edge of the band, default 30 kHz (the top of the scale), steepness in Band 1 High Slope; adjacent bands share a crossover: give one band's High the same value as the next band's Low"
+    },
+    {
+      "name": "Band 1 Dynamics Mode",
+      "does": "Compression (default) or Expansion; together with the sign of Range it picks downward or upward processing",
+      "options": ["Compression", "Expansion"]
+    },
+    {"name": "Band 1 Threshold", "does": "detector level of the band, -90 to 0 dB (default -18)"},
+    {
+      "name": "Band 1 Range",
+      "does": "the most gain change, -30 to +30 dB, default 0 (nothing happens): negative cuts (downward compression, or gating in Expansion), positive lifts (upward compression, or upward expansion of peaks)"
+    },
+    {"name": "Band 1 Ratio", "does": "1:1 to 100:1, default 4:1; scales the effect, Range caps it"},
+    {
+      "name": "Band 1 Attack",
+      "does": "0–100 %, default 20 %: relative, the real time depends on the material and the band's frequency; low values for peak control"
+    },
+    {"name": "Band 1 Release", "does": "0–100 %, default 20 %; higher is slower, more subtle leveling"},
+    {"name": "Band 1 Knee", "does": "0–48 dB, default 24 dB (soft); lower is a harder, more obvious reaction"},
+    {
+      "name": "Band 1 Level",
+      "does": "static gain of the band, ±30 dB, like an EQ move on top of the dynamics; Band 1 Pan balances its mid against side"
+    },
+    {
+      "name": "Band 1 Side Chain Input",
+      "does": "what the band listens to: the track (Plug-in Input, default) or the key on the side-chain input (External Input); per band",
+      "options": ["Plug-in Input", "External Input"]
+    },
+    {
+      "name": "Band 1 Side Chain Filtering",
+      "does": "Band (default): the band triggers on its own range; Free: on the range set by Band 1 Side Chain Low/High Frequency, anywhere in the spectrum",
+      "options": ["Band", "Free"]
+    },
+    {
+      "name": "Processing Mode",
+      "does": "Dynamic Phase (default): no split, no added latency, phase flat where nothing happens; Linear Phase: a real split with flat phase but 3072 more samples of latency and possible pre-ringing; Minimum Phase: classic crossovers, no added latency, with phase shifts that grow with steeper slopes",
+      "options": ["Linear Phase", "Dynamic Phase", "Minimum Phase"]
+    },
+    {
+      "name": "Lookahead Enabled",
+      "does": "global lookahead switch, On by default: 960 samples (20 ms at 48 kHz) of latency whatever the bands' Lookahead (0–20 ms, default 1 ms), which acts only while it is On",
+      "options": ["Off", "On"]
+    }
+  ],
+  "meters": [],
+  "sidechain": {"param": "Band 1 Side Chain Input", "value": "External Input"},
+  "output": {"param": "Output Level", "auto_gain": null},
+  "start": [
+    {
+      "for": "comp.multiband",
+      "set": {"Band 1 State": "Enabled", "Band 1 High Crossover": "150 Hz", "Band 1 Range": "-6.00 dB", "Band 1 Ratio": "3.00:1"},
+      "aim": "one band on the lows of a bass, bus or master: adjust Band 1 Threshold until only the loudest low notes lose 2–3 dB; leave the rest of the spectrum without a band"
+    },
+    {
+      "for": "eq.dynamic",
+      "set": {
+        "Band 1 State": "Enabled",
+        "Band 1 Low Crossover": "2500 Hz",
+        "Band 1 High Crossover": "5000 Hz",
+        "Band 1 Range": "-5.00 dB",
+        "Band 1 Attack": "10%"
+      },
+      "aim": "move the crossovers onto the harsh range of a vocal or guitar, then lower Band 1 Threshold until it dips 2–4 dB only on the strident notes"
+    },
+    {
+      "for": "eq.dynamic",
+      "set": {
+        "Expert Mode": "Enabled",
+        "Band 1 State": "Enabled",
+        "Band 1 High Crossover": "120 Hz",
+        "Band 1 Side Chain Input": "External Input",
+        "Band 1 Range": "-6.00 dB",
+        "Band 1 Release": "10%"
+      },
+      "aim": "kick as the key into the bass's channels 3/4: lower Band 1 Threshold until the bass lows dip 3–6 dB on each kick and recover before the next"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Band 1 State",
+      "text": "A fresh instance has no bands (all six Unused) and does nothing. A band switched to Enabled through its parameters spans the whole spectrum (30 Hz–30 kHz) with Range 0 dB, so it still does nothing until its crossovers and a non-zero Range are set",
+      "source": "reamix"
+    },
+    {
+      "param": "Band 1 Range",
+      "text": "The sign of Range decides the direction: a positive Range in Compression is upward compression, which lifts quiet parts and the noise floor instead of taming peaks; for ordinary compression keep it negative",
+      "source": "manual"
+    },
+    {
+      "param": "Lookahead Enabled",
+      "text": "Lookahead is on in a fresh instance, so even an empty Pro-MB has 960 samples (20 ms at 48 kHz) of latency; Linear Phase adds 3072 more (4032 in all), 4x Oversampling 40. For zero latency set it Off and stay in Dynamic or Minimum Phase without oversampling",
+      "source": "manual"
+    },
+    {
+      "param": "Expert Mode",
+      "text": "Free side-chain filtering is an expert control: with Expert Mode Disabled a band triggers on its own range. For ducking set Expert Mode Enabled and the band's Side Chain Input to External Input (each band separately), and bring the key in on channels 3/4 (rx.sidechain)",
+      "source": "manual"
+    },
+    {
+      "param": 138,
+      "text": "Two parameters are named Bypass: 138 is FabFilter's own (Not Bypassed/Bypassed), 288 REAPER's. Band numbers are slots, not low-to-high order. A Band N Solo/Mute State other than Normal changes what you hear; set it back",
+      "source": "reamix"
+    }
+  ],
+  "source": "FabFilter manual + live parameter list"
+}

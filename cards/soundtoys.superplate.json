@@ -1,0 +1,141 @@
+{
+  "schema": 1,
+  "id": "soundtoys.superplate",
+  "plugin": "VST3:SuperPlate (Soundtoys)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 28, "fingerprint": "2291aa5911d3", "date": "2026-12-04"},
+  "roles": ["reverb"],
+  "type": ["plate"],
+  "color": "colored",
+  "tone": ["smooth", "lush", "bright"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["EMT 140", "EMT 240", "Audicon Plate", "EcoPlate III", "Stocktronics RX4000"],
+  "practical": ["latency", "gui-only-controls"],
+  "sound": "Five modeled plates, from the warm, full EMT 140 to the very bright Stocktronics, true stereo, with a choice of tube, solid-state or clean preamp, pre-delay, filters, a post EQ and a decay that can shorten itself while the source plays. Reach for it when a plate is wanted and its tone has to fit.",
+  "params": [
+    {
+      "name": "Plate Style",
+      "does": "Classic 140 (default; EMT 140, warm and full), Goldfoil 240 (EMT 240, darker and shorter), Audicon (punchier, more sparkle), E. Plate III (EcoPlate III, brighter, for drums, brass, bright sources), Stocktronics (RX4000, the brightest, most character)",
+      "options": ["Classic 140", "Goldfoil 240", "Audicon", "E. Plate III", "Stocktronics"]
+    },
+    {
+      "name": "Analog Style",
+      "does": "preamp before the plate: Solid State (default; EMT 162 model with a fixed compressor that evens out transients), Tube (EMT V54, warmth and real distortion when driven), Clean (no coloration)",
+      "options": ["Tube", "Solid State", "Clean"]
+    },
+    {
+      "name": "Decay",
+      "does": "reverb time (RT60 at 500 Hz), 0.50 s to Infinite (default 3.00): about 1–2 s for vocals and snare, 4 s+ for big ambient tails; the knob runs to about a minute, then Infinite at the top"
+    },
+    {
+      "name": "PreDelay",
+      "does": "delay before the plate, 0–250 ms (default 0): 10–40 ms keeps the attack and consonants clear of the tail, longer is an effect"
+    },
+    {
+      "name": "Mix",
+      "does": "dry/reverb, 0–100 % (default 100, reverb only): up to about 70 % it mostly brings the reverb up and leaves the dry almost as is, above that the dry drops away quickly"
+    },
+    {
+      "name": "Input",
+      "does": "level into the preamp and plate, ±24 dB (default 0): with Tube or Solid State it is also the drive, adding saturation and compression before the reverb"
+    },
+    {"name": "Output", "does": "level of the whole output after the reverb, ±24 dB (default 0)"},
+    {
+      "name": "Low Cut",
+      "does": "high-pass on the signal entering the plate, 20–1000 Hz (default 20, effectively off; Low Cut Slope -6/-12/-24 dB, default -24); 150–400 Hz keeps a long plate from getting muddy"
+    },
+    {
+      "name": "High Cut",
+      "does": "low-pass on the signal entering the plate, 1–20 kHz (default 20000, off; High Cut Slope -6/-12/-24 dB, default -12); 6–10 kHz gives a darker, more natural tail that stays out of the source's way"
+    },
+    {
+      "name": "Modulation",
+      "does": "depth of pitch modulation in the tail, 0–100 % (default 0); Mod Rate sets its speed, 0.2–8 Hz (default 1.1). A little smooths ringing on voice, keys and guitar; keep it low on natural sources"
+    },
+    {
+      "name": "Threshold",
+      "does": "Auto-Decay: input level above which the decay is shortened, -40 to 0 dB (default 0, never reached); set it near or a little below the source's peaks"
+    },
+    {
+      "name": "Target Decay",
+      "does": "Auto-Decay: the decay the plate shrinks to while the input is over Threshold, 0.50 s to Infinite (default 0.50); it only ever shortens, so a Target above Decay does nothing"
+    },
+    {
+      "name": "Recovery Time",
+      "does": "Auto-Decay: how fast the decay returns to Decay once the input falls back, 1–500 ms (default 125): fast for busy, dynamic parts, slow for sparse notes left to ring"
+    },
+    {
+      "name": "Width",
+      "does": "stereo width of the reverb, 0–100 % (default 100): 0 is mono; Balance (±45°, default 0) then places it, so a narrow plate can sit at the source's pan position"
+    },
+    {
+      "name": "EQ1 Gain",
+      "does": "post-reverb parametric band 1, ±24 dB (default 0) at EQ1 Freq (default 300 Hz), EQ1 Q (default 0.70); band 2 is EQ2 Gain/Freq/Q (default 2000 Hz, Q 0.40). Cut 2–4 dB at 200–400 Hz to clear a muddy tail"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "reverb",
+      "set": {
+        "Mix": "100.0",
+        "Plate Style": "Classic 140",
+        "Analog Style": "Clean",
+        "Decay": "1.80",
+        "PreDelay": "30",
+        "Low Cut": "200",
+        "High Cut": "9000"
+      },
+      "aim": "a classic vocal plate on a reverb return, 100 % wet; set the amount with the send level and keep REAPER's Wet at 100 %"
+    },
+    {
+      "for": "reverb",
+      "set": {"Mix": "100.0", "Plate Style": "E. Plate III", "Decay": "1.20", "PreDelay": "10", "Low Cut": "300"},
+      "aim": "a bright, short plate for snare and drums on a return; try Audicon for more punch, Goldfoil 240 if it is too splashy"
+    },
+    {
+      "for": "reverb",
+      "set": {
+        "Mix": "100.0",
+        "Decay": "4.00",
+        "Threshold": "-20",
+        "Target Decay": "1.50",
+        "Recovery Time": "250",
+        "Modulation": "15",
+        "Low Cut": "250"
+      },
+      "aim": "a long tail that pulls back while the vocal sings and blooms in the gaps; move Threshold until it reacts only on the phrases' peaks"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Mix",
+      "text": "Mix defaults to 100 %, reverb only: inserted on a track, the dry signal disappears. Keep 100 % on a send; on an insert work below 70 %, where the dry barely changes",
+      "source": "manual"
+    },
+    {
+      "param": "Analog Style",
+      "text": "The default preamp is Solid State, whose built-in compressor squashes transients and overdrives with hot Input; Tube distorts further. Choose Clean for an uncolored path, or lower Input",
+      "source": "manual"
+    },
+    {
+      "param": "Target Decay",
+      "text": "Auto-Decay is idle at Threshold 0 dB, but Target Decay defaults to 0.50 s, the shortest: lowering Threshold alone chokes the tail on every peak. Set Target Decay first, about half of Decay",
+      "source": "reamix"
+    },
+    {
+      "param": "Decay",
+      "text": "The top of Decay is Infinite: the tail never dies and keeps building with every new note, so sustained loud input can get very loud. Automate Decay down to release it",
+      "source": "manual"
+    },
+    {
+      "param": "EQ1 Gain",
+      "text": "EQ1 and EQ2 are after the reverb, Low Cut and High Cut before it; the switch that bypasses EQ1/EQ2 is only in the window (Tweak panel), so if it is off their gains change nothing",
+      "source": "manual"
+    }
+  ],
+  "source": "Soundtoys manual + live parameter list"
+}

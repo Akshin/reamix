@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "id": "izotope.nectar-4-delay",
+  "plugin": "VST3:Nectar 4 Delay (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["delay"],
+  "type": ["digital-delay", "tape-delay"],
+  "color": "subtle",
+  "tone": [],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": [],
+  "sound": "A vocal stereo delay with independent or linked left and right times, five repeat characters (clean Digital, Tape, gritty Analog, Grunge, presence-boosted Echo), optional modulation and wet-only filters. Use it for slap, tempo echoes and throws.",
+  "params": [
+    {
+      "name": "Delay",
+      "does": "time between repeats, 1-3500 ms, or 1/64T to 8 bars with Tempo Sync; two (left and right) on a stereo instance"
+    },
+    {"name": "Tempo Sync", "does": "delay time in note values of the project tempo, per channel"},
+    {
+      "name": "Feedback",
+      "does": "how much of the delayed signal returns: the number of repeats; per channel on a stereo instance"
+    },
+    {
+      "name": "Link",
+      "does": "stereo: the right Delay and Feedback follow the left; off restores the right's earlier values"
+    },
+    {
+      "name": "Mode",
+      "does": "repeat character: Digital clean, Tape degrades each repeat, Analog gritty circuit distortion, Grunge crunchy drive after the feedback, Echo tape repeats with a presence lift",
+      "options": ["Digital", "Tape", "Analog", "Grunge", "Echo"]
+    },
+    {"name": "Amount", "does": "drive of the repeat character"},
+    {"name": "Modulate", "does": "switches LFO modulation of the delay time on, with its Rate and Depth"},
+    {"name": "Post Filter", "does": "high-pass and low-pass on the repeats only"},
+    {"name": "Mix", "does": "dry/wet of the module"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "delay",
+      "set": {"Tempo Sync": "On", "Delay": "1/4", "Feedback": "25 %", "Mode": "Tape", "Mix": "15 %"},
+      "aim": "repeats felt under the vocal rather than heard as echoes; filter the lows and highs of the repeats so they sit behind the dry voice (Mix 100 % on a send)"
+    }
+  ],
+  "traps": [
+    {
+      "text": "The controls depend on the track: a mono instance has one Delay, Tempo Sync and Feedback, a stereo one has a left and a right set; the host parameter names follow that",
+      "source": "manual"
+    },
+    {
+      "param": "Link",
+      "text": "Turning Link on snaps the right channel to the left's values, and off brings back the old right values: what was set on the right while linked is not kept",
+      "source": "manual"
+    },
+    {
+      "param": "Mix",
+      "text": "On an insert the default dry/wet balance decides how loud the echoes are; on a send set Mix to 100 % and control the level with the send",
+      "source": "knowledge"
+    },
+    {
+      "param": "Feedback",
+      "text": "High Feedback with Tape, Analog or Grunge piles up driven repeats; the tail grows louder and dirtier than the setting suggests",
+      "source": "knowledge"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

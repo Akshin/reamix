@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "id": "izotope.rx-12-guitar-de-noise",
+  "plugin": "VST3:RX 12 Guitar De-noise (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["noise.reduction", "transient"],
+  "type": ["digital"],
+  "color": "clean",
+  "tone": ["transparent", "smooth"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["latency", "gui-only-controls"],
+  "sound": "Clean-up for acoustic and electric guitar in three sections: Amp removes learned pickup or amp hum and buzz with many harmonics, Squeak tames fret and finger squeaks, Pick softens over-sharp pick attacks.",
+  "params": [
+    {
+      "name": "Amp Learn",
+      "does": "learns a snapshot of the static hum or buzz: loop a noise-only passage, press Learn, press it again to finish"
+    },
+    {
+      "name": "Amp Sensitivity",
+      "does": "how much of the learned hum or buzz is removed; higher follows noise that gets louder than the snapshot, lower keeps more guitar tone"
+    },
+    {
+      "name": "Amp Resolution",
+      "does": "maximum number of harmonics removed; default 128 covers most cases, more costs CPU"
+    },
+    {
+      "name": "Squeak Sensitivity",
+      "does": "how many string squeaks are detected; high values can catch high notes"
+    },
+    {"name": "Squeak Reduction", "does": "how much the detected squeaks are lowered"},
+    {
+      "name": "Squeak Duration",
+      "does": "Short handles squeaks up to about 200 ms; Long handles up to about 1 s but adds a lot of latency",
+      "options": ["Short", "Long"]
+    },
+    {
+      "name": "Pick Sensitivity",
+      "does": "how readily pick and pluck attacks are detected; high values change the tone"
+    },
+    {"name": "Pick Reduction", "does": "how much the detected attacks are lowered"},
+    {"name": "Pick Attack", "does": "how fast the pick reduction acts (the attack of its compressor)"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "noise.reduction",
+      "set": {"Squeak Duration": "Short"},
+      "aim": "use each section's ear (listen) button to set Sensitivity so only the noise is heard, then bring Reduction up from low until the squeaks or buzz stop standing out"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Squeak Duration",
+      "text": "Long mode has high latency; keep Short unless squeaks last longer than about 200 ms",
+      "source": "manual"
+    },
+    {
+      "param": "Amp Learn",
+      "text": "The Amp section does nothing useful without a learned snapshot, and only handles static tonal noise: hiss or rumble needs Spectral De-noise or Voice De-noise as a separate pass",
+      "source": "manual"
+    },
+    {
+      "param": "Squeak Sensitivity",
+      "text": "High Sensitivity in Squeak or Pick starts to affect the playing itself (high notes, attack tone); check with the listen button that only noise is being removed",
+      "source": "manual"
+    },
+    {
+      "text": "Parameter names here are the manual's section + control (Amp, Squeak, Pick); the host may name them differently. Learn and the listen buttons live in the plug-in window",
+      "source": "knowledge"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

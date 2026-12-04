@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "splice.instrument",
+  "plugin": "VST3:Splice INSTRUMENT (Splice)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2660, "fingerprint": "8ca088ba9ed3", "date": "2026-12-04"},
+  "roles": ["sampler"],
+  "type": ["sampler"],
+  "color": "colored",
+  "tone": ["warm", "lush"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["presets-matter", "gui-only-controls"],
+  "sound": "Splice's sample-based instrument, home of the LABS and Spitfire Originals content: curated presets of pianos, strings, choirs, textures, synths and drums, each with a Dynamics slider and a few effect knobs. Reach for it for quick, characterful acoustic and textural parts.",
+  "params": [
+    {
+      "name": "Global Gain",
+      "does": "output level, 0–400 % of amplitude (default 100 % = unity; 400 % = +12 dB, the top of the Output Volume slider)"
+    },
+    {"name": "Global Pan", "does": "pan of the whole instrument, L50 … C … R50 (default C)"},
+    {
+      "name": "Global Tune",
+      "does": "the Tune control: shifts the whole instrument, -36 to +36 semitones (default 0.00st)"
+    },
+    {
+      "name": "-",
+      "p": 0,
+      "does": "index 0 and 4–575: 573 slots named \"-\", at 0 % and doing nothing on a fresh instance with no preset loaded; the preset's own controls (Dynamics, effect knobs, Spitfire's Expression and mic levels) are set in the window. Re-read the list after a preset is loaded to see whether slots took names"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Global Gain", "auto_gain": null},
+  "start": [],
+  "traps": [
+    {
+      "text": "A fresh instance has no preset and is silent: presets are browsed, downloaded and loaded in the window, which needs a login to a Splice account (premium packs need a plan). It plays only from MIDI notes, and only inside the preset's sampled range (grey keys on its keyboard are silent)",
+      "source": "manual"
+    },
+    {
+      "text": "The Dynamics slider follows the mod wheel (CC1) by default: depending on the preset it crossfades between dynamic layers, drives an effect (distortion, delay, reverb, chorus, granular) or raises the velocity floor. CC1 data in a MIDI item moves it; a part without CC1 plays wherever it was left. MIDI Learn mappings are dropped when the preset changes",
+      "source": "manual"
+    },
+    {
+      "param": "Global Gain",
+      "text": "Global Gain is a percentage of amplitude, not dB: 100 % is unity, 200 % about +6 dB, 400 % +12 dB; reamix sets it by the percentage shown. Above 100 % a loud preset can clip the track",
+      "source": "reamix"
+    },
+    {
+      "text": "Presets carry their own reverb, delay and distortion knobs (curated per preset), Spitfire presets a Reverb control in the IIO section: a part meant for the mix's shared reverb may already be wet. Turn them down in the window; in Spitfire view each enabled microphone signal is loaded into RAM",
+      "source": "manual"
+    }
+  ],
+  "source": "Splice help center + live parameter list"
+}

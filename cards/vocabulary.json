@@ -38,7 +38,12 @@
     "tape",
     "lofi",
     "meter.level",
-    "dereverb"
+    "dereverb",
+    "synth",
+    "surround",
+    "sampler",
+    "utility",
+    "stem.split"
   ],
   "type": [
     "vca",
@@ -85,7 +90,12 @@
     "passive",
     "all-pass",
     "neural",
-    "diode"
+    "diode",
+    "subtractive",
+    "sampler",
+    "wavetable",
+    "fm",
+    "physical-model"
   ],
   "color": ["clean", "subtle", "colored", "heavy"],
   "tone": [

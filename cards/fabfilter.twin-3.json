@@ -1,0 +1,149 @@
+{
+  "schema": 1,
+  "id": "fabfilter.twin-3",
+  "plugin": "VST3:Twin 3 (FabFilter)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 1428, "fingerprint": "5897f2db4a9e", "date": "2026-12-04"},
+  "roles": ["synth"],
+  "type": ["subtractive"],
+  "color": "colored",
+  "tone": ["warm", "wide", "lush"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["presets-matter", "gui-only-controls", "oversampling", "latency"],
+  "sound": "A warm, fat virtual-analog synth with built-in drift: up to four oscillators, four driven filters (pass, bell, shelf, notch), big unison, an arpeggiator and its own reverb, delay, chorus, phaser, drive and compressor. Reach for it for basses, leads, pads and plucks.",
+  "params": [
+    {
+      "name": "Master Scale",
+      "does": "octave of all oscillators: 32' lowest to 4' highest, one step an octave (default 16'); Master Tune shifts all by ±12 semitones",
+      "options": ["32'", "16'", "8'", "4'"]
+    },
+    {
+      "name": "Osc 1 Wave Form",
+      "does": "wave of oscillator 1 (likewise Osc 2–4): Sawtooth bright (Osc 1 and 2 default), Square round and vintage, Square Pure and Triangle Pure cleaner and more digital, Sine for a clean sub, noise for air",
+      "options": ["Sawtooth", "Square", "Square Pure", "Triangle", "Triangle Pure", "Sine", "White Noise", "Pink Noise"]
+    },
+    {
+      "name": "Osc 3 Level",
+      "does": "level of the default patch's sub, a Square Pure one octave down (Osc 3 Scale -1 octaves), -INF to 0 dB (default -13.13 dB; Osc 1 and 2 saws at -10.00 dB): the weight of the low end"
+    },
+    {
+      "name": "Filter 1 Freq",
+      "does": "cutoff or centre of filter 1, 4.8 Hz–75.6 kHz (default 328.49 Hz, low-pass 24 dB/oct, in Parallel with Filter 2, a 12 dB low-pass at 104.95 Hz); a base value that the default patch's modulation opens well above"
+    },
+    {
+      "name": "Filter Freq Offset",
+      "does": "moves all filters at once, ±10 octaves (default 0): the simplest brightness control for any patch; Filter Peak Offset does the same for resonance"
+    },
+    {
+      "name": "Filter 1 Peak",
+      "does": "-1 to 1 (default 0): resonance for the pass shapes, boost or cut for Bell and the shelves; at the top most styles self-oscillate"
+    },
+    {
+      "name": "Filter 1 Style",
+      "does": "the filter's sound and drive: Clean has no distortion, Smooth and Gentle are soft, Tube and Easy Going warm, Raw, Hard, Hollow, Metal and Extreme drive harder; Classic (default) is One's filter",
+      "options": ["Classic", "Gentle", "Raw", "Tube", "Metal", "Easy Going", "Smooth", "Hard", "Hollow", "Extreme", "Clean"]
+    },
+    {
+      "name": "Filter 1 Shape",
+      "does": "pass, band, bell, shelf or notch shape (default Low Pass), with drive and character even as an EQ shape; Filter 1 Slope 6, 12, 24 (default) or 48 dB/oct; Filter Routing: Serial, Parallel (default) or Per Oscillator",
+      "options": ["Low Pass", "High Pass", "Band Pass", "Bell", "Low Shelf", "High Shelf", "Notch"]
+    },
+    {
+      "name": "EG Main Attack",
+      "does": "attack of the amp envelope, 0.1 ms–25 s (default 25.10 ms); EG Main Decay 3.643 sec and EG Main Sustain -1.51 dB by default; each stage has a Slope that bends it from snappy to smooth"
+    },
+    {"name": "EG Main Release", "does": "fade after the key is let go, 1 ms–25 s (default 404.0 ms)"},
+    {
+      "name": "Portamento",
+      "does": "glide time, 0 ms–5 s (default 0); Portamento Legato set to Legato glides only between overlapping notes; works in Poly too"
+    },
+    {
+      "name": "Polyphony",
+      "does": "Poly (default), Mono with last-note priority, or Per Oscillator (each new note takes the next oscillator); Total Voices (default 10) caps the voices",
+      "options": ["Mono", "Poly", "Per Oscillator"]
+    },
+    {
+      "name": "Unison Voices",
+      "does": "voices stacked per note, spread across the stereo field (default 1, up to 64); Unison Spread (default 7 %) detunes them: more is wider and fatter"
+    },
+    {
+      "name": "Reverb Amount",
+      "does": "mix of the built-in reverb, 0–100 % (default 17.0 %, Reverb Time 3.900 sec); Delay Amount (17.0 %) and Chorus Amount (25.0 %) likewise; each effect has its own Enabled switch"
+    },
+    {
+      "name": "Output Volume",
+      "does": "output level per voice, -INF to +10.80 dB (default -3.30 dB), the place to set the level; Stereo 0–200 % (default 100 %) narrows or widens the output. High Quality Mode (Off by default) oversamples against aliasing and adds 14 samples of latency"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Volume", "auto_gain": null},
+  "start": [
+    {
+      "for": "synth",
+      "set": {
+        "Polyphony": "Mono",
+        "Reverb Enabled": "Disabled",
+        "Delay Enabled": "Disabled",
+        "Chorus Enabled": "Disabled",
+        "Portamento": "30 ms",
+        "Portamento Legato": "Legato",
+        "EG Main Release": "80 ms"
+      },
+      "aim": "a dry mono bass with the default sub, no effects to smear the low end; set Filter Freq Offset by ear against the kick, Master Scale 32' if the part sits an octave high"
+    },
+    {
+      "for": "synth",
+      "set": {
+        "Unison Voices": "4",
+        "Unison Spread": "15 %",
+        "Total Voices": "32",
+        "EG Main Attack": "600 ms",
+        "EG Main Release": "2.000 sec",
+        "Delay Enabled": "Disabled"
+      },
+      "aim": "a soft, wide pad; 32 voices with unison 4 leave 8 notes for chords; keep the built-in reverb and chorus, or switch them off when the mix has its own reverb"
+    },
+    {
+      "for": "synth",
+      "set": {
+        "Polyphony": "Mono",
+        "Portamento": "60 ms",
+        "Portamento Legato": "Legato",
+        "Unison Voices": "2",
+        "Unison Spread": "10 %",
+        "Filter Freq Offset": "1.000 octaves"
+      },
+      "aim": "a mono lead that glides between overlapping notes, a little brighter than the default; the built-in delay and reverb give it space, lower their Amount to bring it forward"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Reverb Enabled",
+      "text": "A fresh instance loads the Default Sound preset (the user may have saved another as default), and it is not dry: Reverb (17 %, 3.9 s), ping-pong Delay (17 %, 1/4 note) and Chorus (25 %) are on, and the oscillators are panned apart. Switch Reverb Enabled, Delay Enabled and Chorus Enabled off for a part that uses the mix's own sends or must stay mono",
+      "source": "reamix"
+    },
+    {
+      "param": "Filter 1 Freq",
+      "text": "The default patch has 82 active modulation slots: XY Controller 1 Hor (0.450) opens Filter 1 and 2, key tracking and velocity move Filter Freq Offset and Output Volume, XY 2 and 3 scale further slots. Filter 1 Freq (328 Hz) is not what is heard: brighten or darken with Filter Freq Offset or XY Controller 1 Hor; the routing is edited in the window",
+      "source": "reamix"
+    },
+    {
+      "text": "Twin answers MIDI CCs out of the box (CC 7 volume, CC 74 and CC 71 filter 1 frequency and peak, CC 73/75/79/72 Main EG, CC 5 portamento, CC 103 polyphony); CC 64 holds notes. Controller data in a MIDI item moves these knobs and overrides values set from reamix; associations are cleared in the window's MIDI Learn menu. It sounds only from MIDI notes on its track",
+      "source": "manual"
+    },
+    {
+      "param": "Arpeggiator Latch",
+      "text": "The arpeggiator is off, but its Latch defaults to Full: once Arpeggiator Enabled is on, notes keep playing after they are released. Set Arpeggiator Latch to Off for an arpeggio that follows the MIDI part",
+      "source": "manual"
+    },
+    {
+      "param": "Osc 4 Used",
+      "text": "Osc 4, Filter 3 and Filter 4 are Unused in the default patch: their knobs move but nothing sounds until the matching Used switch reads Used (or the item is added in the window). Total Voices 10 also counts unison voices, so unison 4 leaves two notes",
+      "source": "reamix"
+    }
+  ],
+  "source": "FabFilter manual + live parameter list"
+}

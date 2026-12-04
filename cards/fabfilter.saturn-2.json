@@ -1,0 +1,134 @@
+{
+  "schema": 1,
+  "id": "fabfilter.saturn-2",
+  "plugin": "VST3:Saturn 2 (FabFilter)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 1091, "fingerprint": "2c641b003a3b", "date": "2026-12-04"},
+  "roles": ["saturation", "tape", "amp", "exciter", "lofi"],
+  "type": ["multiband", "tube", "tape", "transformer", "amp-sim"],
+  "color": "colored",
+  "tone": ["warm", "gritty", "aggressive"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["oversampling", "mid-side", "latency"],
+  "sound": "Multiband distortion with 28 styles, from subtle tube, tape and transformer that suit a master through guitar amps to foldback and bit-crushing; per-band drive, dynamics, tone and mix, crossover slopes, linear phase. Reach for it for warmth on tracks, buses or the master, or to drive one range only.",
+  "params": [
+    {
+      "name": "Num Active Bands",
+      "does": "number of bands, 1–6; a fresh instance has one full-range band. A band added here starts from its stored settings (Clean Tube, Drive 0 %), not as a copy of the split band as with + in the window",
+      "options": ["1", "2", "3", "4", "5", "6"]
+    },
+    {
+      "name": "Band 1 Style",
+      "does": "distortion type of band 1 (Band 2–6 Style likewise): Subtle Tube, Tape, Saturation and Transformer for mastering, tubes, tapes, nine amps (American and British models, Smooth to Power), transformers, then the effects Smudge, Breakdown (pitches down), Foldback, Rectify and Destroy. Band 1 starts on Warm Tape, the others on Clean Tube"
+    },
+    {
+      "name": "Band 1 Drive",
+      "does": "0–100 %, how hard the band is driven (Band 2–6 Drive likewise); band 1 starts at 20 %, the others at 0 %. The output is turned down automatically as Drive rises, so it changes the colour more than the level"
+    },
+    {
+      "name": "Band 1 Mix",
+      "does": "dry/wet of the band, 0–100 % (default 100 %); lower keeps the dry band under the distortion, parallel saturation"
+    },
+    {
+      "name": "Band 1 Dynamics",
+      "does": "-1 to +1: right of 0 adds pumping compression to the band, left of 0 gating/expansion; band 1 starts at 0.020, the others at 0"
+    },
+    {
+      "name": "Band 1 Treble",
+      "does": "±24 dB, default 0: with Band 1 Bass, Mid and Presence an amp-style tone stack after the distortion that shapes the harmonics the band makes"
+    },
+    {
+      "name": "Band 1 Level",
+      "does": "output level of the band, -INF to +36 dB (default 0): balances the bands against each other"
+    },
+    {
+      "name": "Band 1 Drive Pan",
+      "does": "-1 to +1 (default 0), how the drive is shared between left and right; in Mid/Side mode the left side is the mid and the right side the side, so positive values drive the sides harder than the centre"
+    },
+    {
+      "name": "Band 1 Crossover Frequency",
+      "does": "a split between bands, 40 Hz–18 kHz (Band 2–6 Crossover Frequency likewise); all sit at 40 Hz on a fresh one-band instance"
+    },
+    {
+      "name": "Band 1 Crossover Slope",
+      "does": "steepness of that crossover, 6–48 dB/oct (default 24); gentler overlaps the bands more",
+      "options": ["6 dB/oct", "12 dB/oct", "24 dB/oct", "36 dB/oct", "48 dB/oct"]
+    },
+    {
+      "name": "Channel Mode",
+      "does": "Left/Right (default) or Mid/Side: in Mid/Side the bands' Drive Pan and Pan act on mid and side",
+      "options": ["Left/Right", "Mid/Side"]
+    },
+    {
+      "name": "Processing Mode",
+      "does": "Linear Phase makes the crossovers and the High Quality oversampling linear phase (no phase smear between bands, for mastering) and adds 3072 samples of latency; the styles' own EQ and amp modelling do not change",
+      "options": ["Minimum Phase", "Linear Phase"]
+    },
+    {
+      "name": "High Quality Mode",
+      "does": "oversampling of the distortion: Good 8x is enough in most cases, Superb 32x leaves almost no aliasing but can cost a lot of CPU; Off on a fresh instance. Latency: Good 8, Superb 9 samples",
+      "options": ["Off", "Good", "Superb"]
+    },
+    {"name": "Mix", "does": "global dry/wet, 0–100 % (default 100 %)"},
+    {"name": "Output Gain", "does": "level after the plug-in, ±36 dB; a fresh instance sits at -1.00 dB"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "saturation",
+      "set": {"Band 1 Style": "Subtle Tape", "Band 1 Drive": "30.0%", "High Quality Mode": "Good"},
+      "aim": "density on a mix bus or master that is felt more than heard: raise Drive until the mix thickens, back off at the first audible grit; compare at matched level"
+    },
+    {
+      "for": "tape",
+      "set": {"Band 1 Style": "Warm Tape", "Band 1 Drive": "40.0%", "Band 1 Mix": "70%", "High Quality Mode": "Good"},
+      "aim": "drum bus or bass: rounder hits and a denser body; back Drive off when cymbals or the top turn fizzy, then compare at matched level"
+    },
+    {
+      "for": "exciter",
+      "set": {
+        "Num Active Bands": "2",
+        "Band 1 Crossover Frequency": "5000 Hz",
+        "Band 2 Crossover Frequency": "5000 Hz",
+        "Band 1 Enabled": "Disabled",
+        "Band 2 Style": "Warm Tube",
+        "Band 2 Drive": "30.0%",
+        "Band 2 Mix": "50%",
+        "High Quality Mode": "Good"
+      },
+      "aim": "only the range above about 5 kHz is saturated, for presence and air on a vocal or bus; both crossovers get the value so the split lands there whichever of them it is; check the split in the display, then raise Band 2 Drive or Mix to taste"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Band 1 Drive",
+      "text": "A fresh instance is not neutral: band 1 is Warm Tape at Drive 20 % with Dynamics 0.020 and Output Gain is -1.00 dB, so it colours the track and lowers it about 1 dB the moment it is inserted",
+      "source": "reamix"
+    },
+    {
+      "param": "Num Active Bands",
+      "text": "Bands added through Num Active Bands come in at their stored settings (Clean Tube, Drive 0 %) with every crossover at 40 Hz: set the crossovers yourself, rising from band 1, and check the splits in the display; which split each Band N Crossover Frequency moves is not verified live",
+      "source": "reamix"
+    },
+    {
+      "param": "Band 1 Style",
+      "text": "Drive's automatic level compensation is only approximate and the styles differ in loudness; a louder setting sounds better, so compare with the plug-in bypassed at matched level (reamix gain) after a Style or Drive change",
+      "source": "knowledge"
+    },
+    {
+      "param": "High Quality Mode",
+      "text": "High Quality Mode is Off on a fresh instance, so heavy drive aliases; Good fixes it in most cases, and Superb with several bands can raise the CPU load drastically. Linear Phase adds 3072 samples of latency (REAPER compensates on playback, not for live monitoring), High Quality only 8–9",
+      "source": "manual"
+    },
+    {
+      "param": 4,
+      "text": "Two parameters are named Bypass: 4 is Saturn's own (Not Bypassed/Bypassed), 1088 is REAPER's. Audition Signal other than Output, or a Band N State left on Solo or Mute, changes what is heard",
+      "source": "reamix"
+    }
+  ],
+  "source": "FabFilter manual + live parameter list"
+}

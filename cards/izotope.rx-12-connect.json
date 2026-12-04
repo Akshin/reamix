@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "id": "izotope.rx-12-connect",
+  "plugin": "VST3:RX 12 Connect (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["utility"],
+  "type": ["utility"],
+  "color": "clean",
+  "tone": [],
+  "era": null,
+  "speed": null,
+  "emulates": [],
+  "practical": ["gui-only-controls"],
+  "sound": "Does not process sound: an offline bridge that sends clips from the host to the RX 12 Audio Editor for repair and takes them back. Useful only in hosts with an offline, clip-based effect workflow.",
+  "params": [
+    {
+      "name": "Send For Repair",
+      "does": "sends the selected clips to the RX Audio Editor for a round trip: edit there, Send Back, then apply in the host"
+    },
+    {
+      "name": "Send For Reference",
+      "does": "one-way send for analysis or learning a noise profile; nothing comes back"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [],
+  "traps": [
+    {
+      "text": "Not a real-time insert: it relies on the host's offline processing (AudioSuite, Audition's effects, Cubase/Nuendo Direct Offline Processing). REAPER is not among the documented hosts; there, open the file in the RX Audio Editor as an external editor instead",
+      "source": "manual"
+    },
+    {
+      "text": "Needs RX Standard or Advanced with the Audio Editor installed; the repair itself is done by the user in the editor",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

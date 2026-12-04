@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "id": "izotope.neoverb",
+  "plugin": "VST3:Neoverb (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["reverb"],
+  "type": ["algorithmic", "plate", "room", "chamber", "hall"],
+  "color": "clean",
+  "tone": ["lush", "smooth", "wide"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["cpu-heavy", "presets-matter", "gui-only-controls"],
+  "sound": "An algorithmic reverb blending three engines (early reflections, room/chamber/plate, chamber/hall) on a pad, with pre and post EQ that can cut mud and unmask the dry signal automatically. Clean and polished; for vocals, instruments and spaces, from the Reverb Assistant or a preset.",
+  "params": [
+    {"name": "Dry/Wet", "does": "percentage of reverb in the output; 100 % on a send bus"},
+    {"name": "Level", "does": "output level of the plug-in"},
+    {
+      "name": "Pre-Delay",
+      "does": "gap before the reverb starts, for all three engines; can sync to the host tempo"
+    },
+    {
+      "name": "Smooth",
+      "does": "transient softening at the input (with its own power button): the reverb reacts more evenly"
+    },
+    {
+      "name": "Blend Pad",
+      "does": "position between the three engines (Reflections, Reverb 2, Reverb 3), which sets each engine's level; an engine can also be bypassed by its icon"
+    },
+    {
+      "name": "Space",
+      "does": "macro over Size and Time together: larger or smaller space with the same character; its range differs per engine"
+    },
+    {"name": "Reverb 2", "does": "algorithm of the violet engine: Room, Medium Chamber or Plate"},
+    {"name": "Reverb 3", "does": "algorithm of the orange engine: Large Chamber or Hall"},
+    {"name": "Time", "does": "decay time of an engine (Advanced panel); can sync to the host tempo"},
+    {"name": "Size", "does": "size of an engine's space (Advanced panel)"},
+    {
+      "name": "Diffusion",
+      "does": "0–100: high packs the reflections densely and smooth, low leaves audible discrete echoes"
+    },
+    {
+      "name": "Attack",
+      "does": "0–250 ms build-up of the tail (not pre-delay): higher keeps the reverb off a drum's transient"
+    },
+    {
+      "name": "Balance",
+      "does": "0–1 with Crossover (20 Hz–4 kHz): 0 favours the low reverb, 0.5 even, 1 the high"
+    },
+    {
+      "name": "Damping Amount",
+      "does": "1–11, how fast the highs decay: low shortens the high-frequency tail, high lengthens it"
+    },
+    {
+      "name": "Damping Frequency",
+      "does": "30 Hz–20 kHz, where the high-frequency loss starts: low sounds like a soft, absorbent room, high like hard surfaces"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Level", "auto_gain": null},
+  "start": [
+    {
+      "for": "reverb",
+      "set": {"Dry/Wet": "100%"},
+      "aim": "on a send bus: run the Reverb Assistant or pick a preset, then size it with Space and set Pre-Delay so the source stays in front"
+    },
+    {
+      "for": "reverb",
+      "set": {"Reverb 2": "Plate", "Dry/Wet": "100%"},
+      "aim": "vocal plate on a send: Pre-Delay of a short note value to keep the words clear, Reverb EQ Unmask to clear space for the dry voice"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Dry/Wet",
+      "text": "On a send bus the reverb should be 100 % wet; presets and the Assistant may leave dry signal in, which doubles the source",
+      "source": "manual"
+    },
+    {
+      "param": "Space",
+      "text": "Space moves Size and Time together (keeping their ratio): touching Space after editing Size or Time in the Advanced panel changes both",
+      "source": "manual"
+    },
+    {
+      "text": "Mod's default (double-click on its pad) is 25 % depth at 0.48 Hz, not zero: expect a modulated tail. Depth goes to 125 % to make it audible while designing; dial it back",
+      "source": "manual"
+    },
+    {
+      "text": "Each engine has its own Time, Size, Diffusion, Attack, Damping and Crossover/Balance: the names repeat, and the host names will carry the engine. Check them with --all once the plug-in is installed",
+      "source": "knowledge"
+    },
+    {
+      "text": "The Reverb Assistant, Pre EQ Auto Cut and Reverb EQ Unmask listen to playing audio in the window and then set the parameters; the Masking Meter compares against other iZotope plug-ins. CPU heavy: prefer one instance on a bus",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

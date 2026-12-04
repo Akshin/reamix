@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "id": "izotope.nectar-4-auto-level",
+  "plugin": "VST3:Nectar 4 Auto-Level (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["comp.vocal", "trim"],
+  "type": ["digital"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["gui-only-controls", "sidechain"],
+  "sound": "An automatic vocal rider: it moves the gain toward a target level up and down within a set range, ignoring breaths and mouth noise when Tame Noise is on, so later compression has less to do. Put it first in the chain; it can also follow an instrumental's level through the sidechain.",
+  "params": [
+    {"name": "Learn", "does": "a short analysis while playing sets the Target for the material"},
+    {"name": "Target", "does": "the level the vocal is ridden toward, dB"},
+    {"name": "Range", "does": "the most gain change allowed either way, 1-12 dB: 6 is moderate, 12 extreme"},
+    {"name": "Strength", "does": "how fast and hard it rides; 0 does nothing"},
+    {
+      "name": "Tame Noise",
+      "does": "rides only sung (tonal) content, so breaths and mouth noise are not pulled up"
+    },
+    {"name": "Listen", "does": "outputs only the atonal content Tame Noise detects"},
+    {
+      "name": "Side-chain Mode",
+      "does": "levels toward the level of the side-chain input instead of a fixed target"
+    },
+    {
+      "name": "Blend",
+      "does": "Side-chain Mode: 0 % follows the Target only, 100 % follows the side-chain level only"
+    },
+    {"name": "Mix", "does": "how much of the levelling is applied, 0-100 %"}
+  ],
+  "meters": [],
+  "sidechain": {"param": "Side-chain Mode", "value": "On"},
+  "output": null,
+  "start": [
+    {
+      "for": "comp.vocal",
+      "set": {"Range": "6 dB", "Tame Noise": "On", "Mix": "100 %"},
+      "aim": "press Learn while the vocal plays, then raise Strength until phrases sit at an even level without audible riding"
+    },
+    {
+      "for": "trim",
+      "set": {"Side-chain Mode": "On", "Blend": "50 %"},
+      "aim": "with the instrumental routed to channels 3/4: the vocal rises and falls with the arrangement's level instead of staying flat"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Range",
+      "text": "It raises quiet passages as well as lowering loud ones: with a wide Range, bleed, room and noise between words come up too; Tame Noise or a smaller Range helps",
+      "source": "manual"
+    },
+    {
+      "param": "Learn",
+      "text": "Learn needs playback and is a button in the window; without it the Target may not suit the material",
+      "source": "manual"
+    },
+    {
+      "param": "Listen",
+      "text": "Listen left on outputs only the noise Tame Noise detects",
+      "source": "manual"
+    },
+    {
+      "param": "Side-chain Mode",
+      "text": "Side-chain Mode does nothing useful without a side-chain routed in the DAW (in REAPER, channels 3/4 via rx.sidechain)",
+      "source": "manual"
+    },
+    {
+      "text": "In the Nectar 4 chain Auto-Level is a mini-module (Advanced edition) that Vocal Assistant may switch on; as a component plug-in it comes with Nectar 4 Advanced",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

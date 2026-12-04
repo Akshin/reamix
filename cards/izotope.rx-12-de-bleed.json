@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "id": "izotope.rx-12-de-bleed",
+  "plugin": "VST3:RX 12 De-bleed (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["noise.reduction"],
+  "type": ["neural"],
+  "color": "clean",
+  "tone": ["transparent", "tight"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["cpu-heavy", "gui-only-controls"],
+  "sound": "Machine-learning bleed reduction on one track: keeps the chosen source (vocals, a drum, guitar, piano) and lowers what leaked in from other instruments or a headphone click. Strong settings can thin the wanted source.",
+  "params": [
+    {
+      "name": "Signal Type",
+      "does": "the source to keep; everything else is treated as bleed",
+      "options": ["Vocals", "Snare", "Kick", "Toms", "Cymbals", "Drums", "Guitar", "Piano"]
+    },
+    {"name": "De-bleed", "does": "amount of bleed reduction"},
+    {"name": "Gain", "does": "level of the processed signal"},
+    {"name": "Invert bleed", "does": "outputs the bleed instead of the kept source"},
+    {
+      "name": "Frequency Range",
+      "does": "low and high limits (handles on the display) of the band where de-bleeding applies"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "noise.reduction",
+      "set": {"Signal Type": "Vocals"},
+      "aim": "pick the Signal Type of the track's own source, raise De-bleed until the spill stops muddying the track, back off if the source loses body; narrow Frequency Range if the bleed sits in one region"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Signal Type",
+      "text": "The wrong Signal Type removes the source itself: it must name what the track is meant to hold",
+      "source": "knowledge"
+    },
+    {
+      "param": "Invert bleed",
+      "text": "With Invert bleed on, the track plays only the spill; leave it off except to audition what is removed",
+      "source": "manual"
+    },
+    {
+      "text": "Classic mode (RX 11's algorithm) learns from a separate bleed-source file and needs two files open in the RX Audio Editor; in a DAW insert only the single-track mode applies (not verified)",
+      "source": "knowledge"
+    },
+    {
+      "text": "New algorithm in RX 12: latency and CPU cost are not stated in the manual; check REAPER's PDC readout after inserting",
+      "source": "knowledge"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

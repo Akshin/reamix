@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "id": "izotope.neutron-5-phase",
+  "plugin": "VST3:Neutron 5 Phase (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["phase"],
+  "type": ["all-pass", "utility"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["sidechain", "gui-only-controls"],
+  "sound": "Phase repair: static phase rotation that evens out lopsided waveforms (voice, brass) to free headroom, and a time delay that aligns this track with another, e.g. close and overhead drum mics. Learn finds both.",
+  "params": [
+    {
+      "name": "Rotation",
+      "does": "phase rotation in degrees, the same on both channels: changes the waveform's shape and peak level, not its timing"
+    },
+    {"name": "Delay", "does": "time shift in milliseconds, the same on both channels"},
+    {
+      "name": "Learn",
+      "does": "listens and sets Rotation (from a snippet of this track) and Delay (against the sidechain signal) as static values"
+    },
+    {"name": "Input Gain", "does": "level into the plug-in, dB"},
+    {"name": "Output Gain", "does": "level after processing, dB; Visual Mixer moves this one too"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [],
+  "traps": [
+    {
+      "param": "Delay",
+      "text": "Delay Learn needs the other track on the plug-in's sidechain input; without it only Rotation is learned. Route that track with rx.sidechain to the sidechain input (channels 3/4); no host switch is named for it (not verified live in REAPER)",
+      "source": "manual"
+    },
+    {
+      "param": "Rotation",
+      "text": "Learned values are static: if the source or the mic setup changes later in the song, learn again",
+      "source": "manual"
+    },
+    {"text": "The Oscilloscope type and time menus only change the display", "source": "manual"}
+  ],
+  "source": "iZotope manual + knowledge"
+}

@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "id": "izotope.ozone-12-impact",
+  "plugin": "VST3:Ozone 12 Impact (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["transient", "comp.multiband", "comp.glue"],
+  "type": ["multiband"],
+  "color": "subtle",
+  "tone": ["punchy", "tight"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["auto-gain", "mid-side", "gui-only-controls"],
+  "sound": "Multiband microdynamics control with one slider per band: push it positive to open up and punch a flat, over-compressed mix, negative to densify and glue. Subtle at small values; Master Assistant uses it to match a target's dynamics.",
+  "params": [
+    {
+      "name": "Impact",
+      "does": "per band: positive expands the microdynamics (more open, punchier), negative compresses them (denser, glued); 0 does nothing"
+    },
+    {
+      "name": "Envelope",
+      "does": "per band: how long the expansion or compression takes to return after a short event, ms or a beat division with Sync"
+    },
+    {"name": "Sync", "does": "sets Envelope in note values from the host tempo"},
+    {
+      "name": "Amount",
+      "does": "scales every band's Impact at once, 0–100 %; default 100 %, 0 % is the same as no processing"
+    },
+    {
+      "name": "Auto-gain",
+      "does": "per-band RMS make-up so the processing does not change the level; keeps the gain traces centred on 0 dB"
+    },
+    {"name": "Link Bands", "does": "moving one band's Impact moves the others by the same amount"},
+    {
+      "name": "Stereo Link",
+      "does": "off (default): each element is shaped where it sits in the stereo field; on: both channels follow the mid signal"
+    },
+    {
+      "name": "Channel Processing Mode",
+      "does": "one set of bands, or separate sets for Mid and Side",
+      "options": ["Stereo", "Mid/Side"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "transient",
+      "set": {"Auto-gain": "On", "Amount": "100 %"},
+      "aim": "a squashed mix: raise Impact on the low-mid and mid bands in small steps until drums breathe again; back off at the first sign of spitty transients"
+    },
+    {
+      "for": "comp.glue",
+      "set": {"Auto-gain": "On", "Link Bands": "On"},
+      "aim": "small negative Impact across the bands until the mix feels denser; listen with Delta that only the short peaks are touched"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Auto-gain",
+      "text": "Without Auto-gain, positive Impact changes the level and the gain traces sit away from 0 dB, so louder-is-better skews the A/B: keep it on while judging",
+      "source": "manual"
+    },
+    {
+      "text": "Crossovers (up to four bands) are added, moved and soloed in the spectrum view; Learn moves them to dips in the spectrum on its own and switches off when done. Check where they landed",
+      "source": "manual"
+    },
+    {
+      "param": "Amount",
+      "text": "Amount below 100 % scales every band; the sliders show a reduced fill. A band that seems to do too little may just be scaled down here",
+      "source": "manual"
+    },
+    {
+      "text": "Impact and Envelope exist per band: host parameter names will carry the band number, check with --all",
+      "source": "knowledge"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

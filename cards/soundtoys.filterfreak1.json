@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "id": "soundtoys.filterfreak1",
+  "plugin": "VST3:FilterFreak1 (Soundtoys)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 16, "fingerprint": "52ba894447c3", "date": "2026-12-04"},
+  "roles": ["eq.filter", "modulation"],
+  "type": ["filter"],
+  "color": "colored",
+  "tone": ["warm"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": [],
+  "practical": ["latency", "gui-only-controls", "presets-matter"],
+  "sound": "An analog-style resonant filter (lowpass, bandpass, highpass or notch, 12–48 dB/oct) with a built-in modulator: LFO, tempo rhythm, envelope follower, random, step or ADSR. Reach for it for sweeps and builds, auto-wah, a telephone band, or a fat, squelchy resonant lowpass.",
+  "params": [
+    {
+      "name": "Frequency",
+      "does": "cutoff (centre for Bandpass and Notch), 20 Hz–20 kHz on a log scale, default 5000 Hz; the base the modulator sweeps from. Automate it for hand-drawn sweeps"
+    },
+    {
+      "name": "Resonance",
+      "does": "peak at the cutoff, shown 0.0–180.0 dB on a steep curve (default 0.0): a few dB to the low teens gives a clear, vocal peak; near the top it self-oscillates into a tone"
+    },
+    {
+      "name": "FilterShape",
+      "does": "filter type, default Lowpass",
+      "options": ["Lowpass", "Bandpass", "Highpass", "Notch"]
+    },
+    {
+      "name": "FilterOrder",
+      "does": "poles, 6 dB/oct each: 2 (default) = 12 dB/oct, 4 = 24 (the classic synth lowpass), 6 = 36, 8 = 48 for an extreme, effect-like cut",
+      "options": ["2", "3", "4", "5", "6", "7", "8"]
+    },
+    {
+      "name": "ModulationDepth",
+      "does": "the Mod knob, 0.00–1.00 (default 0.00 = a static filter): scales how far the modulator sweeps Frequency; the sweep's range and direction (Freq Mod, ±10 octaves) are set in the window"
+    },
+    {
+      "name": "LFO Rate",
+      "does": "LFO speed in LFO mode, 0.01–256 Hz (default 0.25); 0.1–1 Hz for slow sweeps, a few Hz for auto-wah; tens of Hz turn into clangy ring-mod sidebands"
+    },
+    {
+      "name": "Tempo",
+      "does": "the BPM the Rhythm and Random modes count from, 30–240 bpm (default 120); the window's MIDI switch replaces it with the host tempo"
+    },
+    {
+      "name": "Trigger",
+      "does": "the Manual Trigger button (Off/On): starts the ADSR or Step modulator; in those modes the audio threshold that also triggers it is a knob in the window",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Mix",
+      "does": "dry/filtered balance, 0–100 % (default 100 = filtered only)"
+    },
+    {
+      "name": "InputGain",
+      "does": "drive into the filter, ±24 dB (default 0 = unity); with the Analog Style chosen in the window it sets how much saturation the filter adds"
+    },
+    {
+      "name": "OutputGain",
+      "does": "level after the filter, ±24 dB (default 0); turn it down before raising Resonance, and to match the level after a cut"
+    },
+    {
+      "name": "InOutMode",
+      "does": "Digital or Analog (default Analog) handling of the input/output stage; the manual does not describe it, leave it at Analog",
+      "options": ["Digital", "Analog"]
+    },
+    {"name": "Bypass", "p": 0, "does": "the plugin's own bypass (Off/On); REAPER's Bypass is index 13"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "OutputGain", "auto_gain": null},
+  "start": [
+    {
+      "for": "eq.filter",
+      "set": {"FilterShape": "Bandpass", "FilterOrder": "4", "Frequency": "1500", "Resonance": "6.0", "ModulationDepth": "0.00"},
+      "aim": "a thin telephone or radio band on a vocal or a drum break; move Frequency between 800 and 2500 Hz by ear and bring the level back up with OutputGain"
+    },
+    {
+      "for": "eq.filter",
+      "set": {"FilterShape": "Highpass", "FilterOrder": "4", "Frequency": "20", "Resonance": "6.0", "ModulationDepth": "0.00"},
+      "aim": "a build or breakdown: automate Frequency upward over the bars (20 Hz to 1–2 kHz) and back down at the drop; ModulationDepth 0 so only the automation moves it"
+    },
+    {
+      "for": "modulation",
+      "set": {"FilterShape": "Lowpass", "FilterOrder": "4", "Frequency": "800", "Resonance": "9.0", "ModulationDepth": "0.50", "LFO Rate": "0.25"},
+      "aim": "a slow, breathing lowpass sweep on a pad, synth or drum loop; the window must show LFO mode and a non-zero Freq Mod, then set the sweep width with ModulationDepth"
+    }
+  ],
+  "traps": [
+    {
+      "param": "ModulationDepth",
+      "text": "The modulation mode (LFO, Rhythm, Envelope, Random, Step, ADSR), the LFO shape, the Rhythm note value, the envelope Threshold/Gain/Attack/Release, Freq Mod and the Analog Style are set only in the window. ModulationDepth just scales Freq Mod: with Freq Mod at 0 it does nothing",
+      "source": "manual"
+    },
+    {
+      "param": "Resonance",
+      "text": "High Resonance self-oscillates and can make very loud peaks, loud enough to harm speakers; lower OutputGain first and raise Resonance in small steps",
+      "source": "manual"
+    },
+    {
+      "param": "Mix",
+      "text": "Mix defaults to 100 %, so the track is replaced by the filtered sound. Use it as an insert and blend with Mix: on a send the filtered return against the dry track can phase-cancel, as the manual warns",
+      "source": "manual"
+    },
+    {
+      "param": "Tempo",
+      "text": "Rhythm and Random modes follow Tempo (120 bpm on a fresh instance), not the project, unless MIDI sync is switched on in the window: set Tempo to the song's tempo or check the switch",
+      "source": "manual"
+    },
+    {
+      "param": "InputGain",
+      "text": "Driving InputGain into a resonant filter clips quickly: watch the window's red input/output LEDs, and lower InputGain if the saturation is not wanted",
+      "source": "manual"
+    }
+  ],
+  "source": "Soundtoys manual + live parameter list"
+}

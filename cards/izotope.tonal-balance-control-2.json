@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "id": "izotope.tonal-balance-control-2",
+  "plugin": "VST3:Tonal Balance Control 2 (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["meter.spectrum"],
+  "type": ["meter"],
+  "color": "clean",
+  "tone": [],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["gui-only-controls"],
+  "sound": "A full-mix tonal balance meter: the mix's spectrum in four bands (Broad) or as a curve (Fine) against the typical range of a genre target or a target built from reference tracks, plus a low-end crest factor gauge. Audio passes unchanged; put it last on the master.",
+  "params": [
+    {
+      "name": "Target Curve",
+      "does": "the reference shape: a factory genre curve, or a custom one built from one audio file or a folder of them (AIFF, WAV, MP3, M4A, FLAC, OGG) and saved to the target folder"
+    },
+    {
+      "name": "Target Meter View",
+      "does": "Broad: four ranges, Low 20–250 Hz, Low-mid 250 Hz–2 kHz, High-mid 2–8 kHz, High 8–20 kHz, each with the mix as a white line in the target's blue range; Fine: the whole spectrum as a curve",
+      "options": ["Broad", "Fine"]
+    },
+    {"name": "Reset", "does": "restarts the averaged measurement"},
+    {
+      "name": "Band Solo",
+      "does": "click and hold on a band label to hear only that range; a band label turns white while the mix sits inside the target range"
+    },
+    {
+      "name": "Average Time",
+      "does": "Options window: a long average shows the overall balance of the mix, a short one follows the music in near real time"
+    },
+    {"name": "Frequency Scale", "does": "Options window: Flat Log, Extended Log or Piano Roll axis"},
+    {
+      "name": "Output",
+      "does": "in the IPC source panel: the output gain of the iZotope plug-in chosen as a source (Ozone 9+, Neutron 3.1+, Nectar 3.1+, Neoverb, Relay), shown with its spectrum; for Ozone, Neutron and Nectar with EQ its bands can be edited here too"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [],
+  "traps": [
+    {
+      "text": "Made for the whole mix: insert it as the last plug-in on the master, after the fader. On a single track or bus the target ranges say nothing useful",
+      "source": "manual"
+    },
+    {
+      "text": "Everything it shows is in the plug-in window; no measurement reaches the host as a parameter. reamix cannot read it: ask the user what the bands show, or measure a render with reamix's own analysis",
+      "source": "knowledge"
+    },
+    {
+      "param": "Reset",
+      "text": "The display is an average: after jumping between sections or changing the mix, Reset and play a representative stretch (ideally the loudest chorus to the end) before judging; with a long Average Time it lags behind changes",
+      "source": "knowledge"
+    },
+    {
+      "text": "Crest Factor gauge (low end only): leaning left means the lows are too dynamic, leaning right means they are over-compressed; it is not a level reading",
+      "source": "manual"
+    },
+    {
+      "param": "Output",
+      "text": "Gain and EQ moves made in the IPC source panel change the source plug-in itself (Ozone, Neutron, Nectar) outside reamix do: no undo block, no snapshot. Ozone EQ in Mid/Side or Left/Right mode, Ozone's Dynamic and Vintage EQ, and VocalSynth cannot be edited or chosen there",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "izotope.rx-8-breath-control",
+  "plugin": "VST3:RX 8 Breath Control (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["noise.reduction"],
+  "type": ["digital"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": [],
+  "sound": "Finds breaths in a vocal or dialogue by their harmonic make-up, not their level, and turns them down. RX 8's version has only Gain and Target modes: none of the later Natural/Gated choice or selectable detection algorithms.",
+  "params": [
+    {
+      "name": "Gain Mode",
+      "does": "every detected breath is cut by the same fixed amount, set by Gain, however loud it is"
+    },
+    {"name": "Gain", "does": "Gain Mode: dB of reduction applied to each detected breath"},
+    {
+      "name": "Target Mode",
+      "does": "each detected breath is brought down only as far as Target Level; breaths already below it stay as they are"
+    },
+    {
+      "name": "Target Level",
+      "does": "Target Mode: the level in dBFS that breaths louder than it are reduced to"
+    },
+    {"name": "Sensitivity", "does": "how readily sound is recognised as a breath"},
+    {
+      "name": "Output Breaths Only",
+      "does": "outputs only the detected breaths, to check that Sensitivity catches breaths and nothing else"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "noise.reduction",
+      "set": {"Output Breaths Only": "Off"},
+      "aim": "Target Mode: lower Target Level until loud breaths sit just under the phrases around them and quiet ones are left alone; raise Sensitivity only if breaths are missed"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Gain Mode",
+      "text": "Gain Mode cuts all breaths equally: quiet ones disappear while loud ones still stand out, which can sound unnatural. Target Mode evens them out",
+      "source": "manual"
+    },
+    {
+      "param": "Output Breaths Only",
+      "text": "Left on, the track plays only the breaths; turn it off after setting Sensitivity",
+      "source": "knowledge"
+    },
+    {
+      "param": "Sensitivity",
+      "text": "Too high a Sensitivity starts to take soft sung or spoken sounds for breaths; check with Output Breaths Only that only breathing comes through",
+      "source": "manual"
+    },
+    {
+      "text": "Removing breaths entirely makes a sung phrase sound edited and loses its phrasing; a few dB to about 10 dB of cut is usually enough",
+      "source": "knowledge"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

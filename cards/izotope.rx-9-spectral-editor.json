@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "izotope.rx-9-spectral-editor",
+  "plugin": "AU:iZotope: RX 9 Spectral Editor",
+  "aliases": [],
+  "checked": null,
+  "roles": ["noise.reduction"],
+  "type": ["fft"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["gui-only-controls"],
+  "sound": "An ARA spectral editor, new in RX 9: select a cough, squeak or ringing note in a spectrogram and attenuate or replace just that region without leaving the DAW. RX 9's version has only Attenuate and Replace (later ones add Gain, De-click, De-hum) and runs only in Logic Pro.",
+  "params": [
+    {
+      "name": "Mode",
+      "does": "Attenuate pulls the selection toward its surroundings without resynthesis; Replace rebuilds the selection from the audio around it (for gaps in tonal audio)",
+      "options": ["Attenuate", "Replace"]
+    },
+    {"name": "Strength", "does": "Attenuate only: how far the selection is pulled toward its surroundings"},
+    {"name": "Region", "does": "how much surrounding audio feeds the interpolation"},
+    {"name": "Weight", "does": "favours the audio before or after the selection"},
+    {
+      "name": "Direction",
+      "does": "where the reference comes from: left/right, all around, or above/below the selection; Replace always uses Horizontal",
+      "options": ["Horizontal", "2D", "Vertical"]
+    },
+    {
+      "name": "Process",
+      "does": "applies the current Mode to the selection (with the advanced panel open; collapsed, the Attenuate and Replace buttons act directly)"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [],
+  "traps": [
+    {
+      "text": "The RX 9 manual documents it only as an AU ARA plug-in in Logic Pro 10.5.1 or later (listed there as RX Spectral Editor (ARA)); whether REAPER can list or run it is not verified",
+      "source": "manual"
+    },
+    {
+      "text": "Everything happens in the plug-in window on selections; automation and host presets are not supported, so there is nothing for reamix to set",
+      "source": "manual"
+    },
+    {
+      "text": "ARA: it must be the first plug-in on an audio track (not a bus or instrument track) and needs playback to pick up a clip (restart playback after trimming). It outputs silence for stereo files on mono tracks",
+      "source": "manual"
+    },
+    {
+      "param": "Direction",
+      "text": "Attenuate Horizontal or 2D and Replace handle selections up to 10 s; longer ones fall back to Attenuate Vertical",
+      "source": "manual"
+    },
+    {
+      "text": "Undo history is cleared when the project is saved, and Undo applies to every non-unique copy of a clip; Reset returns the clip to unprocessed",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

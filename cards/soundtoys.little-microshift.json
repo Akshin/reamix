@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "id": "soundtoys.little-microshift",
+  "plugin": "VST3:Little MicroShift (Soundtoys)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 7, "fingerprint": "389c5566270b", "date": "2026-12-04"},
+  "roles": ["width", "double"],
+  "type": ["digital"],
+  "color": "colored",
+  "tone": ["wide", "lush"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Eventide H3000", "AMS DMX 15-80"],
+  "practical": ["latency", "mono-to-stereo"],
+  "sound": "The classic micro-pitch widener: each side detuned a few cents the opposite way with a little moving delay, plus modeled hardware saturation. Reach for it to spread and thicken backing vocals, guitars, synths and keys, or to make a mono part wide; MicroShift adds Detune, Delay and Focus.",
+  "params": [
+    {
+      "name": "Style",
+      "does": "I (default): an H3000 preset, the familiar even widening; II: another H3000 algorithm, a little different in delay movement and tone; III: the AMS DMX 15-80, much wider delay movement and a harder sound",
+      "options": ["I", "II", "III"]
+    },
+    {
+      "name": "Mix",
+      "does": "dry/effect balance, 0–100 % (default 100): 100 gives the clearest, widest result (best on a send); blending in dry makes it thicker and more chorus-like"
+    },
+    {
+      "name": "InputGain",
+      "does": "level into the effect, -3 to +6 dB (default 0); the manual does not describe it, leave it at 0 dB"
+    },
+    {"name": "Bypass", "p": 0, "does": "the plugin's own bypass (Off/On); REAPER's Bypass is index 4"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "width",
+      "set": {"Style": "I", "Mix": "100.0"},
+      "aim": "on a send/return fed by the parts to widen; bring the return up under the dry tracks until they spread, then check the mix in mono"
+    },
+    {
+      "for": "double",
+      "set": {"Style": "II", "Mix": "35.0"},
+      "aim": "inserted on backing vocals or a rhythm guitar: thicker and wider while the dry part keeps its place; 25–50 %"
+    },
+    {
+      "for": "width",
+      "set": {"Style": "III", "Mix": "50.0"},
+      "aim": "a big, obviously widened wall for a mono guitar or synth pad; lower Mix if it starts to sound seasick"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Mix",
+      "text": "Mix defaults to 100 %: inserted on a lead, the dry part is replaced by detuned, delayed copies and loses its centre and pitch focus. On a lead use a send, or Mix well under 50 %",
+      "source": "knowledge"
+    },
+    {
+      "text": "There is no Focus control here: the low end is widened too, which loosens bass, kick and low guitars. Keep it off bass parts, or high-pass the send feeding it (MicroShift has Focus for this)",
+      "source": "manual"
+    },
+    {
+      "text": "The two sides are detuned opposite ways: summed to mono they comb and chorus, and a part that sounds big in stereo can thin out or swirl. Check mono after setting it",
+      "source": "knowledge"
+    },
+    {
+      "param": "Style",
+      "text": "Style III moves its delay much further than I and II: it smears transients and can sound seasick on sustained notes; use I or II for subtle work",
+      "source": "manual"
+    }
+  ],
+  "source": "Soundtoys manual + live parameter list"
+}

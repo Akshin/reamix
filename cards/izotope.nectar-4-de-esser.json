@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "izotope.nectar-4-de-esser",
+  "plugin": "VST3:Nectar 4 De-esser (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["deess"],
+  "type": ["digital"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": [],
+  "sound": "A level-independent de-esser: it compares the energy above a cutoff with the whole signal and turns down the full band when esses stick out, so it acts the same on quiet and loud lines. Use it on vocals with harsh sibilance; for a cut limited to the highs use a dynamic EQ band instead.",
+  "params": [
+    {
+      "name": "Detection Filter Cutoff",
+      "does": "lower edge of the detection band, 800 Hz to 8 kHz: content above it is what the de-esser listens to"
+    },
+    {
+      "name": "Threshold",
+      "does": "how far the sibilance must rise above the rest before reduction starts; the further above, the more reduction"
+    },
+    {"name": "Listen", "does": "outputs only what is being removed, for tuning; not for playback"},
+    {"name": "Mix", "does": "dry/wet of the module"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "deess",
+      "set": {"Detection Filter Cutoff": "5000 Hz"},
+      "aim": "with Listen on, move the cutoff and Threshold until only the esses come through, Listen off, then aim for 3-6 dB of reduction on esses only"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Threshold",
+      "text": "Reduction is applied to the whole signal, not only above the cutoff: too much makes the singer dip on every s-word, lisping rather than dulling",
+      "source": "manual"
+    },
+    {
+      "param": "Detection Filter Cutoff",
+      "text": "A low cutoff (towards 800 Hz) lets bright vowels and consonants other than esses trigger it; start high and come down only if the esses are missed",
+      "source": "knowledge"
+    },
+    {"param": "Listen", "text": "Listen left on outputs only the removed sibilance", "source": "manual"},
+    {
+      "param": "Threshold",
+      "text": "Detection is relative to the full-band level, so gain changes before it barely move its action: a louder vocal does not need a new Threshold, a brighter one does",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

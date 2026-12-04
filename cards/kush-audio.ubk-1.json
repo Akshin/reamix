@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "id": "kush-audio.ubk-1",
+  "plugin": "VST3:UBK-1 (Kush Audio)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 19, "fingerprint": "3695232f5b4f", "date": "2026-12-04"},
+  "roles": ["comp.drums", "comp.glue", "comp.vocal", "comp.bass", "saturation"],
+  "type": ["digital"],
+  "color": "colored",
+  "tone": ["punchy", "warm", "gritty"],
+  "era": null,
+  "speed": "program-dependent",
+  "emulates": ["UBK Fatso"],
+  "practical": ["zero-latency", "presets-matter"],
+  "sound": "Three one-knob sections — saturation, a compressor with five preset curves from Kush's UBK Fatso, and Density — with no threshold, ratio or time controls. Reach for it to quickly add groove, glue and thickness to drums, bass, vocals, guitars or a bus; easy to overdo.",
+  "params": [
+    {
+      "name": "Headroom",
+      "does": "internal operating level, default 15.0dB: lower = every section hits its ceiling sooner (more saturation and compression), higher = cleaner"
+    },
+    {"name": "Saturation", "does": "amount of saturation, 0.0 (Subtle, default) up to Heavy"},
+    {
+      "name": "Saturation Mix",
+      "does": "dry/wet of the saturation section, default 100.0% (the window's switch steps 20, 40, 70, 100%)"
+    },
+    {"name": "Saturation Enable", "does": "In (normalized 1, default) / Out (0) for the saturation section"},
+    {
+      "name": "Compression",
+      "does": "amount of compression, 0.0 = none (default); the only compressor control besides the curve"
+    },
+    {
+      "name": "Compression Texture",
+      "does": "compressor curve: Crush (normalized 0), Squish (0.25), Glue (0.5, default), Smooth (0.75), Splat (1.0); each fixes attack, release, knee and ratio"
+    },
+    {
+      "name": "Compression Mix",
+      "does": "dry/wet of the compressor, default 100.0% (the window's switch steps 35, 55, 85, 100%)"
+    },
+    {
+      "name": "Compression High Pass",
+      "does": "high-pass on the compressor's detector, default 28Hz: raise it so kick and bass stop pumping the rest"
+    },
+    {"name": "Compression Enable", "does": "In (normalized 1, default) / Out (0) for the compressor"},
+    {
+      "name": "Density",
+      "does": "thickening of the chosen range, 0.0 (Light, default) up to Thick; far more than most sources need"
+    },
+    {"name": "Density Range", "does": "range Density works on: Top (normalized 1, default) or Mids (0)"},
+    {"name": "Density Enable", "does": "In (normalized 1, default) / Out (0) for Density"},
+    {
+      "name": "Link",
+      "does": "stereo link of the compressor, Out (normalized 0, default) / In (1): In keeps the centre steady under heavy compression"
+    },
+    {"name": "Master", "does": "output level, default -3.6dB"},
+    {
+      "name": "Program",
+      "does": "loads one of 69 factory programs by name and overwrites every control: Default (the fresh state), Mix Bus - Gentle Glue, Mix Bus - Thick Grey Console, DRM AC - Tighten Up, DRM BEATS - Fat n Tight, Bass - VintageAnalogizer, VOX - Clean Leveler, VOX - Light El-Opto Squeeze, GTR bus light and more (see the window or reamix fx --all); good starts: \"Mix Bus - Gentle Glue\" (bus glue), \"VOX - Clean Leveler\" (vocal), \"DRM AC - Tighten Up\" (drums) — load them in the window, there are too many programs to set by name from REAPER"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Master", "auto_gain": null},
+  "start": [],
+  "traps": [
+    {
+      "text": "Apart from Program, the plugin returns the text of its current value for any position, so reamix sees no ranges or switch options and setting by displayed value or option name fails. Set by normalized value 0..1 (positions above) and read the shown value back; Program is set by name",
+      "source": "reamix"
+    },
+    {
+      "param": "Program",
+      "text": "Changing Program overwrites every control; choose it first, then adjust",
+      "source": "knowledge"
+    },
+    {
+      "param": "Link",
+      "text": "Link is Out by default: on a stereo bus left and right are compressed separately and the image can wander; set it In for buses",
+      "source": "reamix"
+    },
+    {
+      "param": "Headroom",
+      "text": "Low Headroom with Saturation up overcooks quickly; when the sound turns crunchy, raise Headroom before cutting the section amounts",
+      "source": "knowledge"
+    },
+    {
+      "param": "Saturation Enable",
+      "text": "A fresh instance has all three sections In; even with them Out a slight coloring remains, so compare against REAPER's bypass, not the section switches",
+      "source": "knowledge"
+    }
+  ],
+  "source": "knowledge + live parameter list"
+}

@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "id": "oeksound.bloom",
+  "plugin": "VST3:bloom (oeksound)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 44, "fingerprint": "82865240e875", "date": "2026-12-04"},
+  "roles": ["eq.tone", "eq.dynamic"],
+  "type": ["fft"],
+  "color": "clean",
+  "tone": ["smooth", "transparent"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["latency", "sidechain", "mid-side", "gui-only-controls"],
+  "sound": "An adaptive tone shaper: it keeps rebalancing the spectrum, lifting what is thin and pulling back what builds up, without touching the dynamics up to amount 7; above that it also squashes per frequency. Reach for it to make a vocal, instrument or bus sound fuller and more even.",
+  "params": [
+    {
+      "name": "amount",
+      "does": "strength of the processing, 0–10 (default 5.0, so it works as soon as it is inserted); up to 7.0 it is level-independent, 7–10 is the squash range, level-dependent upward and downward compression per frequency"
+    },
+    {"name": "attack", "does": "0–10 (default 5.0): how soon it cuts when energy in an area rises; lower reacts faster"},
+    {"name": "release", "does": "0–10 (default 3.0): how soon it lets go and boosts again when energy falls"},
+    {
+      "name": "level 1 (main/ch1)",
+      "does": "lows emphasis, -10 to +10, default 0 (a reference value, not dB): plus makes bloom boost more there, minus cut more; freq 1 (main/ch1) moves its centre, 27–350 Hz, default 100 Hz"
+    },
+    {
+      "name": "level 2 (main/ch1)",
+      "does": "low-mids emphasis, -10 to +10; freq 2 (main/ch1) 62 Hz–1 kHz, default 350 Hz"
+    },
+    {
+      "name": "level 3 (main/ch1)",
+      "does": "high-mids emphasis, -10 to +10; freq 3 (main/ch1) 750 Hz–10 kHz, default 3.5 kHz"
+    },
+    {
+      "name": "level 4 (main/ch1)",
+      "does": "highs emphasis, -10 to +10; freq 4 (main/ch1) 2.5–27 kHz, default 6.3 kHz"
+    },
+    {
+      "name": "freq lim lo",
+      "does": "lower edge of the processed range, 20 Hz–10 kHz (default 20 Hz); freq lim hi is the upper edge, 85 Hz–20 kHz (default 20 kHz); freq lim flip On processes outside the range instead"
+    },
+    {
+      "name": "lo cut",
+      "does": "output high-pass on the audio itself, 18 dB/oct, 20 Hz–10 kHz (default 20 Hz, off in effect); hi cut is the matching low-pass, 85 Hz–20 kHz"
+    },
+    {
+      "name": "stereo mode",
+      "does": "linked (default) analyses and processes both channels together; the split modes process them apart and switch on the ch2 tone controls",
+      "options": ["linked", "M/S split", "L/R split"]
+    },
+    {
+      "name": "squash cal",
+      "does": "-24 to +24 dB, default 0: how hard the input drives the squash range; lower for a hot input, higher for a quiet one (the Set button in the window calibrates it from the input loudness)"
+    },
+    {
+      "name": "wet trim",
+      "does": "-24 to +24 dB on the processed signal before mix, default 0; the Set button in the window matches the output loudness to the input"
+    },
+    {"name": "mix", "does": "0–100 % wet, default 100 %: parallel processing, useful with squash on drums"},
+    {
+      "name": "quality",
+      "does": "normal (default, 1120 samples of latency at 48 kHz), high (finer analysis for piano, buses and the mix, more CPU), low latency (64 samples, no lookahead, for tracking; transients respond differently)",
+      "options": ["normal", "high", "low latency"]
+    },
+    {"name": "output", "does": "output gain after mix, -24 to +24 dB"}
+  ],
+  "meters": [],
+  "sidechain": {"param": "sc enabled", "value": "On"},
+  "output": {"param": "wet trim", "auto_gain": null},
+  "start": [
+    {
+      "for": "eq.tone",
+      "set": {"amount": "6.0", "attack": "5.0", "release": "3.0"},
+      "aim": "a fuller, more even vocal or instrument with its dynamics intact: stay at or below 7.0, nudge the level controls toward what is missing, then match the loudness with wet trim"
+    },
+    {
+      "for": "comp.parallel",
+      "set": {"amount": "8.5", "mix": "40%"},
+      "aim": "squash on a drum bus or room: dense, even body blended under the dry hits; calibrate squash cal to the drums' level (Set in the window) and judge with mix"
+    },
+    {
+      "for": "eq.dynamic",
+      "set": {"amount": "4.0", "quality": "high"},
+      "aim": "gentle tonal balancing of a bus or the mix: nothing should be heard working, only a steadier tone between sections"
+    }
+  ],
+  "traps": [
+    {
+      "param": "amount",
+      "text": "It processes from the moment it is inserted (amount 5.0) and usually makes the sound fuller and a little louder, which wins every comparison: match the level with wet trim before judging",
+      "source": "reamix"
+    },
+    {
+      "param": "squash cal",
+      "text": "Above amount 7.0 the result depends on the input level: calibrate squash cal for the source and recalibrate after any gain change before bloom",
+      "source": "manual"
+    },
+    {
+      "param": "level 3 (main/ch1)",
+      "text": "The tone levels are emphasis for bloom's own corrections, not EQ gains in dB, and their frequencies are approximate: every band reaches the whole range and bloom compensates elsewhere, so judge a move by ear, not by the number",
+      "source": "manual"
+    },
+    {
+      "param": "lo cut",
+      "text": "lo cut and hi cut filter the audio output; freq lim lo and freq lim hi only limit where bloom processes. Do not use the cuts to protect the low end from processing",
+      "source": "manual"
+    },
+    {
+      "param": "level 1 (ch2)",
+      "text": "The ch2 controls act only in M/S split or L/R split; in linked mode only the main/ch1 set counts. Index 39 is bloom's own bypass, 41 REAPER's",
+      "source": "reamix"
+    }
+  ],
+  "source": "oeksound manual + live parameter list"
+}

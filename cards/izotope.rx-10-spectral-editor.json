@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "id": "izotope.rx-10-spectral-editor",
+  "plugin": "AU:iZotope: RX 10 Spectral Editor",
+  "aliases": [],
+  "checked": null,
+  "roles": ["noise.reduction"],
+  "type": ["fft"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["gui-only-controls"],
+  "sound": "An ARA spectral editor for clips: select a cough, squeak or ringing note in a spectrogram and attenuate it or replace it from the surrounding audio. RX 10's has only Attenuate and Replace (no Gain, De-click or De-hum modes) and runs in Logic Pro only.",
+  "params": [
+    {
+      "name": "Mode",
+      "does": "the repair applied to the selection: Attenuate pulls it toward the surrounding audio without resynthesis; Replace rebuilds it from the surroundings, for gaps in tonal audio",
+      "options": ["Attenuate", "Replace"]
+    },
+    {"name": "Strength", "does": "Attenuate only: how far the selection is pulled toward its surroundings"},
+    {"name": "Region", "does": "how much surrounding audio feeds the interpolation"},
+    {"name": "Weight", "does": "favours the audio before or after the selection"},
+    {
+      "name": "Direction",
+      "does": "where the reference comes from: left and right, all around, or above and below; Replace always uses Horizontal",
+      "options": ["Horizontal", "2D", "Vertical"]
+    },
+    {"name": "Process", "does": "applies the current Mode to the selection (with the advanced panel open)"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [],
+  "traps": [
+    {
+      "text": "RX 10 ships it only as an AU ARA 2.0 plug-in for Logic Pro 10.5.1 or later; there is no VST3. It is not expected to work in REAPER (not verified): use the RX 10 Audio Editor's Spectral Repair instead",
+      "source": "manual"
+    },
+    {
+      "text": "Everything happens in the plug-in window on selections; automation and host presets are not supported, so there is nothing for reamix to set",
+      "source": "manual"
+    },
+    {
+      "text": "It must be the first plug-in on an audio track and needs playback to pick up the audio (restart playback after trimming a clip); it outputs silence for stereo files on mono tracks",
+      "source": "manual"
+    },
+    {
+      "param": "Direction",
+      "text": "Attenuate Horizontal or 2D and Replace handle selections up to 10 s; longer ones fall back to Attenuate Vertical",
+      "source": "manual"
+    },
+    {
+      "text": "Undo history is cleared when the project is saved, and Undo applies to every non-unique copy of a clip",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

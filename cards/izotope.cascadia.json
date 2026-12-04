@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "id": "izotope.cascadia",
+  "plugin": "VST3:Cascadia (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["delay"],
+  "type": ["digital-delay"],
+  "color": "clean",
+  "tone": ["transparent", "wide"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["gui-only-controls"],
+  "sound": "A simple stereo delay with tempo sync, ping-pong, reverse, modulation and filters, plus built-in unmasking that ducks the repeats spectrally wherever they would cover the dry signal. Made to drop on a track as an insert; it adds echoes while the vocal or lead stays clear.",
+  "params": [
+    {"name": "Delay Time", "does": "time between repeats; in note values when Tempo Sync is on"},
+    {"name": "Tempo Sync", "does": "on: Delay Time steps in note values of the session tempo"},
+    {"name": "Ping Pong", "does": "on: repeats bounce between left and right"},
+    {
+      "name": "Delay Amount",
+      "does": "level of the internal delay bus added to the full dry signal, not a dry/wet: 0 % silent, 50 % about -6 dB, 100 % 0 dB"
+    },
+    {"name": "Feedback", "does": "how much of the delay is fed back: more and longer repeats"},
+    {"name": "Width", "does": "stereo spread of the repeats"},
+    {"name": "Mod Depth", "does": "how far an LFO moves the delay time"},
+    {"name": "Mod Rate", "does": "how fast the LFO moves the delay time"},
+    {"name": "Reverse", "does": "on: the repeats play backwards (header)"},
+    {"name": "Solo Delay", "does": "mutes the dry signal: use it on a send bus"},
+    {"name": "Low-cut Filter", "does": "24 dB/oct high-pass on the repeats only (set on the display)"},
+    {"name": "High-cut Filter", "does": "24 dB/oct low-pass on the repeats only (set on the display)"},
+    {
+      "name": "Unmask Amount",
+      "does": "depth of the spectral ducking of the repeats where they mask the dry signal; Attack and Release set how fast it acts"
+    },
+    {
+      "name": "Sensitivity",
+      "does": "masking threshold of the unmask model: higher unmasks more; depends on the input level"
+    },
+    {
+      "name": "Delta",
+      "does": "plays only what the unmasking removes from the repeats (silent when unmask Power is off)"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "delay",
+      "set": {"Tempo Sync": "On", "Solo Delay": "Off"},
+      "aim": "as an insert: pick a note value, raise Delay Amount from 0 until the echoes sit just under the source, a few repeats of Feedback, then Unmask Amount to clear the words"
+    },
+    {
+      "for": "delay",
+      "set": {"Tempo Sync": "On", "Solo Delay": "On", "Ping Pong": "On"},
+      "aim": "on a send bus: Delay Amount is now just the return level; cut lows with the Low-cut Filter so the repeats do not muddy the mix"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Solo Delay",
+      "text": "Delay Amount adds repeats on top of the full dry signal: on a send bus turn Solo Delay on, or the dry signal comes back through the return and doubles the source",
+      "source": "manual"
+    },
+    {
+      "param": "Delay Amount",
+      "text": "Delay Amount is a bus gain, not a wet percentage: half way is about -6 dB of delay, and the dry level never drops as it rises",
+      "source": "manual"
+    },
+    {
+      "param": "Sensitivity",
+      "text": "Unmask depends on the level coming in: with a low send level it may do nothing until Sensitivity is raised",
+      "source": "manual"
+    },
+    {
+      "param": "Delta",
+      "text": "Delta plays only the removed part of the repeats: leave it off before a render; it is silent while unmask Power is off",
+      "source": "manual"
+    },
+    {
+      "param": "Reverse",
+      "text": "Reverse sits in the header beside Solo Delay and turns every repeat backwards: check it is off when the echoes sound smeared or swelling",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

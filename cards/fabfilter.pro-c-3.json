@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "id": "fabfilter.pro-c-3",
+  "plugin": "VST3:Pro-C 3 (FabFilter)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 240, "fingerprint": "87bba1ce5b6f", "date": "2026-12-04"},
+  "roles": ["comp.vocal", "comp.drums", "comp.bass", "comp.glue", "comp.parallel"],
+  "type": ["digital", "opto", "vari-mu"],
+  "color": "clean",
+  "tone": ["transparent", "punchy", "smooth", "warm"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["auto-gain", "sidechain", "mid-side", "lookahead", "oversampling", "latency", "zero-latency"],
+  "sound": "Pro-C 2's successor with fourteen styles, from transparent (Clean, Mastering) to warm tube and vari-mu leveling (Op-El, Vari-Mu) and effects (Upward, TTM, Pumping), plus optional analog Character saturation. Reach for it for any compression job: vocals, drums, bass, bus glue, parallel, ducking.",
+  "params": [
+    {
+      "name": "Style",
+      "does": "the algorithm: Clean all-round (default); Versatile any source; Smooth gentle glue at low ratios; Punch analog-like drums and bass; Upward lifts what falls below Threshold; TTM 3-band up/down squash; Op-El warm tube-opto, vocals and bass; Vari-Mu smooth colored bus and master leveling; Classic vintage feedback; Opto slow and soft; Vocal lead vocals (automatic knee and ratio); Mastering least distortion; Bus glue; Pumping effect",
+      "options": ["Clean", "Versatile", "Smooth", "Punch", "Upward", "TTM", "Op-El", "Vari-Mu", "Classic", "Opto", "Vocal", "Mastering", "Bus", "Pumping"]
+    },
+    {"name": "Threshold", "does": "detector level above which gain is reduced, -60 to 0 dB (default -16); in TTM it is a target level"},
+    {
+      "name": "Auto Threshold",
+      "does": "makes triggering independent of input level, so a louder or quieter take compresses the same; good for uneven dialog and for Vari-Mu",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Ratio",
+      "does": "1:1 to 100:1 (limiting), default 3.5:1; in Vari-Mu it sets how hard the tubes are driven, not a true ratio"
+    },
+    {"name": "Knee", "does": "0 dB (hard) to 72 dB (very soft), default 7.35 dB"},
+    {
+      "name": "Range",
+      "does": "the most gain change allowed, 0 to 60 dB; the default 60 dB means no limit; 3–6 dB makes a leveler that cannot overcompress"
+    },
+    {
+      "name": "Attack",
+      "does": "0.005–250 ms, default 0.725 ms (fast); 10–30 ms lets drum and bass transients through, 1–10 ms for vocals"
+    },
+    {
+      "name": "Release",
+      "does": "10 ms to 2.5 s, default 100 ms, largely program-dependent; with Auto Release On it scales the automatic release instead"
+    },
+    {
+      "name": "Maximum Lookahead",
+      "does": "global lookahead budget, Off (default, zero latency) or 1–20 ms; it is the latency (1 ms 48, 5 ms 240, 20 ms 960 samples at 48 kHz), and the Lookahead slider can only move up to it",
+      "options": ["Off", "Maximum 1 ms", "Maximum 2 ms", "Maximum 5 ms", "Maximum 10 ms", "Maximum 20 ms"]
+    },
+    {
+      "name": "Character",
+      "does": "analog saturation and drift: Off (default), Tube, Diode or Bright, each with its own harmonics; Character Routing puts it Pre or Post Compression (default Post)",
+      "options": ["Off", "Tube", "Diode", "Bright"]
+    },
+    {
+      "name": "Character Drive",
+      "does": "how hard the Character stage is driven, ±24 dB, default 0; reverse-linked to Threshold in the window"
+    },
+    {
+      "name": "Wet Gain",
+      "does": "make-up gain of the compressed signal, up to +36 dB, on top of Auto Gain; Wet Pan balances mid against side"
+    },
+    {
+      "name": "Dry Gain",
+      "does": "level of the uncompressed signal added to the output (parallel compression); default -INF, no dry signal. Mix (0–200 %) instead scales the whole gain change"
+    },
+    {
+      "name": "Auto Gain",
+      "does": "automatic make-up gain, an estimate from the settings rather than a measurement; On by default",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Side Chain EQ Band 1 Frequency",
+      "does": "the detector EQ's first band, by default a 12 dB/oct Low Cut at 85 Hz that is in use (bands 2–6 Unused): the lowest lows trigger less"
+    }
+  ],
+  "meters": [],
+  "sidechain": {"param": "Side Chain Input", "value": "External"},
+  "output": {"param": "Output Level", "auto_gain": "Auto Gain"},
+  "start": [
+    {
+      "for": "comp.vocal",
+      "set": {"Style": "Vocal", "Attack": "5 ms", "Release": "120 ms"},
+      "aim": "lower Threshold until the loud phrases lose 3–6 dB; Vocal sets ratio and knee itself. For a warmer, slower leveler try Op-El, with Character Tube for color"
+    },
+    {
+      "for": "comp.glue",
+      "set": {"Style": "Bus", "Ratio": "2.00:1", "Attack": "30 ms", "Auto Release": "On"},
+      "aim": "on a drum or mix bus, lower Threshold for 1–3 dB of reduction on the loudest hits; Smooth is gentler, Vari-Mu (with Auto Threshold) more colored for a master"
+    },
+    {
+      "for": "comp.parallel",
+      "set": {"Style": "Punch", "Ratio": "6.00:1", "Attack": "1 ms", "Release": "80 ms", "Dry Gain": "0.00 dB"},
+      "aim": "on drums or bass, lower Threshold for 8–12 dB of reduction, then bring Wet Gain down until the squashed copy thickens the dry hits without flattening them"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Auto Gain",
+      "text": "Auto Gain is On in a fresh instance: lowering Threshold does not make the track quieter, so every change sounds 'better' by level alone; its make-up is a guess, not a measurement, so check the level with reamix gain and trim Output Level",
+      "source": "manual"
+    },
+    {
+      "param": "Side Chain EQ Band 1 Enabled",
+      "text": "A fresh instance already filters its detector with a Low Cut at 85 Hz, whether the side-chain panel is shown or not (Show Side Chain is display only): kick and bass lows trigger it less; to compress a bass or kick by its low end set this band Disabled",
+      "source": "reamix"
+    },
+    {
+      "param": "Style",
+      "text": "Some styles change what the controls mean: in Vari-Mu, Ratio is tube drive and needs input around -12 to +3 dBFS, little happens below that; in TTM the Threshold is a target and a higher Threshold means more upward compression; Upward raises quiet passages and the noise with them",
+      "source": "manual"
+    },
+    {
+      "param": "Lookahead",
+      "text": "With Maximum Lookahead Off (fresh instance) the Lookahead slider runs from 0 to 0 ms and cannot be set: choose a Maximum Lookahead first, then set Lookahead; that maximum becomes the latency (Maximum 20 ms: 960 samples at 48 kHz), and Oversampling adds 34 (2x) to 48 (32x) samples",
+      "source": "reamix"
+    },
+    {
+      "param": 93,
+      "text": "Two parameters are named Bypass: 93 is FabFilter's own (Not Bypassed/Bypassed), 237 REAPER's. Stereo Link defaults to 80 %, not fully linked. The gain-reduction meter is in the window only: judge with reamix gain or by ear",
+      "source": "reamix"
+    }
+  ],
+  "source": "FabFilter manual + live parameter list"
+}

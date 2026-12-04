@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "id": "kush-audio.clariphonic-dsp-mkii",
+  "plugin": "VST3:Clariphonic DSP MKII (Kush Audio)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 41, "fingerprint": "6a57dbedcd58", "date": "2026-12-04"},
+  "roles": ["eq.tone", "width"],
+  "type": ["shelving", "mid-side"],
+  "color": "subtle",
+  "tone": ["airy", "bright", "smooth"],
+  "era": "modern",
+  "speed": null,
+  "emulates": ["Kush Clariphonic"],
+  "practical": ["latency", "oversampling", "mid-side", "cpu-heavy", "presets-matter"],
+  "sound": "A boost-only parallel high-frequency EQ: a Focus band for the upper mids and a Clarity shelf from presence to ultrasonic air, in stereo, dual mono or mid/side. Opens and brightens without harshness; reach for it on vocals, acoustic instruments, drum overheads, buses, or side-only air for width.",
+  "params": [
+    {
+      "name": "Mode",
+      "does": "channel mode, Stereo by default (the middle of three positions; the others are dual mono and mid/side). It decides which control set acts"
+    },
+    {
+      "name": "Focus",
+      "does": "Focus band amount, 0.0–100.0% (default 0.0%, no boost) — the set used in Stereo mode; L/R Focus in dual mono, M/S Focus in mid/side"
+    },
+    {
+      "name": "Open/Lift",
+      "does": "Focus frequency: Lift (default) boosts from about 800 Hz up and keeps fullness; Open starts around 3 kHz"
+    },
+    {
+      "name": "Focus Mode",
+      "does": "Focus shape: Tight (default) is a broad bell that tapers above about 5 kHz; Diffuse is a shelf that keeps rising"
+    },
+    {
+      "name": "Clarity",
+      "does": "Clarity shelf amount, 0.0–100.0% (default 0.0%); powerful, a little goes far"
+    },
+    {
+      "name": "Clarity Mode",
+      "does": "picks the Clarity pair: Shm-Slk (default) uses the Silk/Shimmer switch, the other pair uses Sheen/Presence"
+    },
+    {
+      "name": "Silk/Shimmer",
+      "does": "Shimmer (default, corner around 18 kHz, console-style air) or Silk (around 34 kHz, the gentlest air)"
+    },
+    {
+      "name": "Sheen/Presence",
+      "does": "Presence (default, corner around 4 kHz, the strongest) or Sheen (around 8 kHz); acts only when Clarity Mode selects this pair"
+    },
+    {"name": "S Clarity", "does": "Clarity of the side signal in mid/side mode: air on the sides only widens a bus"},
+    {"name": "M Clarity", "does": "Clarity of the mid signal in mid/side mode"},
+    {"name": "S Focus", "does": "Focus of the side signal in mid/side mode"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "eq.tone",
+      "set": {"Focus": "15.0%", "Clarity": "20.0%"},
+      "aim": "a vocal or acoustic instrument more present and airy (Lift, Tight, Shimmer as by default); raise Clarity until the air is there, then pull back a little"
+    },
+    {
+      "for": "eq.tone",
+      "set": {"Clarity": "15.0%"},
+      "aim": "subtle air on a mix bus with Shimmer, or Silk for the softest top; compare at matched loudness, not louder"
+    },
+    {
+      "for": "width",
+      "set": {"S Clarity": "30.0%"},
+      "aim": "Mode set to mid/side first, then air on the sides only, so a bus or pad gets wider and the centre stays put"
+    }
+  ],
+  "traps": [
+    {
+      "text": "REAPER cannot preview this plugin's values: asked how any position would read, it answers with the current one, so setting by display text or option name fails. Set a normalized number 0..1 and read the display back: Focus and Clarity are %/100, two-way switches 0 and 1, Mode, Focus Mode and Clarity Mode three-way at 0, 0.5, 1. Check the other switch positions in the window",
+      "source": "reamix"
+    },
+    {
+      "param": "Mode",
+      "text": "There are five control sets: the unprefixed ones act in Stereo mode, L and R in dual mono, M and S in mid/side; moving a set that does not belong to the current Mode changes nothing",
+      "source": "knowledge"
+    },
+    {
+      "param": "Clarity",
+      "text": "Easy to overdo, Presence most of all: the brighter version always sounds better at first. Switch the band away now and then to reset your ears and compare at matched level",
+      "source": "knowledge"
+    },
+    {
+      "param": "Focus",
+      "text": "Focus and Clarity together do not simply add up: with both on, the very top comes back down a few dB by design; adjust them together, not one after the other",
+      "source": "knowledge"
+    },
+    {
+      "param": 0,
+      "text": "Three parameters are named Bypass: 0 is the plugin's own, 37 the VST3 host bypass, 38 REAPER's. It reports 219 samples of latency and is heavy on CPU: not for every channel",
+      "source": "reamix"
+    }
+  ],
+  "source": "knowledge + Kush Audio Clariphonic Mk3 manual + live parameter list"
+}

@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "id": "soundtoys.devil-loc-deluxe",
+  "plugin": "VST3:Devil-Loc Deluxe (Soundtoys)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 9, "fingerprint": "bfaef44c9b19", "date": "2026-12-04"},
+  "roles": ["comp.drums", "comp.parallel", "saturation", "lofi"],
+  "type": ["brickwall"],
+  "color": "heavy",
+  "tone": ["gritty", "aggressive", "punchy", "dark"],
+  "era": "vintage",
+  "speed": "slow",
+  "emulates": ["Shure Level-Loc"],
+  "practical": ["latency"],
+  "sound": "The Level-Loc model with full controls: Crush into a fast, slow-releasing limiter that pumps, Crunch into a distorting output stage, a low-pass after the distortion (Darkness), slow or fast release and a dry/wet Mix. Reach for it for huge pumping drums, room mics or lo-fi destruction.",
+  "params": [
+    {
+      "name": "Crush",
+      "does": "0.0–10.0 (default 1.0), how hard the signal hits the limiter: more squash and pumping; driven hard the gain reduction itself saturates and the recovery gets much slower"
+    },
+    {
+      "name": "Crunch",
+      "does": "0.0–10.0 (default 1.0), gain after the limiter into the output stage: more distortion and more output level"
+    },
+    {
+      "name": "Darkness",
+      "does": "low-pass after the distortion, 20000 Hz (default, open) down to 500 Hz: lower values darken and tame the fizz Crunch makes"
+    },
+    {
+      "name": "Release",
+      "does": "the Slow/Fast release switch, shown as Off/On (default Off): Slow about 1.7 s, Fast half that",
+      "options": ["Off", "On"]
+    },
+    {"name": "Mix", "does": "dry/wet, 0–100 % (default 100): lower for parallel crushing inside the slot"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "comp.parallel",
+      "set": {"Crush": "5.0", "Crunch": "3.0", "Darkness": "6000.0", "Mix": "30.0"},
+      "aim": "drums or a drum bus that sounds bigger and roomier while the clean hits stay on top; set the blend with Mix"
+    },
+    {
+      "for": "comp.drums",
+      "set": {"Crush": "3.0", "Crunch": "2.0", "Darkness": "10000.0"},
+      "aim": "room or overhead mics squashed and pumping, with the distortion's top end softened"
+    },
+    {
+      "for": "lofi",
+      "set": {"Crush": "6.0", "Crunch": "7.0", "Darkness": "2500.0"},
+      "aim": "a dark, crushed, distorted loop or vocal effect; trim the level after it"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Darkness",
+      "text": "Darkness runs backwards: its range starts at 20000 Hz (the default, no filtering) and ends at 500 Hz, so more Darkness is a lower number; set it by its Hz value",
+      "source": "reamix"
+    },
+    {
+      "param": "Crunch",
+      "text": "Crush and Crunch start at 1.0 with Mix at 100 %, so it limits and colours as soon as it is inserted. There is no output control: Crunch sets the distortion and the level together, so trim after it; high Crunch gets very loud",
+      "source": "manual"
+    },
+    {
+      "param": "Crush",
+      "text": "Attack is about 1.3 ms; release about 1.7 s on Slow and 0.85 s on Fast, stretching to about 22 s and 11 s when Crush saturates the gain reduction: sustained parts duck and swell slowly. On material that must stay steady lower Crush",
+      "source": "manual"
+    },
+    {
+      "param": "Release",
+      "text": "The switch reaches the host as Off/On, not Slow/Fast; Off (the default) should be the Slow position, as in the window: confirm by ear before relying on it",
+      "source": "reamix"
+    },
+    {
+      "param": 0,
+      "text": "Two parameters are named Bypass: 0 is Devil-Loc Deluxe's own (Off/On), 6 is REAPER's",
+      "source": "reamix"
+    }
+  ],
+  "source": "Soundtoys manual + live parameter list"
+}

@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "id": "izotope.ozone-10-dynamic-eq",
+  "plugin": "VST3:Ozone 10 Dynamic EQ (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["eq.dynamic", "deess", "comp.multiband"],
+  "type": ["parametric", "shelving"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["latency", "mid-side", "gui-only-controls"],
+  "sound": "A precise dynamic EQ: each band moves only when its frequency crosses a threshold, so a boomy note, harsh peak or sibilance is tamed when it happens and left alone otherwise. Transparent; Ozone 10 offers Stereo, Mid/Side and Left/Right (no Transient/Sustain).",
+  "params": [
+    {
+      "name": "Global Filter Mode",
+      "does": "Analog: minimum-phase IIR filters; Digital: linear-phase FIR filters that keep the phase but cost more CPU",
+      "options": ["Analog", "Digital"]
+    },
+    {
+      "name": "Channel Processing Mode",
+      "does": "one set of bands for both channels, or separate sets per Mid/Side or Left/Right",
+      "options": ["Stereo", "Mid/Side", "Left/Right"]
+    },
+    {
+      "name": "Filter Shape",
+      "does": "Baxandall (gentle Bass or Treble shelf, movable), Band Shelf (bell with a wide flat top), Peak Bell (classic bell, more obvious), Proportional Q (narrower the deeper it cuts: precise corrective work)"
+    },
+    {"name": "Freq", "does": "band centre or corner frequency, 20 Hz–20 kHz"},
+    {
+      "name": "Gain",
+      "does": "the band's full gain when triggered (or untriggered, see Direction), -30 to +15 dB"
+    },
+    {"name": "Q", "does": "width or slope of the band"},
+    {"name": "Threshold", "does": "level of the band's frequency region where the dynamic move begins, dB"},
+    {
+      "name": "Dynamic Mode Direction",
+      "does": "Up or Down: which way the filter moves when the signal crosses Threshold (the arrows above and below a node)"
+    },
+    {"name": "Attack", "does": "how fast the band reacts once over Threshold"},
+    {"name": "Release", "does": "how fast the band returns to its static setting below Threshold"},
+    {"name": "Auto Scale", "does": "scales Attack and Release to the band's frequency automatically"},
+    {
+      "name": "Offset",
+      "does": "a static gain added to the band regardless of level: static and dynamic EQ in one band"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "eq.dynamic",
+      "set": {
+        "Filter Shape": "Proportional Q",
+        "Gain": "-6.0 dB",
+        "Dynamic Mode Direction": "Down",
+        "Auto Scale": "On"
+      },
+      "aim": "put the band on the resonance or boom, then lower Threshold until it dips only on the loud moments, 2–4 dB"
+    },
+    {
+      "for": "deess",
+      "set": {"Filter Shape": "Peak Bell", "Gain": "-8.0 dB", "Dynamic Mode Direction": "Down"},
+      "aim": "centre the band at 5–9 kHz on the sibilance (alt-solo to find it), lower Threshold until only the esses are cut"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Dynamic Mode Direction",
+      "text": "Direction and the sign of Gain combine: Down with negative Gain cuts only when triggered (the usual taming), but Up with negative Gain cuts all the time and lets go when the signal is loud. Positive Gain with Up boosts when triggered",
+      "source": "manual"
+    },
+    {
+      "param": "Global Filter Mode",
+      "text": "Digital (linear-phase FIR) costs more CPU and adds latency (knowledge; the manual gives no figure); it applies to all bands. Analog (minimum-phase) is the choice when delay matters",
+      "source": "manual"
+    },
+    {
+      "param": "Offset",
+      "text": "A non-zero Offset changes the tone even when no band is triggered, so the EQ is no longer purely dynamic",
+      "source": "manual"
+    },
+    {
+      "text": "New nodes take a shape by where they are placed: Baxandall Bass below 100 Hz, Proportional Q 100 Hz–8 kHz, Baxandall Treble above 8 kHz (only one Baxandall of each kind). Bands are added, soloed and removed in the window",
+      "source": "manual"
+    },
+    {
+      "text": "No external sidechain is documented: each band reacts to its own frequency region only. Every band control exists per band (and per channel in Mid/Side or Left/Right): host names will carry the band number, check with --all",
+      "source": "knowledge"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

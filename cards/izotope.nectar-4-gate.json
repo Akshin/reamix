@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "id": "izotope.nectar-4-gate",
+  "plugin": "VST3:Nectar 4 Gate (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["gate", "expander"],
+  "type": ["digital"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": [],
+  "sound": "A vocal gate with separate open and close thresholds and a ratio, to lower spill, room and noise between phrases instead of editing them out. With a moderate ratio it works as a gentle expander.",
+  "params": [
+    {"name": "Open Threshold", "does": "level the signal must exceed to open the gate"},
+    {
+      "name": "Close Threshold",
+      "does": "level below which the gate closes; set a few dB below Open (hysteresis) to stop chatter and keep tails"
+    },
+    {
+      "name": "Ratio",
+      "does": "how hard the signal below Close Threshold is reduced: low for gentle expansion, high for a hard gate"
+    },
+    {"name": "Attack", "does": "opening time, ms"},
+    {"name": "Release", "does": "closing time, ms"},
+    {"name": "Mix", "does": "dry/wet of the module"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "gate",
+      "set": {"Attack": "1 ms", "Release": "150 ms"},
+      "aim": "Open Threshold just under the quietest sung word, Close Threshold 4-6 dB lower; a lower Ratio if the silences sound unnatural"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Close Threshold",
+      "text": "With Close equal to Open, signal hovering at the threshold makes the gate chatter; keep Close a few dB lower",
+      "source": "manual"
+    },
+    {
+      "param": "Release",
+      "text": "A short Release or a high Close Threshold chops word endings and reverb tails; listen to the ends of phrases, not the middle",
+      "source": "knowledge"
+    },
+    {
+      "param": "Open Threshold",
+      "text": "Soft first syllables below Open Threshold are cut or delayed; gate a levelled vocal (Auto-Level or compression first) or lower the threshold",
+      "source": "knowledge"
+    },
+    {
+      "text": "Breaths louder than the threshold pass untouched: for breaths, Breath Control or Auto-Level's Tame Noise is the tool",
+      "source": "knowledge"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

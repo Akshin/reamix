@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "id": "oeksound.spiff",
+  "plugin": "VST3:spiff (oeksound)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 45, "fingerprint": "ec5423647dfb", "date": "2026-12-04"},
+  "roles": ["transient", "eq.dynamic"],
+  "type": ["fft"],
+  "color": "clean",
+  "tone": ["transparent", "punchy"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["latency", "mid-side", "oversampling"],
+  "sound": "An adaptive transient processor: it cuts or boosts only the frequencies where a transient happens and leaves the sustain alone, at any input level. Reach for it to add snap to drums or plucked parts, to soften spiky attacks, or to remove mouth clicks from a vocal.",
+  "params": [
+    {
+      "name": "gain mode",
+      "does": "cut or boost; one at a time, each with its own depth. Default boost",
+      "options": ["cut", "boost"]
+    },
+    {"name": "cut depth", "does": "0–10 (default 5.0): size of the cuts; acts only in cut mode"},
+    {"name": "boost depth", "does": "0–10 (default 3.6): size of the boosts; acts only in boost mode"},
+    {
+      "name": "sensitivity",
+      "does": "0–10 (default 7.5): higher catches more and softer transients, lower only the strongest"
+    },
+    {
+      "name": "sharpness",
+      "does": "0–10 (default 5.0): width of each cut or boost; lower (broader) for percussion, higher (narrower) for harmonic material such as piano"
+    },
+    {
+      "name": "decay",
+      "does": "0–10 (default 3.3): how long a cut or boost lasts after the hit; 0 touches only the attack, values under 5 sound most natural"
+    },
+    {
+      "name": "decay lf/hf",
+      "does": "0–10 (default 3.3): below the middle the lows decay longer, above it the highs; under 5 is the most transparent"
+    },
+    {
+      "name": "lo cut freq",
+      "does": "spiff ignores transients below this, default 50 Hz at 12 dB/oct (lo cut on and lo cut slope); a detector limit, not a filter on the audio"
+    },
+    {
+      "name": "hi cut freq",
+      "does": "spiff ignores transients above this, default 16 kHz at 12 dB/oct (hi cut on, hi cut slope)"
+    },
+    {
+      "name": "band3 freq",
+      "does": "centre of the third sensitivity band, default 2 kHz (band1 100 Hz, band2 430 Hz); band3 mode sets lo shelf, peaking (default), hi shelf or tilt"
+    },
+    {
+      "name": "band3 sens",
+      "does": "-18 to +18 dB of sensitivity at the band, default +3.0 dB (band1 and band2 0.0 dB): plus makes spiff react more there, minus less; it weights detection, it does not EQ the audio"
+    },
+    {
+      "name": "stereo mode",
+      "does": "left / right (default) or mid / side; stereo link 100 % (default) processes both alike, stereo balance shifts the processing toward one side",
+      "options": ["left / right", "mid / side"]
+    },
+    {
+      "name": "window length",
+      "does": "short rings least and suits fast clicks but handles lows worse; long is smoother for complex sources such as piano; medium (default) in between",
+      "options": ["short", "medium", "long"]
+    },
+    {
+      "name": "phase mode",
+      "does": "minimum (default) has no pre-ringing and often sounds more natural for boosts; linear is more accurate for surgical cuts, best with the short window",
+      "options": ["linear", "minimum"]
+    },
+    {"name": "mix", "does": "0–100 % wet (default 100 %)"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "trim", "auto_gain": null},
+  "start": [
+    {
+      "for": "transient",
+      "set": {"gain mode": "boost", "boost depth": "4.0", "sensitivity": "7.0", "decay": "2.5"},
+      "aim": "drums, percussion or plucked guitar: more snap and definition on each hit, sustain untouched; put it early, before compressors and saturation"
+    },
+    {
+      "for": "transient",
+      "set": {"gain mode": "cut", "cut depth": "6.0", "decay": "1.0", "window length": "short", "phase mode": "linear"},
+      "aim": "mouth clicks and lip smacks on a vocal: with delta on only the clicks are heard; then delta off, words intact"
+    },
+    {
+      "for": "transient",
+      "set": {"gain mode": "cut", "cut depth": "3.0", "sensitivity": "6.0", "decay": "3.0"},
+      "aim": "spiky hats, overheads or a harsh drum bus: the sharpest attacks pulled back a few dB, the body and sustain kept; place it last in the chain"
+    }
+  ],
+  "traps": [
+    {
+      "param": "gain mode",
+      "text": "gain mode defaults to boost (boost depth 3.6): inserted as is it already sharpens every transient. cut depth does nothing until gain mode is cut",
+      "source": "reamix"
+    },
+    {
+      "param": "lo cut freq",
+      "text": "lo cut, hi cut and the three bands shape where spiff listens, not the audio: band3 is weighted +3 dB at 2 kHz by default, so the upper mids react first",
+      "source": "manual"
+    },
+    {
+      "text": "Latency is 4480 samples (93 ms) at 48 kHz on a fresh instance: REAPER compensates on playback, but keep it off tracks monitored while recording. High resolution and oversample are very CPU-heavy, meant for a bus or the mix",
+      "source": "reamix"
+    },
+    {
+      "param": "phase mode",
+      "text": "linear phase can pre-ring, worst on low frequencies: a soft swell before kicks and bass notes means switch to minimum",
+      "source": "manual"
+    },
+    {
+      "param": 38,
+      "text": "Three parameters bypass it: 38 spiff's own bypass, 41 Bypass (Off/On) and 42 REAPER's. spiff's delta (37) left on plays only the difference",
+      "source": "reamix"
+    }
+  ],
+  "source": "oeksound manual + live parameter list"
+}

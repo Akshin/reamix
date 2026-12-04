@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "soundtoys.effectrack",
+  "plugin": "VST3:EffectRack (Soundtoys)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 143, "fingerprint": "6856f1c82ec7", "date": "2026-12-04"},
+  "roles": ["saturation", "delay", "modulation", "reverb"],
+  "type": ["utility"],
+  "color": "colored",
+  "tone": [],
+  "era": null,
+  "speed": null,
+  "emulates": [],
+  "practical": ["latency", "gui-only-controls", "presets-matter"],
+  "sound": "A host for up to six Soundtoys effects in series (Decapitator, EchoBoy, MicroShift, SuperPlate…) with global input, output, feedback and mix, saved as one preset; empty and transparent when added. Reach for it to load a ready-made Soundtoys chain; for one effect insert that plugin itself.",
+  "params": [
+    {"name": "InputGain", "does": "level into the first slot, -24 to 0 dB (default 0): cut only"},
+    {"name": "OutputGain", "does": "level after the last slot, -24 to 0 dB (default 0): cut only"},
+    {"name": "Mix", "does": "dry/wet of the whole rack, default 100 %; each loaded effect keeps its own Mix as well"},
+    {
+      "name": "Recycle",
+      "does": "feeds the rack's output back to its input, 0–70 % (default 0): echoes and extra saturation, runaway at high settings"
+    },
+    {"name": "Slot1_Solo", "does": "hears only slot 1 (Slot2_Solo to Slot6_Solo likewise)", "options": ["Off", "On"]},
+    {
+      "name": "Unassigned:1",
+      "does": "the first of 128 generic parameters (indices 7–134): as effects are loaded they take names like \"S1: Decapitator: Drive\" (slot, effect, control) and reach the controls of the loaded effects"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "OutputGain", "auto_gain": null},
+  "start": [],
+  "traps": [
+    {
+      "text": "It loads empty and passes audio unchanged: effects are added only by dragging them from the gear list in the window or by loading a preset; no parameter loads one",
+      "source": "manual"
+    },
+    {
+      "param": "Unassigned:1",
+      "text": "The names follow the rack: indices 7–134 are renamed per loaded control (S1: Effect: Control) in load order, so this card's names stop matching once the rack is filled; read them again with reamix fx --all",
+      "source": "reamix"
+    },
+    {
+      "text": "Automation stays on a parameter index: adding, removing or reordering effects afterwards moves it onto other controls. Finish the rack before writing automation",
+      "source": "manual"
+    },
+    {
+      "text": "The generic parameters are always continuous, even for switches such as a Style menu: set them by the text the plugin shows",
+      "source": "manual"
+    },
+    {
+      "param": "Recycle",
+      "text": "Recycle loops the whole chain; with drive effects (Decapitator, Radiator, Devil-Loc) loaded it runs away and gets loud quickly",
+      "source": "manual"
+    }
+  ],
+  "source": "Soundtoys manual + live parameter list"
+}

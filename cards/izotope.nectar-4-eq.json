@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "id": "izotope.nectar-4-eq",
+  "plugin": "VST3:Nectar 4 EQ (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["eq.tone", "eq.surgical", "eq.dynamic", "eq.filter"],
+  "type": ["parametric", "shelving", "filter"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["gui-only-controls"],
+  "sound": "A clean vocal EQ with bells, shelves (analog, resonant, Pultec-style, Baxandall) and pass filters, where any band can turn dynamic or follow the singer's harmonics as the melody moves. Use it for tone shaping, resonance cuts that track the pitch and de-essing on one band.",
+  "params": [
+    {"name": "Frequency", "does": "a band's centre or cutoff frequency, 20 Hz to 20 kHz"},
+    {"name": "Gain", "does": "a band's boost or cut, -30 to +15 dB; not on pass filters"},
+    {"name": "Q", "does": "a band's width; shown as Slope (dB/oct) on shapes that have a slope"},
+    {
+      "name": "Filter Shape",
+      "does": "Bell group: Bell, Proportional Q (narrows as gain grows), Vintage (narrower cuts than boosts), Band Shelf (flat top); Low/High Shelf: Analog, Resonant, Vintage (Pultec-like dip), Baxandall; Highpass/Lowpass: Flat (Butterworth) or Resonant"
+    },
+    {"name": "Enable", "does": "switches one band on or off; a disabled band still shows, in grey"},
+    {"name": "Solo", "does": "plays only the band's region for listening; not processing"},
+    {
+      "name": "Gain Mode",
+      "does": "dynamic gain: the band moves its gain when the signal crosses Threshold, toward Boost or Cut; not on pass filters"
+    },
+    {
+      "name": "Frequency Mode",
+      "does": "the band follows the nearest harmonic of the detected fundamental as the pitch changes; uses the Vocal Register"
+    },
+    {"name": "Threshold", "does": "level at which a band in Gain Mode starts to act"},
+    {
+      "name": "Vocal Register",
+      "does": "in the component plug-in's header while a band uses Frequency Mode: the singer's range for pitch detection"
+    },
+    {"name": "Mix", "does": "dry/wet of the whole EQ"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "eq.filter",
+      "set": {"Filter Shape": "Flat", "Frequency Mode": "On"},
+      "aim": "a Highpass Flat band near the fundamental with Frequency Mode on tracks the first harmonic, cutting rumble without thinning the high notes"
+    },
+    {
+      "for": "eq.dynamic",
+      "set": {"Filter Shape": "Bell", "Gain Mode": "On", "Frequency": "6000 Hz", "Gain": "-6.0 dB"},
+      "aim": "Cut direction, node below zero: lower Threshold until the band dips only on esses or harsh notes; sweep Frequency to the sibilance"
+    },
+    {
+      "for": "eq.surgical",
+      "set": {"Filter Shape": "Bell", "Frequency Mode": "On", "Gain": "-4.0 dB"},
+      "aim": "put a narrow cut on a harsh resonance; Frequency Mode keeps it on the same harmonic as the melody moves"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Frequency Mode",
+      "text": "Harmonic tracking depends on the detected pitch: a wrong Vocal Register sends the band to the wrong harmonic; set the register (Pitch mini-module in Nectar 4, the header here) before judging it",
+      "source": "manual"
+    },
+    {
+      "param": "Gain Mode",
+      "text": "In Gain Mode a node above zero set to Boost sits at 0 dB until triggered, and one below zero set to Cut does too: the drawn curve is the most it does, not what is heard all the time",
+      "source": "manual"
+    },
+    {
+      "param": "Filter Shape",
+      "text": "Only one dynamic mode per band, and Gain Mode is not offered on Highpass or Lowpass shapes; Vintage and Resonant shelves add a dip or bump beside the shelf",
+      "source": "manual"
+    },
+    {
+      "param": "Solo",
+      "text": "Band Solo and Alt-Solo replace the output with a filtered slice for listening; a band left soloed makes the track sound like a telephone",
+      "source": "manual"
+    },
+    {
+      "text": "Bands are added and removed in the window; which band slot a host parameter belongs to has to be read from the live list",
+      "source": "knowledge"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

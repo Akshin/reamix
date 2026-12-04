@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "id": "sly-fi.axis-eq",
+  "plugin": "VST3:Axis EQ (Sly-Fi)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 33, "fingerprint": "8fc0db355705", "date": "2026-12-04"},
+  "roles": ["eq.tone", "saturation"],
+  "type": ["console", "parametric"],
+  "color": "colored",
+  "tone": ["punchy", "warm"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["API 550A", "API 550B"],
+  "practical": ["latency"],
+  "sound": "A four-band API 550-style console EQ with stepped A (vintage) and B (modern) curves, a UBK mode with continuous controls, and a Saturation knob after a modified 550A. Reach for it for bold, punchy broad strokes on drums, bass, guitars and vocals, not for surgical cuts.",
+  "params": [
+    {
+      "name": "EQ Mode",
+      "does": "which of the three EQs is heard: A at normalized 0 (default); 0.5 and 1 are the other two, UBK and B in the order of the parameter list (unconfirmed: read the display back)"
+    },
+    {
+      "name": "A:Band 1 Gain",
+      "does": "stepped gain of the top band in A mode: 13 steps of 2 dB, ±12 dB as on the hardware, so normalized 0.5 + dB/24 (0.583 = +2 dB, 0.333 = -4 dB). Every A: and B: Gain works this way; Q narrows as the gain grows"
+    },
+    {
+      "name": "A:Band 1 Freq",
+      "does": "top band frequency in A mode: 7 steps at normalized 0, 0.167 … 1, default 10000 in the middle. Every A: and B: Freq is stepped like this"
+    },
+    {
+      "name": "A:Band 2 Freq",
+      "does": "A mode has two mid bands: Band 2 and Band 3 both default to 800, the extra mid band the hardware lacks"
+    },
+    {"name": "A:Band 4 Freq", "does": "low band in A mode, default 100"},
+    {"name": "B:Band 2 Freq", "does": "upper-mid band in B mode, default 5000; B:Band 1 10000, B:Band 3 800, B:Band 4 100"},
+    {"name": "B:Band 1 Gain", "does": "top band gain in B mode, stepped like the A gains"},
+    {
+      "name": "UBK:Band 1 Freq",
+      "does": "top band in UBK mode, continuous, default 10000Hz at normalized 0.667 (UBK:Band 2 5000Hz at 0.778, Band 3 800Hz at 0.431, Band 4 100Hz at 0.465)"
+    },
+    {
+      "name": "UBK:Band 1 Gain",
+      "does": "continuous gain in UBK mode, 0.0dB at normalized 0.5 (every UBK: Gain alike): small moves that the 2 dB steps of A and B cannot make"
+    },
+    {"name": "UBK:Band 3 Freq", "does": "low-mid band in UBK mode, default 800Hz; the place for carving or adding body in the low mids"},
+    {"name": "UBK:Band 4 Freq", "does": "low band in UBK mode, default 100Hz"},
+    {
+      "name": "Saturation",
+      "does": "drive into the modelled op-amp, 0.0% at normalized 0 (default, off): adds density and low-end fullness; high settings stop sounding like an API"
+    },
+    {"name": "Output", "does": "output level, 0.0dB at normalized 0.5"},
+    {"name": "Polarity Flip", "does": "Off at normalized 0 (default), On at 1: flips the polarity"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [],
+  "traps": [
+    {
+      "text": "The plugin reports a display text only for the value it has now (the live scan read every range as its default, e.g. 0dB .. 0dB): rx.fx_set by displayed value or option text fails as off the scale. Set normalized numbers (0..1) and read the display back",
+      "source": "reamix"
+    },
+    {
+      "param": "EQ Mode",
+      "text": "Each mode keeps its own settings and only the selected mode is heard: A: parameters do nothing while EQ Mode is B or UBK. Check EQ Mode before setting a band",
+      "source": "knowledge"
+    },
+    {
+      "param": "A:Band 1 Freq",
+      "text": "Bands are numbered from the top: Band 1 is the high band (10 kHz), Band 4 the low band (100 Hz)",
+      "source": "reamix"
+    },
+    {
+      "param": "A:Band 1 Gain",
+      "text": "A and B gains move in 2 dB steps with gain-dependent Q: big boosts get narrow and pushy fast. For fine or gentle moves use UBK",
+      "source": "knowledge"
+    },
+    {
+      "param": 0,
+      "text": "Three parameters are named Bypass: 0 the plugin's own, 29 another plugin-side bypass (Off/On), 30 REAPER's",
+      "source": "reamix"
+    }
+  ],
+  "source": "knowledge + live parameter list"
+}

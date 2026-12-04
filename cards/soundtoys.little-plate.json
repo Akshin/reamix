@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "id": "soundtoys.little-plate",
+  "plugin": "VST3:Little Plate (Soundtoys)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 8, "fingerprint": "cfc27ffd1d29", "date": "2026-12-04"},
+  "roles": ["reverb"],
+  "type": ["plate"],
+  "color": "colored",
+  "tone": ["smooth", "dark", "lush"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["EMT 140"],
+  "practical": ["latency"],
+  "sound": "A modeled EMT 140 plate: dense, smooth and a little dark, no early reflections, decay up to about a minute or infinite. Reach for it as the vocal, snare or general plate when you want the classic sound with almost nothing to set; SuperPlate adds more plates, pre-delay, filters and EQ.",
+  "params": [
+    {
+      "name": "Decay",
+      "does": "reverb time (RT60 at 500 Hz), 0.50 s to Infinite (default 3.00): short settings sound tight and room-like, 4–5 s warm and boomy; past the hardware's ~5 s the knob runs to about a minute, then Infinite at the top"
+    },
+    {
+      "name": "Low Cut",
+      "does": "high-pass on the signal entering the plate, 20–1000 Hz (default 20, effectively off); does not touch the dry signal; 150–400 Hz keeps a long plate from getting muddy"
+    },
+    {
+      "name": "Mod Enable",
+      "does": "slight pitch modulation in the tail, thicker and smoother on long decays; heard on voice, keys and guitar more than on drums (default Off)",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Mix",
+      "does": "dry/reverb, 0–100 % (default 100, reverb only): up to about 70 % it mostly brings the reverb up and leaves the dry almost as is, above that the dry drops away quickly"
+    },
+    {"name": "Bypass", "p": 0, "does": "the plugin's own bypass (Off/On); REAPER's Bypass is index 5"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "reverb",
+      "set": {"Mix": "100.0", "Decay": "1.80", "Low Cut": "200", "Mod Enable": "Off"},
+      "aim": "a vocal plate on a reverb return, 100 % wet; set the amount with the send level and keep REAPER's Wet at 100 %"
+    },
+    {
+      "for": "reverb",
+      "set": {"Mix": "25.0", "Decay": "1.20", "Low Cut": "300"},
+      "aim": "a short plate inserted straight on a snare or a single part; raise Mix from 15 % until the tail is heard, then back off a little"
+    },
+    {
+      "for": "reverb",
+      "set": {"Mix": "100.0", "Decay": "6.00", "Low Cut": "250", "Mod Enable": "On"},
+      "aim": "a long, lush tail on a return for pads, ballad vocals or ambient parts, sitting well behind the source"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Mix",
+      "text": "Mix defaults to 100 %, reverb only: inserted on a track, the dry signal disappears. Keep 100 % on a send; on an insert work below 70 %, where the dry barely changes",
+      "source": "manual"
+    },
+    {
+      "param": "Decay",
+      "text": "The top of Decay is Infinite: the tail never dies and keeps building with every new note, so sustained loud input can get very loud. Automate Decay down to release it",
+      "source": "manual"
+    },
+    {
+      "param": "Low Cut",
+      "text": "Low Cut starts at 20 Hz, effectively off: low frequencies decay slowest in a plate, so long settings build up boom and mud; raise it to 150–400 Hz",
+      "source": "manual"
+    },
+    {
+      "text": "No pre-delay and no high cut: for pre-delay put a short delay before it on the return; to darken or tame the tail, an EQ after it",
+      "source": "knowledge"
+    },
+    {
+      "text": "Its input is summed to mono, like the hardware: a panned source gets a centred, wide reverb instead of one at its position (SuperPlate is true stereo)",
+      "source": "manual"
+    }
+  ],
+  "source": "Soundtoys manual + live parameter list"
+}

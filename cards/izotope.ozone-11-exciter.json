@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "id": "izotope.ozone-11-exciter",
+  "plugin": "VST3:Ozone 11 Exciter (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["exciter", "saturation"],
+  "type": ["multiband", "tube", "tape"],
+  "color": "colored",
+  "tone": ["bright", "warm", "gritty"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["oversampling", "mid-side", "gui-only-controls"],
+  "sound": "Harmonic saturation in up to four bands, with transistor, tape, tube and triode flavours per band and a dry/wet mix. Adds presence, density or warmth to a mix, bus or track, e.g. exciting only the top band for air. Same controls as the Ozone 12 module.",
+  "params": [
+    {
+      "name": "Mode",
+      "does": "per band: Analog transistor odd-harmonic grit; Retro gentler transistor; Tape brighter odd harmonics; Tube clear, accents attacks; Warm even harmonics only; Triode subtle tube overdrive; Dual Triode stronger, warmer",
+      "options": ["Analog", "Retro", "Tape", "Tube", "Warm", "Triode", "Dual Triode"]
+    },
+    {"name": "Amount", "does": "per band: how much harmonic excitation"},
+    {"name": "Mix", "does": "per band: processed signal blended into the dry"},
+    {
+      "name": "Oversampling",
+      "does": "runs the distortion at a higher rate for less aliasing, all bands; more CPU"
+    },
+    {
+      "name": "Link Bands",
+      "does": "moving a control in one band moves the same control in every band by the same amount"
+    },
+    {
+      "name": "Post Filter",
+      "does": "a high shelf on the processed (wet) signal only, to tame added top end; set in the Post Filter view"
+    },
+    {
+      "name": "Channel Processing Mode",
+      "does": "Stereo, or separate settings for Mid/Side or Transient/Sustain",
+      "options": ["Stereo", "Mid/Side", "Transient/Sustain"]
+    },
+    {"name": "Delta", "does": "monitor only the added harmonics and changes"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "exciter",
+      "set": {"Mode": "Tape"},
+      "aim": "two bands split at a few kHz, excite only the top band until it gains presence, then pull fizz back with the Post Filter shelf"
+    },
+    {
+      "for": "saturation",
+      "set": {"Mode": "Warm"},
+      "aim": "one band, raise Amount until the mix thickens, blend with Mix; compare at matched level"
+    }
+  ],
+  "traps": [
+    {
+      "text": "Single band by default, so Amount also drives the bass; bands are added in the Crossover Spectrum view (up to four), Learn places crossovers at spectral minima. Per-band names in the host carry the band: read them with reamix fx --all",
+      "source": "manual"
+    },
+    {
+      "param": "Link Bands",
+      "text": "With Link Bands on, adjusting one band shifts every band",
+      "source": "manual"
+    },
+    {
+      "param": "Oversampling",
+      "text": "Without Oversampling heavy drive can alias; with it the CPU cost rises",
+      "source": "manual"
+    },
+    {
+      "text": "Crossover Type (Analog, Digital, Hybrid) and the Digital crossover's buffer size are in Options, not host parameters; they change phase behaviour and CPU",
+      "source": "manual"
+    },
+    {
+      "text": "Saturation adds level and perceived brightness: louder reads as better, so compare with Gain Match or a matched output",
+      "source": "knowledge"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

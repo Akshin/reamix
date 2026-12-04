@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "id": "kush-audio.hammer-dsp",
+  "plugin": "VST3:Hammer DSP (Kush Audio)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 34, "fingerprint": "faa5f810eee1", "date": "2026-12-04"},
+  "roles": ["eq.tone", "eq.filter"],
+  "type": ["tube"],
+  "color": "subtle",
+  "tone": ["smooth", "warm", "tight"],
+  "era": null,
+  "speed": null,
+  "emulates": ["A-Designs Hammer"],
+  "practical": ["latency", "gui-only-controls"],
+  "sound": "A hybrid tube EQ: three broad bells on fixed frequency steps plus gentle low and high cuts, with tube sheen on the top, a tight low end and a thick midrange. Reach for it on a mix bus, drum bus, bass or vocal for broad musical tone moves, not for surgery.",
+  "params": [
+    {
+      "name": "LR:Band 1 Gain",
+      "does": "low bell in Stereo mode (the default; LR: parameters), ±12 dB, 0 dB at normalized 0.5"
+    },
+    {
+      "name": "LR:Band 1 Freq",
+      "does": "30, 50 (default), 100, 200, 300, 400 Hz at normalized 0, 0.2, 0.4, 0.6, 0.8, 1"
+    },
+    {"name": "LR:Band 2 Gain", "does": "mid bell, ±12 dB"},
+    {
+      "name": "LR:Band 2 Freq",
+      "does": "250, 500, 800 (default), 1200, 1800, 2000 Hz at normalized 0, 0.2 … 1"
+    },
+    {"name": "LR:Band 3 Gain", "does": "high bell, ±12 dB"},
+    {
+      "name": "LR:Band 3 Freq",
+      "does": "2500, 3500, 5000, 7500, 10000 (default), 15000 Hz at normalized 0, 0.2 … 1"
+    },
+    {
+      "name": "LR:Low Cut",
+      "does": "gentle 6 dB/oct high-pass at 80 Hz: In (normalized 0) / Out (1, default in Stereo mode)"
+    },
+    {
+      "name": "LR:High Cut",
+      "does": "gentle 6 dB/oct low-pass at 8 kHz: In (normalized 0) / Out (1, default in Stereo mode)"
+    },
+    {
+      "name": "LR:Enable",
+      "does": "In (normalized 0, default) / Out (1): Out bypasses the three bells but keeps the tube color and the cuts"
+    },
+    {
+      "name": "L:Band 1 Gain",
+      "does": "Dual Mono mode only: the L: and R: parameters (same layout as LR:) act when the window's Stereo/Dual Mono switch is on Dual Mono; their bands default to 200, 1200 and 7500 Hz"
+    },
+    {"name": "Output Gain", "does": "output level, ±9 dB, 0 dB at normalized 0.5"},
+    {"name": "Phase", "does": "output polarity, Normal (normalized 0, default) / Invert (1)"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "eq.tone",
+      "set": {"LR:Band 1 Gain": "1.5dB", "LR:Band 2 Gain": "-1.0dB", "LR:Band 3 Gain": "1.5dB"},
+      "aim": "a gentle smile on a bus at the default 50 Hz, 800 Hz and 10 kHz; move frequencies by step (Band 3 to 15000 at normalized 1.0 for air), match with Output Gain"
+    },
+    {
+      "for": "eq.filter",
+      "set": {"LR:Band 3 Gain": "6.0dB"},
+      "aim": "the manual's trick: switch LR:High Cut In (normalized 0) and boost Band 3 at 7.5–15 kHz by 6–9 dB for a smoother, focused top; likewise Low Cut In with Band 1 at 30–50 Hz boosted"
+    }
+  ],
+  "traps": [
+    {
+      "text": "The plugin returns the text of its current value for any position, so reamix sees no ranges or switch options (the live list shows each default as the whole range) and setting by displayed value or option name fails. Set parameters by normalized value 0..1 (positions above) and read the shown value back",
+      "source": "reamix"
+    },
+    {
+      "param": "LR:Enable",
+      "text": "Stereo/Dual Mono is a switch in the window only. In Stereo (default) only the LR: parameters act, in Dual Mono only L: and R:; each mode keeps its own settings and automation",
+      "source": "manual"
+    },
+    {
+      "param": "L:Low Cut",
+      "text": "The Dual Mono sections start with Low Cut and High Cut In, the Stereo section with them Out: switching to Dual Mono suddenly cuts at 80 Hz and 8 kHz",
+      "source": "reamix"
+    },
+    {
+      "param": "LR:High Cut",
+      "text": "The cuts are gentle but sit at 80 Hz and 8 kHz, so on their own they take a lot away; they are meant to be paired with a boost on the neighbouring band",
+      "source": "manual"
+    },
+    {
+      "param": "LR:Band 2 Freq",
+      "text": "Six fixed frequencies per band and broad fixed-Q bells: there is no narrow cut for a resonance",
+      "source": "knowledge"
+    }
+  ],
+  "source": "Kush Audio manual + live parameter list"
+}

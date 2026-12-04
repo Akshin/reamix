@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "id": "styx-audio.hall-of-fame",
+  "plugin": "VST3:Hall of Fame (Styx Audio)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 7, "fingerprint": "a5bd590d10a3", "date": "2026-12-04"},
+  "roles": ["reverb"],
+  "type": ["hall"],
+  "color": "subtle",
+  "tone": ["wide", "smooth"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["latency"],
+  "sound": "A pre-shaped hall: wide tail with the input filtered before the reverb, mono-tight lows that widen above, saturation and a compressor on the tail, and optional ducking. Reach for it when a vocal, solo or pad needs a big, finished hall blended straight in on the track.",
+  "params": [
+    {
+      "name": "Hall MIX",
+      "does": "how much hall is blended in (the Space knob in the window), 0–100 %; default 0 %, so a fresh instance has no reverb"
+    },
+    {
+      "name": "SC Comp",
+      "does": "ducking of the hall by the source, 0–100 % (default 0): keeps the source in front while the tail opens up between phrases"
+    },
+    {
+      "name": "Drive",
+      "does": "saturation and body of the hall, 0–100 % (default 45 %)"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "reverb",
+      "set": {"Hall MIX": "20.00", "SC Comp": "40.00"},
+      "aim": "on a lead vocal or guitar solo: the hall fills the gaps and the words stay dry and clear; set Hall MIX in context, not solo"
+    },
+    {
+      "for": "reverb",
+      "set": {"Hall MIX": "30.00", "SC Comp": "0.00", "Drive": "30.00"},
+      "aim": "on pads, strings or a sparse ballad: a steady wide hall behind the part with less grit"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Hall MIX",
+      "text": "Hall MIX defaults to 0 % and SC Comp to 0: inserted as is, it adds no reverb and no ducking",
+      "source": "reamix"
+    },
+    {
+      "text": "There is no decay, size, pre-delay or EQ control: the hall length is fixed; when the tail is too long for the tempo, use another reverb",
+      "source": "reamix"
+    },
+    {
+      "text": "Made for an insert, blended in with Hall MIX; unlike Slap Happy there is no Wet Only switch, so on a send check that the dry signal is gone at Hall MIX 100 % (not documented)",
+      "source": "reamix"
+    },
+    {
+      "text": "Reports 192 samples of latency (4 ms at 48 kHz); REAPER compensates, but avoid it on a track monitored live while recording",
+      "source": "reamix"
+    },
+    {
+      "param": 0,
+      "text": "Two parameters are named Bypass: 0 is the plugin's own (Off/On), 4 is REAPER's",
+      "source": "reamix"
+    }
+  ],
+  "source": "Styx Audio product page + knowledge + live parameter list"
+}

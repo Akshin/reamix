@@ -1,0 +1,146 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.opal-morphing-synth",
+  "plugin": "VST3:UADx Opal Morphing Synth (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2609, "fingerprint": "86818a273b58", "date": "2026-12-04"},
+  "roles": ["synth"],
+  "type": ["subtractive", "wavetable"],
+  "color": "colored",
+  "tone": ["bright", "wide", "lush"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["latency", "presets-matter", "gui-only-controls"],
+  "sound": "A modern polysynth: three oscillators that morph between analog shapes or scan wavetables, two morphing multimode filters, per-voice distortion or comb filters, two multi-segment modulators, a 16-slot matrix and two output effects. Reach for it for pads, keys, basses, plucks and evolving textures.",
+  "params": [
+    {
+      "name": "Polyphony",
+      "does": "voices: 12, 8 (default), 6, 4 or MONO; Note Trigger Mode, Priority and Glide Mode work only in MONO",
+      "options": ["12", "8", "6", "4", "MONO"]
+    },
+    {
+      "name": "Glide Rate",
+      "does": "portamento, 0–100 (default 0, off); Glide Trigger Mode ALWAYS (default) glides even from silence, LEGATO only between overlapping notes"
+    },
+    {
+      "name": "Osc 1 Shape",
+      "does": "in analog mode a continuous morph SINE, SN-TRI, TRIANGLE, TRI-SAW, SAWTOOTH (default for all three), then narrowing pulses to PULSE99; in wavetable mode it scans the table"
+    },
+    {
+      "name": "Osc 1 Coarse Tune",
+      "does": "-48 to +48 semitones; oscillators 1 and 2 default to -12 (an octave below the key), oscillator 3 to 0"
+    },
+    {
+      "name": "Osc 1 Ensemble",
+      "does": "OFF (default) or 0.00–0.50: three detuned copies of the oscillator, up to 50 cents apart, for width (Osc 2 and Osc 3 Ensemble likewise)"
+    },
+    {
+      "name": "Osc 2 Volume",
+      "does": "mixer level, 0–100: Osc 1 and Osc 2 default to 80, Osc 3 Volume and Noise Volume to 0, so oscillator 3 (a sawtooth at the key's pitch with a square sub, Osc 3 Sub Level 63) is silent until raised"
+    },
+    {
+      "name": "Filter 1 Cutoff Freq",
+      "does": "cutoff of filter 1, 10 Hz–40 kHz (default 40.0 k, fully open); Filter 1 Key Follow 40 %; each source picks its filter in Osc 1 Filter etc. (FILTER 1 by default)"
+    },
+    {
+      "name": "Filter 1 Mode",
+      "does": "a continuous morph LP (default), LP-BP, BP, BP-HP, HP, HP-N, N, N-LP and back to LP; Filter 1 Slope 1–4 poles (default 4.00, 24 dB/oct)",
+      "options": ["LP", "BP", "HP", "N"]
+    },
+    {
+      "name": "Filter 1 Resonance",
+      "does": "0–100 (default 0)"
+    },
+    {
+      "name": "Filter 1 Env Amt",
+      "does": "filter envelope on cutoff, -100 to 100 (default 0); the envelope is Filter Env Attack, Decay (0.30 s), Sustain (0 %) and Release (1.00 s)"
+    },
+    {
+      "name": "Filter 2 Cutoff Freq",
+      "does": "filter 2 is a 2-pole high-pass at 10 Hz by default, after filter 1 (FILTER Routing SERIES, or PARALLEL); raise it to thin the low end"
+    },
+    {
+      "name": "Insert FX Type",
+      "does": "per-voice effect between the filters: BYPASS (default), DISTORTION, OVERDRIVE, FOLD, SIGN, COMB+ or COMB-; Insert FX Param 1–3 change meaning with the type",
+      "options": ["BYPASS", "DISTORTION", "OVERDRIVE", "FOLD", "SIGN", "COMB+", "COMB-"]
+    },
+    {
+      "name": "Amp Env Release",
+      "does": "release of the amp envelope in seconds, .002–32 (default .008, almost none); Attack .001, Decay 0.30, Sustain 100 % by default"
+    },
+    {
+      "name": "Output FX 2 Amount",
+      "does": "0–100 (default 0, off) for the second output effect, Output FX 2 Type AMBIENCE by default (Output FX 1: DELAY M BPM, 1/8); with Output FX Routing SERIES-SERIES (default) it is a wet/dry mix, in parallel a send level"
+    },
+    {"name": "Master Volume", "does": "output level, 0–100 (default 47); Pan C by default"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Master Volume", "auto_gain": null},
+  "start": [
+    {
+      "for": "synth",
+      "set": {
+        "Osc 1 Ensemble": "0.20",
+        "Osc 2 Ensemble": "0.20",
+        "Filter 1 Cutoff Freq": "3.00 k",
+        "Amp Env Attack": "0.50",
+        "Amp Env Release": "1.50",
+        "Output FX 2 Amount": "25"
+      },
+      "aim": "a soft, wide pad from the default saws with the built-in ambience; lower Output FX 2 Amount when the mix has its own reverb"
+    },
+    {
+      "for": "synth",
+      "set": {
+        "Polyphony": "MONO",
+        "Filter 1 Cutoff Freq": "400 Hz",
+        "Filter 1 Env Amt": "40",
+        "Filter Env Decay": "0.40",
+        "Amp Env Release": "0.05"
+      },
+      "aim": "a mono bass an octave below the key with a short filter pluck; Insert FX Type OVERDRIVE adds grit per voice"
+    },
+    {
+      "for": "synth",
+      "set": {
+        "Amp Env Sustain": "0%",
+        "Amp Env Decay": "0.60",
+        "Amp Env Release": "0.40",
+        "Filter 1 Cutoff Freq": "1.50 k",
+        "Filter 1 Env Amt": "35",
+        "Output FX 1 Amount": "20"
+      },
+      "aim": "a pluck for chords and arpeggios with the default synced 1/8 delay; shorten Amp Env Decay for tighter plucks"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Osc 1 Shape",
+      "text": "A fresh instance is a bare start: two sawtooths an octave below the key, filters wide open, 8 ms release and both output effects at 0. Presets, the analog/wavetable switch of each oscillator, the wavetable choice, Multi-Seg drawing and templates exist only in the window; no parameter switches an oscillator to wavetable mode",
+      "source": "reamix"
+    },
+    {
+      "param": "Mod 1 Enable",
+      "text": "The matrix routes are parameters (Mod 1–16 Source, Via, Dest, Amt, Offset, Enable, Mute), but a route acts only when Enable is ON and neither Source nor Dest is NONE; only Mod 1 is enabled in a fresh instance, with nothing assigned. Multi-Segs and LFOs do nothing until routed",
+      "source": "reamix"
+    },
+    {
+      "param": "Output FX 1 Param 1",
+      "text": "Output FX 1 Param 1–3 and Output FX 2 Param 1–3 change meaning with the Type (time, feedback, brightness for delays; size, proximity, brightness for reverbs), and at Amount 100 in series the dry sound is gone",
+      "source": "manual"
+    },
+    {
+      "param": "Pan",
+      "text": "Opal answers MIDI CCs out of the box: CC74 Filter 1 cutoff, CC71 its resonance, CC91 Output FX 1 Amount, CC10 Pan, CC73 and CC75 amp attack and decay, CC16–19 the macros, CC5 glide, CC1 vibrato (Vibrato Range 2 semitones). A MIDI file's pan or reverb CCs move these, and controller data overrides values set from reamix",
+      "source": "manual"
+    },
+    {
+      "param": "Polyphony",
+      "text": "Note Trigger Mode, Priority and Glide Mode apply only with Polyphony MONO; each voice gets its own Insert FX, while the output effects process the summed sound. Fewer voices save CPU",
+      "source": "manual"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

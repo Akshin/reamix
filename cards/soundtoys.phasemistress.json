@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "id": "soundtoys.phasemistress",
+  "plugin": "VST3:PhaseMistress (Soundtoys)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 16, "fingerprint": "41f5466a3ca1", "date": "2026-12-04"},
+  "roles": ["modulation"],
+  "type": ["all-pass"],
+  "color": "colored",
+  "tone": ["warm", "lush"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": [],
+  "practical": ["latency", "gui-only-controls", "presets-matter"],
+  "sound": "An analog-style phaser with dozens of Styles, from classic pedals (Phase 90, BiPhase, DOD 201) to its own 2–24-stage designs, swept by LFO, tempo rhythm, envelope, random, step or ADSR. Reach for it for slow swirl on guitars, keys, pads and drum loops, or a resonant, churning effect.",
+  "params": [
+    {
+      "name": "Style",
+      "does": "the phaser circuit: Classic 2–12, Super, PM and Rezo stage designs, and named ones (Phase 90, BiPhase, DOD 201, The Trine, WishWash…); default Super 7x5. Changing it keeps the other settings, so step through Styles to audition"
+    },
+    {
+      "name": "Frequency",
+      "does": "centre of the notches, 5 Hz–20 kHz on a log scale, default 35 Hz (low: a positive Freq Mod sweeps up from it); mid-knob, about 300 Hz, is the manual's starting point"
+    },
+    {
+      "name": "Resonance",
+      "does": "feedback peaks at the notches, shown 0.0–180.0 dB on a steep curve, default 6.0: more makes a sharper, churning, vocal sweep; the top self-oscillates"
+    },
+    {
+      "name": "ModulationDepth",
+      "does": "the Mod knob, 0.000–1.000, default 1.000 (full): scales the sweep, whose range and direction are Freq Mod in the window (±10 octaves; factory presets use +8)"
+    },
+    {
+      "name": "LFO Rate",
+      "does": "LFO speed in LFO mode, 0.01–256 Hz (default 0.25); 0.1–0.5 Hz for classic slow swirl, faster for a vibrato-like warble"
+    },
+    {
+      "name": "Tempo",
+      "does": "the BPM the Rhythm and Random modes count from, 30–240 bpm (default 120); the window's MIDI switch replaces it with the host tempo"
+    },
+    {
+      "name": "Mix",
+      "does": "dry/phased balance, 0–100 % (default 100); the manual suggests 50 % or less inline, 100 % on a send"
+    },
+    {
+      "name": "InputGain",
+      "does": "drive before the phaser, ±24 dB (default 0): saturation added here gets phased, which makes the sweep more pronounced"
+    },
+    {
+      "name": "OutputGain",
+      "does": "level after the phaser, ±24 dB (default 0): pushed, it saturates after the phasing. Input and Output act on the phased signal only, not the dry"
+    },
+    {
+      "name": "Trigger",
+      "does": "the Manual Trigger button (Off/On) for the Step and ADSR modes",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "InOutMode",
+      "does": "Digital or Analog (default Analog) handling of the input/output stage; the manual does not describe it, leave it at Analog",
+      "options": ["Digital", "Analog"]
+    },
+    {"name": "Bypass", "p": 0, "does": "the plugin's own bypass (Off/On); REAPER's Bypass is index 13"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "OutputGain", "auto_gain": null},
+  "start": [
+    {
+      "for": "modulation",
+      "set": {
+        "Frequency": "300",
+        "Resonance": "6.0",
+        "ModulationDepth": "0.500",
+        "LFO Rate": "0.30",
+        "Mix": "50.0"
+      },
+      "aim": "a gentle, slow swirl on a clean guitar or electric piano (LFO mode in the window); more Resonance for a sharper sweep, try Phase 90 or BiPhase for other flavours; set Style to Classic 4 in the window (too many options to set by name from REAPER)"
+    },
+    {
+      "for": "modulation",
+      "set": {
+        "Frequency": "500",
+        "Resonance": "3.0",
+        "ModulationDepth": "0.300",
+        "LFO Rate": "0.10",
+        "Mix": "30.0"
+      },
+      "aim": "barely-there motion on a pad, a drum loop or overheads: the part moves without an obvious whoosh; raise Mix until it is just heard"
+    }
+  ],
+  "traps": [
+    {
+      "param": "ModulationDepth",
+      "text": "A fresh instance is a full-depth phaser at Mix 100 % (ModulationDepth 1.000, LFO 0.25 Hz): the whole track sweeps as soon as it is inserted; set Mix and depth before judging",
+      "source": "reamix"
+    },
+    {
+      "param": "Resonance",
+      "text": "High Resonance self-oscillates and can make VERY loud peaks; lower OutputGain before raising it",
+      "source": "manual"
+    },
+    {
+      "text": "The modulation mode (LFO, Rhythm, Envelope, Random, Step, ADSR), LFO shape, Rhythm note value, envelope Threshold/Attack/Release, Freq Mod and the Style Edit menu (stages, resonance phase) are only in the window; with Freq Mod at 0 nothing sweeps, whatever ModulationDepth says",
+      "source": "manual"
+    },
+    {
+      "param": "LFO Rate",
+      "text": "Fast rates with much depth make the part sound out of tune, like vibrato: the faster the sweep, the less ModulationDepth",
+      "source": "manual"
+    },
+    {
+      "param": "Tempo",
+      "text": "Rhythm and Random modes follow Tempo (120 bpm on a fresh instance), not the project, unless MIDI sync is switched on in the window",
+      "source": "manual"
+    }
+  ],
+  "source": "Soundtoys manual + live parameter list"
+}

@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "id": "izotope.ozone-12-unlimiter",
+  "plugin": "VST3:Ozone 12 Unlimiter (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["transient"],
+  "type": ["neural"],
+  "color": "subtle",
+  "tone": ["punchy"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["gui-only-controls"],
+  "sound": "A machine-learning 'undo' for limiting: it estimates the transients a limiter or compressor flattened and puts them back. Use it on a crushed mix or stem before mastering, to win back punch and dynamics the source lost.",
+  "params": [
+    {
+      "name": "Threshold",
+      "does": "the level where the source was limited; set it at the flattened peaks. Lower than that exaggerates the effect, higher weakens it"
+    },
+    {
+      "name": "Learn Threshold",
+      "does": "play the audio and it sets Threshold to the highest sample peak it hears"
+    },
+    {
+      "name": "Amount",
+      "does": "strength: 100 % restores the peaks to what the network predicts was there before limiting; up to 200 % pushes them further for an enhanced effect"
+    },
+    {"name": "Input Gain", "does": "level into the process, dB; also moves the waveform display"},
+    {"name": "Output Gain", "does": "level after the process, dB: gain staging into whatever follows"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "transient",
+      "set": {"Amount": "100 %"},
+      "aim": "Learn Threshold over the loudest section, then lower Amount until the restored hits sound natural; lower Output Gain so the new peaks have headroom"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Threshold",
+      "text": "Threshold must sit where the source was limited: below the real limit the network treats everything as crushed and over-restores, above the peaks it does little",
+      "source": "manual"
+    },
+    {
+      "param": "Output Gain",
+      "text": "Restored transients raise the peak level, possibly above 0 dBFS: lower Output Gain before the next stage, and expect a following limiter to work harder",
+      "source": "knowledge"
+    },
+    {
+      "param": "Amount",
+      "text": "Above 100 % it goes beyond restoring and exaggerates transients; useful as an effect, not as a repair",
+      "source": "manual"
+    },
+    {
+      "param": "Learn Threshold",
+      "text": "Learn takes the highest sample peak of what plays: run it over the loudest, fully limited part, not a quiet intro. The waveform, gain trace and gain readout are window-only",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

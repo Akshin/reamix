@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "id": "splice.sounds",
+  "plugin": "VST3:Splice Sounds (Splice)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2084, "fingerprint": "d1a61b08d315", "date": "2026-12-04"},
+  "roles": ["sampler"],
+  "type": ["sampler"],
+  "color": "clean",
+  "tone": [],
+  "era": null,
+  "speed": null,
+  "emulates": [],
+  "practical": ["gui-only-controls"],
+  "sound": "Splice's sample browser inside the DAW: search, audition and license samples from the Splice catalog, drag them onto tracks, make variations, and build Drum Pads kits played from MIDI notes. On a track it sounds only like the samples on its pads.",
+  "params": [
+    {
+      "name": "Bypass",
+      "p": 0,
+      "does": "the plugin's own bypass, Off (default) or On, and its only parameter: search, previews, pads and their levels are all set in the window. REAPER's Bypass is index 2081",
+      "options": ["Off", "On"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [],
+  "traps": [
+    {
+      "text": "Nothing but its own Bypass is a parameter: the kit, the pad sounds, mutes and the level live in the window. Set the part's level with the track fader or a trim after it",
+      "source": "reamix"
+    },
+    {
+      "text": "It needs a login to a Splice account (a device code confirmed in the browser); licensing new samples needs an active plan and spends credits, while samples licensed earlier stay usable",
+      "source": "manual"
+    },
+    {
+      "text": "Samples found in it are used by dragging them from the window into REAPER, where they become ordinary audio items; only Drum Pads (version 0.13 and later, beta) play from MIDI notes on the plugin's own track",
+      "source": "manual"
+    },
+    {
+      "text": "Search with Sound hears a track through the separate Splice Sounds Listener effect plugin, not through this one; the plugin is in beta, so recheck its parameter list after an update",
+      "source": "manual"
+    }
+  ],
+  "source": "Splice help center + live parameter list"
+}

@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "izotope.neutron-5-gate",
+  "plugin": "VST3:Neutron 5 Gate (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["gate", "expander"],
+  "type": ["multiband", "digital"],
+  "color": "clean",
+  "tone": ["tight"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["sidechain", "latency", "gui-only-controls"],
+  "sound": "A one-to-three-band gate with separate open and close thresholds against chatter, a ratio from gentle expansion to full gating, a detection filter and internal or external keying. For drum spill, noise between phrases or keyed gating.",
+  "params": [
+    {"name": "Open Threshold", "does": "level above which the gate opens"},
+    {
+      "name": "Close Threshold",
+      "does": "level below which it closes, set under Open Threshold (hysteresis): the lower, the more of the decay passes"
+    },
+    {
+      "name": "Ratio",
+      "does": "how much a signal under the threshold is turned down: low values expand gently, high values gate"
+    },
+    {"name": "Attack", "does": "opening time, ms"},
+    {"name": "Hold", "does": "time kept fully open after the signal drops, in seconds"},
+    {"name": "Release", "does": "closing time, ms"},
+    {
+      "name": "Sidechain",
+      "does": "the detector's source: Internal (a band, or Internal Full) or External (full, or through a band's filter)"
+    },
+    {
+      "name": "Detection Filter",
+      "does": "filters what the detector hears, e.g. a highpass so a kick's spill does not open a snare gate"
+    },
+    {
+      "name": "Learn",
+      "does": "places the crossovers at natural dips of the spectrum; needs audio playing and more than one band"
+    },
+    {"name": "Input Gain", "does": "level into the plug-in, dB"},
+    {"name": "Output Gain", "does": "level after processing, dB; Visual Mixer moves this one too"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "gate",
+      "set": {"Attack": "1.0 ms", "Hold": "0.05 s", "Release": "100.0 ms"},
+      "aim": "Open Threshold just under the hits, Close Threshold several dB lower so the tails ring out; lengthen Release if the decay is chopped"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Close Threshold",
+      "text": "Close Threshold sits below Open Threshold; with both close together a signal hovering at the level makes the gate chatter",
+      "source": "manual"
+    },
+    {
+      "param": "Hold",
+      "text": "Hold is in seconds while Attack and Release are in milliseconds",
+      "source": "manual"
+    },
+    {
+      "text": "The external key is picked in the window (EXT. in the band's Sidechain menu), not by a host switch: route the key track with rx.sidechain to the plug-in's sidechain input (channels 3/4), then choose it there (not verified live in REAPER)",
+      "source": "manual"
+    },
+    {
+      "text": "With more than one band the split uses the crossover type set in Options: Zero Latency (Analog) has some phase shift, Transparent (Hybrid) is cleaner; the mothership's Zero Latency switch forces Analog, so Hybrid costs latency (the manual gives no figure). One band has no crossover",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

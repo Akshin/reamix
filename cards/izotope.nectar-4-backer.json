@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "id": "izotope.nectar-4-backer",
+  "plugin": "VST3:Nectar 4 Backer (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["double"],
+  "type": ["neural"],
+  "color": "heavy",
+  "tone": [],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["gui-only-controls"],
+  "sound": "AI singing-voice conversion: turns the input vocal into one of eight trained singer personas (or a voice from a loaded a cappella) to make a backing singer under the lead. Use it on a duplicate of the lead for backing parts, demo voices or a creative effect.",
+  "params": [
+    {
+      "name": "Target",
+      "does": "the persona voice, eight built in across Low, Medium and High registers, or a custom target file; automatable"
+    },
+    {"name": "Vocal Register", "does": "the input singer's range for pitch detection: Mid suits most"},
+    {"name": "Blend", "does": "mixes the converted persona timbre with the original timbre"},
+    {"name": "Tone", "does": "tilt EQ on the processed voice, -100 darker to +100 brighter"},
+    {"name": "Formant", "does": "shifts the converted formants, -12 deeper to +12 brighter"},
+    {
+      "name": "Pitch",
+      "does": "transposes the input up or down, within an octave; the +/- buttons snap a full octave"
+    },
+    {"name": "Mix", "does": "dry/wet of the module"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "double",
+      "set": {"Tone": "0", "Formant": "0", "Mix": "100 %"},
+      "aim": "on a duplicate of the lead: pick a persona that contrasts with the lead, check the octave, then pull the track under the lead and EQ it as a backing part"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Pitch",
+      "text": "When the input register and the persona's register differ, an octave shift is applied behind the scenes (High into a Low persona: -12 semitones); counter it with Pitch if the part must stay in the original octave",
+      "source": "manual"
+    },
+    {
+      "param": "Vocal Register",
+      "text": "A wrong Vocal Register gives artifacts in the converted voice; set it to the singer's range",
+      "source": "manual"
+    },
+    {
+      "text": "A custom target is loaded from an audio file in the window, not from the host; it works best from an isolated vocal stem",
+      "source": "manual"
+    },
+    {
+      "text": "Reverb, doubles or bleed in the input vocal are converted too and come out as artifacts: feed it a dry lead",
+      "source": "knowledge"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

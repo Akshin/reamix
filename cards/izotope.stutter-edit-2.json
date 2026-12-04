@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "id": "izotope.stutter-edit-2",
+  "plugin": "VST3:Stutter Edit 2 (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["modulation", "lofi", "delay"],
+  "type": ["digital"],
+  "color": "heavy",
+  "tone": ["aggressive", "gritty"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["gui-only-controls", "presets-matter"],
+  "sound": "A playable, tempo-synced glitch effect: each MIDI note fires a Gesture that buffers the audio, stutters and gates it, and sweeps up to eleven effects (distortion, lo-fi, filters, comb, chorus, flanger, phaser, tape stop, delay, reverb) over a set length. For fills, builds and transitions.",
+  "params": [
+    {
+      "name": "Play Mode",
+      "does": "Auto fires the selected Gesture when the transport starts; MIDI fires Gestures from incoming notes, one Gesture per key of the loaded Bank"
+    },
+    {
+      "name": "Length",
+      "does": "Gesture duration in note values, from a 1/16 triplet up to 2 bars (13 values): how long one sweep of every curve takes"
+    },
+    {
+      "name": "Release",
+      "does": "what happens when the note ends: On Grid waits for the next grid point, Full Gesture plays to the end, Latch holds until retriggered, Instant stops at once, Stick holds the end state",
+      "options": ["On Grid", "Full Gesture", "Latch", "Instant", "Stick"]
+    },
+    {
+      "name": "Grid",
+      "does": "input quantize: a trigger waits for the next grid value (9 choices) before the Gesture starts, so notes may come early"
+    },
+    {
+      "name": "Freeze",
+      "does": "captures a slice of the buffer, Duration long (9 note values), and loops it while on"
+    },
+    {
+      "name": "Stutter Rate",
+      "does": "the repeat length range (e.g. 1/8 to 1/128) the stutter slides or steps through over the Gesture"
+    },
+    {
+      "name": "Quantize",
+      "does": "makes the stutter lock to the note values of Stutter Rate; Step sets how long each value holds, Mode the order (Free, Closest, Walk, Skip, Stagger, Random)"
+    },
+    {
+      "name": "Gate",
+      "does": "shapes each repeat: Width 1.00 plays the whole repeat, lower chops it shorter; Tail sets how fast it closes"
+    },
+    {
+      "name": "Buffer Position",
+      "does": "where in the captured audio playback starts and ends, per channel or linked; reversed nodes play backwards; Movement and Grid set how it moves"
+    },
+    {
+      "name": "Global Filter",
+      "does": "a resonant high-pass/low-pass combo on the whole output, on MIDI pitch bend by default"
+    },
+    {
+      "name": "Wet Gain",
+      "does": "when enabled, a master wet level for the effect chain that overrides the effects' own dry/wet balance"
+    },
+    {
+      "name": "Dry Gain",
+      "does": "when enabled, a master dry level that overrides the effects' own dry/wet balance"
+    },
+    {
+      "name": "Threshold",
+      "does": "output limiter threshold; it can be swept over the Gesture like any other control"
+    },
+    {
+      "name": "Output Gain",
+      "does": "overall output level; split, it becomes a level curve over the Gesture (pumping, ducking effects)"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "modulation",
+      "set": {"Play Mode": "MIDI"},
+      "aim": "load a factory Bank, put a MIDI item with short notes on the track at the fills; try Gestures key by key, then keep the notes that work"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Play Mode",
+      "text": "Silent until triggered: in MIDI mode the notes must reach the plug-in (REAPER: a MIDI item on the same track, or the track's input set to a MIDI device with monitoring on and the track armed); in Auto mode the selected Gesture plays from every transport start",
+      "source": "manual"
+    },
+    {
+      "param": "Length",
+      "text": "Gestures follow the project tempo: if the project tempo does not match the music, every stutter is off the beat. Set the project tempo first",
+      "source": "manual"
+    },
+    {
+      "param": "Release",
+      "text": "Latch and Stick keep the effect running after a short note until the next trigger, Full Gesture plays the whole length: a note's length does not always end the effect; check the Release of each Gesture",
+      "source": "manual"
+    },
+    {
+      "text": "Gestures, their sweep curves (TVM), Banks and key assignments live in the plug-in window. Its edits are undone only with its own undo buttons, not the host's; a custom Global Filter MIDI assignment is not saved with the project",
+      "source": "manual"
+    },
+    {
+      "param": "Threshold",
+      "text": "Strong Gestures change the level a lot (resonant filters, feedback, gating): keep the output limiter on and compare loudness with the plug-in bypassed before judging",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

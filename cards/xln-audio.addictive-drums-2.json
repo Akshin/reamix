@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "id": "xln-audio.addictive-drums-2",
+  "plugin": "VST3:Addictive Drums 2 (XLN Audio)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2391, "fingerprint": "6c353d5d8a25", "date": "2026-12-04"},
+  "roles": ["sampler"],
+  "type": ["sampler"],
+  "color": "colored",
+  "tone": ["punchy"],
+  "era": null,
+  "speed": null,
+  "emulates": [],
+  "practical": ["latency", "presets-matter", "gui-only-controls"],
+  "sound": "Sampled drum kits recorded with close, overhead and room mics, played through its own 14-channel mixer with inserts, a parallel bus and two delay-reverbs, plus a library of MIDI grooves. Reach for it for realistic produced drums from MIDI, mixed inside it or through its separate outputs.",
+  "params": [
+    {
+      "name": "Kick Level",
+      "does": "volume of the kick kit piece in all its mics (close, overhead, room), -inf to +10 dB (default 0); likewise Snare, HiHat, Tom 1–4, Cym 1–6, Ride1, Ride2, Flex1–3 Level"
+    },
+    {
+      "name": "Kick OH Level",
+      "does": "how much of the kick is in the shared overhead channel, -inf to +10 dB (default 0); Kick RM Level likewise for the room; OH and RM Pan and Width too"
+    },
+    {
+      "name": "Kick PitchMain",
+      "does": "pitch of the kit piece, ±12 semitones; Kick PitchOhRm offsets its overhead and room pitch against it"
+    },
+    {
+      "name": "Kick Filter Lo",
+      "does": "high-pass of the kit piece in all its channels, 20 Hz–20 kHz (default 20 Hz, off); Kick Filter Hi is the low-pass (default 20000 Hz)"
+    },
+    {
+      "name": "Kick Solo",
+      "does": "solo of the kit piece with its overhead and room share (Kick Mute likewise)",
+      "options": ["off", "on"]
+    },
+    {
+      "name": "Ch Kick Level",
+      "does": "fader of the kick's close-mic channel only, -inf to +10 dB; the default preset has it at +5.33 dB (Ch Snare Level +4.95, Ch HiHat Level -15.07)"
+    },
+    {
+      "name": "Ch Tom 1 Pan",
+      "does": "pan of a close-mic channel, <100 (left) to >100 (right), 0 centre; the default preset spreads the toms <62, <35, >38, >62"
+    },
+    {"name": "Ch OH Level", "does": "fader of the stereo overhead channel, -inf to +10 dB (default 0); Ch OH Width -100–100 %"},
+    {"name": "Ch Room Level", "does": "fader of the stereo room channel, -inf to +10 dB (default 0); Ch Room Width likewise"},
+    {
+      "name": "Ch Bus Level",
+      "does": "return of the parallel Bus channel (a submix for crushing or distortion, sends set in the window), -inf to +10 dB"
+    },
+    {
+      "name": "Ch Send 1 Level",
+      "does": "return of Delerb 1, the first delay-into-reverb unit, -inf to +10 dB (default 0); Ch Send 2 Level for Delerb 2"
+    },
+    {"name": "Ch Master Level", "does": "master fader of the whole kit, -inf to +10 dB (default 0)"},
+    {
+      "name": "Ch Master LoFlt",
+      "does": "high-pass at the end of the master channel, 20 Hz (default, off) to 20 kHz; Ch Master HiFlt the low-pass (default 20000 Hz). Ch Bus LoFlt and HiFlt likewise"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Ch Master Level", "auto_gain": null},
+  "start": [
+    {
+      "for": "sampler",
+      "set": {"Ch Room Level": "-8.00 dB", "Ch Send 1 Level": "-12.00 dB", "Ch Send 2 Level": "-12.00 dB"},
+      "aim": "a drier, closer kit for a busy mix or for the mix's own reverb; raise the room back by ear until the kit has size again"
+    },
+    {
+      "for": "sampler",
+      "set": {"Ch Master Level": "-6.00 dB", "Ch Master LoFlt": "30 Hz"},
+      "aim": "headroom for processing on the REAPER track and no sub rumble under the kick; check the peaks after the change"
+    },
+    {
+      "for": "sampler",
+      "set": {"Ch OH Level": "-4.00 dB", "Ch HiHat Level": "-18.00 dB", "Ride1 Level": "-3.00 dB"},
+      "aim": "less cymbal wash and hat against a bright vocal or guitars, the drums' body kept in the close mics"
+    }
+  ],
+  "traps": [
+    {
+      "text": "A fresh instance loads the default preset (the one marked default in the Preset Browser, from the ADpaks installed), already mixed: Ch Kick +5.33 dB, Ch Snare +4.95 dB, Ch HiHat -15.07 dB, toms panned, Flex2 band-limited to 339–6120 Hz, Flex3 -9.29 dB. The kit pieces, every insert effect (EQ, compressor, MultiFX, Trig Gate, Noise), the Delerb settings and the bus sends are set only in the window",
+      "source": "reamix"
+    },
+    {
+      "param": "Ch Kick Level",
+      "text": "Every kit piece also sounds in the shared overhead and room channels: Ch Kick Level and Ch Kick Mute move only the close mic, the kick stays in OH and Room. Use Kick Level (or Kick Mute, Kick Solo) to change a drum as a whole",
+      "source": "manual"
+    },
+    {
+      "text": "All channels go to the Master (outputs 1/2) by default. Separate outputs (3 Kick, 4 Snare, 5 Hihat, 6–9 Toms, 10–12 Flexi, 13/14 OH, 15/16 Room, 17/18 Bus) carry sound only after a channel's output is set to Separate Out in the window, and REAPER needs more track channels and the extra pins routed; Pre-Fader outs ignore the AD2 faders",
+      "source": "manual"
+    },
+    {
+      "text": "It sounds only from MIDI notes on its track and uses its own key map (several hi-hat articulations on separate keys); MIDI written for General MIDI or another drum plugin plays wrong pieces until a Map Preset (GM is included) is loaded in the window's Map Edit",
+      "source": "manual"
+    },
+    {
+      "param": "Kick PitchMain",
+      "text": "The pitch parameters run backwards: the first value of the range is +12 st and the last -12 st, so a rising automation line lowers the pitch. Two parameters are named Bypass: 307 is AD2's own, 2388 REAPER's",
+      "source": "reamix"
+    }
+  ],
+  "source": "XLN Audio manual + live parameter list"
+}

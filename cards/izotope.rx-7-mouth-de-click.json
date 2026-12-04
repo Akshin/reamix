@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "izotope.rx-7-mouth-de-click",
+  "plugin": "VST3:RX 7 Mouth De-click (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["noise.reduction"],
+  "type": ["digital"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": [],
+  "sound": "A repair tool for mouth noise: it detects and softens wet clicks and lip smacks in a voice and leaves the rest alone. Reach for it on close-miked vocals, voice-over or podcasts where the clicks distract.",
+  "params": [
+    {
+      "name": "Sensitivity",
+      "does": "how many mouth clicks are detected; higher catches more but starts to soften plosives and consonants"
+    },
+    {
+      "name": "Frequency Skew",
+      "does": "shifts detection toward lower (negative, generic and vinyl-type clicks) or higher clicks; 0 or above aims at mouth clicks in the mids"
+    },
+    {
+      "name": "Click Widening",
+      "does": "widens the repaired area around each click, for lip smacks that have a decay"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "noise.reduction",
+      "set": {"Frequency Skew": "0.0"},
+      "aim": "raise Sensitivity until the clicks stop drawing attention, then back off if plosives or hard consonants lose their edge; Click Widening only for smacks that still tick"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Sensitivity",
+      "text": "High Sensitivity also catches plosives and damages the voice: check the p, b, t and k sounds against bypass",
+      "source": "manual"
+    },
+    {
+      "text": "Loud clicks can hide quieter ones: a second pass (a second instance after the first) often catches what the first missed",
+      "source": "manual"
+    },
+    {
+      "param": "Frequency Skew",
+      "text": "Negative Frequency Skew aims at vinyl-type clicks, not mouth noise; keep it at 0 or above on a voice",
+      "source": "manual"
+    },
+    {
+      "param": "Click Widening",
+      "text": "A wide repair area also covers the start of the consonant next to the click and can smear it; add widening in small steps",
+      "source": "knowledge"
+    },
+    {"text": "Has no output-only switch to hear what is removed: judge it against bypass", "source": "manual"}
+  ],
+  "source": "iZotope manual + knowledge"
+}

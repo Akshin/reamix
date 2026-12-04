@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "id": "soundtoys.radiator",
+  "plugin": "VST3:Radiator (Soundtoys)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 11, "fingerprint": "ba39290b8ef4", "date": "2026-12-04"},
+  "roles": ["saturation", "preamp", "eq.tone"],
+  "type": ["tube"],
+  "color": "colored",
+  "tone": ["warm", "punchy", "gritty"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Altec 1567A"],
+  "practical": ["latency"],
+  "sound": "A model of the Altec 1567A tube mixer: two tube stages around a simple bass/treble tone stack, warm, thick and a little gritty, with optional hiss. Reach for it for vintage tube warmth and broad tone shaping on vocals, bass, keys, drums or a bus; push Input for audible grit.",
+  "params": [
+    {
+      "name": "Input",
+      "does": "-15 to +15 dB (default 0), drive into the first tube stage: more saturation and more level"
+    },
+    {
+      "name": "Output",
+      "does": "-15 to +15 dB (default 0), level into the second tube stage and out of the plugin: boosting it adds saturation as well as level"
+    },
+    {
+      "name": "Bass",
+      "does": "±10 dB (default 0) between the two stages: a wide low cut or a sloping low boost"
+    },
+    {"name": "Treble", "does": "±10 dB (default 0) between the two stages: a broad high boost or cut"},
+    {
+      "name": "MicLine",
+      "does": "input impedance of the model: LINE (default) is flat through the mids with a lift at the very top; MIC dips the low mids by up to about 4 dB, softens the top and is 10 dB noisier",
+      "options": ["LINE", "MIC"]
+    },
+    {
+      "name": "Noise",
+      "does": "Off/On (default On): the modelled hiss and hum of the hardware",
+      "options": ["Off", "On"]
+    },
+    {"name": "Mix", "does": "dry/wet, 0–100 % (default 100): lower for parallel tube saturation"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "saturation",
+      "set": {"Input": "5.00", "Output": "-4.00", "Noise": "Off"},
+      "aim": "a warmer, thicker vocal, bass or keys with no obvious distortion; match the level with Output and compare in and out at equal loudness"
+    },
+    {
+      "for": "eq.tone",
+      "set": {"Bass": "3.0", "Treble": "2.0", "Noise": "Off"},
+      "aim": "a broad vintage lift for a thin or dull track; cut Bass instead to clear a boomy one"
+    },
+    {
+      "for": "saturation",
+      "set": {"Input": "12.00", "Output": "-6.00", "Mix": "40.0", "Noise": "Off"},
+      "aim": "drums or a drum bus with audible tube grit under the clean hits; set the blend with Mix"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Noise",
+      "text": "Noise is On by default: every instance adds modelled hiss and hum (louder with MIC), which piles up across many tracks; switch it Off unless the noise is wanted",
+      "source": "reamix"
+    },
+    {
+      "param": "Output",
+      "text": "Output is not a clean trim: it drives the second tube stage, so boosting it adds saturation. Input raises both distortion and level, and there is no auto gain; lower Output by about what Input added, or trim after the plugin, and judge at matched loudness",
+      "source": "manual"
+    },
+    {
+      "param": "MicLine",
+      "text": "MicLine changes the frequency response, not only the gain: MIC scoops the low mids and rolls the top off, LINE stays flatter",
+      "source": "manual"
+    },
+    {
+      "param": "Bass",
+      "text": "Bass and Treble sit between the two tube stages, so a boost also drives the second stage harder: big boosts add saturation in that range",
+      "source": "knowledge"
+    },
+    {
+      "param": 0,
+      "text": "Two parameters are named Bypass: 0 is Radiator's own (Off/On), 8 is REAPER's",
+      "source": "reamix"
+    }
+  ],
+  "source": "Soundtoys manual + live parameter list"
+}

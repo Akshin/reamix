@@ -1,0 +1,139 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.waterfall-b3-organ",
+  "plugin": "VST3:UADx Waterfall B3 Organ (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2145, "fingerprint": "277ca354f4aa", "date": "2026-12-04"},
+  "roles": ["synth"],
+  "type": ["physical-model", "rotary"],
+  "color": "colored",
+  "tone": ["warm", "gritty"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Hammond B-3", "Leslie 147"],
+  "practical": ["latency", "presets-matter"],
+  "sound": "A modeled tonewheel organ with two manuals, pedals, percussion, scanner vibrato/chorus and a miked rotary cabinet with tube drive: from a soft jazz or gospel bed to a driven rock organ. Reach for it for organ parts in soul, blues, gospel, rock and jazz.",
+  "params": [
+    {
+      "name": "Upper 16",
+      "does": "first of the nine Upper drawbars (Upper 16, 5 1/3, 8, 4, 2 2/3, 2, 1 3/5, 1 1/3, 1), each 0–8; pulling one out adds that harmonic. Default 8 8 8 0 0 0 0 0 0, the classic jazz registration; all out is loud and bright"
+    },
+    {
+      "name": "Lower 16",
+      "does": "the Lower manual's nine drawbars, same layout (default 8 4 8 0 0 0 0 0 0); heard only from notes on Lower MIDI Ch (2) or below the split"
+    },
+    {
+      "name": "Pedal 16",
+      "does": "bass pedal drawbars Pedal 16 and Pedal 8 (default 8 and 4); heard only from notes on Pedals MIDI Ch (3)"
+    },
+    {
+      "name": "Split",
+      "does": "Off (default) or On: keys below Split Key (C3–C6, default C4) play the Lower manual; Split Swap puts the lower manual above the split",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Perc On/Off",
+      "does": "percussion, On by default: a decaying harmonic click on the Upper manual's attack; Perc Vol NORMAL or SOFT (default), Perc Decay SLOW or FAST (default)",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Perc Harm",
+      "does": "pitch of the percussion: 2nd an octave above the key, 3rd (default) an octave and a fifth",
+      "options": ["2nd", "3rd"]
+    },
+    {
+      "name": "Vibrato-Chorus",
+      "does": "scanner vibrato (V) or chorus (C), depth 1–3 (default C-3, the strongest chorus); applied where Vib Upper (On) and Vib Lower (Off) are on",
+      "options": ["V-1", "C-1", "V-2", "C-2", "V-3", "C-3"]
+    },
+    {
+      "name": "Rotary Enable",
+      "does": "ROTARY (default) plays through the miked rotary cabinet; DIRECT bypasses cabinet and mics for a dry organ",
+      "options": ["DIRECT", "ROTARY"]
+    },
+    {
+      "name": "Rotary Speed",
+      "does": "SLOW (default), FAST or BRAKE (rotors stop); the change ramps, the drum slower than the horn; automate it for speed-ups",
+      "options": ["SLOW", "BRAKE", "FAST"]
+    },
+    {
+      "name": "Rotary Drive",
+      "does": "tube amp drive in the cabinet, 1–10 (default 1, mild warmth); distortion audible above about 5, 10 is hard grind. Rotary Volume (1–10, default 5) is the input to that amp, Rotary Mic Level (1–10, default 4.6) the output after the mics"
+    },
+    {
+      "name": "Mic Balance",
+      "does": "drum (low rotor) to horn (high rotor) mics, 100 Drum to 100 Horn, centred by default; Horn Position Stereo Corners (default), Stereo Sides or Mono Center"
+    },
+    {
+      "name": "Preamp Tone",
+      "does": "low-pass tone control of the organ preamp, 0–10 (default 6.5); it reaches into the mids, lower is darker and softer"
+    },
+    {
+      "name": "Swell Pedal",
+      "does": "expression pedal, 0–127 (default 127, full); lower is quieter and thinner, the mids drop most. Vol Switch SOFT does the same as a fixed step (default NORM)"
+    },
+    {"name": "Reverb", "does": "built-in spring reverb mix, 0–10 (default 0, off)"},
+    {
+      "name": "Output",
+      "does": "final level, -inf to 0.0 dB (default -4.0 dB); it only cuts, Rotary Mic Level adds make-up"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "synth",
+      "set": {"Perc On/Off": "Off", "Upper 5 1/3": "3", "Swell Pedal": "100"},
+      "aim": "a soft, round organ bed under a vocal or a band in ballads and soul; automate Rotary Speed to FAST into a chorus"
+    },
+    {
+      "for": "synth",
+      "set": {
+        "Perc On/Off": "Off",
+        "Upper 4": "8",
+        "Upper 2 2/3": "8",
+        "Upper 2": "8",
+        "Upper 1 3/5": "8",
+        "Upper 1 1/3": "8",
+        "Upper 1": "8",
+        "Rotary Speed": "FAST",
+        "Rotary Drive": "6.0"
+      },
+      "aim": "all drawbars out, driven, fast rotor: a rock organ that cuts through guitars; it gets loud, match the level with Output"
+    },
+    {
+      "for": "synth",
+      "set": {"Perc On/Off": "On", "Perc Harm": "3rd", "Perc Decay": "FAST", "Perc Vol": "NORMAL", "Rotary Drive": "3.0"},
+      "aim": "jazz and blues comping on the 8 8 8 registration with a pronounced 3rd-harmonic click; detached playing retriggers the click"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Lower MIDI Ch",
+      "text": "Notes play the manual whose MIDI channel they arrive on: Upper on 1, Lower on 2, Pedals on 3. A MIDI item on channel 1 plays only the Upper manual, so the Lower and Pedal drawbars do nothing until notes come on channels 2 and 3 or Split is On",
+      "source": "manual"
+    },
+    {
+      "param": "Perc On/Off",
+      "text": "Percussion is On in a fresh instance. It sounds only on the Upper manual and only after all keys are released, so legato playing gets no click. While it is on, the Upper 1 drawbar is silent and the Upper manual is quieter",
+      "source": "manual"
+    },
+    {
+      "param": "Rotary Speed",
+      "text": "The organ answers MIDI CCs: CC1 sets Rotary Speed (0–53 SLOW, 54–73 BRAKE, 74–127 FAST), CC11 the Swell Pedal, CC91 Reverb, CC12–29 the drawbars, CC64 sustain (CC64 Function: Sustain by default, Speed toggles the rotor, Off). The last message wins, so controller data in the MIDI item overrides values set from reamix",
+      "source": "manual"
+    },
+    {
+      "param": "Organ Noise Floor Enable",
+      "text": "Hum (Organ Noise Floor Enable On), key thuds, switch clicks (Organ Key Thuds, Organ Mechanicals) and rotor wind (Rotary Mechanicals) are all at 100 % as recorded. The swell pedal does not lower them, so they show in quiet passages. Lower them for a clean mix",
+      "source": "manual"
+    },
+    {
+      "param": "Rotary Drive",
+      "text": "Drawbars, the number of notes held, Rotary Volume and Rotary Drive all raise level and distortion together: full drawbars and a chord can clip the instrument. Watch the peak level and match it with Output or Rotary Mic Level",
+      "source": "manual"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

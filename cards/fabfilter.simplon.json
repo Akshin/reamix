@@ -1,0 +1,137 @@
+{
+  "schema": 1,
+  "id": "fabfilter.simplon",
+  "plugin": "VST3:Simplon (FabFilter)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 159, "fingerprint": "d7fa1c4d04a9", "date": "2026-12-04"},
+  "roles": ["eq.filter"],
+  "type": ["filter"],
+  "color": "colored",
+  "tone": ["warm", "smooth"],
+  "era": null,
+  "speed": null,
+  "emulates": [],
+  "practical": [],
+  "sound": "Two warm, analog-style multimode synth filters (low, high or band pass, 12–48 dB/oct) in series or in parallel, from clean (Gentle) to overdriven and self-oscillating (Raw). Reach for it for filter sweeps, telephone and band-limited effects, or high and low cuts with some character.",
+  "params": [
+    {
+      "name": "Filter Routing",
+      "does": "Serial (default): the signal runs through filter 1, then filter 2, so a high-pass and a low-pass make a band; Parallel: both filters get the input and their outputs are summed",
+      "options": ["Serial", "Parallel"]
+    },
+    {
+      "name": "Filter 1 Freq",
+      "does": "cutoff or centre of filter 1, about 5 Hz to 75 kHz (default 20 Hz)"
+    },
+    {
+      "name": "Filter 1 Peak",
+      "does": "resonance at the cutoff, 0–1 (default 0.10): a little warms and colours the tone, high values ring, the maximum self-oscillates; Filter 2 Peak likewise"
+    },
+    {
+      "name": "Filter 1 Characteristic",
+      "does": "Gentle (default): smooth and clean; FabFilter One: the original synth filter, all-purpose; Raw: heavy overdrive and its own bite. Filter 2 Characteristic likewise",
+      "options": ["FabFilter One", "Gentle", "Raw"]
+    },
+    {
+      "name": "Filter 1 Response",
+      "does": "Low Pass, High Pass (filter 1's default) or Band Pass (only the range around Freq)",
+      "options": ["Low Pass", "High Pass", "Band Pass"]
+    },
+    {
+      "name": "Filter 1 Slope",
+      "does": "12 dB (default), 24 dB or 48 dB per octave: steeper cuts harder past the cutoff; Filter 2 Slope likewise",
+      "options": ["12 dB", "24 dB", "48 dB"]
+    },
+    {
+      "name": "Filter 1 Enabled",
+      "does": "switches filter 1 in or out, click-free (default Enabled); its controls still move while it is off",
+      "options": ["Disabled", "Enabled"]
+    },
+    {
+      "name": "Filter 2 Freq",
+      "does": "cutoff or centre of filter 2, about 5 Hz to 75 kHz (default 20000 Hz)"
+    },
+    {
+      "name": "Filter 2 Peak",
+      "does": "resonance of filter 2, 0–1 (default 0.10); the maximum self-oscillates"
+    },
+    {
+      "name": "Filter 2 Response",
+      "does": "Low Pass (filter 2's default), High Pass or Band Pass",
+      "options": ["Low Pass", "High Pass", "Band Pass"]
+    },
+    {
+      "name": "Filter 2 Enabled",
+      "does": "switches filter 2 in or out (default Enabled)",
+      "options": ["Disabled", "Enabled"]
+    },
+    {
+      "name": "Input Level",
+      "does": "level before the filters, -20 to +20 dB (default 0): more drives the Raw and FabFilter One characteristics harder"
+    },
+    {"name": "Output Level", "does": "level after the filters, -20 to +20 dB (default 0)"},
+    {
+      "name": "Effect Mix",
+      "does": "processed against unprocessed signal, 0–100 % (default 100 %)"
+    },
+    {
+      "name": "Correct Gain Behavior",
+      "does": "No (default on a fresh instance) keeps the old handling of Input Level, Output Level and Effect Mix that FabFilter preserves for old songs; Yes uses the fixed one",
+      "options": ["No", "Yes"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Level", "auto_gain": null},
+  "start": [
+    {
+      "for": "eq.filter",
+      "set": {"Filter 1 Freq": "80 Hz", "Filter 1 Slope": "24 dB", "Filter 2 Freq": "12000 Hz", "Filter 2 Slope": "12 dB"},
+      "aim": "rumble below the part's lowest note and fizz above its useful top are gone; move both cutoffs by ear and keep Peak low for a plain cut"
+    },
+    {
+      "for": "eq.filter",
+      "set": {
+        "Filter 1 Freq": "400 Hz",
+        "Filter 1 Slope": "24 dB",
+        "Filter 2 Freq": "3000 Hz",
+        "Filter 2 Slope": "24 dB",
+        "Filter 2 Peak": "0.30"
+      },
+      "aim": "a telephone or radio band for a vocal or a breakdown; Raw on filter 2 adds grit, Effect Mix blends some of the full sound back"
+    },
+    {
+      "for": "eq.filter",
+      "set": {"Filter 1 Enabled": "Disabled", "Filter 2 Slope": "24 dB", "Filter 2 Peak": "0.40", "Filter 2 Characteristic": "FabFilter One"},
+      "aim": "a resonant low-pass sweep for a build-up: automate Filter 2 Freq from about 300 Hz up to 20000 Hz over the section"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Correct Gain Behavior",
+      "text": "It is No on a fresh instance, which keeps the early versions' handling of Input Level, Output Level and Effect Mix (boosts above 0 dB had no effect, a 50 % mix came out louder); set it to Yes before relying on those three",
+      "source": "reamix"
+    },
+    {
+      "param": "Filter 1 Peak",
+      "text": "At maximum Peak a filter self-oscillates into a loud tone at its cutoff, and Raw adds heavy overdrive: raise Peak in small steps and watch the level",
+      "source": "manual"
+    },
+    {
+      "param": "Filter Routing",
+      "text": "In Parallel the two outputs are summed: a high-pass set above a low-pass leaves the range between them cut (a notch) instead of passing it as a band; use Serial for a band-pass",
+      "source": "knowledge"
+    },
+    {
+      "param": "Filter 2 Freq",
+      "text": "Both filters are on by default, filter 1 a high-pass at 20 Hz and filter 2 a low-pass at 20000 Hz, so a fresh instance changes almost nothing: move the cutoffs, or disable the filter you do not need",
+      "source": "reamix"
+    },
+    {
+      "param": 18,
+      "text": "Two parameters are named Bypass: 18 is Simplon's own, 156 is REAPER's. Effect Mix (15) and REAPER's Wet (157) are two separate mixes",
+      "source": "reamix"
+    }
+  ],
+  "source": "FabFilter manual + live parameter list"
+}

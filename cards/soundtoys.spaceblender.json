@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "id": "soundtoys.spaceblender",
+  "plugin": "VST3:SpaceBlender (Soundtoys)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 15, "fingerprint": "a958ad3bbbab", "date": "2026-12-04"},
+  "roles": ["reverb", "delay"],
+  "type": ["algorithmic", "multitap"],
+  "color": "colored",
+  "tone": ["lush", "smooth"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["latency", "presets-matter"],
+  "sound": "An imaginary space: sound travels through a delay matrix for a set Time (0.1–60 s or 1–32 beats) and then stops, its level shaped by an X/Y envelope; Texture goes from discrete echoes to a diffuse reverb. Reach for it for ambient washes, swells, reverse-like builds and evolving echo clouds.",
+  "params": [
+    {
+      "name": "Mix",
+      "does": "dry/wet balance, 0–100 %, default 50 (half dry, half wet); 100 % on a send"
+    },
+    {
+      "name": "SyncMode",
+      "does": "Time (default): the space lasts Time in ms; Beats: it lasts Beats, locked to the host tempo",
+      "options": ["Time", "Beats"]
+    },
+    {
+      "name": "Time",
+      "does": "length of the space in Time mode, 100–60000 ms (default 4500): every sound runs this long through it and then stops"
+    },
+    {
+      "name": "Beats",
+      "does": "length of the space in Beats mode, 1–32 beats (default 9)",
+      "options": ["1 beats", "2 beats", "4 beats", "8 beats", "9 beats", "16 beats", "32 beats"]
+    },
+    {
+      "name": "Texture",
+      "does": "density, 0–100 % (default 50): low gives separate, irregularly spaced delay taps, high a smooth, diffused reverb"
+    },
+    {
+      "name": "Color",
+      "does": "±100 % (default 0 = neutral): a tone that develops as the sound travels, positive brighter (a rising high shelf), negative darker"
+    },
+    {
+      "name": "Mod",
+      "does": "depth of a chorus-like modulation inside the space, 0–100 % (default 50); shape and rate are fixed. Lush on guitar and synths, use less on voices and acoustic instruments"
+    },
+    {
+      "name": "ShapeX",
+      "does": "the cursor's horizontal position, 0.00–1.00 (default 0.28): the shape of the level envelope; to the right a fade-in/fade-out, far right inverted for reverse-like builds"
+    },
+    {
+      "name": "ShapeY",
+      "does": "the cursor's vertical position, 0.00–1.00 (default 0.88): how strongly that envelope acts; at the top of the pad none (constant level, then the sound stops), lower thins the edges"
+    },
+    {
+      "name": "Warp",
+      "does": "Off (default): a Time change is clean but briefly ducks the effect; On: the sound glides in pitch to the new Time, like a tape echo",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Freeze",
+      "does": "Off (default) / On: captures what is in the space and keeps looping it, changing a little on each pass",
+      "options": ["Off", "On"]
+    },
+    {"name": "Bypass", "p": 0, "does": "the plugin's own bypass (Off/On); REAPER's Bypass is index 12"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "reverb",
+      "set": {"Mix": "100.0", "SyncMode": "Time", "Time": "2500", "Texture": "75.0", "Color": "-20.0", "Mod": "30.0"},
+      "aim": "on a send: a smooth, slightly dark space behind vocals, keys or pads; shorten Time to tighten it, raise Color if it dulls the part"
+    },
+    {
+      "for": "delay",
+      "set": {"Mix": "100.0", "SyncMode": "Beats", "Beats": "4 beats", "Texture": "10.0", "Mod": "20.0"},
+      "aim": "on a send: a scatter of irregular echoes lasting one bar of 4/4, locked to the tempo; raise Texture to blur them into a reverb"
+    },
+    {
+      "for": "reverb",
+      "set": {"Mix": "100.0", "SyncMode": "Time", "Time": "3000", "ShapeX": "0.95", "Texture": "80.0"},
+      "aim": "on a send: sounds swell up and cut off, a reverse-like build behind a vocal phrase or into a transition; set the cursor height by ear in the window"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Mix",
+      "text": "Mix defaults to 50 %: on a send it returns half dry signal and doubles the part; set 100 % there, and use well under 50 % as an insert",
+      "source": "reamix"
+    },
+    {
+      "param": "Time",
+      "text": "Sounds do not decay away as in a reverb: each one travels through the space for exactly Time (4.5 s on a fresh instance) and then stops. A long Time on a busy part piles up into a wash; shorten it for a mix, and give it time to come in when auditioning, some shapes take a while to be heard",
+      "source": "manual"
+    },
+    {
+      "param": "SyncMode",
+      "text": "In Beats mode Time is ignored and Beats sets the length; its default of 9 beats is not a whole 4/4 bar, so choose 4, 8 or 16 beats",
+      "source": "reamix"
+    },
+    {
+      "param": "Freeze",
+      "text": "Freeze left On keeps looping the captured sound; automate it On and Off for a moment of sustain instead of leaving it on",
+      "source": "manual"
+    },
+    {
+      "param": "Color",
+      "text": "Positive Color keeps brightening as the sound travels: on a bright source turned well up it gets very bright and harsh",
+      "source": "manual"
+    }
+  ],
+  "source": "Soundtoys manual + live parameter list"
+}

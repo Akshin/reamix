@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "id": "izotope.rx-8-de-hum",
+  "plugin": "VST3:RX 8 De-hum (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["noise.reduction", "eq.surgical"],
+  "type": ["filter", "digital"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["latency", "gui-only-controls"],
+  "sound": "Removes steady tonal noise such as mains hum and ground buzz with notch filters on a base frequency and up to 16 harmonics, plus a high- and low-pass. RX 8's De-hum has fixed notches only: the Dynamic mode of later versions is not there.",
+  "params": [
+    {
+      "name": "Base Frequency",
+      "does": "the hum's fundamental in Hz, usually near 50 Hz (Europe) or 60 Hz (USA)"
+    },
+    {
+      "name": "Filter Q",
+      "does": "width of the notches on the fundamental and all harmonics; narrower spares more of the music but rings more"
+    },
+    {"name": "Learn", "does": "learns the hum while hum alone plays and sets Base Frequency from it"},
+    {"name": "Adaptive Mode", "does": "lets the notches follow hum that drifts in pitch over time"},
+    {
+      "name": "Number of Harmonics",
+      "does": "how many harmonics above the fundamental also get notches, up to 16"
+    },
+    {
+      "name": "Link Harmonics",
+      "does": "how notch gains are set: All (default) one gain for every notch, Odd/Even two, None each notch alone",
+      "options": ["All", "Odd/Even", "None"]
+    },
+    {
+      "name": "Slope",
+      "does": "linked harmonics: how quickly the cut of higher harmonics eases toward 0 dB (Odd/Even gets a slope each)"
+    },
+    {
+      "name": "Linear-Phase Filters",
+      "does": "FIR filters with no phase shift, at the cost of latency and pre-ringing; off uses minimum-phase IIR filters"
+    },
+    {
+      "name": "High/Low-Pass Filters",
+      "does": "ordinary high- and low-pass filters ahead of the notches, each with a frequency and Q, for extreme hum or buzz"
+    },
+    {"name": "Filter DC Offset", "does": "removes DC offset from the converter or analog chain"},
+    {
+      "name": "Output Hum Only",
+      "does": "outputs only the removed hum, to tune Filter Q and Slope so no music is taken"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "noise.reduction",
+      "set": {"Link Harmonics": "All"},
+      "aim": "Learn on a gap with hum alone (or set Base Frequency to 50 or 60 Hz to match the mains), add harmonics only while more hum goes; check with Output Hum Only that no notes come through"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Linear-Phase Filters",
+      "text": "Linear-Phase Filters add latency (the manual gives no figure) and pre-ringing before transients; off is minimum-phase IIR with less latency. RX reports latency to the host only with Enable Delay Compensation on in the plug-in's options",
+      "source": "manual"
+    },
+    {
+      "param": "Learn",
+      "text": "Learn works on what plays through the plug-in: play a gap with the hum alone. Learning on music with hum is less reliable",
+      "source": "manual"
+    },
+    {
+      "param": "Filter Q",
+      "text": "Narrow, deep notches ring and too many harmonics eat into the music; switch off notches in the harmonic panel that remove nothing. A high Q on the IIR high/low-pass resonates at the cutoff",
+      "source": "manual"
+    },
+    {
+      "param": "Output Hum Only",
+      "text": "Left on, the track plays only the removed hum; turn it off after tuning",
+      "source": "manual"
+    },
+    {
+      "text": "Buzz with many harmonics reaching high up is beyond the 16 notches: use Spectral De-noise's tonal reduction, or Guitar De-noise's Amp section on guitar",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

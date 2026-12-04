@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "id": "izotope.rx-7-de-ess",
+  "plugin": "VST3:RX 7 De-ess (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["deess"],
+  "type": ["multiband", "digital"],
+  "color": "clean",
+  "tone": ["transparent", "smooth"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": [],
+  "sound": "A de-esser for harsh s, sh, f and x sounds. Spectral mode compresses only the sibilant highs over dozens of bands and stays very transparent; Classic mode ducks the whole signal on each s. Reach for it on vocals and dialogue.",
+  "params": [
+    {
+      "name": "Mode",
+      "does": "Classic: a broadband gain dip on each sibilant. Spectral: a many-band compressor working only above Cutoff Frequency, the more transparent",
+      "options": ["Classic", "Spectral"]
+    },
+    {
+      "name": "Threshold",
+      "does": "level in dB where sibilance starts being reduced; relative to the speech level by default, or dBFS with Absolute"
+    },
+    {
+      "name": "Absolute",
+      "does": "checkbox under Threshold: off (default) Threshold follows the detected speech level, on it is a fixed dBFS level"
+    },
+    {
+      "name": "Cutoff Frequency",
+      "does": "the split between voice (kept) and sibilance (reduced): the lowest frequency treated as sibilance"
+    },
+    {
+      "name": "Spectral Flattening",
+      "does": "Spectral mode: 0 % compresses all bands evenly and keeps the s's natural shape; toward 100 % reshapes it toward the Spectral Tilt profile, reducing more"
+    },
+    {
+      "name": "Spectral Tilt",
+      "does": "Spectral mode: the target shape for the s: 0 natural (pink), negative darker (brown), positive brighter (white)"
+    },
+    {
+      "name": "Speed",
+      "does": "attack and release (attack is program-dependent): Fast recovers quickly, Slow is gentler on transients",
+      "options": ["Fast", "Slow"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "deess",
+      "set": {"Mode": "Spectral"},
+      "aim": "set Cutoff Frequency just under where the s's start (often 4–8 kHz on a vocal), then lower Threshold until they stop poking out without lisping; Spectral Flattening for more"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Absolute",
+      "text": "By default Threshold is relative to the detected speech level, so the same number acts differently from a dBFS threshold; with Absolute on it is a fixed level and stops following a quieter or louder take",
+      "source": "manual"
+    },
+    {
+      "param": "Mode",
+      "text": "Classic ducks all frequencies on every s, dulling the voice and any ambience under it; prefer Spectral unless the broadband dip is wanted",
+      "source": "manual"
+    },
+    {
+      "param": "Speed",
+      "text": "Pumping or too much top lost after each s: try Fast. Attacks and high detail smoothed away: try Slow",
+      "source": "manual"
+    },
+    {
+      "param": "Cutoff Frequency",
+      "text": "A Cutoff Frequency set too low lets the de-esser bite into the voice's presence and makes it lisp",
+      "source": "knowledge"
+    },
+    {
+      "param": "Spectral Tilt",
+      "text": "Spectral Tilt does little while Spectral Flattening is at 0 % (the RX 7 manual calls that control Spectral Shaping in one place)",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

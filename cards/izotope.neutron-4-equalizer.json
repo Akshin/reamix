@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "id": "izotope.neutron-4-equalizer",
+  "plugin": "VST3:Neutron 4 Equalizer (iZotope)",
+  "aliases": ["izotope.neutron-4-eq"],
+  "checked": null,
+  "roles": ["eq.surgical", "eq.tone", "eq.filter", "eq.dynamic"],
+  "type": ["parametric", "shelving", "filter"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["sidechain", "gui-only-controls"],
+  "sound": "A clean digital parametric EQ: bell, proportional-Q and band-shelf peaks, Analog, Baxandall and Pultec-style Vintage shelves, flat or resonant pass filters; any peak or shelf can go dynamic, keyed by itself, another band or track. Stereo only: no mid/side split or Delta yet.",
+  "params": [
+    {"name": "Frequency", "does": "a band's center or cutoff, 20 Hz–20 kHz"},
+    {"name": "Gain", "does": "a band's gain, -30 to +15 dB; high- and lowpass have none"},
+    {"name": "Q", "does": "width of bells and shelves; Baxandall shelves have none"},
+    {"name": "Slope", "does": "steepness of high- and lowpass, dB/oct"},
+    {
+      "name": "Filter Shape",
+      "does": "Bell, Proportional Q (narrows as gain grows: tight corrective cuts), Band shelf (flat-topped block); Low/High Shelf as Analog, Baxandall (gentle, broad) or Vintage (Pultec-style, with a dip beside the shelf); Low/Highpass as Flat (Butterworth) or Resonant"
+    },
+    {
+      "name": "Dynamic Mode",
+      "does": "makes the band's gain move with level around Threshold; not on high- and lowpass"
+    },
+    {"name": "Threshold", "does": "level at which a dynamic band starts to move"},
+    {
+      "name": "Dynamic Mode Direction",
+      "does": "Down: above Threshold a cut deepens toward the node (or a boost falls back to 0); Up: above Threshold a boost grows toward the node (or a cut falls back to 0)"
+    },
+    {
+      "name": "Sidechain",
+      "does": "what a dynamic band listens to: itself (default), another band, Internal Full, or an external track, full or through a band's filter"
+    },
+    {
+      "name": "Soft Saturation",
+      "does": "module-wide: adds subtle harmonics for a fuller, slightly colored sound"
+    },
+    {
+      "name": "Learn",
+      "does": "moves the existing bands' frequencies onto spots it finds (sibilance, resonance, rumble); never adds or removes bands, never changes Gain or Q"
+    },
+    {
+      "name": "Masking Meter",
+      "does": "switches the display to show masking against another iZotope instance; with a Neutron EQ on the other side, its curve can be edited from here"
+    },
+    {"name": "Input Gain", "does": "level into the plug-in, dB"},
+    {
+      "name": "Output Gain",
+      "does": "level after processing, dB; the Neutron 4 Visual Mixer moves this one too"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "eq.filter",
+      "set": {"Filter Shape": "Flat", "Frequency": "80 Hz"},
+      "aim": "a highpass band below the part's lowest useful note: raise Frequency until the body thins, then back off"
+    },
+    {
+      "for": "eq.surgical",
+      "set": {"Filter Shape": "Proportional Q", "Gain": "-4.0 dB"},
+      "aim": "find the ringing spot with Alt-Solo, put the band there and deepen the cut only until it stops standing out"
+    },
+    {
+      "for": "eq.dynamic",
+      "set": {"Dynamic Mode": "On", "Dynamic Mode Direction": "Down", "Gain": "-6.0 dB"},
+      "aim": "a cut that acts only when the range flares (harshness, boom): set Threshold so the band meter moves on the loud moments only"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Learn",
+      "source": "manual",
+      "text": "Learn only re-places bands that already exist, by frequency; it leaves gain and Q to you"
+    },
+    {
+      "param": "Dynamic Mode",
+      "source": "manual",
+      "text": "Dynamic Mode, Threshold and Sidechain sit in the band's Advanced panel of the window; the sidechain default (the band itself) is the same as no sidechain. The external key is picked in the window (EXT. in the band's Sidechain menu), not by a host switch: route the key track with rx.sidechain to the plug-in's sidechain input (channels 3/4), then choose it there (not verified live in REAPER)"
+    },
+    {
+      "param": "Gain",
+      "source": "manual",
+      "text": "Gain is asymmetric: cuts reach -30 dB, boosts only +15 dB. Baxandall shelves ignore Q, pass filters ignore Gain, and the Vintage shelf adds an opposite dip next to the shelf"
+    },
+    {
+      "param": "Masking Meter",
+      "source": "manual",
+      "text": "In Masking Meter mode edits to the other instance's EQ are sent to that plug-in: do not automate a remote EQ, it may behave unpredictably. Masking Sensitivity changes only the display"
+    },
+    {
+      "param": "Soft Saturation",
+      "source": "manual",
+      "text": "Soft Saturation adds harmonics to everything passing the module, even with a flat curve: switch it off for a clean EQ"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

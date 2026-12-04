@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "izotope.rx-11-breath-control",
+  "plugin": "VST3:RX 11 Breath Control (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["noise.reduction"],
+  "type": ["digital"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": [],
+  "sound": "Finds breaths in a vocal or dialogue by their spectral (harmonic) make-up rather than their level and turns them down. RX 11 has one detector and no Natural/Gated choice; RX 12 keeps this one as Classic beside newer ones.",
+  "params": [
+    {
+      "name": "Mode",
+      "does": "Gain mode cuts every detected breath by the same amount; Target mode brings each breath down only as far as Target Level"
+    },
+    {"name": "Gain", "does": "Gain mode: dB of reduction applied to every detected breath"},
+    {
+      "name": "Target Level",
+      "does": "Target mode: the dBFS level breaths louder than it are brought down to; quieter breaths stay as they are"
+    },
+    {"name": "Sensitivity", "does": "how readily sound is recognised as a breath"},
+    {
+      "name": "Output Breaths Only",
+      "does": "passes only the detected breaths, to check that Sensitivity catches breaths and nothing else"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "noise.reduction",
+      "set": {"Output Breaths Only": "Off"},
+      "aim": "in Target mode, set Target Level so the loud breaths sit just under the phrase around them, leaving quiet ones; use Output Breaths Only to tune Sensitivity"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Mode",
+      "text": "Gain mode cuts all breaths equally: quiet ones can vanish while loud ones only come down to an ordinary level, which can sound unnatural. Target mode treats only the loud ones",
+      "source": "manual"
+    },
+    {
+      "param": "Output Breaths Only",
+      "text": "Left on, the track plays only the breaths; turn it off after tuning Sensitivity",
+      "source": "knowledge"
+    },
+    {
+      "param": "Gain",
+      "text": "Removing breaths entirely makes a sung or spoken phrase sound edited; a moderate cut is usually enough",
+      "source": "knowledge"
+    },
+    {
+      "text": "The manual names the two modes but not the switch: the host's name for the Gain/Target choice is not known until the plug-in is installed",
+      "source": "knowledge"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

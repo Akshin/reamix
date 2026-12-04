@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "id": "izotope.ozone-9-low-end-focus",
+  "plugin": "VST3:Ozone 9 Low End Focus (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["eq.dynamic", "transient"],
+  "type": ["fft"],
+  "color": "subtle",
+  "tone": ["tight", "punchy"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["mid-side", "gui-only-controls"],
+  "sound": "Spectral contrast for the low end (20–300 Hz), new in Ozone 9: positive Contrast clears mud and makes kick and bass hit harder, negative blurs and thickens it like saturation or slow compression. For a master or bass-heavy bus where EQ won't fix it.",
+  "params": [
+    {
+      "name": "Mode",
+      "does": "Punchy: faster response, favours transients; Smooth: slower, favours sustained low end",
+      "options": ["Punchy", "Smooth"]
+    },
+    {
+      "name": "Contrast",
+      "does": "positive widens the gap between loud and quiet low-end content (quiet, out-of-focus energy drops, transients stand out); negative narrows it (a blurred, saturated, compressed feel)"
+    },
+    {"name": "Gain", "does": "make-up gain of the action region only, dB"},
+    {"name": "Listen", "does": "plays only the difference the processing makes inside the action region"},
+    {
+      "name": "Channel Processing Mode",
+      "does": "one process for both channels, or separate ones for Mid and Side",
+      "options": ["Stereo", "Mid/Side"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "transient",
+      "set": {"Mode": "Punchy"},
+      "aim": "set the action region around the kick and bass (about 40–150 Hz), raise Contrast until the low end tightens, then restore its weight with Gain"
+    },
+    {
+      "for": "eq.dynamic",
+      "set": {"Mode": "Smooth"},
+      "aim": "a muddy low mid: region about 150–300 Hz, positive Contrast in small steps, check with Listen that only the smear goes"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Gain",
+      "text": "Positive Contrast removes low-level energy, so the low end gets lighter: compensate with Gain before judging, or the comparison is against a thinner bass",
+      "source": "knowledge"
+    },
+    {
+      "text": "The action region (20–300 Hz) is set with two handles in the window's spectrum view, with a solo for the region's input; processing acts only there",
+      "source": "manual"
+    },
+    {
+      "param": "Contrast",
+      "text": "Negative Contrast blurs transients and adds a saturated feel; it is not a gentler setting of the same effect but the opposite one",
+      "source": "manual"
+    },
+    {
+      "text": "Adaptive spectral processing shown only in the window. The manual states no latency (knowledge: some delay is likely)",
+      "source": "knowledge"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

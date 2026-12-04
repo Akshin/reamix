@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "id": "izotope.nectar-4-pitch",
+  "plugin": "VST3:Nectar 4 Pitch (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["pitch.correct", "pitch.shift"],
+  "type": ["digital"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["gui-only-controls"],
+  "sound": "Automatic pitch correction to a key or custom scale, from natural to a hard robotic snap, with static transpose and formant control. Use it for real-time tuning of a lead; note-by-note editing belongs in Melodyne.",
+  "params": [
+    {
+      "name": "Vocal Register",
+      "does": "the singer's range for pitch detection: Mid suits most; Low or High if correction glitches",
+      "options": ["Low", "Mid", "High"]
+    },
+    {
+      "name": "Scale",
+      "does": "the notes to correct to: Major, Minor or Custom (a keyboard of allowed notes) with a root; default No Key"
+    },
+    {"name": "Enable Correction", "does": "switches automatic correction on or off"},
+    {"name": "Speed", "does": "how fast notes are pulled in, 0-200 ms: low is robotic, high natural"},
+    {"name": "Strength", "does": "how strictly notes are pulled: high flattens vibrato, low keeps it"},
+    {"name": "Transpose", "does": "static pitch shift, -12 to +12 semitones; 0 by default"},
+    {"name": "Formant", "does": "switches on the formant controls; off keeps the recorded formants"},
+    {"name": "Formant Shift", "does": "moves the formants, in semitones; 0 suits most material"},
+    {
+      "name": "Formant Scale",
+      "does": "how far the formants follow the pitch movement; helps big jumps sound natural"
+    },
+    {"name": "Mix", "does": "dry/wet; partial values blend corrected and original pitch into a doubling"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "pitch.correct",
+      "set": {"Enable Correction": "On", "Speed": "60 ms", "Mix": "100 %"},
+      "aim": "set the key first (Auto Detect in the window or by hand), then lower Speed and raise Strength only until sour notes land without a robotic flip"
+    },
+    {
+      "for": "pitch.correct",
+      "set": {"Enable Correction": "On", "Speed": "0 ms", "Mix": "100 %"},
+      "aim": "hard-tune effect: Strength high; check the key, wrong scale notes jump audibly"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Scale",
+      "text": "The default is No Key: set the key and scale (Auto Detect listens in the window) before correction or harmonies do what is wanted; the setting is shared with Voices, Backer and EQ",
+      "source": "manual"
+    },
+    {
+      "param": "Mix",
+      "text": "Mix between 0 and 100 % sounds like a double (corrected plus original), not like lighter correction; use Speed and Strength for that",
+      "source": "manual"
+    },
+    {
+      "param": "Vocal Register",
+      "text": "A register that does not fit the singer gives detection artifacts and warbles; try Low or High before blaming the correction",
+      "source": "manual"
+    },
+    {
+      "text": "Detection assumes A = 440 Hz; material tuned elsewhere needs Calibration in the Options window, which is not a host parameter",
+      "source": "manual"
+    },
+    {
+      "param": "Transpose",
+      "text": "Transpose shifts the whole vocal, and in the Nectar 4 chain it always runs first, so everything after it hears the shifted voice",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

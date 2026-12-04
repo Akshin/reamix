@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "id": "kush-audio.lg-drive",
+  "plugin": "VST3:LG Drive (Kush Audio)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 16, "fingerprint": "c5951562a82e", "date": "2026-12-04"},
+  "roles": ["saturation", "exciter", "eq.tone"],
+  "type": ["tube", "transformer"],
+  "color": "colored",
+  "tone": ["warm", "smooth"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Lisson Grove AR-1"],
+  "practical": ["latency"],
+  "sound": "Thick, creamy tube-and-transformer saturation taken from the AR-1 vari-mu, with gentle filters and a tilt EQ on the driven path and a Mix knob. Reach for it to thicken drums, lift a dull vocal, define a murky bass or shift a mix's tone; a few percent of filtered drive often does it.",
+  "params": [
+    {
+      "name": "Input Gain",
+      "does": "level into the saturator, dB, 0dB at the centre (normalized 0.5); 0 VU on the meter is −18 dBFS: trim so the input needle touches 0 VU now and then"
+    },
+    {"name": "Drive", "does": "amount of saturation, 1.0 (default, minimum) to 100.0"},
+    {
+      "name": "Sat Stage",
+      "does": "1 (normalized 0, default): the AR-1's tube and transformer color; 2 (1): a second stage in series, more complex harmonics and harder-clipped transients, brighter and snappier"
+    },
+    {
+      "name": "Lo Cut Frequency",
+      "does": "high-pass on the driven path, 20–20000 Hz; default 19.0 is Off"
+    },
+    {"name": "Lo Cut Slope", "does": "6 dB (normalized 0, default), 12 dB (0.5) or 18 dB (1.0) per octave"},
+    {
+      "name": "Hi Cut Frequency",
+      "does": "low-pass on the driven path, 20–20000 Hz; default 20001.0 is Off"
+    },
+    {"name": "Hi Cut Slope", "does": "6 dB (normalized 0, default), 12 dB (0.5) or 18 dB (1.0) per octave"},
+    {
+      "name": "Tonal Tilt",
+      "does": "tilt EQ around 632 Hz, 61 steps with 0 (flat, default) at the centre: normalized = 0.5 + step/60; down darker and weightier, up brighter and tighter"
+    },
+    {
+      "name": "Mix",
+      "does": "dry vs processed, 0–100% (default 100%); with filtered drive 5–30% is often enough"
+    },
+    {"name": "Output Gain", "does": "level after everything, dB, 0dB at the centre (normalized 0.5)"},
+    {"name": "Phase", "does": "polarity of the output, Norm (normalized 0, default) / Invert (1)"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "saturation",
+      "set": {"Drive": "30.0", "Mix": "50%"},
+      "aim": "Input so the input needle touches 0 VU; raise Drive until the sound thickens, set Mix by ear, match with Output Gain"
+    },
+    {
+      "for": "exciter",
+      "set": {"Drive": "50.0", "Lo Cut Frequency": "2000.0", "Lo Cut Slope": "6 dB", "Mix": "15%"},
+      "aim": "only the top end is driven and tucked under the dry signal: presence and air without harshness; Sat Stage 2 for more bite"
+    },
+    {
+      "for": "eq.tone",
+      "set": {"Drive": "40.0", "Hi Cut Frequency": "500.0", "Mix": "30%"},
+      "aim": "drives only the lows of a bass or kick and blends them back for weight; tilt down (normalized below 0.5) for a darker body"
+    }
+  ],
+  "traps": [
+    {
+      "text": "The plugin returns the text of its current value for any position, so reamix sees no ranges or switch options (the live list shows each default as the whole range) and setting by displayed value or option name fails. Set parameters by normalized value 0..1 (positions above) and read the shown value back",
+      "source": "reamix"
+    },
+    {
+      "param": "Input Gain",
+      "text": "Input sets how hard the tubes are hit: with too much saturation even at low Drive, turn Input down; Sat Stage 2 needs much less Input",
+      "source": "manual"
+    },
+    {
+      "param": "Mix",
+      "text": "Mix starts at 100%, and the filters and tilt act on the driven path: at 100% they filter the whole track. The parallel filtered-drive sound needs Mix well below 100%",
+      "source": "manual"
+    },
+    {
+      "param": "Hi Cut Frequency",
+      "text": "At 44.1 or 48 kHz the Hi Cut is steeper than its slope setting says",
+      "source": "manual"
+    }
+  ],
+  "source": "Kush Audio manual + live parameter list"
+}

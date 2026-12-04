@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "id": "izotope.neutron-3",
+  "plugin": "VST3:Neutron 3 (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["eq.tone", "eq.dynamic", "comp.vocal", "comp.drums", "transient", "exciter", "limiter", "width"],
+  "type": ["channel-strip", "multiband", "fft"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["latency", "sidechain", "gui-only-controls", "presets-matter"],
+  "sound": "A modular channel strip: a reorderable chain of Equalizer, up to two Compressors, Gate, Exciter, Transient Shaper and Sculptor, then I/O gain, width, pan and a true-peak limiter. Clean unless Exciter or Vintage compression add color; no Unmask or Punch mode yet.",
+  "params": [
+    {"name": "Input Gain", "does": "level into the module chain, dB"},
+    {
+      "name": "Output Gain",
+      "does": "level after the chain, dB; with the Limiter on it drives the Limiter, up to about 10 dB more loudness without passing the ceiling"
+    },
+    {
+      "name": "Mix",
+      "does": "each module's own dry/wet slider in its Signal Chain tile: parallel processing per module"
+    },
+    {
+      "name": "Width",
+      "does": "stereo width of the output: -100 % is mono, positive widens; stereo instances only"
+    },
+    {"name": "Pan", "does": "output pan; stereo instances only"},
+    {"name": "Sum To Mono", "does": "folds left and right into a mono output"},
+    {"name": "Invert Phase", "does": "flips the polarity"},
+    {"name": "Swap Channels", "does": "left goes out right and right out left"},
+    {"name": "Bypass", "does": "global bypass; while it is on the module controls cannot be edited"},
+    {
+      "name": "Limiter",
+      "does": "turns on the true-peak output limiter (only in this plug-in, not the components); gain reduction shows in orange over the output meters"
+    },
+    {"name": "Ceiling", "does": "the Limiter's highest output level, 0 to -20 dB"},
+    {
+      "name": "Limiter Style",
+      "does": "Clear reacts fastest and keeps transients, Smooth is the general-purpose middle, Thick reacts slowest for big low or sustained sounds",
+      "options": ["Clear", "Smooth", "Thick"]
+    },
+    {
+      "name": "Limiter Mode",
+      "does": "algorithm, each with its own sound and latency: IRC II (most transparent), IRC LL (low latency), Hard (brickwall, no latency, not true-peak safe)",
+      "options": ["IRC II", "IRC LL", "Hard"]
+    },
+    {
+      "name": "Zero Latency",
+      "does": "header switch: no latency, at the cost of turning off Sculptor and the Limiter mode choice and forcing the zero-latency crossovers"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "limiter",
+      "set": {"Limiter": "On", "Limiter Mode": "IRC LL", "Limiter Style": "Smooth", "Ceiling": "-1.0 dB"},
+      "aim": "a safety catch on a track or bus: set Output Gain so the Limiter touches only stray peaks; loudness belongs to a mastering limiter"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Limiter Mode",
+      "source": "manual",
+      "text": "Limiter latency at 48 kHz: IRC II 3772 samples, IRC LL from 120, Hard none (but it can pass inter-sample peaks). Sculptor and Transparent (Hybrid) crossovers add latency too; Zero Latency in the header removes all of it by switching those off"
+    },
+    {
+      "source": "manual",
+      "text": "A fresh instance holds only the Equalizer: modules are added, removed and reordered in the window's Signal Chain, the Compressor may sit there twice (its control names may then repeat: refer by index once checked), and module controls are on the component cards"
+    },
+    {
+      "source": "manual",
+      "text": "Track Assistant (window only; Instrument, Style, Intensity) rewrites the whole chain: Sculptor moved first with a target, Gate removed, Transient Shaper bypassed, EQ nodes, compressor thresholds and Exciter set. Mix Assistant (Balance) instead sets the Output Gain of the session's Neutron 3 and Relay instances"
+    },
+    {
+      "source": "manual",
+      "text": "Auto Gain in Options only level-matches the bypassed sound for comparisons, it makes up no gain; it cannot be on with True Bypass, which drops a bypassed module's latency but clicks when toggled"
+    },
+    {
+      "source": "manual",
+      "text": "When a Nectar instance names this Neutron as its Unmask source, an EQ cut is applied to Neutron's output (an Unmask box appears over the I/O meters): a dip no module shows. The component plug-ins and Mix Assistant from the mothership need the Advanced edition"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

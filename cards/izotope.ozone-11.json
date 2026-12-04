@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "id": "izotope.ozone-11",
+  "plugin": "VST3:Ozone 11 (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["limiter", "eq.tone", "eq.dynamic", "comp.multiband", "width"],
+  "type": ["channel-strip"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["latency", "cpu-heavy", "gui-only-controls", "presets-matter", "mid-side"],
+  "sound": "iZotope's mastering suite in one plug-in: a reorderable chain of Ozone 11's 17 modules (Equalizer twice), plus Master Assistant, Stem Focus, referencing, codec preview and dither. Module controls are on their own cards (izotope.ozone-11-maximizer…). No Bass Control, Stem EQ or Unlimiter (Ozone 12).",
+  "params": [
+    {"name": "Bypass", "does": "global bypass of every module in this instance (I/O panel)"},
+    {
+      "name": "Gain Match",
+      "does": "level-matched comparison; what it changes depends on the modern gain match option (see traps)"
+    },
+    {"name": "Input Gain", "does": "level into the chain, dB; left and right can be linked or set apart"},
+    {"name": "Output Gain", "does": "level after the chain, dB; left and right can be linked or set apart"},
+    {
+      "name": "Stem Focus",
+      "does": "Full Mix (default) processes everything; Vocals, Bass or Drums run the whole chain on that separated stem only",
+      "options": ["Full Mix", "Vocals", "Bass", "Drums"]
+    },
+    {
+      "name": "Dither",
+      "does": "power of the dither stage at the very end (MBIT+): target bit depth, amount, noise shaping, auto-blanking, peak limiting and a 1 Hz DC filter are set in its panel"
+    },
+    {
+      "name": "Codec",
+      "does": "power of Codec Preview: plays the output through AAC or MP3 at a chosen constant bit rate, 96–320 kbps (256 max for mono), or solos the artifacts it adds; AAC only under Rosetta on Apple silicon"
+    },
+    {
+      "name": "Reference",
+      "does": "power of reference playback: the output becomes one of up to 10 loaded reference files"
+    },
+    {"name": "Sum to Mono", "does": "folds the output to mono to check mono compatibility"},
+    {"name": "Swap Channels", "does": "swaps left and right at the output"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [],
+  "traps": [
+    {
+      "text": "A fresh instance has an empty signal chain and does nothing: modules are added, ordered, soloed and removed only in the plug-in window (or by Master Assistant or a global preset). Master Assistant, the Undo History and the module views are window-only too; which module parameters the host sees depends on the chain (not verified)",
+      "source": "manual"
+    },
+    {
+      "text": "Reference, Codec, Sum to Mono, Swap Channels and module Solo are listening aids that replace or alter the output: switch them off before rendering, or the render carries them",
+      "source": "manual"
+    },
+    {
+      "param": "Gain Match",
+      "text": "With the Options setting 'modern bypass gain match' off, Gain Match only levels the bypassed signal; with it on, Ozone lowers its own output to the input level (the output sliders turn blue) and the master really plays quieter: turn it off after comparing",
+      "source": "manual"
+    },
+    {
+      "text": "Latency follows the modules: Maximizer in IRC 3 or IRC 4 adds the most, linear-phase (Digital) EQ and Digital crossovers add more, and Codec Preview resamples above 48 kHz with notable delay. The manual gives no figures",
+      "source": "manual"
+    },
+    {
+      "param": "Dither",
+      "text": "Dither belongs last: put Ozone in the last post-fader slot and turn the render dialog's dither off, or it is applied twice. The DC filter exists only with Maximizer or Vintage Limiter in the chain. Choosing a new Master Assistant target overwrites edits made in the module view (it also sets Equalizer 1, Impact, Imager, Clarity, Stabilizer, Master Rebalance and Maximizer)",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

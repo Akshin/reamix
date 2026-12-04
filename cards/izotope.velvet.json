@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "id": "izotope.velvet",
+  "plugin": "VST3:Velvet (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["deess", "eq.dynamic", "noise.reduction"],
+  "type": ["parametric", "fft"],
+  "color": "clean",
+  "tone": ["smooth", "transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["latency", "gui-only-controls"],
+  "sound": "A de-esser that splits the voice into a sibilance channel, shaped by a 6-band dynamic EQ, and a tonal channel, smoothed by adaptive lift and tame against a target, then removes mouth clicks. Reach for it on vocals and dialogue for smooth, natural esses and a polished tone.",
+  "params": [
+    {"name": "Mix", "does": "global dry/wet of all the processing"},
+    {
+      "name": "Amount",
+      "does": "Sibilance Channel: scales the gain of every EQ band 0–200 %, cuts and boosts alike (Mouth De-click has its own Amount)"
+    },
+    {
+      "name": "Threshold",
+      "does": "Sibilance Channel: how much content is treated as sibilance; the rest goes to the Tonal Channel. Learn sets it"
+    },
+    {
+      "name": "Frequency",
+      "does": "centre of the selected sibilance EQ band (up to 6 bands: Bell, High Shelf, Low Shelf)"
+    },
+    {"name": "Gain", "does": "boost or cut of the selected sibilance EQ band"},
+    {"name": "Q", "does": "bandwidth of the selected sibilance EQ band"},
+    {
+      "name": "Dynamic EQ Behavior",
+      "does": "how the band follows level: Up boosts dynamically, Down cuts dynamically, Static does not move; each band also has its own Threshold"
+    },
+    {
+      "name": "Target Selection",
+      "does": "tonal profile the Tonal Channel aims for",
+      "options": [
+        "Vocals",
+        "Vocals Low",
+        "Vocals High",
+        "Dialogue",
+        "Dialogue Low",
+        "Dialogue High",
+        "Instrument",
+        "Cymbals"
+      ]
+    },
+    {"name": "Lift", "does": "Tonal Channel: boosts what falls short of the target, for clarity and presence"},
+    {"name": "Tame", "does": "Tonal Channel: cuts what pokes out of the target, resonances and harshness"},
+    {"name": "Low", "does": "amount of tonal processing in the lows, about 0–250 Hz"},
+    {"name": "Mid", "does": "amount of tonal processing in the mids, about 200 Hz–5.5 kHz"},
+    {"name": "High", "does": "amount of tonal processing in the highs, about 1.5–20 kHz"},
+    {
+      "name": "Freq Skew",
+      "does": "Mouth De-click focus: 0 or above for mouth clicks in the mids, below 0 for lower clicks (vinyl); its Amount sets detection sensitivity"
+    },
+    {"name": "Delta", "does": "plays only what all active modules change"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "deess",
+      "set": {"Target Selection": "Vocals"},
+      "aim": "press Learn over a sibilant passage, then set Amount until the esses sit with the rest of the voice; Lift or Tame a little on the Tonal Channel"
+    },
+    {
+      "for": "noise.reduction",
+      "set": {"Freq Skew": "0"},
+      "aim": "Mouth De-click on: raise its Amount until the clicks are gone, checking with Listen that no consonants are taken"
+    }
+  ],
+  "traps": [
+    {
+      "text": "Learn analyses playing audio in the window and then sets band gains, frequencies and Threshold: play a passage with plenty of esses while it runs",
+      "source": "manual"
+    },
+    {
+      "text": "Latency: the Tonal Channel and Mouth De-click add latency (size not stated); switching their Power off removes it",
+      "source": "manual"
+    },
+    {
+      "param": "Amount",
+      "text": "Amount scales every band's gain up to 200 %: a -4 dB band becomes -8 dB, and boosts double as well",
+      "source": "manual"
+    },
+    {
+      "param": "Delta",
+      "text": "Delta, the channel Solos and Listen (clicks only) each play just one part of the signal and switch each other off: leave all off before a render",
+      "source": "manual"
+    },
+    {
+      "text": "Names repeat: Amount and Power in several modules, Threshold per channel and per band, Frequency/Gain/Q for up to six bands. The host names will carry the module or band: check them with --all once the plug-in is installed",
+      "source": "knowledge"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

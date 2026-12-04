@@ -21,7 +21,8 @@ The file name is the card's id, computed from the name the catalog adds the plug
 | `VST3:UADx 1176 FET Compressor (Universal Audio (UADx))` | `universal-audio-uadx.1176-fet-compressor` |
 
 A channel layout at the end of the name is dropped: `C6 Stereo`, `C6 Mono`, `Doubler2 Mono/Stereo` and
-`C6 (m->s)` share one card (Waves' layouts have the same parameters).
+`C6 (m->s)` share one card (Waves' layouts have the same parameters), and so do `FabFilter Micro` and
+`FabFilter Micro (Mono)`.
 A name that starts with the vendor, or with the vendor's line in parentheses (`UADx` of
 `Universal Audio (UADx)`), loses that prefix. A plugin whose names differ between formats beyond that
 lists the other ids in `aliases`.
@@ -92,11 +93,17 @@ with `\n`. When the live plugin's fingerprint differs, the plugin changed and th
 | stock REAPER plugins (`cockos.*`, `js.*`) | knowledge, REAPER's documentation, the JSFX source | REAPER 7.84 |
 | Universal Audio UADx (`universal-audio-uadx.*`) | UA's official manuals ([help.uaudio.com](https://help.uaudio.com), "UAD Plug-In Manuals"), knowledge | REAPER 7.84 with UAD Spark |
 | Waves (`waves.*`) | Waves' official manuals (PDFs listed in waves.com's manuals sitemap, `assets.wavescdn.com/pdf/plugins/`), knowledge; REDD.17, REDD.37.51 and TG Meter Bridge have no published manual | REAPER 7.84, WaveShell 17.1 (VST3) |
+| iZotope (`izotope.*`), Exponential Audio (`exponential-audio.*`) | iZotope's manuals (docs.izotope.com and the older ones on its S3, saved by the owner), knowledge; one card per version, the version being in the plugin's name | not checked: written without the plugins (`checked` null) |
+| FabFilter (`fabfilter.*`) | FabFilter's official manuals (fabfilter.com help and PDFs), knowledge | REAPER 7.84, VST3 (Micro: VST) |
+| Other third-party plugins (Soundtoys, Kush Audio, oeksound, Sly-Fi, Styx Audio, Newfangled, Tone Projects, Sage Audio, UnitedPlugins, XLN Audio, Xfer, Arturia, Native Instruments, Splice; UADx and Waves instruments) | the vendors' official manuals and product pages, knowledge | REAPER 7.84, VST3 (a few AU-only: Kush Electra) |
 
 Manuals are read to write a card and are not kept: the card says it in its own words. The live
 parameter lists are in `tests/data/live_params.json`: per plugin its parameter count, fingerprint, names by
 index and the texts of its stepped values. VST3 plugins expose thousands of `MIDI CC n|m` parameters
 (UADx: about 2080 of a plugin's 2090), and Waves VST3 a block of ~130 MIDI controller parameters
-(`Pitch Bend` … `Poly Mode On`); the fixture leaves those names out, the count and the fingerprint include
-them.
+(`Pitch Bend` … `Poly Mode On`), FabFilter VST3 a block of 130 parameters named `MIDI CC` (with three
+`Internal`, `Pitch Bend` and `Channel Pressure` among them); the fixture leaves the controller names out
+(FabFilter: only the `MIDI CC` ones) and keeps switch texts only for switches of up to 40 positions (not
+FabFilter's MIDI controller numbers and modulation slot lists); the count and the fingerprint include them.
+Every starting point of the FabFilter cards was applied with `rx.fx_set` to a fresh instance and read back.
 

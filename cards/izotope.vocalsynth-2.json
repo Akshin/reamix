@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "id": "izotope.vocalsynth-2",
+  "plugin": "VST3:VocalSynth 2 (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["synth", "pitch.shift", "double", "pitch.correct", "lofi"],
+  "type": ["digital"],
+  "color": "heavy",
+  "tone": ["gritty", "wide"],
+  "era": "modern",
+  "speed": null,
+  "emulates": ["hardware talkbox (Talkbox module)"],
+  "practical": ["sidechain", "latency", "gui-only-controls", "presets-matter"],
+  "sound": "A vocal effects synth: five voice engines (Biovox vocal tract, Vocoder, Compuvox LPC robot, Talkbox, Polyvox harmonies) driven by the vocal's pitch, MIDI or a sidechain carrier, then a reorderable chain of drive, filter, cabinet IRs, slicer, chorus, delay, ring mod. For robot and talkbox vocals.",
+  "params": [
+    {"name": "Output Mix", "does": "global blend of the processed signal against the dry (pre-effects) vocal"},
+    {
+      "name": "Lvl (Dry/Corrected)",
+      "does": "level of the plain or pitch-corrected voice inside the processed signal; it is heard even at full Output Mix"
+    },
+    {
+      "name": "Biovox Lvl",
+      "does": "Biovox output: reshapes the vocal tract (formants, nasality, breath, vowels); its Shift, Nasal, Breath and Clarity shape it"
+    },
+    {
+      "name": "Vocoder Lvl",
+      "does": "Vocoder output: a synth carrier shaped by the voice in bands; Mode Smooth, Vintage or Hard sets the band count and character"
+    },
+    {
+      "name": "Compuvox Lvl",
+      "does": "Compuvox output: LPC speech-coder robot voice; Bits adds aliasing, Bytes stretches vowels, Bats adds noisy grit"
+    },
+    {
+      "name": "Talkbox Lvl",
+      "does": "Talkbox output: a synth or the sidechain played through extracted mouth formants; Mode Dark, Classic (default) or Bright"
+    },
+    {
+      "name": "Polyvox Lvl",
+      "does": "Polyvox output: harmony voices made from the vocal itself by pitch and time shifting; the most natural-sounding module"
+    },
+    {
+      "name": "Register",
+      "does": "pitch detection range, Low, Mid or High; start at Mid and match it to the singer, or the oscillators cannot follow the voice"
+    },
+    {
+      "name": "Biovox Shift",
+      "does": "vocal tract length: positive gives smaller, chipmunk formants, negative a deep monster voice"
+    },
+    {
+      "name": "Vocoder Scale",
+      "does": "how fast the vocoder follows vowel changes: higher is more articulate, lower is a soft pad that loses words"
+    },
+    {
+      "name": "Polyvox Formant",
+      "does": "transposes the formants of the generated voices (deeper or smaller-sounding singers)"
+    },
+    {
+      "name": "Polyvox Humanize",
+      "does": "random time and pitch offsets on the harmony voices; a little cuts phasing, a lot detunes like a wide unison"
+    },
+    {
+      "name": "Talkbox Drive",
+      "does": "input gain into the talkbox: adds crunch, and the extra harmonics make the words clearer"
+    },
+    {
+      "name": "Distort Drive",
+      "does": "Distort effect overdrive; Type Warm, Analog, Edgy or Fuzz, Tone filters the result, its own Mix blends it"
+    },
+    {
+      "name": "Delay Mix",
+      "does": "Delay effect dry/wet, 0 dry to 100 wet; Time can sync to the host tempo, Feedback sets the repeats"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Lvl", "auto_gain": null},
+  "start": [
+    {
+      "for": "synth",
+      "set": {"Output Mix": "100"},
+      "aim": "Auto mode, only Vocoder or Compuvox enabled, Register at the singer's range; bring Lvl (Dry/Corrected) down until the effect carries the words, then balance the track by its fader"
+    },
+    {
+      "for": "double",
+      "set": {"Output Mix": "100"},
+      "aim": "only Polyvox enabled with Humanize moderate and the auto voices set in the song's key (Voicing panel); raise Polyvox Lvl until the harmonies thicken the lead without competing"
+    }
+  ],
+  "traps": [
+    {
+      "text": "The input mode (Auto, MIDI, Sidechain) is chosen and confirmed in the plug-in window only. MIDI mode needs notes reaching the plug-in (REAPER: MIDI as the track input, monitoring on, track armed, or a MIDI item on the track); Sidechain mode needs a pre-fader receive into channels 3/4 (rx.sidechain), the user then switches the mode",
+      "source": "manual"
+    },
+    {
+      "param": "Talkbox Lvl",
+      "text": "The studio Talkbox algorithm adds about 50 ms of latency at 44.1 kHz; the Low Latency Talkbox option (Options window) is for live use and less intelligible. Modules switched off keep running unless Enable True Bypass is on, which saves CPU and latency but clicks when toggled",
+      "source": "manual"
+    },
+    {
+      "param": "Lvl (Dry/Corrected)",
+      "text": "Output Mix at 100 still carries the real voice through Lvl (Dry/Corrected); pitch correction (Speed 0–100 ms, Strength, Key or Custom scale) acts on that voice only when Enable Correction is on, and its Key also drives the auto harmony intervals",
+      "source": "manual"
+    },
+    {
+      "param": "Register",
+      "text": "With Register set above the singer's range the synth oscillators of Compuvox, Vocoder and Talkbox fail to follow the voice and wobble; try Low, Mid and High before blaming the module",
+      "source": "manual"
+    },
+    {
+      "text": "Sidechain mode switches off Polyvox and every synth and Voicing control; the output Gate works on the input level and mutes the wet signal before the effects, so set too high it chops quiet words",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

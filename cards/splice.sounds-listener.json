@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "splice.sounds-listener",
+  "plugin": "VST3:Splice Sounds Listener (Splice)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 4, "fingerprint": "0f324c5ffa2a", "date": "2026-12-04"},
+  "roles": ["key.detect"],
+  "type": ["utility"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": null,
+  "speed": null,
+  "emulates": [],
+  "practical": ["zero-latency", "gui-only-controls"],
+  "sound": "Not a sound processor: a capture utility that comes with the Splice Sounds Plugin. On a track, bus or the master it records 8 bars after play is pressed, so Splice's Search with Sound can suggest samples that match the project's tempo and key. It has no part in the mix.",
+  "params": [
+    {
+      "name": "Bypass",
+      "p": 0,
+      "does": "the plugin's own bypass (Off/On); the Listener has no other control: capture and results are handled in the Splice Sounds Plugin window"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [],
+  "traps": [
+    {
+      "text": "It does nothing to the mix: leave it where the user put it for Splice, do not count it as processing, and do not add it to a chain while mixing",
+      "source": "knowledge"
+    },
+    {
+      "text": "It works only together with the Splice Sounds Plugin (installed with it, for Splice subscribers): there is nothing to set on the Listener itself",
+      "source": "knowledge"
+    },
+    {
+      "param": 0,
+      "text": "Two parameters are named Bypass: 0 is the plugin's own (Off/On), 1 is REAPER's",
+      "source": "reamix"
+    }
+  ],
+  "source": "Splice support article + knowledge + live parameter list"
+}

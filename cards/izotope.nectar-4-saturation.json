@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "id": "izotope.nectar-4-saturation",
+  "plugin": "VST3:Nectar 4 Saturation (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["saturation", "lofi"],
+  "type": ["waveshaper", "tube", "tape"],
+  "color": "colored",
+  "tone": ["warm", "gritty", "aggressive"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": [],
+  "sound": "Seven saturation flavours for vocals, from subtle even-harmonic warmth (Warm, Tube) through tape and transistor grit (Tape, Analog, Retro) to Distort and sample-rate Decimate. Use it gently for presence and density, or hard as an effect with Mix and the post filter to tame fizz.",
+  "params": [
+    {
+      "name": "Mode",
+      "does": "Analog: mild transistor grit, odd harmonics; Retro: sharp, aggressive odd harmonics; Tape: classic tape saturation; Tube: rich, odd and even; Warm: subtle even harmonics; Decimate: sample-rate reduction with aliasing; Distort: dirty, heavy",
+      "options": ["Analog", "Retro", "Tape", "Tube", "Warm", "Decimate", "Distort"]
+    },
+    {"name": "Amount", "does": "drive into the chosen mode"},
+    {
+      "name": "Post Filter",
+      "does": "high shelf on the processed signal only, frequency and gain: takes the fizz off added harmonics"
+    },
+    {"name": "Mix", "does": "dry/wet: parallel saturation"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "saturation",
+      "set": {"Mode": "Warm", "Mix": "50 %"},
+      "aim": "raise Amount until the vocal gains density without audible distortion, then match the level to bypass"
+    },
+    {
+      "for": "lofi",
+      "set": {"Mode": "Decimate", "Mix": "100 %"},
+      "aim": "raise Amount to taste; cut the brittle top with the Post Filter"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Amount",
+      "text": "More drive adds level and brightness: louder reads as better, so match the output before judging",
+      "source": "knowledge"
+    },
+    {
+      "param": "Mode",
+      "text": "Retro, Distort and Decimate are effects, not polish: on a lead vocal they turn harsh fast even at a moderate Amount",
+      "source": "manual"
+    },
+    {
+      "param": "Post Filter",
+      "text": "The Post Filter acts on the wet signal only: at a low Mix it barely changes the overall tone",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

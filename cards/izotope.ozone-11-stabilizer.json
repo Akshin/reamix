@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "id": "izotope.ozone-11-stabilizer",
+  "plugin": "VST3:Ozone 11 Stabilizer (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["eq.tone", "eq.dynamic"],
+  "type": ["fft"],
+  "color": "subtle",
+  "tone": ["smooth", "transparent"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["mid-side", "gui-only-controls", "presets-matter"],
+  "sound": "An adaptive mastering EQ that keeps steering the tonal balance toward a target curve, or only trims resonances that rise above it. Use it to even out a master whose tone wanders between sections. Same controls as the Ozone 12 module.",
+  "params": [
+    {
+      "name": "Target",
+      "does": "tonal-balance curve to steer toward (Master Assistant's genre targets; All-purpose is based on Tonal Balance Control's Bass Heavy curve)"
+    },
+    {
+      "name": "Mode",
+      "does": "Shape: boosts and cuts toward the target, aiming to stay loudness-neutral; Cut: only cuts what rises above the target's upper bound",
+      "options": ["Shape", "Cut"]
+    },
+    {"name": "Amount", "does": "scales the corrections; at 100 the largest possible boost is 9 dB"},
+    {
+      "name": "Speed",
+      "does": "how fast the corrections follow the audio; faster is more precise but can add artifacts"
+    },
+    {
+      "name": "Smoothing",
+      "does": "Shape mode: 100 gives a broad correction like 3–4 filters, 0 many narrow ones (more precise, risk of artifacts)"
+    },
+    {
+      "name": "Sensitivity",
+      "does": "0 lets all but the worst resonances through; 100 corrects every deviation from the target"
+    },
+    {"name": "Tame Transients", "does": "lets the correction react instantly to transients"},
+    {"name": "Low", "does": "scales the correction below 100 Hz"},
+    {"name": "Mid", "does": "scales the correction between 100 Hz and 5.6 kHz"},
+    {"name": "High", "does": "scales the correction above 5.6 kHz"},
+    {
+      "name": "Channel Processing Mode",
+      "does": "one process for both channels, or separate ones per Mid/Side or Transient/Sustain",
+      "options": ["Stereo", "Mid/Side", "Transient/Sustain"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "eq.tone",
+      "set": {"Mode": "Shape", "Target": "All-purpose", "Amount": "30"},
+      "aim": "raise Amount until the tone stops wandering between sections, then back off; Low lower if the bass starts moving"
+    },
+    {
+      "for": "eq.dynamic",
+      "set": {"Mode": "Cut", "Sensitivity": "50"},
+      "aim": "tame resonances only: raise Amount until the peaks in the difference meter catch the ringing notes, listen with Delta"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Target",
+      "text": "The target decides the tone: a genre curve that does not fit the song pulls it the wrong way. The 'Assistant' target appears only after Master Assistant learned a reference in the main Ozone plug-in; carry it elsewhere as a module preset",
+      "source": "manual"
+    },
+    {
+      "param": "Mode",
+      "text": "Cut mode only removes level, so the output gets quieter and can sound duller; Shape mode tries to stay loudness-neutral",
+      "source": "manual"
+    },
+    {
+      "param": "Speed",
+      "text": "High Speed, low Smoothing or high Sensitivity make the correction precise but audibly busy (artifacts, a flattened tone); move one at a time",
+      "source": "manual"
+    },
+    {
+      "text": "It is adaptive: the correction changes over time and is shown only in the window's difference meter. The manual states no latency (knowledge: some delay is likely, read REAPER's PDC figure)",
+      "source": "knowledge"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

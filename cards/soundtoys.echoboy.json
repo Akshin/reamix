@@ -1,0 +1,163 @@
+{
+  "schema": 1,
+  "id": "soundtoys.echoboy",
+  "plugin": "VST3:EchoBoy (Soundtoys)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 28, "fingerprint": "642afb39f279", "date": "2026-12-04"},
+  "roles": ["delay", "double", "modulation", "lofi"],
+  "type": ["tape-delay", "bbd", "digital-delay", "multitap", "chorus"],
+  "color": "colored",
+  "tone": ["warm", "gritty", "lush"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": [
+    "Ampex ATR-102",
+    "Echoplex EP-3",
+    "Roland RE-201 Space Echo",
+    "Electro-Harmonix Memory Man",
+    "Boss DM-2",
+    "Binson Echorec",
+    "Boss CE-1"
+  ],
+  "practical": ["latency", "gui-only-controls", "presets-matter", "mono-to-stereo"],
+  "sound": "An echo with 30 styles: studio tape, Echoplex, Space Echo, Memory Man, DM-2, radio, chorus and clean digital, from subtle to dirty. Reach for it for vocal slaps and throws, tempo-synced echoes, ping-pong, rhythmic multi-tap patterns, doubling and chorus.",
+  "params": [
+    {"name": "Mix", "does": "dry/wet, default 50 %: 100 on a return (the amount set with the send), 10–30 on an insert"},
+    {
+      "name": "Mode",
+      "does": "Single (default) one echo; Dual two independent echoes, Echo 1 left and Echo 2 right; Ping-Pong bounces between the sides; Rhythm a pattern of up to 16 taps",
+      "options": ["Single", "Dual", "Ping-Pong", "Rhythm"]
+    },
+    {
+      "name": "Style",
+      "does": "the echo's character, default Studio Tape (subtle): EchoPlex, Space Echo and Binsonette warm and wobbly, Memory Man and DM-2 dark analog, Digital Delay clean, Telephone narrow, Diffused reverb-like",
+      "options": [
+        "Master Tape",
+        "Studio Tape",
+        "EchoPlex",
+        "Space Echo",
+        "Memory Man",
+        "DM-2",
+        "Binsonette",
+        "Telephone",
+        "Digital Delay",
+        "Analog Delay",
+        "Diffused"
+      ]
+    },
+    {
+      "name": "Echo1Mode",
+      "does": "how Echo 1's time is set: Time takes Echo1Time in ms; Note (default), Dotted and Triplet take Echo1Note and follow the tempo",
+      "options": ["Time", "Note", "Dotted", "Triplet"]
+    },
+    {
+      "name": "Echo1Note",
+      "does": "tempo-synced time of Echo 1, default 1/8th; the list holds plain, trip and dot values",
+      "options": ["1/4 note", "1/8th", "1/16th", "1/4 dot", "1/8 dot", "1/4 trip", "1/8 trip"]
+    },
+    {
+      "name": "Echo1Time",
+      "does": "Echo 1 time in ms, 0–15000 (default 250), used when Echo1Mode is Time; moving it while audio plays bends the pitch like tape"
+    },
+    {
+      "name": "Echo2Note",
+      "does": "Echo 2 as a note value: the right side in Dual, the second bounce in Ping-Pong; Echo2Mode and Echo2Time work like Echo 1's. Unused in Single"
+    },
+    {
+      "name": "Feedback",
+      "does": "repeats, 0.00–1.25, default 0.00 (one echo): 0.2–0.4 a few repeats, toward the top it runs away into self-oscillation"
+    },
+    {
+      "name": "Saturation",
+      "does": "drive of the echo path, 0–24 dB, default 0; what it does depends on Style (tape compression on Studio Tape, a pumping limiter on Limited)"
+    },
+    {"name": "LowCut", "does": "thins the echoes, 0.00 (default, no cut) to 1.00; no Hz is shown and the curve depends on Style"},
+    {
+      "name": "HighCut",
+      "does": "darkens the echoes, 0.00 (default, no cut) to 1.00; the usual way to push echoes behind the dry"
+    },
+    {
+      "name": "InputGain",
+      "does": "level into the echo path, ±24 dB; the dry signal is not affected; pushing it dirties the tape and analog styles"
+    },
+    {"name": "OutputGain", "does": "level of the echoes only, ±24 dB; the dry signal is not affected"},
+    {
+      "name": "Feel",
+      "does": "shifts all echoes against the beat, -0.250 to 0.250, default 0: negative lays them behind the beat, positive pushes them ahead"
+    },
+    {
+      "name": "RhythmRepeats",
+      "does": "Rhythm mode: number of taps in the pattern, 1–16 (default 8), spaced by RhythmNote (default 1/16th)"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "delay",
+      "set": {
+        "Mix": "100.0",
+        "Mode": "Single",
+        "Style": "Studio Tape",
+        "Echo1Mode": "Note",
+        "Echo1Note": "1/4 note",
+        "Feedback": "0.30"
+      },
+      "aim": "a tempo-synced echo on a return, 2–3 repeats under the vocal; raise HighCut and LowCut by ear until the echoes sit behind the dry, set the amount with the send"
+    },
+    {
+      "for": "delay",
+      "set": {
+        "Mix": "20.0",
+        "Mode": "Single",
+        "Style": "Space Echo",
+        "Echo1Mode": "Time",
+        "Echo1Time": "110.0",
+        "Feedback": "0.00"
+      },
+      "aim": "a single slapback of 80–140 ms on a vocal or guitar insert, sitting about 10 dB under the dry"
+    },
+    {
+      "for": "double",
+      "set": {
+        "Mix": "100.0",
+        "Mode": "Dual",
+        "Style": "Studio Tape",
+        "Echo1Mode": "Time",
+        "Echo1Time": "17.0",
+        "Echo2Mode": "Time",
+        "Echo2Time": "27.0",
+        "Feedback": "0.00"
+      },
+      "aim": "a wide double on a return: one short slap per side; keep the return 6–12 dB under the vocal and check it in mono for phasing"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Mix",
+      "text": "Mix defaults to 50 %: on a return the dry comes back at half level next to the track's own; set 100 there. On an insert Mix is the echo amount",
+      "source": "reamix"
+    },
+    {
+      "param": "Mode",
+      "text": "Which time controls act depends on Mode: Single uses only Echo 1, Dual and Ping-Pong add Echo 2, Rhythm uses the Rhythm parameters. Ping-Pong sums the input to mono, the first echo is always on the left and the right one comes Echo 1 + Echo 2 later",
+      "source": "manual"
+    },
+    {
+      "param": "Feedback",
+      "text": "Feedback starts at 0.00, so a fresh instance gives one echo; high values run away and raise the output a lot, so raise it in small steps",
+      "source": "manual"
+    },
+    {
+      "param": "Echo1Time",
+      "text": "Echo1Time and Echo2Time act only when the matching Echo1Mode/Echo2Mode is Time; in Note, Dotted and Triplet the Echo1Note/Echo2Note value sets the time. Set the mode and the note together (Dotted with a dot value)",
+      "source": "reamix"
+    },
+    {
+      "text": "Width, L/R Offset, Accent, Balance, the rhythm pattern editor, the Style Editor (EQ, wobble, diffusion), tap tempo and the MIDI sync switch are in the plugin window only; LowCut and HighCut show 0–1 with no Hz, so judge them by ear",
+      "source": "reamix"
+    }
+  ],
+  "source": "Soundtoys manual + live parameter list"
+}

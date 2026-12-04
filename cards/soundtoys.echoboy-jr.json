@@ -1,0 +1,126 @@
+{
+  "schema": 1,
+  "id": "soundtoys.echoboy-jr",
+  "plugin": "VST3:EchoBoy Jr (Soundtoys)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 17, "fingerprint": "8bdd2390b311", "date": "2026-12-04"},
+  "roles": ["delay"],
+  "type": ["tape-delay", "bbd"],
+  "color": "colored",
+  "tone": ["warm", "gritty"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Echoplex EP-3", "Roland RE-201 Space Echo", "Electro-Harmonix Memory Man"],
+  "practical": ["latency", "mono-to-stereo"],
+  "sound": "A simpler EchoBoy: one echo with seven styles (studio tape, Echoplex, Space Echo, cheap tape, Memory Man, ambient, transmitter), a saturation knob and Normal, Wide or Ping-Pong stereo. Reach for it for quick tempo-synced vocal and guitar echoes and slapback.",
+  "params": [
+    {"name": "Mix", "does": "dry/wet, default 40 %: 100 on a return, 10–30 on an insert"},
+    {
+      "name": "Mode",
+      "does": "stereo image of the repeats: Normal centred and narrow, Wide (default) a small left/right offset, Ping-Pong alternating sides",
+      "options": ["Normal", "Wide", "Ping-Pong"]
+    },
+    {
+      "name": "Style",
+      "does": "echo character, default Studio Tape (subtle): EchoPlex and Space Echo warm and gritty, Cheap Tape bright and squashed, Memory Man dark chorused analog, Ambient diffused, Transmitter narrow and distorted",
+      "options": ["Studio Tape", "EchoPlex", "Space Echo", "Cheap Tape", "Memory Man", "Ambient", "Transmitter"]
+    },
+    {
+      "name": "EchoMode",
+      "does": "Time takes EchoTime in ms; Note (default), Dotted and Triplet take EchoNote and follow the project tempo",
+      "options": ["Time", "Note", "Dotted", "Triplet"]
+    },
+    {
+      "name": "EchoNote",
+      "does": "tempo-synced echo time, default 1/8th",
+      "options": ["1/4 note", "1/8th", "1/16th", "1/4 dot", "1/8 dot", "1/4 trip", "1/8 trip"]
+    },
+    {"name": "EchoTime", "does": "echo time in ms, 0–15000 (default 250), used when EchoMode is Time"},
+    {
+      "name": "Feedback",
+      "does": "repeats, 0.00–1.25, default 0.30 (a few repeats); toward the top it runs away into self-oscillation"
+    },
+    {
+      "name": "Glide",
+      "does": "On (default): changing the time bends the pitch like tape; Off changes it without pitch artefacts",
+      "options": ["Off", "On"]
+    },
+    {"name": "Saturation", "does": "drive of the echoes, 0–24 dB, default 0; the character depends on Style"},
+    {"name": "LowCut", "does": "thins the echoes, 0.00 (default, no cut) to 1.00"},
+    {
+      "name": "HighCut",
+      "does": "darkens the echoes, 0.00 (default, no cut) to 1.00; the raw parameter runs the other way, so a higher automation envelope means less cut"
+    },
+    {"name": "InputGain", "does": "level into the echo, ±24 dB; the dry is untouched; pushing it dirties the echo"},
+    {"name": "OutputGain", "does": "level of the echoes only, ±24 dB"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "delay",
+      "set": {
+        "Mix": "100.0",
+        "Mode": "Wide",
+        "Style": "Studio Tape",
+        "EchoMode": "Note",
+        "EchoNote": "1/4 note",
+        "Feedback": "0.30"
+      },
+      "aim": "a tempo-synced echo on a return, 2–3 repeats; darken with HighCut until it sits behind the vocal, set the amount with the send"
+    },
+    {
+      "for": "delay",
+      "set": {
+        "Mix": "20.0",
+        "Mode": "Normal",
+        "Style": "Space Echo",
+        "EchoMode": "Time",
+        "EchoTime": "110.0",
+        "Feedback": "0.00"
+      },
+      "aim": "a single centred slapback of 80–140 ms on a vocal or guitar insert, about 10 dB under the dry"
+    },
+    {
+      "for": "delay",
+      "set": {
+        "Mix": "100.0",
+        "Mode": "Ping-Pong",
+        "Style": "EchoPlex",
+        "EchoMode": "Dotted",
+        "EchoNote": "1/8 dot",
+        "Feedback": "0.40"
+      },
+      "aim": "a bouncing throw on a return for phrase ends: automate the send, not Mix"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Mix",
+      "text": "Mix defaults to 40 %: on a return most of the dry comes back next to the track's own; set 100 there",
+      "source": "reamix"
+    },
+    {
+      "param": "Feedback",
+      "text": "Feedback starts at 0.30, so a fresh instance already repeats; set 0.00 for a single slap",
+      "source": "reamix"
+    },
+    {
+      "param": "Glide",
+      "text": "With Glide On (default) automating EchoTime or switching EchoNote while audio plays bends the pitch of the repeats; set Off for clean time changes",
+      "source": "manual"
+    },
+    {
+      "param": "Mode",
+      "text": "The manual calls Normal the default, but a fresh instance starts in Wide; set Normal for a centred, mono-safe slap",
+      "source": "reamix"
+    },
+    {
+      "param": "OutputGain",
+      "text": "InputGain and OutputGain act on the echo only; the dry passes unchanged, so they set the echo level, not the track's",
+      "source": "manual"
+    }
+  ],
+  "source": "Soundtoys manual + live parameter list"
+}

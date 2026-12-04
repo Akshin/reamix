@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "id": "oeksound.soothe3",
+  "plugin": "VST3:soothe3 (oeksound)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 147, "fingerprint": "fd1c9b19a68d", "date": "2026-12-04"},
+  "roles": ["eq.dynamic", "deess"],
+  "type": ["fft"],
+  "color": "clean",
+  "tone": ["smooth", "transparent"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["latency", "sidechain", "mid-side", "presets-matter"],
+  "sound": "A dynamic resonance suppressor: it finds resonant peaks as they happen and notches them only while they ring. Reach for it to take harshness, honk or boom out of vocals, guitars, cymbals or a bus without a static EQ dulling the rest, or as a smooth de-esser.",
+  "params": [
+    {
+      "name": "Depth",
+      "does": "amount of reduction, 0–10 (default 5.0), not dB: notches can reach about 40 dB. In soft mode it scales the cuts, in hard mode it sets the threshold"
+    },
+    {
+      "name": "Mode",
+      "does": "soft (default) follows relative tonal changes and behaves the same at any level; hard reacts to absolute levels, stronger and level-dependent",
+      "options": ["soft", "hard"]
+    },
+    {
+      "name": "Detail",
+      "does": "0–10 (default 5.0): higher gives narrower, deeper cuts for sharp resonances (overheads, ringing), lower broader cuts for general build-ups"
+    },
+    {
+      "name": "Attack",
+      "does": "0–10 (default 5.0), faster at high frequencies; higher lets more transient through. Use the slowest value that still holds the resonances"
+    },
+    {
+      "name": "Release",
+      "does": "0–10 (default 3.0): how fast the notches recover; too fast sounds phasey and breathy, slower is steadier"
+    },
+    {
+      "name": "Quality",
+      "does": "time resolution of the analysis: normal (default), high, ultra; more CPU as it rises",
+      "options": ["normal", "high", "ultra"]
+    },
+    {
+      "name": "Linear phase",
+      "does": "off (default, minimum phase). on keeps the phase of parallel and mid/side processing intact and raises latency from 2304 to 3456 samples at 48 kHz",
+      "options": ["off", "on"]
+    },
+    {
+      "name": "Stereo mode",
+      "does": "L/R (default) or M/S; M/S with Stereo link 100 % suits complex stereo material, L/R with low link hard-panned material",
+      "options": ["L/R", "M/S"]
+    },
+    {
+      "name": "Stereo link",
+      "does": "0–100 % (default 100 %): 100 % sums the channels for detection and processes them alike, 0 % works as dual mono"
+    },
+    {
+      "name": "Band 1 frequency",
+      "does": "band 1 is a Low cut at 100 Hz by default: below it soothe does not process; band 3 is a High cut at 16 kHz (Band 3 frequency). Moving them sets the processed range"
+    },
+    {
+      "name": "Band 2 frequency",
+      "does": "band 2 is a Bell at 4.0 kHz by default with Band 2 depth +2.5: the default focus on the upper mids"
+    },
+    {
+      "name": "Band 2 depth",
+      "does": "-10 to +10 (default 2.5): more or less suppression around the band's frequency, a weighting of where soothe works, not an EQ gain on the audio"
+    },
+    {
+      "name": "Band 2 shape",
+      "does": "shape of the band in the depth curve. Bands 4–8 exist but are unused (Band 4 used = off): a new band needs its used and enabled switches on (untested from outside the window)",
+      "options": ["Low cut", "Low shelf", "Bell", "Bandpass", "Band reject", "Tilt", "High shelf", "High cut"]
+    },
+    {
+      "name": "Max cut",
+      "does": "deepest notch allowed, 0.0 dB upward; off (default) means no limit. Lets Depth reach more resonances while no single cut goes too deep"
+    },
+    {"name": "Mix", "does": "0–100 % wet (default 100 %); lower gives shallower notches"}
+  ],
+  "meters": [],
+  "sidechain": {"param": "Sidechain", "value": "on"},
+  "output": {"param": "Out trim", "auto_gain": null},
+  "start": [
+    {
+      "for": "eq.dynamic",
+      "set": {"Depth": "4.0", "Detail": "5.0", "Band 2 frequency": "3.0 kHz", "Band 2 depth": "3.0"},
+      "aim": "harsh vocal, guitar or synth: with Delta (96) on only thin, whistling resonances in 2–5 kHz should be heard; then Delta off and Depth down until the source stays open"
+    },
+    {
+      "for": "deess",
+      "set": {"Band 1 frequency": "3.0 kHz", "Band 2 frequency": "7.0 kHz", "Band 2 depth": "4.0", "Attack": "2.0", "Release": "2.0"},
+      "aim": "only the s and t sounds lose energy, the vowels pass untouched; tune Band 2 frequency onto the sibilance"
+    },
+    {
+      "for": "eq.dynamic",
+      "set": {"Stereo mode": "M/S", "Depth": "2.5", "Quality": "high"},
+      "aim": "a bus or the mix: peaks of harshness smoothed by a dB or two, nothing audible as processing"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Depth",
+      "text": "It cuts from the moment it is inserted (Depth 5.0, band 2 weighted at 4 kHz), and too much Depth or Detail makes a source dull and lifeless or strips its harmonics (hard mode): compare against bypass at matched level",
+      "source": "manual"
+    },
+    {
+      "param": 96,
+      "text": "Two parameters are named Delta and two Bypass: 96 and 97 are soothe's own, 146 and 144 REAPER's. soothe's Delta left on plays only what is removed; use it to diagnose, then switch it off",
+      "source": "reamix"
+    },
+    {
+      "param": "Band 2 depth",
+      "text": "Band depths and shapes do not EQ the audio: they say where soothe works and how hard. A negative band depth means less suppression there, not a cut; disabling a band does not stop processing in its range",
+      "source": "manual"
+    },
+    {
+      "param": "Low latency",
+      "text": "Latency is 2304 samples at 48 kHz by default, 3456 with Linear phase; Low latency gives 0 but forces normal quality and no lookahead, so it reacts later",
+      "source": "manual"
+    },
+    {
+      "param": "Program",
+      "text": "Program lists the 69 factory presets; rx.fx_set by text refuses it (over 60 options) and changing it may replace every setting. Set the controls one by one instead",
+      "source": "reamix"
+    }
+  ],
+  "source": "oeksound manual + live parameter list"
+}

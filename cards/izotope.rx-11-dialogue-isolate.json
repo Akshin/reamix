@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "id": "izotope.rx-11-dialogue-isolate",
+  "plugin": "VST3:RX 11 Dialogue Isolate (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["noise.reduction", "dereverb"],
+  "type": ["neural"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["latency", "cpu-heavy", "gui-only-controls"],
+  "sound": "Machine-learning separation of speech from background noise and room reverb, each with its own gain: pulls dialogue out of crowds, traffic, weather or a reverberant room. Reverb removal is new in RX 11; built for spoken word, not singing.",
+  "params": [
+    {"name": "Voice", "does": "gain in dB of the part identified as voice"},
+    {"name": "Reverb", "does": "gain in dB of the part identified as reverb; pull it down to dry the voice"},
+    {"name": "Noise", "does": "gain in dB of the part identified as noise; pull it down to clean"},
+    {
+      "name": "Sensitivity",
+      "does": "how much of the signal counts as noise and reverb rather than voice: higher cleans more but adds artifacts and costs clarity"
+    },
+    {
+      "name": "Quality",
+      "does": "Good / Real-time is fast and low latency, made for the plug-in; Best / Offline (RX Advanced only) has fewer artifacts at much higher latency, for renders",
+      "options": ["Good / Real-time", "Best / Offline"]
+    },
+    {
+      "name": "Multi-band",
+      "does": "RX Advanced only, in the expanded window: how much of the processing applies in four bands (Low, Low Mid, High Mid, High), 0–100 % each, with movable crossovers"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "noise.reduction",
+      "set": {"Quality": "Good / Real-time"},
+      "aim": "lower Noise and Reverb until the background stops distracting, keeping some of it so the voice does not sound cut out; raise Sensitivity only if noise still leaks through"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Quality",
+      "text": "Best / Offline is meant for offline renders: much more latency and CPU than Good / Real-time. Use Good while playing, Best for a render. RX 10's legacy modes are gone in RX 11",
+      "source": "manual"
+    },
+    {
+      "param": "Sensitivity",
+      "text": "High Sensitivity hears more of the voice as noise or reverb: deeper cleaning but artifacts and a less clear voice",
+      "source": "manual"
+    },
+    {
+      "text": "Trained on speech: for singing, instruments or full mixes use Spectral De-noise or De-reverb instead",
+      "source": "manual"
+    },
+    {
+      "param": "Multi-band",
+      "text": "Quality's Best mode and the multi-band controls exist only in RX Advanced; any band left below 100 % changes the result (the expand button lights blue)",
+      "source": "manual"
+    },
+    {
+      "text": "The manual contradicts itself: the plug-ins page calls the Dialogue Isolate plug-in Pro Tools AudioSuite only, while the overview and the module page describe a real-time plug-in. Whether a VST3 loads in REAPER is not verified",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

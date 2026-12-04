@@ -50,7 +50,7 @@ def _slug(text: str) -> str:
 
 
 # A channel layout at the end of a plugin's name (Waves: "C6 Stereo", "Doubler2 Mono/Stereo", "C6 (m->s)").
-_LAYOUT = re.compile(r"(?: (?:Mono/Stereo|Mono|Stereo)| \((?:m|s|m->s|\d+->\d+)\))$")
+_LAYOUT = re.compile(r"(?: (?:Mono/Stereo|Mono|Stereo)| \((?:m|s|m->s|\d+->\d+|Mono|Stereo)\))$")
 
 
 def card_id(add: str) -> str:
@@ -369,7 +369,7 @@ def find(rows: list[dict], terms: list[str], instruments: bool = False) -> list[
     return collapse([row for row, _ in out])
 
 
-_LAYOUT_NAMES = {"(m)": "Mono", "(s)": "Stereo", "(m->s)": "Mono/Stereo"}
+_LAYOUT_NAMES = {"(m)": "Mono", "(s)": "Stereo", "(m->s)": "Mono/Stereo", "(Mono)": "Mono", "(Stereo)": "Stereo"}
 _LAYOUT_RANK = {"Stereo": 0, "": 0, "Mono/Stereo": 1, "Mono": 2}
 
 
@@ -394,7 +394,11 @@ def collapse(rows: list[dict]) -> list[dict]:
         best = dict(min(members, key=rank))
         recent = [int(r["recent"]) for r in members if r["recent"] != ""]
         best["recent"] = str(min(recent)) if recent else ""
-        layouts = sorted({layout(r["name"]) for r in members} - {""}, key=lambda name: _LAYOUT_RANK.get(name, 3))
+        names = {layout(r["name"]) for r in members}
+        # A bare name beside a layout is the stereo one: "FabFilter Micro" and "FabFilter Micro (Mono)".
+        if "" in names and len(names) > 1:
+            names = names - {""} | {"Stereo"}
+        layouts = sorted(names - {""}, key=lambda name: _LAYOUT_RANK.get(name, 3))
         if len(layouts) > 1:
             best["layouts"] = layouts
         out.append(best)
@@ -406,7 +410,8 @@ def line(row: dict, card: dict | None = None) -> str:
     vendor = f" ({row['vendor']})" if row["vendor"] else ""
     text = f"{mark} {row['category'] or '-'} | {row['name']}{vendor} | {row['formats']} | {row['add']}"
     if row.get("layouts"):
-        text += " (also " + ", ".join(name for name in row["layouts"] if name != layout(row["name"])) + ")"
+        own = layout(row["name"]) or "Stereo"
+        text += " (also " + ", ".join(name for name in row["layouts"] if name != own) + ")"
     if card:
         from . import cards
 

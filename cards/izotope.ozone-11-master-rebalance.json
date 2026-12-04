@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "izotope.ozone-11-master-rebalance",
+  "plugin": "VST3:Ozone 11 Master Rebalance (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["stem.split"],
+  "type": ["neural"],
+  "color": "clean",
+  "tone": [],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["cpu-heavy", "gui-only-controls"],
+  "sound": "A machine-learning separator that finds the vocals, bass or drums in a finished mix and changes only their level. For nudging one element of a bounce up or down when the session is not at hand. Same controls as the Ozone 12 module.",
+  "params": [
+    {
+      "name": "Focus",
+      "does": "the element detected and adjusted; one at a time",
+      "options": ["Vocals", "Bass", "Drums"]
+    },
+    {"name": "Gain", "does": "level change of the Focus element, dB"},
+    {"name": "Delta", "does": "monitor only what is added or removed"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "trim",
+      "set": {"Focus": "Vocals"},
+      "aim": "Gain of about ±1–2 dB to lift a buried vocal or tuck a loud one; listen to Delta to hear what the separation picks up"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Focus",
+      "text": "Only one Focus per instance: for a second element add another instance",
+      "source": "manual"
+    },
+    {
+      "param": "Gain",
+      "text": "The separation is a model's guess: larger Gain moves pull along whatever it classifies as the focus (reverb, bleed, similar instruments) and bring artifacts",
+      "source": "knowledge"
+    },
+    {
+      "text": "Machine-learning processing is heavy on CPU and is expected to add plug-in latency; the manual gives no figure",
+      "source": "knowledge"
+    },
+    {"text": "The focus (blue) and residual (grey) spectra are only in the window", "source": "manual"}
+  ],
+  "source": "iZotope manual + knowledge"
+}

@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "id": "izotope.neutron-3-sculptor",
+  "plugin": "VST3:Neutron 3 Sculptor (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["eq.dynamic", "eq.tone", "comp.multiband"],
+  "type": ["fft", "multiband"],
+  "color": "clean",
+  "tone": ["transparent", "smooth"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["latency", "gui-only-controls"],
+  "sound": "Spectral shaping: compression on up to 32 bands that pushes the track toward an instrument target curve, removing mud and harshness without distortion. A narrow range fixes one area, a wide one rebalances the tone. New in Neutron 3.",
+  "params": [
+    {
+      "name": "Target Curve",
+      "does": "the instrument whose idealized spectrum it aims at; asked for when the module opens or is reset"
+    },
+    {"name": "Amount", "does": "how far it pushes toward the target"},
+    {"name": "Tone", "does": "tilts the timbre of the result"},
+    {"name": "Speed", "does": "how fast the band gains move"},
+    {
+      "name": "Range",
+      "does": "the selectors limit processing to a frequency range: narrow for one problem area, wide for overall balance"
+    },
+    {"name": "Solo", "does": "plays only the selected range"},
+    {"name": "Input Gain", "does": "level into the plug-in, dB"},
+    {
+      "name": "Output Gain",
+      "does": "level after processing, dB; the Neutron 3 Visual Mixer moves this one too"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "eq.dynamic",
+      "set": {"Amount": "30 %"},
+      "aim": "pick the Target Curve of the instrument, narrow the Range to the muddy or harsh area and raise Amount until it steadies without dulling"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Target Curve",
+      "source": "manual",
+      "text": "It does nothing useful until a Target Curve is chosen in the window, and Reset asks again"
+    },
+    {
+      "param": "Amount",
+      "source": "knowledge",
+      "text": "A wide Range with a high Amount rewrites the instrument's tone toward a generic curve: check against bypass"
+    },
+    {
+      "source": "manual",
+      "text": "The component plug-in has no Zero Latency switch, so it always adds latency (the manual gives no figure); only in the Neutron 3 mothership does Zero Latency switch Sculptor off"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

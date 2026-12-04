@@ -25,6 +25,24 @@ and versions follow [Semantic Versioning](https://semver.org/).
   restoration, reverbs, doublers, saturation, stereo and meters), written from Waves' manuals and checked
   against the live plugins. Mono, Stereo and Mono/Stereo versions of a plugin share one card. Latency in
   the cards of Waves and UA plugins is measured on live instances.
+- Plugin cards for iZotope, every version apart (the version is part of the plugin's name): Ozone 9–12,
+  Neutron 3–5, Nectar 3–4, RX 7–12 and their module plugins, Trash, Trash 2, Vinyl, Neoverb, Aurora,
+  Cascadia, Plasma, Velvet, VocalSynth 2, Tonal Balance Control 2, Insight 2, Stutter Edit 2, Equinox, and
+  Exponential Audio's Stratus and Symphony — 228 cards from iZotope's manuals, written without the plugins
+  at hand: their parameter names are checked once a plugin is installed (`reamix fx` lists the ones it
+  lacks). A card is found under a vendor written longer or shorter ("iZotope, Inc.").
+- Plugin cards for every FabFilter plugin: 20 effects (Pro-Q 2/3/4, Pro-C 2/3, Pro-MB, Pro-DS, Pro-G,
+  Pro-L, Pro-L 2, Pro-R, Pro-R 2, Saturn, Saturn 2, Timeless 2/3, Volcano 2/3, Simplon, Micro) and the
+  synths One, Twin 2 and Twin 3 (the first instrument cards: role `synth`, type `subtractive`), written
+  from FabFilter's manuals and checked against the live plugins; their starting points were applied to
+  live instances.
+  A layout in parentheses (`FabFilter Micro (Mono)`) shares the plugin's card and line in `plugins find`.
+- Plugin cards for every third-party plugin installed on the reference machine beyond Waves, UA and
+  FabFilter: Soundtoys (23), Kush Audio (20), oeksound, Sly-Fi, Styx Audio, Newfangled Audio, Tone Projects,
+  Sage Audio, UnitedPlugins Cyberdrive, XLN Audio DB-30, Serum 2 FX, Waves B360 (one card for its layouts),
+  and the instruments: UADx synths and keys, Waves Bass Fingers / Bass Slapper / Clavinet, Serum 2,
+  Kontakt 8, Analog Lab V, Addictive Drums 2, Pendulate, Splice. Written from the vendors' manuals and
+  checked against the live plugins; their starting points were applied to live instances.
 - The `reamix` skill chooses a plugin by the user's preferences and the cards' roles and tones instead of
   falling back to stock plugins, and reads a plugin's card before setting it.
 

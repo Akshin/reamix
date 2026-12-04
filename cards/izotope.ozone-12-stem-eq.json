@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "izotope.ozone-12-stem-eq",
+  "plugin": "VST3:Ozone 12 Stem EQ (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["eq.tone"],
+  "type": ["neural", "parametric"],
+  "color": "clean",
+  "tone": [],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["cpu-heavy", "gui-only-controls"],
+  "sound": "Splits a stereo mix into Vocals, Bass, Drums and Other with source separation, then gives each stem its own level and EQ. For fixing a buried vocal or loud drums in a finished bounce without the session; small moves stay clean, large ones expose the separation.",
+  "params": [
+    {
+      "name": "Gain",
+      "does": "level of a stem; each of Vocals, Bass, Drums and Other has its own (a node's boost or cut is a separate Gain)"
+    },
+    {"name": "Frequency", "does": "a node's frequency; every stem has its own nodes"},
+    {"name": "Q", "does": "a node's bandwidth"},
+    {
+      "name": "Filter",
+      "does": "a node's shape. Bell: Bell, Proportional Q, Band Shelf. Low/High Shelf: Analog, Baxandall, Vintage, Resonant. Lowpass/Highpass: Flat, Resonant, Brickwall"
+    },
+    {
+      "name": "Solo",
+      "does": "per stem; several can be soloed at once (Bass, Drums and Other make an instrumental)"
+    },
+    {"name": "Delta", "does": "monitor only what the module changes"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "eq.tone",
+      "set": {"Filter": "Bell"},
+      "aim": "solo the stem first to hear how cleanly it separates; then a broad bell or 1–2 dB of stem Gain (e.g. Vocals for a buried vocal), compared at matched level"
+    }
+  ],
+  "traps": [
+    {
+      "text": "The stems come from neural separation, not from the session: big boosts, cuts or stem Gain changes bring out bleed and artifacts. Solo the stem to judge it",
+      "source": "knowledge"
+    },
+    {
+      "text": "Source separation is heavy on CPU and is expected to add plug-in latency; the manual gives no figure",
+      "source": "knowledge"
+    },
+    {"text": "A stem's power button switches off both its EQ and its Gain", "source": "manual"},
+    {
+      "text": "Nodes are added in the window (below 100 Hz or above 8 kHz they start as shelves, otherwise bells). The names here are the manual's; in the host each control carries its stem and band: read them with reamix fx --all",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

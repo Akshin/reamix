@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "id": "fabfilter.pro-l",
+  "plugin": "VST3:Pro-L (FabFilter)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 159, "fingerprint": "a65bea8a8c19", "date": "2026-12-04"},
+  "roles": ["limiter"],
+  "type": ["lookahead", "brickwall"],
+  "color": "clean",
+  "tone": ["transparent", "punchy"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["latency", "lookahead", "oversampling"],
+  "sound": "FabFilter's first brickwall limiter: four styles from transparent to punchy, with adjustable lookahead, attack, release and channel linking. Clean and loud last on the master; Punchy also suits single tracks. It meters inter-sample peaks but does not limit them.",
+  "params": [
+    {
+      "name": "Gain",
+      "does": "0 to +30 dB (default 0), the main control: drives the signal into the limiter and raises the output by the same amount, up to Output Level"
+    },
+    {
+      "name": "Output Level",
+      "does": "the ceiling, -30 to 0 dB (default 0.00); it holds sample peaks only, so leave room for inter-sample peaks"
+    },
+    {
+      "name": "Style",
+      "does": "Transparent: keeps sound and feel, rock and pop (lookahead under 0.5 ms, attack 50–200 ms, release 200–1000 ms); Punchy: the most audible, a little pump, single tracks and beat-driven music (lookahead over 1 ms, attack ~250 ms, release ~500 ms); Dynamic: lifts transients before limiting, rock (more CPU and latency); Allround (default): safe and loud on almost anything (lookahead ~0.5 ms, attack ~250 ms, release ~500 ms)",
+      "options": ["Transparent", "Punchy", "Dynamic", "Allround"]
+    },
+    {
+      "name": "Lookahead",
+      "does": "0–5 ms (default 0.25), the fast transient stage: shorter keeps transients and sounds louder but distorts sooner, longer is safer and softer; under 0.1 ms it comes close to hard clipping"
+    },
+    {
+      "name": "Attack",
+      "does": "0–10 s (default 250 ms), when the slower release stage sets in: short attack with long release is cleaner but can pump, long attack with short release is louder but can distort"
+    },
+    {
+      "name": "Release",
+      "does": "0–10 s (default 500 ms), how long the slower stage holds the level down; longer is smoother and less loud"
+    },
+    {
+      "name": "Stereo Link: Transients",
+      "does": "0–100 % (default 60 %): linking of the transient stage; under 100 % a short peak in one channel is removed in that channel only"
+    },
+    {
+      "name": "Stereo Link: Release",
+      "does": "0–100 % (default 100 %): linking of the release stage; keep it at 100 % so the stereo image stays still"
+    },
+    {
+      "name": "Oversampling",
+      "does": "Off (default), 2x, 4x: less aliasing and fewer inter-sample peaks under fast or heavy limiting, at the cost of CPU and a very slight pre-ring; it adds no latency (4x measured 344 samples, less than the 496 without)",
+      "options": ["Off", "2x", "4x"]
+    },
+    {
+      "name": "Dithering",
+      "does": "Off (default) or 16–24 Bits: dither to that bit depth with TPDF noise; only on the very last plugin of the master",
+      "options": ["Off", "16 Bits", "24 Bits"]
+    },
+    {
+      "name": "Noise Shaping",
+      "does": "shapes the dither noise: None, Basic (noise moved above 6 kHz), Optimized (default, lower noise, more above 10 kHz), Weighted (follows the ear at low levels, made for 44.1 kHz); acts only with Dithering on",
+      "options": ["None", "Basic", "Optimized", "Weighted"]
+    },
+    {
+      "name": "Interface: Show Inter-Sample Peaks",
+      "does": "Ignore ISP (default) / Show ISP: true-peak metering in the window, so the user can see how far inter-sample peaks pass Output Level; display only",
+      "options": ["Ignore ISP", "Show ISP"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Level", "auto_gain": null},
+  "start": [
+    {
+      "for": "limiter",
+      "set": {"Style": "Allround", "Lookahead": "0.50 ms", "Oversampling": "4x", "Output Level": "-1.00"},
+      "aim": "raise Gain until the master reaches its loudness with no more than 3–6 dB of reduction on the loudest peaks; -1.00 leaves room for inter-sample peaks and streaming encoders"
+    },
+    {
+      "for": "limiter",
+      "set": {
+        "Style": "Transparent",
+        "Lookahead": "0.30 ms",
+        "Attack": "100 ms",
+        "Release": "500 ms",
+        "Oversampling": "4x",
+        "Output Level": "-1.00"
+      },
+      "aim": "a rock or pop master that must keep its feel: Gain up only until the drums start to lose their snap, usually 2–4 dB of reduction"
+    },
+    {
+      "for": "limiter",
+      "set": {"Style": "Punchy", "Lookahead": "1.50 ms", "Attack": "250 ms", "Release": "500 ms"},
+      "aim": "on a vocal, bass or guitar track or a bus: Gain only until the loudest peaks lose 1–3 dB"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Gain",
+      "text": "Gain raises the output by as much as it limits, so every step sounds better just by being louder: to judge the limiting, lower Output Level by the Gain amount for the comparison (the window links the two with Alt), then set it back",
+      "source": "manual"
+    },
+    {
+      "param": "Output Level",
+      "text": "This version has no true-peak limiting: Output Level holds sample peaks, inter-sample peaks pass it, and with Oversampling on the output can overshoot it slightly. 4x with Lookahead of at least 0.1 ms keeps that near 0.1 dB; leave -1.00 for streaming",
+      "source": "manual"
+    },
+    {
+      "text": "A fresh instance reports 496 samples (about 10 ms) of latency, whatever the Lookahead; the manual says the Dynamic style adds more, while 4x Oversampling measured less (344). REAPER compensates on playback, but it is heard on tracks monitored live",
+      "source": "reamix"
+    },
+    {
+      "param": "Dithering",
+      "text": "Dither only on the very last plugin of the master, and only once: any later gain change, plugin or bit-depth conversion undoes it, and on a loud master it is rarely audible",
+      "source": "manual"
+    },
+    {
+      "param": 10,
+      "text": "Two parameters are named Bypass: 10 is Pro-L's own, 156 is REAPER's. The level and gain-reduction meters are in the window only; no readout reaches the host",
+      "source": "reamix"
+    }
+  ],
+  "source": "FabFilter manual + live parameter list"
+}

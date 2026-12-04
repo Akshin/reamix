@@ -1,0 +1,118 @@
+{
+  "schema": 1,
+  "id": "izotope.ozone-11-maximizer",
+  "plugin": "VST3:Ozone 11 Maximizer (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["limiter", "clipper"],
+  "type": ["brickwall", "lookahead", "soft-clip"],
+  "color": "clean",
+  "tone": ["transparent", "punchy"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["latency", "lookahead", "oversampling", "cpu-heavy", "gui-only-controls"],
+  "sound": "Ozone's full-band loudness maximizer: IRC limiting that stays clean far into gain reduction, with soft clip, upward compression and transient emphasis ahead of it. The last stage of a master; IRC 4 pumps least. No IRC 5 yet (added in Ozone 12).",
+  "params": [
+    {
+      "name": "Mode",
+      "does": "limiting algorithm: IRC Low Latency (IRC 1 with least delay and CPU), IRC 1, IRC 2 (keeps transients sharper), IRC 3 (most aggressive), IRC 4 (spectrally shaped, least pumping and distortion, most CPU and delay)",
+      "options": ["IRC Low Latency", "IRC 1", "IRC 2", "IRC 3", "IRC 4"]
+    },
+    {
+      "name": "Style",
+      "does": "character style of IRC 3 (Clipping, Crisp, Balanced, Pumping: most to least constrained release) and IRC 4 (Classic, Modern, Transient)"
+    },
+    {
+      "name": "Gain",
+      "does": "drives the signal into the 0 dBFS limiting point, dB; more Gain = louder and more limiting (the old Threshold, turned the other way)"
+    },
+    {"name": "Output Level", "does": "maximum output level, dBFS (the old Ceiling)"},
+    {
+      "name": "Gain and Output Level Link",
+      "does": "moves Gain and Output Level in opposite directions so the limiting can be judged without a loudness change"
+    },
+    {
+      "name": "True Peak",
+      "does": "limits inter-sample peaks too, so the converted analog signal stays under Output Level; a little more CPU"
+    },
+    {
+      "name": "Character",
+      "does": "attack and release, 0.0 (Clipping, fastest) to 10.0 (Very Slow); its exact times depend on Mode"
+    },
+    {
+      "name": "Upward Compress",
+      "does": "dB of parallel upward compression before the limiter: lifts quiet passages while peaks at 0 dBFS stay put"
+    },
+    {"name": "Soft Clip", "does": "power of the 4x-oversampled soft clipper before the limiter"},
+    {"name": "Soft Clip Amount", "does": "dry/wet of the clipper; at 100 % the signal clips fully at 0 dBFS"},
+    {
+      "name": "Soft Clip Mode",
+      "does": "where saturation starts: Light at -3 dBFS, Moderate at -9 dBFS, Heavy at -30 dBFS",
+      "options": ["Light", "Moderate", "Heavy"]
+    },
+    {
+      "name": "Transient Emphasis",
+      "does": "power and Amount of transient shaping before the limiter: higher keeps drums sharper after limiting"
+    },
+    {
+      "name": "Stereo Independence Transient",
+      "does": "how far left and right are limited apart on transients, %; default 0 (fully linked)"
+    },
+    {
+      "name": "Stereo Independence Sustain",
+      "does": "the same for sustained material; linked to Transient by default"
+    },
+    {
+      "name": "Target LUFS",
+      "does": "loudness Learn Input Gain aims for: Learn listens for five seconds and sets Gain"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Level", "auto_gain": null},
+  "start": [
+    {
+      "for": "limiter",
+      "set": {"Mode": "IRC 4", "Style": "Modern", "Output Level": "-1.0 dB", "True Peak": "On"},
+      "aim": "streaming master: raise Gain until loud passages lose 2–4 dB, check with Link on that the punch survives; -1 dB true peak leaves room for lossy encoding"
+    },
+    {
+      "for": "limiter",
+      "set": {"Mode": "IRC 2", "Output Level": "-0.1 dB", "True Peak": "Off"},
+      "aim": "full-scale master (Master Assistant's Full Scale destination: -0.1 dB, true peak off): raise Gain to taste; IRC 2 keeps the transients sharp"
+    },
+    {
+      "for": "clipper",
+      "set": {"Soft Clip": "On", "Soft Clip Mode": "Light", "Soft Clip Amount": "50 %"},
+      "aim": "shave the loudest peaks before the limiter so it works less; raise Amount until the clipping just starts to be heard, then back off"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Mode",
+      "text": "IRC 3 and IRC 4 are CPU-heavy and add high latency, IRC 4 the most, both worse at high sample rates; IRC 3 may not run in real time above 48 kHz. IRC Low Latency has the least. The manual gives no figures: read the delay from REAPER's FX window",
+      "source": "manual"
+    },
+    {
+      "param": "Gain",
+      "text": "Gain raises loudness as it adds limiting, so any comparison favours more: use Gain and Output Level Link to compare at equal level. Delta plays what the limiter, Upward Compress and Soft Clip change, not Gain or Output Level",
+      "source": "manual"
+    },
+    {
+      "param": "Mode",
+      "text": "IRC 4 limits the frequency bands that cause the peaks, so heavy limiting can shift the tone; compare with IRC 2 if the top or the low end changes",
+      "source": "manual"
+    },
+    {
+      "param": "Stereo Independence Transient",
+      "text": "Both Stereo Independence sliders at 100 % gets louder but narrows the stereo image; keep them low on a wide master",
+      "source": "manual"
+    },
+    {
+      "text": "This plug-in carries the Dither panel (I/O panel): dither only on the last slot, with the render's own dither off. Learn Input Gain and Target LUFS are window features and not for loudness compliance; gain reduction is shown only in the window's views",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

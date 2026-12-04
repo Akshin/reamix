@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "id": "sly-fi.kaya",
+  "plugin": "VST3:Kaya (Sly-Fi)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 12, "fingerprint": "15cc5ca70080", "date": "2026-12-04"},
+  "roles": ["saturation", "preamp", "lofi"],
+  "type": ["tube"],
+  "color": "heavy",
+  "tone": ["warm", "dark", "gritty"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Ampex tube tape-deck preamp"],
+  "practical": ["latency"],
+  "sound": "A one-off tube tape-deck preamp distortion that works mostly below 300 Hz: mild settings thicken the low mids like a tape head bump, pushed settings give a blown-speaker crunch. Reach for it to warm a brittle source, add weight and dirt to bass, or for dark, gritty textures.",
+  "params": [
+    {
+      "name": "Abuse",
+      "does": "level into the distortion, 0.0dB at normalized 0.5 (default): up for more and harder distortion, which also gets louder"
+    },
+    {
+      "name": "Breakup",
+      "does": "how much the preamp grinds, 50.0% at normalized 0.5 (default); more is more pronounced but often subtle on its own"
+    },
+    {
+      "name": "Movement",
+      "does": "low-end behaviour, 50.0% at normalized 0.5 (default): further clockwise thickens and dirties the lows more, like a bass compressor in parallel"
+    },
+    {
+      "name": "Treble",
+      "does": "broad high shelf, 0.0dB at normalized 0.5 (default): the most audible control, dark and sludgy down, crisper up while the low end stays dominant"
+    },
+    {
+      "name": "Effect Blend",
+      "does": "dry/wet, 100.0% at normalized 1 (default); lower for a subtle, parallel thickening"
+    },
+    {"name": "Out", "does": "output level after the blend, 0.0dB at normalized 0.5"},
+    {"name": "HPF", "does": "high-pass filter slider, Off at normalized 0 (default); raise it to keep sub and boom out of the result"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Out", "auto_gain": null},
+  "start": [],
+  "traps": [
+    {
+      "text": "The plugin reports a display text only for the value it has now (the live scan read every range as its default, e.g. Treble 0.0dB .. 0.0dB): rx.fx_set by displayed value fails as off the scale. Set normalized numbers (0..1) and read the display back",
+      "source": "reamix"
+    },
+    {
+      "text": "It is not tonally neutral: it inflates the low mids and thins other parts of the midrange. Check the bass balance of the mix after it, and use Effect Blend when a lead must still cut through",
+      "source": "knowledge"
+    },
+    {
+      "param": "Abuse",
+      "text": "More Abuse means more level as well as more distortion: compensate with Out before comparing with bypass",
+      "source": "knowledge"
+    },
+    {
+      "param": "Breakup",
+      "text": "Movement, Breakup and Treble interact and their effect depends on the input level; move one at a time and listen, a number from another session will not sound the same",
+      "source": "knowledge"
+    },
+    {
+      "param": 0,
+      "text": "Three parameters are named Bypass: 0 the plugin's own, 8 another plugin-side bypass (Off/On), 9 REAPER's",
+      "source": "reamix"
+    }
+  ],
+  "source": "knowledge + live parameter list"
+}

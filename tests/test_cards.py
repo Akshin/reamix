@@ -50,6 +50,8 @@ FIELDS = {
         ("AU:Waves: C6 Stereo", "waves.c6"),
         ("VST:C6 (m->s) (Waves)", "waves.c6"),
         ("AU:Universal Audio (UADx): UADx 1176 FET Compressor", "universal-audio-uadx.1176-fet-compressor"),
+        ("VST:FabFilter Micro (Mono) (FabFilter)", "fabfilter.micro"),
+        ("VST:FabFilter Micro (FabFilter)", "fabfilter.micro"),
     ],
 )
 def test_card_id(add, expected):
@@ -296,7 +298,9 @@ def test_fx_through_the_bridge(fake, capsys, monkeypatch):
     client.call('rx.fx_add("Vocal Lead", "JS:utility/volume")')
     assert cli.main(["fx", "Vocal Lead", "1", "--all"]) == 0
     assert capsys.readouterr().out.splitlines()[1].startswith("card js.utility-volume · trim · utility · clean")
-    # Without a card: one line in the default view, nothing with --all.
+    # Without a card: one line in the default view, nothing with --all. Pro-C 2 has a card: take it away.
+    shipped = cards.all()
+    monkeypatch.setattr(cards, "all", lambda: {k: v for k, v in shipped.items() if k != "fabfilter.pro-c-2"})
     assert cli.main(["fx", "Kick", "Pro-C", "--all"]) == 0
     assert cards.NO_CARD not in capsys.readouterr().out
     assert cli.main(["fx", "Kick", "Pro-C"]) == 0
@@ -345,6 +349,17 @@ def test_find_shows_one_row_per_plugin_layouts_aside():
     assert len(found) == 1
     assert found[0]["add"] == "VST3:C6 Stereo (Waves)" and found[0]["recent"] == "3"
     assert plugins.line(found[0]).endswith("| VST3:C6 Stereo (Waves) (also Mono)")
+    # A bare name beside a layout in parentheses is the stereo one.
+    rows = [
+        {"category": "", "name": n, "vendor": "FabFilter", "kind": "fx", "formats": "VST", "add": a, "recent": ""}
+        for n, a in [
+            ("FabFilter Micro (Mono)", "VST:FabFilter Micro (Mono) (FabFilter)"),
+            ("FabFilter Micro", "VST:FabFilter Micro (FabFilter)"),
+        ]
+    ]
+    found = plugins.find(rows, ["micro"])
+    assert len(found) == 1
+    assert plugins.line(found[0]).endswith("| VST:FabFilter Micro (FabFilter) (also Mono)")
 
 
 def test_unchecked_card_names_are_checked_against_the_live_plugin():
@@ -354,4 +369,10 @@ def test_unchecked_card_names_are_checked_against_the_live_plugin():
     renamed = [("Attack Time" if n == "Attack" else n) for n in names]
     assert cards.brief(card, renamed)[1].endswith("not on this plugin: Attack")
     assert "names not checked against the plugin" in cards.full(card)
+
+
+def test_a_card_is_found_when_the_vendor_is_written_longer_or_shorter():
+    assert cards.load("cockos-inc.reacomp")["id"] == "cockos.reacomp"
+    assert cards.load("cock.reacomp")["id"] == "cockos.reacomp"
+    assert cards.load("fabfilter.reacomp") is None  # another vendor is another plugin
 

@@ -584,9 +584,46 @@ Plugin cards ([features/plugin-cards.md](features/plugin-cards.md), DECISIONS 20
    parameters, checked). Open in them: which L/R controls follow each other through the host when the
    window links them (cards say to set both), EV2's Bypass naming, Reel ADT In Source numbers, external
    sidechains that are switched in the window only.
+   FabFilter: 23 cards, every FabFilter plugin installed here (all of FabFilter's current line plus the
+   older Pro-Q 2/3, Pro-C 2, Pro-L, Pro-R, Saturn, Timeless 2, Volcano 2, Twin 2): 20 effects and the synths
+   One, Twin 2, Twin 3 — the first instrument cards (role `synth`, type `subtractive`). Written from
+   FabFilter's manuals (fabfilter.com help and PDFs; not kept), names checked against the live plugins
+   (VST3; Micro VST), and every starting point applied with `rx.fx_set` to a fresh instance and read back.
+   Latency measured per mode (48 kHz): Pro-Q Natural Phase 320 samples, Linear Phase 3072–66560 by
+   resolution; Pro-L 2 3115 fresh; Pro-MB 960 (Linear Phase 4032); Pro-DS 720; lookahead in Pro-C 2/3 and
+   Pro-G 960/≤960/480. Open in them: Pro-Q 2's two auto-gain switches (Auto Gain "On (Deprecated)" and
+   Ex Auto Gain), Volcano's Routing numbers, which split Saturn's Band N Crossover Frequency moves,
+   Timeless 3's default modulation (XY 1 ducking, XY 2 wobble), Pro-G's Ex Style ducking switch.
+   Other third-party plugins (2026-12-04): a card for every installed one (stock JSFX, Cockos and Apple AU
+   left out by the owner's choice): Soundtoys, Kush Audio, oeksound, Sly-Fi, Styx Audio, Newfangled,
+   Tone Projects, Sage Audio, Cyberdrive (JMGSound VST3 and UnitedPlugins AU: one card, alias), XLN DB-30,
+   Serum 2 FX, Waves B360 (one card, its layouts as aliases) and the instruments (UADx, Waves, Serum 2,
+   Kontakt 8, Analog Lab V, Addictive Drums 2, Pendulate, Splice). Kontakt and Analog Lab expose automation
+   slots rather than the sound's own controls: their cards are mostly about use and traps.
+   Crash found while reading them: the AU Cyberdrive (UnitedPlugins, MeldaProduction engine) crashed
+   REAPER 7.84 about 2 s after its temporary instance was removed (its timer ran a pending bank load on
+   the freed instance). `reamix fx` removes the defaults instance after 1 s (`TEMP_TRACK_DELAY`), so it may
+   hit this too, as Hammer Mk2 did with a same-call delete; the VST3 Cyberdrive did not crash.
+   Sly-Fi plugins and Kush Audio's VST3s format only the value they hold (asked for another value's text they return the current
+   one), so `rx.fx_set` by displayed value cannot search their scales: they are set by normalized value and
+   read back (their cards give the mapping where it is known). Kush's AU "Electra" is Electra DSP's AU
+   build: two cards, their parameter names differ, and the AU formats any value. Sly-Fi, Styx Audio, Sage Audio and Splice publish no
+   manuals: those cards rest on product pages and knowledge.
+   Found by applying the cards' starting points live: Cyberdrive (VST3) takes values only by normalized
+   number and only while audio runs (by text or display value `rx.fx_set` says "did not accept"); Soundtoys
+   Little Radiator applies Mix a moment later, so `rx.fx_set` reads back the old value (100 %) though the
+   write lands. `rx.fx_set` may need to wait for such plugins before it judges the value.
    Latency of every Waves and UA plugin measured on fresh instances (REAPER 7.84): UADx 31–714 samples
    (most 86), Waves 0–35248 (DeBreath 35248, Z-Noise 34702, TG Mastering 8305, X-Noise 5120); tagged in
    the cards.
+   iZotope (2026-12-04): 228 cards, written without the plugins (none installed here; `checked` null):
+   Ozone 9–12 (15/17/18/21), Neutron 3–5 (8/9/12), Nectar 3–4 (1/14), RX 7–12 (13/15/16/17/18/19), Trash,
+   Trash 2, Vinyl, Neoverb, Aurora, Cascadia, Plasma, Velvet, VocalSynth 2, TBC 2, Insight 2, Stutter Edit
+   2, Equinox, Stratus, Symphony. Each older version's card checked against its own manual (versions differ:
+   Ozone 9–10 Maximizer has Threshold/Ceiling, no IRC 5 before 12, RX Breath Control has no Algorithm before
+   12…). Source: iZotope's manuals, downloaded by the owner (`izotope/`, kept out of git through
+   `.git/info/exclude`). Open: every parameter name, plugin names and vendor string as REAPER lists them,
+   which RX plugins REAPER can load (Music Rebalance and Spectral Editor are ARA), latency figures.
 2. Read by commands (src/reamix/cards.py): `reamix fx` prints the card above the parameters with the
    fingerprint check against the live names, `plugins find` matches card tags, `plugins card` shows one.
    The skill's plugin choice: preferences, then cards' roles and tones, stock plugins last; the card is

@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "izotope.neutron-5-visual-mixer",
+  "plugin": "VST3:Neutron 5 Visual Mixer (iZotope)",
+  "aliases": ["izotope.visual-mixer"],
+  "checked": null,
+  "roles": ["utility"],
+  "type": ["utility"],
+  "color": "clean",
+  "tone": [],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["gui-only-controls"],
+  "sound": "Not an audio processor: a remote panel for the master bus that shows every Neutron 5 instance as a node and moves their pan, output gain and width over iZotope's inter-plug-in link; its Assistant sets starting levels for the whole session.",
+  "params": [
+    {
+      "name": "Panning",
+      "does": "dragging a node left or right moves that instance's Pan; stereo instances only"
+    },
+    {"name": "Volume", "does": "dragging a node up or down moves that instance's Output Gain"},
+    {"name": "Width", "does": "a node's side handles move that instance's Width; stereo instances only"},
+    {"name": "Mix Snapshots", "does": "Set stores the current layout, A/B/C recall it for comparison"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [],
+  "traps": [
+    {
+      "text": "It passes audio unchanged: every move lands in the Neutron instances' own Pan, Output Gain and Width, so read and set those on the tracks",
+      "source": "manual"
+    },
+    {
+      "text": "Its Assistant works only in the window: faders at unity, playback from the start of the song, Go To Results at the end; it sets levels lower to avoid clipping, and closing it before Accept reverts",
+      "source": "manual"
+    },
+    {
+      "text": "With Neutron 5 and Relay on one track, pick only one of them in the Assistant's setup; use either buses or tracks, not both",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

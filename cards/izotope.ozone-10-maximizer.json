@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "id": "izotope.ozone-10-maximizer",
+  "plugin": "VST3:Ozone 10 Maximizer (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["limiter", "clipper"],
+  "type": ["brickwall", "lookahead", "soft-clip"],
+  "color": "clean",
+  "tone": ["transparent", "punchy"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["latency", "lookahead", "oversampling", "cpu-heavy", "gui-only-controls"],
+  "sound": "Ozone 10's full-band IRC loudness maximizer: limiting that stays clean far into gain reduction, with soft clip and transient emphasis ahead of it. Older layout than Ozone 12: Threshold and Ceiling, modes IRC LL to IRC IV only (no IRC 5, no upward compression).",
+  "params": [
+    {
+      "name": "Mode",
+      "does": "limiting algorithm: IRC LL (least delay and CPU), IRC I (quick on transients, slow on bass), IRC II (keeps transients sharper), IRC III (most aggressive, very CPU-heavy), IRC IV (spectrally shaped, least pumping and distortion, most CPU)",
+      "options": ["IRC LL", "IRC I", "IRC II", "IRC III", "IRC IV"]
+    },
+    {
+      "name": "Character Style",
+      "does": "release style of IRC III (Clipping, Crisp, Balanced, Pumping: most to least constrained; Pumping is how Ozone 5 and earlier released) and IRC IV (Classic, Modern, Transient)"
+    },
+    {
+      "name": "Threshold",
+      "does": "level where limiting starts, dB; lowering it also adds gain toward Ceiling, so it is the loudness control"
+    },
+    {"name": "Ceiling", "does": "maximum output level, dB"},
+    {"name": "Threshold and Ceiling Link", "does": "moves Threshold and Ceiling together by the same amount"},
+    {
+      "name": "True Peak",
+      "does": "limits inter-sample peaks too, so the converted analog signal stays under Ceiling; a little more CPU"
+    },
+    {
+      "name": "Character",
+      "does": "attack and release, 0.0 (Fast) to 10.0 (Slow); the times behind it depend on Mode"
+    },
+    {
+      "name": "Soft Clip",
+      "does": "power of the 4x-oversampled soft clipper before the limiter; its threshold follows the Maximizer's Threshold"
+    },
+    {
+      "name": "Soft Clip Amount",
+      "does": "dry/wet of the clipper; at 100% the signal clips fully at Threshold"
+    },
+    {
+      "name": "Soft Clip Mode",
+      "does": "where saturation starts below Threshold: Light 3 dB, Moderate 9 dB, Heavy 30 dB",
+      "options": ["Light", "Moderate", "Heavy"]
+    },
+    {
+      "name": "Transient Emphasis",
+      "does": "power and Amount of transient shaping before the limiter: higher keeps drums sharper after limiting"
+    },
+    {
+      "name": "Stereo Independence Transient",
+      "does": "how far left and right are limited apart on transients, %; default 0 (fully linked)"
+    },
+    {
+      "name": "Stereo Independence Sustain",
+      "does": "the same for sustained material; linked to Transient by default"
+    },
+    {
+      "name": "Target LUFS",
+      "does": "loudness Learn Threshold aims for: Learn listens for five seconds and sets Threshold"
+    },
+    {
+      "name": "Dither",
+      "does": "power of the I/O panel's MBIT+ dither stage, which this component plug-in also carries"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Ceiling", "auto_gain": null},
+  "start": [
+    {
+      "for": "limiter",
+      "set": {"Mode": "IRC IV", "Character Style": "Modern", "Ceiling": "-1.0 dB", "True Peak": "On"},
+      "aim": "streaming master: lower Threshold until loud passages lose 2–4 dB; -1 dB true peak is what Master Assistant sets for Streaming and leaves room for lossy encoding"
+    },
+    {
+      "for": "limiter",
+      "set": {"Mode": "IRC II", "Ceiling": "-0.3 dB", "True Peak": "On"},
+      "aim": "a transient-heavy master headed for a dithered file (-0.3 dB is the manual's ceiling when dithering): Threshold to taste, a higher Character if the low end distorts"
+    },
+    {
+      "for": "clipper",
+      "set": {"Soft Clip": "On", "Soft Clip Mode": "Light", "Soft Clip Amount": "50%"},
+      "aim": "shave the loudest peaks before the limiter so it works less; raise Amount until the clipping just starts to be heard, then back off"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Mode",
+      "text": "IRC III and IRC IV are CPU-heavy and add high latency, more at high sample rates; IRC III may not run in real time above 48 kHz. IRC LL has the least. The manual gives no figures: read the delay from REAPER's FX window",
+      "source": "manual"
+    },
+    {
+      "param": "Threshold",
+      "text": "Lowering Threshold raises the output even where nothing is limited (peaks at -15 dB with Threshold -4 dB leave at -11 dB), so every comparison favours more: compare at matched level with Gain Match. The Link here moves both controls the same way, unlike Ozone 12's Gain/Output link",
+      "source": "manual"
+    },
+    {
+      "param": "Mode",
+      "text": "IRC IV limits the frequency bands that cause the peaks, so heavy limiting can shift the tone (the spectrum is untouched when nothing is limited); compare with IRC II if the top or the low end changes",
+      "source": "manual"
+    },
+    {
+      "param": "Stereo Independence Transient",
+      "text": "Both Stereo Independence sliders at 100 % gets louder but narrows the stereo image; keep them low on a wide master",
+      "source": "manual"
+    },
+    {
+      "param": "Dither",
+      "text": "Dither only on the last slot, with the render's own dither off. Learn Threshold and Target LUFS are window features and not for loudness compliance; gain reduction shows only in the window (threshold meter, trace)",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

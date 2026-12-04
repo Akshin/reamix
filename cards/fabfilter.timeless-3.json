@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "id": "fabfilter.timeless-3",
+  "plugin": "VST3:Timeless 3 (FabFilter)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 1147, "fingerprint": "cd1b3debf5ea", "date": "2026-12-04"},
+  "roles": ["delay"],
+  "type": ["digital-delay", "tape-delay", "multitap", "filter"],
+  "color": "subtle",
+  "tone": ["warm", "dark", "wide"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["mid-side", "sidechain", "presets-matter"],
+  "sound": "A modern stereo delay with tape-style time changes, saturating feedback, up to six filters inside the feedback loop, extra taps, ping-pong and effects (drive, lo-fi, diffuse, pitch). Reach for it for clean or dark synced echoes, slapback, ping-pong throws and modulated or degraded delays.",
+  "params": [
+    {
+      "name": "Delay Time",
+      "does": "base delay time, 5 ms–5 s, default 350 ms; used only with Delay Sync Free. Its pan ring Delay Time Pan lengthens one side up to 400 % (default right 101 %) for a stereo offset"
+    },
+    {
+      "name": "Delay Sync",
+      "does": "Free uses Delay Time; a note value locks the delay to the tempo and Delay Offset scales it",
+      "options": ["Free", "1/2 Note", "1/4 Note", "1/8 Note", "1/16 Note"]
+    },
+    {
+      "name": "Delay Offset",
+      "does": "factor on the synced note, 50–200 %, default 150 % (dotted): 100 % straight, 150 % dotted, 66.7 % triplet"
+    },
+    {
+      "name": "Feedback",
+      "does": "share of the filtered output fed back, 0–200 % (default 35 %): 20–40 % gives a few repeats; above 100 % every pass gets louder and drives the internal saturation"
+    },
+    {
+      "name": "Feedback Cross Mix",
+      "does": "share of the feedback sent to the other channel, 0–100 % (default 0): higher bounces the repeats between the sides"
+    },
+    {
+      "name": "Ping Pong",
+      "does": "L-R or R-L feeds only one channel and uses only cross feedback, so the repeats alternate sides starting left or right; Off by default",
+      "options": ["Ping Pong Off", "Ping Pong L-R", "Ping Pong R-L"]
+    },
+    {
+      "name": "Delay Read Mode",
+      "does": "Tape (default) bends the pitch of the repeats when the time changes, like a tape echo; Stretch keeps the pitch while the time moves",
+      "options": ["Tape", "Stretch"]
+    },
+    {
+      "name": "Filter 1 Freq",
+      "does": "filter 1 is a clean 12 dB/oct High Pass at 200 Hz on a fresh instance; it sits in the feedback loop, so each repeat gets thinner: raise to 300–500 Hz to keep the echoes out of the low end"
+    },
+    {
+      "name": "Filter 2 Freq",
+      "does": "filter 2 is a clean 24 dB/oct Low Pass at 5 kHz on a fresh instance, in the feedback loop: lower to 2–3 kHz for dark, tape-like repeats that stay behind the source"
+    },
+    {
+      "name": "Filter 1 Style",
+      "does": "Low/High/Band Pass filters only: Clean (the default) is linear; the other styles saturate and resonate, from Gentle and Smooth to Raw, Metal and Extreme. Bell, shelf and notch shapes are always clean",
+      "options": ["Clean", "Classic", "Gentle", "Smooth", "Easy Going", "Tube", "Raw", "Hard", "Hollow", "Metal", "Extreme"]
+    },
+    {
+      "name": "Drive",
+      "does": "drives the delay input into the internal saturation, 0–100 % (default 0 %, its Drive Enabled On): warmer, denser repeats, and it helps keep high feedback in check"
+    },
+    {
+      "name": "Stereo Width",
+      "does": "width of the delayed signal, 0–100 % (default 100 %): lower first makes the input mono, then the output"
+    },
+    {
+      "name": "Mix",
+      "does": "dry/wet of the plugin, 0–100 % (default 30 %): 100 % on a send, 10–25 % on an insert. Lock Mix (Unlocked/Locked) keeps Mix when a preset is loaded"
+    },
+    {
+      "name": "XY Controller 1 Ver",
+      "does": "the default setting's ducking slider (0.200): it sets how deeply envelope follower EF 1 (attack 30 ms, release 300 ms) turns Wet Level down while the input plays; higher ducks more"
+    },
+    {
+      "name": "XY Controller 2 Ver",
+      "does": "the default setting's wobble slider (0.200): it sets how much XLFO 1 and XLFO 2 drift Delay Time and Delay Offset, a tape-like wow; higher wobbles more"
+    }
+  ],
+  "meters": [],
+  "sidechain": {"param": "EF 1 Input", "value": "Side Chain"},
+  "output": {"param": "Output Level", "auto_gain": null},
+  "start": [
+    {
+      "for": "delay",
+      "set": {"Mix": "100", "Lock Mix": "Locked", "Delay Sync": "1/8 Note", "Delay Offset": "150%", "Feedback": "30"},
+      "aim": "a dotted-eighth echo on a send, wet only, ducked under the source by the default ducking; the send level sets the amount, Feedback the number of repeats"
+    },
+    {
+      "for": "delay",
+      "set": {"Mix": "15", "Delay Sync": "Free", "Delay Time": "110 ms", "Feedback": "0"},
+      "aim": "one short slapback straight on a vocal or guitar track; raise Mix until it thickens the part without being heard as an echo"
+    },
+    {
+      "for": "delay",
+      "set": {
+        "Mix": "100",
+        "Ping Pong": "Ping Pong L-R",
+        "Delay Sync": "1/4 Note",
+        "Delay Offset": "100%",
+        "Feedback": "45",
+        "Filter 2 Freq": "3000 Hz"
+      },
+      "aim": "quarter-note repeats bouncing left and right on a send, darker each pass; automate the send for throws on single words"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Mix",
+      "text": "A fresh instance has Mix 30 % and Lock Mix Unlocked: on a send that puts the dry track on the return. Set Mix 100 % and Lock Mix Locked on a send; REAPER's Wet (1145) is a further mix on top",
+      "source": "reamix"
+    },
+    {
+      "param": "Delay Offset",
+      "text": "Delay Offset defaults to 150 % (dotted), so switching Delay Sync to 1/4 Note gives a dotted quarter: set Delay Offset to 100 % for straight notes. With Sync on, Delay Time does nothing",
+      "source": "reamix"
+    },
+    {
+      "param": "XY Controller 1 Ver",
+      "text": "A fresh instance is already modulated: Slot 1 ducks Wet Level under the input (EF 1), Slots 3 and 5 wobble Delay Offset and Delay Time (XLFO 1). For a steady, unducked delay set Slot 1 Bypassed, Slot 3 Bypassed and Slot 5 Bypassed to Bypassed. A loaded preset replaces all modulation; EF 1 Input Side Chain keys the ducking from channels 3/4",
+      "source": "reamix"
+    },
+    {
+      "param": "Feedback",
+      "text": "Feedback above 100 % grows on every pass, and Low/High/Band Pass filters with a saturating Style and high Peak can self-oscillate. Auto Mute Self-Osc (On by default) only silences that once the input stops; ride Feedback down by ear",
+      "source": "manual"
+    },
+    {
+      "text": "Lo-Fi, Diffuse, Dynamics and Pitch Shift have an amount and an Enabled switch that is Off by default: the amount does nothing until the switch is On. Pitch Shift raises the shortest delay from 5 to 45 ms",
+      "source": "manual"
+    }
+  ],
+  "source": "FabFilter manual + live parameter list"
+}

@@ -1,0 +1,132 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.electra-88-vintage-keys",
+  "plugin": "VST3:UADx Electra 88 Vintage Keys (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2211, "fingerprint": "2993ab711d1d", "date": "2026-12-04"},
+  "roles": ["sampler"],
+  "type": ["sampler", "amp-sim"],
+  "color": "colored",
+  "tone": ["warm", "smooth"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Rhodes Suitcase Mark I"],
+  "practical": ["latency", "presets-matter"],
+  "sound": "A sampled 1970s suitcase electric piano with its own preamp vibrato, three modeled amps (suitcase, rotary, a tube combo), stomp pedals and a studio rack. Bell-like and round when soft, barking when hit hard. Reach for it for electric piano in soul, R&B, jazz, pop and rock.",
+  "params": [
+    {
+      "name": "Amp Model",
+      "does": "Suitcase (default: the piano's own preamp into its 4x12 cabinet, miked), Rotary Speaker, Silver Double (a 2x12 tube combo that overdrives easily) or Direct (preamp only, no cabinet or room)",
+      "options": ["Direct", "Suitcase", "Rotary Speaker", "Silver Double"]
+    },
+    {
+      "name": "Preamp Volume",
+      "does": "the piano preamp's level into the amp, 0–10 (default 7.0); higher drives the amps harder"
+    },
+    {
+      "name": "Preamp Treble",
+      "does": "preamp tone, -5 to +5 (default +3.1); Preamp Bass likewise (default 0.0)"
+    },
+    {
+      "name": "Vibrato Enable",
+      "does": "the suitcase's stereo vibrato, which pans the sound left and right, On by default; Vibrato Speed 0.6–4.8 Hz (default 2.0 Hz), Vibrato Intensity 0–10 (default 3.6)",
+      "options": ["Off", "On"]
+    },
+    {"name": "Room Level", "does": "room sound around the miked amp, 0–100 % (default 25 %)"},
+    {
+      "name": "Rotary Speed",
+      "does": "Slow (default), Fast or Brake when Amp Model is Rotary Speaker; Rotary Drive (1–10, default 1.0) adds tube grit",
+      "options": ["Slow", "Brake", "Fast"]
+    },
+    {
+      "name": "Double Volume",
+      "does": "input of the Silver Double amp, 1–10 (default 2.0): raise it for overdrive; Double Speed and Double Intensity are its tremolo, Double Reverb its spring"
+    },
+    {
+      "name": "Pedal FX 1",
+      "does": "first pedal slot: Wah (default) or Fil-Tron (an envelope filter) only; Pedal FX 1 Power switches it on (Off by default)",
+      "options": ["None", "Fil-Tron", "Wah"]
+    },
+    {
+      "name": "Pedal FX 2",
+      "does": "second slot (default Phaser; the third defaults to Compressor), each with its own Power, Off by default; pedals run left to right before the amp",
+      "options": ["None", "Chorus", "Compressor", "Flanger", "Phaser", "Spring Verb", "Tape Echo"]
+    },
+    {
+      "name": "Studio EQ Power",
+      "does": "five-band EQ after the amp, On by default with a smile curve (Low +2.4, Mid -2.6, High +3.5 dB); Studio EQ Low Cut Freq and High Cut Freq filter the ends",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Studio Comp Power",
+      "does": "the studio rack's 1176-style compressor, On by default: Studio Comp Compression 2.1 of 10, Studio Comp Style Punchy (Smooth, Fast, Aggro), Studio Comp Mix 65 %",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Studio Reverb Power",
+      "does": "built-in reverb, Off by default (Plate, 35 %); Studio Delay Power and Studio Mod Power likewise. In a mix the project's own sends usually serve better",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Tuning Condition",
+      "does": "New (in tune), Vintage (default, notes up to about 3 cents apart) or Worn (more detuned)",
+      "options": ["New", "Vintage", "Worn"]
+    },
+    {
+      "name": "Dynamics",
+      "does": "velocity range, 50–200 % (default 100 %): lower brings soft notes up for an even, present part, higher widens the gap between soft and hard"
+    },
+    {
+      "name": "Output",
+      "does": "final level, 0–100 % (default 80 %), a percentage, not dB; the amps' mic levels (Suitcase Mic Level -1.6 dB by default) also set the level"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "sampler",
+      "set": {"Vibrato Enable": "Off", "Studio EQ Power": "Off", "Studio Comp Power": "Off", "Tuning Condition": "New"},
+      "aim": "a plain, steady suitcase piano that stays where it is panned, to shape with the mix's own EQ and compression"
+    },
+    {
+      "for": "sampler",
+      "set": {"Pedal FX 2": "Phaser", "Pedal FX 2 Power": "On", "Phaser Speed": "3.0", "Vibrato Enable": "Off"},
+      "aim": "the classic phased 1970s electric piano for soul and funk; slower Phaser Speed for ballads"
+    },
+    {
+      "for": "sampler",
+      "set": {"Amp Model": "Silver Double", "Double Volume": "6.0", "Dynamics": "120 %"},
+      "aim": "a driven, barking piano for rock and blues; raise Double Volume until the hard notes break up, then match the level with Double Mic Level or Output"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Vibrato Enable",
+      "text": "A fresh instance is already processed: the suitcase's stereo vibrato pans the piano at 2 Hz, Studio EQ (smile curve) and Studio Comp are On, Room Level is 25 %, and Tuning Condition Vintage detunes the notes. For a neutral part switch Vibrato Enable, Studio EQ Power and Studio Comp Power Off and set New",
+      "source": "reamix"
+    },
+    {
+      "param": "Mod Wheel Destination",
+      "text": "Mod Wheel Destination Auto gives CC1 a different job per amp: vibrato depth (Suitcase, Direct), tremolo intensity (Silver Double) or Rotary Speed (0–53 Slow, 54–73 Brake, 74–127 Fast). CC11 moves the wah in Expression mode. Controller data in the MIDI item overrides values set from reamix",
+      "source": "manual"
+    },
+    {
+      "param": "Pedal FX 1",
+      "text": "Pedal FX 1 accepts only Wah or Fil-Tron; slots 2 and 3 take the rest, and choosing a pedal that is already in another slot swaps the two. Each slot plays only when its Power is On (all Off by default). The Phaser has no mix control, only Phaser Speed and Phaser Type",
+      "source": "manual"
+    },
+    {
+      "param": "Sustain Pedal Noise Volume",
+      "text": "Every sustain pedal press and release in the MIDI part (CC64) adds a pedal thump at 50 % by default; Sustain Pedal Noise Velocity Auto follows the playing. Lower it for a clean part. Release Level (100 %) sets the key-release samples",
+      "source": "reamix"
+    },
+    {
+      "param": "Double Volume",
+      "text": "Preamp Volume (7.0 by default) feeds every amp, and the Silver Double overdrives easily: switching to it can jump in level and grit. Match the level with that amp's mic level or Output (a percentage) before judging",
+      "source": "manual"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

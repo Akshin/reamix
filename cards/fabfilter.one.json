@@ -1,0 +1,160 @@
+{
+  "schema": 1,
+  "id": "fabfilter.one",
+  "plugin": "VST3:One (FabFilter)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 171, "fingerprint": "2262edf99d2c", "date": "2026-12-04"},
+  "roles": ["synth"],
+  "type": ["subtractive"],
+  "color": "subtle",
+  "tone": ["warm", "gritty", "punchy"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": [],
+  "practical": ["presets-matter"],
+  "sound": "A plain one-oscillator virtual-analog synth in the spirit of the Korg MS-10: a fat, self-oscillating 12 dB low-pass, one envelope, one LFO, mono or 10-voice poly. Reach for it for raw mono basses, squelchy or gliding leads, blips and synth drums.",
+  "params": [
+    {
+      "name": "Wave Form",
+      "does": "oscillator wave: Triangle soft and round, Sawtooth bright (default, the usual start for filtering), Square hollow, Noise for percussion; the Noise knob mixes extra white or pink noise in",
+      "options": ["Triangle", "Sawtooth", "Square", "Noise"]
+    },
+    {
+      "name": "Scale",
+      "does": "octave of the oscillator: 32 lowest (deep bass) to 4 highest; default 8; 16 and 8 suit leads",
+      "options": ["32", "16", "8", "4"]
+    },
+    {
+      "name": "Pulse Width",
+      "does": "Square only, 0–1 (default 0.440): 0 an even square, higher a thinner, nasal pulse; with Pulse Width Mod on MG or EG it sets the modulation depth instead"
+    },
+    {
+      "name": "Cutoff",
+      "does": "low-pass cutoff, 12 dB/oct, 4.8 Hz–75.6 kHz (default 1137.760 Hz); the main brightness control; at the top the filter is wide open"
+    },
+    {
+      "name": "Peak",
+      "does": "resonance 0–1 (default 0.562): a little adds warmth and bite, around 0.8 the filter starts to self-oscillate and whistle at the cutoff"
+    },
+    {
+      "name": "Filter EG",
+      "does": "how far the envelope pushes the cutoff, 0–1 (default 0.579); Filter EG Type Inverted pulls it down instead"
+    },
+    {
+      "name": "Filter MG",
+      "does": "how far the LFO moves the cutoff, 0–1 (default 0.132, a slow wobble); MG Frequency 0.2–22 Hz (default 1.309 Hz) or Sync Mode Synched with Sync Type in bars"
+    },
+    {
+      "name": "Filter Kbd Track",
+      "does": "how much the cutoff follows the played note, 0–1 (default 0): without it high notes sound duller than low ones"
+    },
+    {
+      "name": "Attack",
+      "does": "envelope attack, 0 ms–18 s (default 78.75 ms); the one envelope shapes both level and filter"
+    },
+    {
+      "name": "Sustain",
+      "does": "level while a key is held, -INF to 0 dB (default -0.58 dB); Decay (default 41.63 ms) is the fall from the peak to it, so Decay matters only with Sustain well below 0 dB"
+    },
+    {
+      "name": "Release",
+      "does": "fade after the key is let go, 0 ms–23 s (default 2.457 sec); Hold keeps the note at sustain that long first"
+    },
+    {
+      "name": "Portamento",
+      "does": "glide time from one note to the next, 0 ms–2.5 s (default 112.5 ms); works in Poly too (sliding chords)"
+    },
+    {
+      "name": "Polyphony",
+      "does": "Mono (default, last note wins) or Poly with 10 voices for chords",
+      "options": ["Mono", "Poly"]
+    },
+    {
+      "name": "Velocity Sensitivity",
+      "does": "how much MIDI velocity changes the level, 0–1 (default 0: every note equally loud); Filter Velocity does the same for the cutoff"
+    },
+    {"name": "Volume", "does": "output level, -INF to +7.20 dB (default 0.00 dB)"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Volume", "auto_gain": null},
+  "start": [
+    {
+      "for": "synth",
+      "set": {
+        "Wave Form": "Sawtooth",
+        "Polyphony": "Mono",
+        "Portamento": "0 ms",
+        "Filter MG": "0.000",
+        "Attack": "0 ms",
+        "Decay": "300 ms",
+        "Sustain": "-12.00 dB",
+        "Release": "80 ms",
+        "Cutoff": "400 Hz",
+        "Peak": "0.40",
+        "Filter EG": "0.50"
+      },
+      "aim": "a tight mono bass with a short filter snap on every note; set Cutoff by ear against the kick, Scale 16 or 32 if the part is written high, more Peak for an acid squelch"
+    },
+    {
+      "for": "synth",
+      "set": {
+        "Wave Form": "Sawtooth",
+        "Polyphony": "Mono",
+        "Portamento": "60 ms",
+        "Filter MG": "0.000",
+        "Attack": "5 ms",
+        "Decay": "200 ms",
+        "Sustain": "-3.00 dB",
+        "Release": "250 ms",
+        "Cutoff": "2500 Hz",
+        "Peak": "0.50"
+      },
+      "aim": "a classic mono lead that glides between notes; push Peak toward 0.8 for a rawer, whistling edge, Oscillator MG for vibrato"
+    },
+    {
+      "for": "synth",
+      "set": {
+        "Polyphony": "Poly",
+        "Portamento": "0 ms",
+        "Filter MG": "0.000",
+        "Attack": "0 ms",
+        "Decay": "250 ms",
+        "Sustain": "-INF dB",
+        "Release": "200 ms",
+        "Cutoff": "600 Hz",
+        "Peak": "0.30",
+        "Filter EG": "0.70",
+        "Velocity Sensitivity": "0.50"
+      },
+      "aim": "a short polyphonic pluck that follows the played velocity; longer Decay and Release for a softer, ringing pluck"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Portamento",
+      "text": "A fresh instance loads the Default Setting preset (the user may have overwritten it), which is not neutral: Mono with 112.5 ms Portamento, so every note glides from the last; Filter MG 0.132 wobbles the cutoff at 1.3 Hz; 79 ms Attack and a 2.5 s Release. For a tight part set Portamento and Filter MG to 0 and shorten Attack and Release",
+      "source": "reamix"
+    },
+    {
+      "param": "Velocity Sensitivity",
+      "text": "Velocity Sensitivity and Filter Velocity default to 0: every note plays at the same level and brightness whatever the MIDI velocity, so programmed dynamics do nothing until they are raised",
+      "source": "reamix"
+    },
+    {
+      "param": "Filter EG",
+      "text": "The envelope moves the cutoff only on its way to and from the sustain level: with Sustain near 0 dB (the default) Filter EG adds little after the attack. A filter pluck needs a low Sustain, and since the same envelope sets the level, the note gets shorter too",
+      "source": "manual"
+    },
+    {
+      "param": "Pulse Width",
+      "text": "Pulse Width toward 1.0 makes the square an infinitely thin pulse that is silent; with Pulse Width Mod on, stay around 0.8–0.9 at most or the wave drops out during the modulation",
+      "source": "manual"
+    },
+    {
+      "text": "One answers MIDI CCs out of the box (CC 7 Volume, CC 74 Cutoff, CC 71 Peak, CC 5 Portamento, CC 1 modulation…): controller data in a MIDI item moves these knobs and overrides values set from reamix. It sounds only from MIDI notes on its track",
+      "source": "manual"
+    }
+  ],
+  "source": "FabFilter manual + live parameter list"
+}

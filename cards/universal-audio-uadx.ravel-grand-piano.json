@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.ravel-grand-piano",
+  "plugin": "VST3:UADx Ravel Grand Piano (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2098, "fingerprint": "c941ffa65145", "date": "2026-12-04"},
+  "roles": ["sampler"],
+  "type": ["sampler"],
+  "color": "clean",
+  "tone": ["warm", "smooth"],
+  "era": null,
+  "speed": null,
+  "emulates": ["Steinway Model B"],
+  "practical": ["latency", "cpu-heavy"],
+  "sound": "A sampled seven-foot concert grand recorded with close and room mic pairs, with modeled string resonance and optional reversed-note swells. Warm and full rather than hyped. Reach for it for acoustic piano parts in pop, ballads, film and jazz.",
+  "params": [
+    {
+      "name": "Volume",
+      "does": "output level, -inf to +12.0 dB (default 0.0 dB)"
+    },
+    {
+      "name": "Mics",
+      "does": "blend of the two mic pairs, 0–100 %: 0 % is the close pair alone (default, dry and detailed), toward 100 % the room pair; at either end only one pair runs, which saves CPU"
+    },
+    {
+      "name": "Tone",
+      "does": "one-knob EQ, -10 (dark) to +10 (bright), 0 flat (default)"
+    },
+    {
+      "name": "Dynamics",
+      "does": "velocity scaling, -10 to +10 (default 0): negative makes soft playing easier (a gentler, darker part), positive reaches the loud, brighter layers sooner"
+    },
+    {
+      "name": "Highest Dynamic",
+      "does": "the loudest velocity layer: LIMIT (default) allows it on single notes and intervals but not chords, FULL treats it like any layer, OFF leaves it out",
+      "options": ["OFF", "LIMIT", "FULL"]
+    },
+    {
+      "name": "Reverse Mix",
+      "does": "crossfade from the normal piano (0 %, default) to reversed notes that swell into each key; not tempo-synced; costs CPU when above 0"
+    },
+    {
+      "name": "Rev Length",
+      "does": "length of the reversed notes in ms, 300–3500 (default 700), in 12 steps; it is not a reverb",
+      "options": ["300", "500", "700", "900", "1100", "1300", "1500", "1800", "2000", "2500", "3000", "3500"]
+    },
+    {
+      "name": "Res To Rev",
+      "does": "Off (default) or On: feeds the reversed notes into the string resonance at a lower level for extra ambience",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Polyphony",
+      "does": "voice count: Medium (default), Large (more natural sustain and resonance, more CPU) or Eco",
+      "options": ["Large", "Medium", "Eco"]
+    },
+    {
+      "name": "Silent Note Vel",
+      "does": "velocities below this value (0–15, default 10) play no string tone, only faint mechanical noise"
+    },
+    {
+      "name": "Pedal Type",
+      "does": "Off (default) for a switch sustain pedal; On for a continuous pedal (half-pedaling) when the MIDI part has graded CC64 values",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Pedal Sound Volume",
+      "does": "sustain pedal noise, FULL (as recorded) to OFF (default LOW)",
+      "options": ["FULL", "MEDIUM", "LOW", "MIN", "OFF"]
+    },
+    {"name": "Key Noise Volume", "does": "key-release noise, 0–100 % (default 100 %, as recorded)"},
+    {"name": "Tuning", "does": "reference pitch in tenths of a hertz, 4100–4700 deciHz (default 4400, A = 440 Hz)"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Volume", "auto_gain": null},
+  "start": [
+    {
+      "for": "sampler",
+      "set": {"Tone": "+3.0", "Dynamics": "+2.0", "Highest Dynamic": "FULL"},
+      "aim": "a brighter, more present piano that holds its own in a pop or rock arrangement; the close pair keeps it dry for the mix's own reverb"
+    },
+    {
+      "for": "sampler",
+      "set": {"Tone": "-2.0", "Mics": "35.0 %", "Pedal Sound Volume": "MIN", "Polyphony": "Large"},
+      "aim": "a warmer, roomier piano for ballads and solo passages; Large for long pedalled chords, at the cost of CPU"
+    },
+    {
+      "for": "sampler",
+      "set": {"Reverse Mix": "40.0 %", "Rev Length": "1500", "Res To Rev": "On"},
+      "aim": "swelling, half-reversed piano for ambient and film parts; longer Rev Length for slower tempos"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Highest Dynamic",
+      "text": "Highest Dynamic is LIMIT by default: chords never reach the top velocity layer, however hard they are programmed. Set FULL for programmed MIDI that should use the whole range, OFF to keep the hardest, brightest layer out",
+      "source": "manual"
+    },
+    {
+      "param": "Mics",
+      "text": "Ravel answers MIDI CCs: CC91 moves Mics, CC70 Reverse Mix, CC74 Tone, CC66 is sostenuto (no control in the window), CC67 una corda, CC123 stops all notes. A MIDI file that carries CC91 as reverb depth adds room mics on its own, and controller data overrides values set from reamix",
+      "source": "manual"
+    },
+    {
+      "param": "Silent Note Vel",
+      "text": "Notes with velocity below 10 play no string tone, only mechanical noise: very soft programmed notes vanish. The manual says this setting is global: changing it in one instance changes every Ravel",
+      "source": "manual"
+    },
+    {
+      "param": "Rev Length",
+      "text": "Rev Length is the length of the reversed notes, not a reverb time; changing it reloads samples and mutes the reverse sound for a moment, so do not automate it",
+      "source": "manual"
+    },
+    {
+      "param": "Polyphony",
+      "text": "Medium polyphony can cut notes in dense, pedalled passages; Large sounds more natural but costs CPU, as do both mic pairs together and Reverse Mix above 0. The samples need an SSD; the manual does not support spinning disks",
+      "source": "manual"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

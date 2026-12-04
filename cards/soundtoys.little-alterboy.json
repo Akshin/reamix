@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "id": "soundtoys.little-alterboy",
+  "plugin": "VST3:Little AlterBoy (Soundtoys)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 10, "fingerprint": "d0fe496650fd", "date": "2026-12-04"},
+  "roles": ["pitch.shift", "pitch.correct", "double", "saturation"],
+  "type": ["digital", "tube"],
+  "color": "colored",
+  "tone": ["warm", "gritty"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["latency"],
+  "sound": "A monophonic voice changer: pitch up or down an octave, a formant shift that makes a voice deeper or smaller, a hard chromatic snap, a one-note robot, tube drive. Reach for it to reshape a vocal's character, build an octave layer or get the obvious hard-tuned pop effect, not for transparent tuning.",
+  "params": [
+    {
+      "name": "Pitch",
+      "does": "transposition, -12 to +12 semitones (default 0); in Robot mode it picks the note the voice is held on instead"
+    },
+    {
+      "name": "Formant",
+      "does": "moves the vocal formants, -12 to +12 semitones (default 0): up sounds smaller and younger, down deeper and fuller; -1 to -3 adds body to a thin or nasal backing vocal"
+    },
+    {
+      "name": "FormantLink",
+      "does": "On makes Formant follow Pitch, like speeding tape up or down (and sometimes smoother on difficult material); Off (default) keeps a more natural voice and Formant free",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "ShiftMode",
+      "does": "Transpose (default) shifts without correction; Quantize snaps the voice to the nearest chromatic semitone as fast as it can (the hard-tune effect); Robot holds the voice on one note",
+      "options": ["Transpose", "Quantize", "Robot"]
+    },
+    {
+      "name": "Drive",
+      "does": "tube saturation on the processed voice, 0–10 (default 0): 1–3 adds warmth, past 5 obvious grit"
+    },
+    {
+      "name": "Mix",
+      "does": "dry/processed balance, 0–100 % (default 100): lower it to blend a harmony or octave layer under the original on the same track"
+    },
+    {"name": "Bypass", "p": 0, "does": "the plugin's own bypass (Off/On); REAPER's Bypass is index 7"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "pitch.shift",
+      "set": {"ShiftMode": "Transpose", "Pitch": "-12.0", "Formant": "-2.0", "FormantLink": "Off", "Mix": "100.0"},
+      "aim": "an octave-down layer on a copy of the vocal track, tucked under the lead; Formant near 0 keeps a human voice, far down turns it into a monster"
+    },
+    {
+      "for": "double",
+      "set": {"ShiftMode": "Transpose", "Pitch": "12.0", "Formant": "0.0", "Mix": "30.0"},
+      "aim": "an octave-up shadow blended into the vocal on the same track; raise Mix from 20 % until it thickens the line without being heard as a second singer"
+    },
+    {
+      "for": "pitch.correct",
+      "set": {"ShiftMode": "Quantize", "Pitch": "0.0", "Drive": "3.0", "Mix": "100.0"},
+      "aim": "the audible stepped hard-tune effect with a little grit on a clean, dry, monophonic vocal"
+    }
+  ],
+  "traps": [
+    {
+      "text": "Made for one clean monophonic voice: chords, stereo mixes, doubled or reverb-soaked vocals warble and glitch. Put it first on the track, before compression, delay and reverb",
+      "source": "manual"
+    },
+    {
+      "text": "About 2400 samples of latency (50 ms at 48 kHz): REAPER compensates it on playback, but recording or monitoring through it is late, and every instance adds to the project's delay compensation",
+      "source": "reamix"
+    },
+    {
+      "param": "Mix",
+      "text": "Mix defaults to 100 %: inserted on the lead, the original voice is replaced by the shifted one. For a layer, work on a copy of the track or lower Mix",
+      "source": "reamix"
+    },
+    {
+      "param": "ShiftMode",
+      "text": "Quantize snaps to all twelve semitones, not to the song's key, so it will not fix notes into a scale; in Robot, Pitch 0 holds the voice on the C an octave above middle C and Pitch chooses another note",
+      "source": "manual"
+    },
+    {
+      "param": "Formant",
+      "text": "Large formant moves without matching pitch sound cartoonish fast: past about ±4 semitones the voice stops sounding like a person",
+      "source": "knowledge"
+    }
+  ],
+  "source": "Soundtoys manual + live parameter list"
+}

@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "id": "izotope.ozone-9-vintage-eq",
+  "plugin": "VST3:Ozone 9 Vintage EQ (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["eq.tone"],
+  "type": ["pultec-style", "passive", "shelving"],
+  "color": "subtle",
+  "tone": ["warm", "smooth", "airy"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Pultec EQP-1A", "Pultec MEQ-5"],
+  "practical": ["mid-side"],
+  "sound": "The curves of the Pultec EQP-1A program EQ (top row) and MEQ-5 midrange EQ (bottom row): broad, musical boosts and cuts at stepped frequencies. For low-end weight, air and midrange shaping on a mix bus or master; Ozone 9 has no Transient/Sustain mode.",
+  "params": [
+    {
+      "name": "Low Frequency",
+      "does": "EQP-1A low shelf frequency; 45 Hz is an addition not on the hardware",
+      "options": ["20 Hz", "30 Hz", "45 Hz", "60 Hz", "100 Hz"]
+    },
+    {"name": "Low Boost", "does": "low shelf boost, dB"},
+    {
+      "name": "Low Cut",
+      "does": "low shelf cut, dB; together with Low Boost it makes a boost with a dip above"
+    },
+    {
+      "name": "High Boost Frequency",
+      "does": "centre of the EQP-1A high peaking boost",
+      "options": ["3 kHz", "4 kHz", "5 kHz", "8 kHz", "10 kHz", "12 kHz", "16 kHz"]
+    },
+    {"name": "High Boost Amount", "does": "high peak boost, dB"},
+    {"name": "High Boost Q", "does": "bandwidth of the high boost; it also changes as the boost grows"},
+    {
+      "name": "High Cut Frequency",
+      "does": "high shelf cut frequency",
+      "options": ["5 kHz", "10 kHz", "20 kHz"]
+    },
+    {"name": "High Cut", "does": "high shelf cut, dB"},
+    {
+      "name": "Low-Mid Frequency",
+      "does": "MEQ-5 low-mid peak boost centre",
+      "options": ["200 Hz", "300 Hz", "500 Hz", "700 Hz", "1000 Hz"]
+    },
+    {"name": "LM Boost", "does": "low-mid peak boost, dB"},
+    {"name": "Mid Cut Frequency", "does": "MEQ-5 mid dip centre, 200 Hz–7 kHz in 11 steps"},
+    {"name": "Mid Cut", "does": "mid peak cut, dB"},
+    {
+      "name": "High-Mid Frequency",
+      "does": "MEQ-5 high-mid peak boost centre",
+      "options": ["1.5 kHz", "2 kHz", "3 kHz", "4 kHz", "5 kHz"]
+    },
+    {"name": "HM Boost", "does": "high-mid peak boost, dB"},
+    {
+      "name": "Channel Processing Mode",
+      "does": "Stereo, or two sets of controls for Mid/Side or Left/Right",
+      "options": ["Stereo", "Mid/Side", "Left/Right"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "eq.tone",
+      "set": {"Low Frequency": "60 Hz"},
+      "aim": "a little Low Boost, then some Low Cut at the same setting: the low end gains weight while the dip just above keeps it from getting muddy"
+    },
+    {
+      "for": "eq.tone",
+      "set": {"High Boost Frequency": "12 kHz"},
+      "aim": "a small High Boost Amount with a wide High Boost Q for air; trim with High Cut if it gets brittle"
+    },
+    {
+      "for": "eq.tone",
+      "set": {"Mid Cut Frequency": "300 Hz"},
+      "aim": "a dB or two of Mid Cut to clear boxiness, compared at matched level"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Low Cut",
+      "text": "Low Boost and Low Cut at once do not cancel: they make a boost with a dip a little higher (the EQP-1A trick, also the Equalizer's Vintage low shelf)",
+      "source": "manual"
+    },
+    {
+      "param": "High Boost Q",
+      "text": "Bandwidth follows the amount, as on the hardware: the high boost's Q shifts as it grows, and the MEQ-5 bands get narrower or wider with their boost or cut; recheck by ear after changing an amount",
+      "source": "manual"
+    },
+    {
+      "text": "Every frequency control is stepped: only the listed frequencies exist, no values between",
+      "source": "manual"
+    },
+    {
+      "text": "No output control in the module: boosts raise the level; match it with the plug-in's Output Gain or Gain Match before comparing",
+      "source": "knowledge"
+    },
+    {
+      "param": "Channel Processing Mode",
+      "text": "In Mid/Side or Left/Right each channel has its own set of controls, and Channel Link makes a move apply to both; the host names of the second set are not given by the manual",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

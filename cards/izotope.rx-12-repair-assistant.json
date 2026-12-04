@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "id": "izotope.rx-12-repair-assistant",
+  "plugin": "VST3:RX 12 Repair Assistant (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["noise.reduction", "dereverb", "deess", "eq.tone"],
+  "type": ["neural"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["gui-only-controls", "cpu-heavy"],
+  "sound": "An assistant that listens to a vocal, dialogue or music track and builds a repair chain: clean-up (noise, reverb, hum, clicks or squeaks), tone tilt, de-ess or de-harsh and de-clip, with a few controls per section to refine.",
+  "params": [
+    {
+      "name": "Mode",
+      "does": "Voice for speech, dialogue and sung vocals; Music for full mixes and instruments. Changes which sections are built",
+      "options": ["Voice", "Music"]
+    },
+    {
+      "name": "Learn",
+      "does": "analyses the audio while the track plays; keep playing until the suggestion appears"
+    },
+    {
+      "name": "De-noise",
+      "does": "Clean Up: amount of noise removal (dialogue isolation in Voice, adaptive de-noise in Music)"
+    },
+    {"name": "De-reverb", "does": "Clean Up, Voice mode: amount of reverb removal"},
+    {"name": "De-squeak", "does": "Clean Up, Music mode: amount of fret and finger squeak removal"},
+    {"name": "De-hum", "does": "Clean Up on/off; acts only if Learn detected hum"},
+    {
+      "name": "Tilt/Scoop",
+      "does": "Tone: EQ shape: Tilt trades lows against highs, Scoop moves both ends against the mids",
+      "options": ["Tilt", "Scoop"]
+    },
+    {
+      "name": "%",
+      "does": "Tone: signed amount of the chosen shape; positive Tilt brightens, positive Scoop lifts lows and highs"
+    },
+    {"name": "Lo-cut", "does": "Tone: low-cut filter on/off"},
+    {"name": "Hi-cut", "does": "Tone: high-cut filter on/off"},
+    {
+      "name": "Shaping",
+      "does": "De-Ess (Voice): 0 % keeps the sibilant's own shape, 100 % flattens it toward a target spectrum"
+    },
+    {"name": "Cutoff", "does": "De-Harsh (Music): lower frequency limit of what counts as harshness"},
+    {"name": "Fast/Slow", "does": "De-Ess or De-Harsh attack and release", "options": ["Fast", "Slow"]},
+    {"name": "Output Gain", "does": "De-Clip: gain applied after de-clipping"},
+    {"name": "Limiter", "does": "De-Clip: true-peak limiter after processing, keeps the output under 0 dBFS"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "noise.reduction",
+      "set": {"Mode": "Voice"},
+      "aim": "Learn while the part plays, then switch off sections that are not needed and trim the rest by ear, using each section's Audition button to hear what it removes"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Learn",
+      "text": "Settings appear only after Learn has heard enough of the track while it plays; before that it does not reflect the material. Learn, section on/off and Audition are window controls",
+      "source": "manual"
+    },
+    {
+      "text": "Each section has its own Threshold (De-Ess, De-Harsh, De-Clip) and its own on/off and Audition buttons; the host may name them with their section, and an Audition left on plays only what is removed",
+      "source": "manual"
+    },
+    {
+      "param": "Mode",
+      "text": "Mode decides the sections: Voice has De-reverb and De-Ess, Music has De-squeak, De-Pick and De-Harsh. Switch it before Learn",
+      "source": "manual"
+    },
+    {
+      "param": "Limiter",
+      "text": "The De-Clip section can change level (Output Gain, Limiter): match the level against bypass before judging",
+      "source": "knowledge"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

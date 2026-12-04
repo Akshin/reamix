@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "id": "fabfilter.micro",
+  "plugin": "VST:FabFilter Micro (FabFilter)",
+  "aliases": [],
+  "checked": {"format": "VST", "params": 12, "fingerprint": "98e11101cff8", "date": "2026-12-04"},
+  "roles": ["eq.filter", "modulation"],
+  "type": ["filter"],
+  "color": "subtle",
+  "tone": ["warm"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": [],
+  "sound": "A single resonant 12 dB/oct low-pass or high-pass filter with an envelope follower on the cutoff. Reach for it to roll off highs or lows gently with a resonant edge, or for a touch-sensitive filter sweep (auto-wah) on guitar, bass, synths or drums.",
+  "params": [
+    {
+      "name": "Frequency",
+      "does": "cutoff, 4.8 Hz–75.6 kHz (a low-pass above 20 kHz is fully open); default 4166 Hz"
+    },
+    {
+      "name": "Response",
+      "does": "filter type, always 12 dB/oct; default Low Pass",
+      "options": ["Low Pass", "High Pass"]
+    },
+    {
+      "name": "Peak",
+      "does": "resonance at the cutoff, 0–1, default 0.500 (a mild bump); lower gives a plain roll-off, higher rings, and at the top the filter self-oscillates"
+    },
+    {
+      "name": "EF Level",
+      "does": "how far the envelope follower moves the cutoff, -10 to +10, default 0 (off): positive raises the cutoff as the input gets louder, negative lowers it"
+    },
+    {
+      "name": "EF Speed",
+      "does": "0–1, default 0.160: how quickly the follower reacts; low values are fast and snappy, high values slow and smooth"
+    },
+    {"name": "Input Gain", "does": "level into the filter, ±36 dB, default 0"},
+    {"name": "Output Gain", "does": "level after the filter, ±36 dB, default 0; match the level here"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "eq.filter",
+      "set": {"Response": "High Pass", "Frequency": "80 Hz", "Peak": "0.250", "EF Level": "0.000"},
+      "aim": "rumble below the source gone with a gentle slope; raise Frequency until the body starts to thin, then back off"
+    },
+    {
+      "for": "eq.filter",
+      "set": {"Response": "Low Pass", "Frequency": "8000 Hz", "Peak": "0.250", "EF Level": "0.000"},
+      "aim": "a darker, more distant or lo-fi top: lower Frequency until the track sits back; more Peak gives the cutoff a resonant edge"
+    },
+    {
+      "for": "modulation",
+      "set": {"Response": "Low Pass", "Frequency": "400 Hz", "Peak": "0.700", "EF Level": "6.000", "EF Speed": "0.200"},
+      "aim": "the filter opens on each note or hit and closes as it decays; more EF Level for a wider sweep, higher EF Speed for a slower, smoother one"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Frequency",
+      "text": "A fresh instance is already a low-pass at 4166 Hz: inserting it dulls the track at once. Set Response and Frequency before judging anything",
+      "source": "reamix"
+    },
+    {
+      "param": "Peak",
+      "text": "Peak starts at 0.500, a resonant bump at the cutoff; near the top the filter rings and self-oscillates into a loud tone. Raise it in small steps and watch the level",
+      "source": "manual"
+    },
+    {
+      "param": "EF Level",
+      "text": "The follower moves the cutoff from where Frequency puts it: with a positive EF Level and a high Frequency the low-pass opens past the audible range and seems to do nothing. Start the cutoff low and let the envelope open it",
+      "source": "knowledge"
+    },
+    {
+      "param": "Response",
+      "text": "One band at a fixed 12 dB/oct: right for a gentle tone filter or an effect, too soft to remove rumble or hiss cleanly; use a steep EQ cut for cleanup",
+      "source": "manual"
+    },
+    {"param": 8, "text": "Index 8 is Micro's own Bypass (soft, click-free), 9 is REAPER's", "source": "reamix"}
+  ],
+  "source": "FabFilter manual + live parameter list"
+}

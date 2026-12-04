@@ -1,0 +1,148 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.moog-minimoog-synth",
+  "plugin": "VST3:UADx Moog Minimoog Synth (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2137, "fingerprint": "a75674c10ed6", "date": "2026-12-04"},
+  "roles": ["synth"],
+  "type": ["subtractive"],
+  "color": "colored",
+  "tone": ["warm", "punchy", "aggressive"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Minimoog Model D"],
+  "practical": ["latency", "presets-matter"],
+  "sound": "The classic three-oscillator monophonic synth with its 24 dB ladder filter and mixer feedback overdrive, plus UA's additions (LFO, sample and hold, velocity, note priority). Fat, round and forward. Reach for it for bass, leads and solo lines.",
+  "params": [
+    {
+      "name": "OSC-1 Octave",
+      "does": "range of oscillator 1: Lo (a sub-audio rate, for modulation), 32', 16' (default), 8', 4', 2'; 8' is concert pitch. OSC-2 Octave defaults to 32', OSC-3 Octave to Lo",
+      "options": ["Lo", "32'", "16'", "8'", "4'", "2'"]
+    },
+    {
+      "name": "OSC-1 WAVE",
+      "does": "wave of oscillator 1 (OSC-2 WAVE likewise, default Saw for both): Tri, SawTri, Saw, Square, Rect1 (wide), Rect2 (narrow); OSC-3 WAVE has RevSaw in place of SawTri",
+      "options": ["Tri", "SawTri", "Saw", "Square", "Rect1", "Rect2"]
+    },
+    {
+      "name": "OSC-2 Tune",
+      "does": "detune or interval of oscillator 2, -8 to +8 (default -0.05, a slow beat against oscillator 1); OSC-3 Tune likewise (default 3.2)"
+    },
+    {
+      "name": "OSC-3 On",
+      "does": "mixer switch of oscillator 3, OFF by default (OSC-1 On, OSC-2 On default ON; NOISE On OFF); OSC-3 Ctrl. On OFF (default) takes it off the keyboard so it runs as a fixed tone or a modulation source",
+      "options": ["OFF", "ON"]
+    },
+    {
+      "name": "OSC-1 Mix",
+      "does": "mixer level of oscillator 1, 0–10 (default 10; OSC-2 Mix, OSC-3 Mix and NOISE Mix likewise); full levels already push the filter a little"
+    },
+    {
+      "name": "EXT. Mix",
+      "does": "0–10 (default 0): with Input Source FEEDBACK (default) and EXT. On ON (default) it feeds the output back into the mixer for overdrive and grit"
+    },
+    {
+      "name": "FILTER Cutoff",
+      "does": "ladder low-pass cutoff, -5 to +5 (default +5, fully open)"
+    },
+    {
+      "name": "FILTER Res",
+      "does": "emphasis (resonance), 0–10 (default 0.93); high settings ring and self-oscillate"
+    },
+    {
+      "name": "FILTER Contour",
+      "does": "how far the filter envelope opens the cutoff, 0–10 (default 5.94); the envelope is FILT Env Attack, Decay (default 0.49) and Sustain (default 0), in the plugin's own 0–13.83 scale"
+    },
+    {
+      "name": "FILTER Kbd 2/3",
+      "does": "key tracking of the cutoff: ON by default; with FILTER Kbd 1/3 also ON the cutoff tracks the keyboard fully",
+      "options": ["OFF", "ON"]
+    },
+    {
+      "name": "AMP Env Sustain",
+      "does": "sustain of the loudness contour, 0–10 (default 5.5); AMP Env Attack (default 0) and AMP Env Decay (default 0.36) on the 0–13.83 scale"
+    },
+    {
+      "name": "DECAY On",
+      "does": "OFF (default): notes stop almost at once when the key is released; ON: both envelopes release at their Decay time",
+      "options": ["OFF", "ON"]
+    },
+    {
+      "name": "Trigger Mode",
+      "does": "Legato (default): a note played over a held one does not restart the envelopes; Always restarts them on every note. Note Priority Last (default) or Lowest",
+      "options": ["Always", "Legato"]
+    },
+    {
+      "name": "GLIDE On",
+      "does": "portamento on or off (OFF by default); GLIDE (0–10, default 3) sets the time, longer for wider intervals",
+      "options": ["OFF", "ON"]
+    },
+    {
+      "name": "VOLUME",
+      "does": "master output, 0–10 (default 3.5); higher also drives the feedback loop. POWER OFF silences the instrument"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "VOLUME", "auto_gain": null},
+  "start": [
+    {
+      "for": "synth",
+      "set": {
+        "OSC-1 Octave": "8'",
+        "OSC-2 Octave": "16'",
+        "Trigger Mode": "Always",
+        "FILTER Cutoff": "-1.5",
+        "FILTER Res": "2.0",
+        "FILTER Contour": "6.0"
+      },
+      "aim": "a round, punchy bass for a part written at pitch, every note plucking the filter; raise FILTER Cutoff for bite, lower it for a darker bass"
+    },
+    {
+      "for": "synth",
+      "set": {
+        "OSC-1 Octave": "8'",
+        "OSC-2 Octave": "8'",
+        "GLIDE On": "ON",
+        "GLIDE": "2",
+        "FILTER Cutoff": "1.0",
+        "FILTER Res": "3.0",
+        "EXT. Mix": "3"
+      },
+      "aim": "a fat lead that glides between overlapping notes, with a little feedback grit from EXT. Mix"
+    },
+    {
+      "for": "synth",
+      "set": {"OSC-1 Octave": "8'", "OSC-1 WAVE": "Tri", "OSC-2 On": "OFF", "FILTER Cutoff": "-3.0", "FILTER Contour": "1.0"},
+      "aim": "a smooth, near-sine sub-bass to sit under a kick or double a bass line"
+    }
+  ],
+  "traps": [
+    {
+      "param": "OSC-2 Octave",
+      "text": "A fresh instance plays two sawtooths at 16' and 32', one and two octaves below the key, through a fully open filter (FILTER Cutoff +5), so the filter envelope does nothing yet. Set 8' for a part written at pitch and bring FILTER Cutoff down before judging the sound. Presets are chosen in the window only",
+      "source": "reamix"
+    },
+    {
+      "param": "Trigger Mode",
+      "text": "It is monophonic, and Trigger Mode is Legato: overlapping notes in a programmed bass line do not restart the envelopes, so they lose their pluck. Set Always, or end each note before the next. GLIDE does nothing while GLIDE On is OFF",
+      "source": "manual"
+    },
+    {
+      "param": "DECAY On",
+      "text": "With DECAY On OFF (default) the release is almost instant: notes cut off at the end of the MIDI note. Switch it ON for a tail, which then follows AMP Env Decay",
+      "source": "manual"
+    },
+    {
+      "param": "EXT. Mix",
+      "text": "With Input Source FEEDBACK, EXT. Mix and VOLUME both feed the loop: high settings overload the mixer until notes barely change pitch, and the level jumps. Raise EXT. Mix a little at a time and match the level with VOLUME",
+      "source": "manual"
+    },
+    {
+      "param": "MOD AMOUNT",
+      "text": "OSC Mod and FILTER Mod are ON with MOD SOURCE A on oscillator 3 (Lo, a slow triangle) and Modulation Mix 0 (source A only): CC1 from the MIDI part, or MOD AMOUNT, adds vibrato and a filter wobble at once. Turn OSC Mod or FILTER Mod OFF for the one you do not want",
+      "source": "manual"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

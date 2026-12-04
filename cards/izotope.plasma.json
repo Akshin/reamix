@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "id": "izotope.plasma",
+  "plugin": "VST3:Plasma (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["saturation", "exciter", "eq.tone"],
+  "type": ["fft", "tube"],
+  "color": "colored",
+  "tone": ["warm", "bright"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["mid-side", "presets-matter"],
+  "sound": "Spectral saturation: an adaptive processor boosts the frequencies a chosen tuning profile calls for, then drives the result through tube saturation. Subtle tonal lift for the master or a bus in the first half of its range, a strong tone change for mix elements and parallel use beyond that.",
+  "params": [
+    {
+      "name": "Tuning Profile",
+      "does": "tells the spectral processor which frequencies to boost: four master-bus tunings (Balanced, Bright, Warm, Scooped) and many profiles for mix elements"
+    },
+    {
+      "name": "Flux Saturate",
+      "does": "main amount, roughly the largest boost in dB it may apply (an approximation: the process is non-linear). First half of the range subtle, second half radical"
+    },
+    {
+      "name": "Attack",
+      "does": "ms, how fast the spectral processor adapts: fast shapes the transients too, slow leaves them alone"
+    },
+    {
+      "name": "Release",
+      "does": "ms, how fast it returns: long lets the boosts linger, very short sounds watery"
+    },
+    {
+      "name": "Overdrive",
+      "does": "gain into the tube saturation after the spectral boost: low is mostly clean, high is fuzzy distortion with blown-out transients"
+    },
+    {
+      "name": "Channel Processing",
+      "does": "Stereo processes both sides alike; Mid/Side and Transient/Sustain split the signal into two channels with a set of controls each (stereo instance only)",
+      "options": ["Stereo", "Mid/Side", "Transient/Sustain"]
+    },
+    {
+      "name": "Action Region",
+      "does": "low and high handles on the display: frequencies outside them are not boosted"
+    },
+    {
+      "name": "Power",
+      "does": "processing of the selected channel on/off (in Mid/Side or Transient/Sustain mode)"
+    },
+    {"name": "Solo", "does": "plays only the selected channel's output"},
+    {"name": "Delta", "does": "plays only the difference between output and input: what the plug-in adds"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "saturation",
+      "set": {"Tuning Profile": "Balanced", "Channel Processing": "Stereo"},
+      "aim": "on the master or a bus: Flux Saturate within the first half of its range, a little Overdrive, then compare with bypass at matched level"
+    },
+    {
+      "for": "exciter",
+      "set": {"Channel Processing": "Transient/Sustain"},
+      "aim": "on a mix element: a profile for that source, then Flux Saturate on the sustain channel only for body, or on the transient channel for bite"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Flux Saturate",
+      "text": "Flux Saturate only boosts, so the output gets louder as it rises and there is no output control in the manual: match levels after the plug-in before judging",
+      "source": "manual"
+    },
+    {
+      "param": "Overdrive",
+      "text": "Overdrive is gain staging into a non-linear tube stage: high values turn into audible fuzz and smash transients; even harmonics can show activity at very low frequencies even with the low Action Region handle raised",
+      "source": "manual"
+    },
+    {
+      "param": "Release",
+      "text": "Very short Release makes watery, data-compression-like artifacts typical of spectral processing",
+      "source": "manual"
+    },
+    {
+      "param": "Channel Processing",
+      "text": "Mid/Side and Transient/Sustain need a stereo instance and give each channel its own set of controls: the host names will carry the channel, check them with --all once the plug-in is installed",
+      "source": "manual"
+    },
+    {
+      "param": "Delta",
+      "text": "Delta plays only what Plasma adds: leave it off before a render",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

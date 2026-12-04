@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "id": "soundtoys.panman",
+  "plugin": "VST3:PanMan (Soundtoys)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 19, "fingerprint": "b2c2515d2857", "date": "2026-12-04"},
+  "roles": ["pan", "modulation"],
+  "type": ["digital"],
+  "color": "clean",
+  "tone": ["wide"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": [],
+  "practical": ["latency", "gui-only-controls", "presets-matter"],
+  "sound": "An auto-panner built on classic hardware panners: LFO sweeps, tempo-locked steps and shapes, ping-pong on each hit, random positions, with level-dependent rate, position and width. Reach for it to move a percussion, keys or delay-return part around the stereo field in time with the song.",
+  "params": [
+    {
+      "name": "Width",
+      "does": "how far the position swings around Offset, 0–210° (default 180 = full left to right); over 180 pans beyond the speakers"
+    },
+    {
+      "name": "Offset",
+      "does": "the centre of the movement, -105 to +105° (default 0 = centre); ±90 is hard right/left, beyond that is \"beyond the speaker\""
+    },
+    {
+      "name": "Rate",
+      "does": "LFO speed in LFO mode, 0.01–10 Hz (default 0.25): 0.1–0.5 Hz for a slow drift, several Hz for a fast stereo shimmer"
+    },
+    {
+      "name": "Tempo",
+      "does": "the BPM the rhythm modes (Rhythm Step, Rhythm Shape, Random) count from, 30–240 (default 120); the window's MIDI switch replaces it with the host tempo"
+    },
+    {
+      "name": "Smoothing",
+      "does": "0.00–1.00, default 0.00 (the Hard end): how abruptly the position moves between points; higher glides softly, and with a one-way direction it softens the snap-back"
+    },
+    {"name": "Mix", "does": "dry/panned balance, 0–100 % (default 100); lower keeps part of the sound in its place"},
+    {
+      "name": "Feel",
+      "does": "-0.25 to +0.25, default 0: shifts the whole pattern in time, positive drags it behind the beat, negative rushes it ahead"
+    },
+    {
+      "name": "Groove",
+      "does": "-0.25 to +0.25, default 0: shuffle or swing on the rhythm patterns"
+    },
+    {
+      "name": "WidthMod",
+      "does": "±180°, default 0: how much the input level above the window's Threshold widens (positive) or narrows (negative) the swing"
+    },
+    {
+      "name": "OffsetMod",
+      "does": "±180°, default 0: how much the input level above the window's Threshold moves the centre position"
+    },
+    {
+      "name": "RateMod",
+      "does": "±3 octaves, default 0: how much the input level above the window's Threshold speeds up or slows down the rate"
+    },
+    {
+      "name": "ManualTrigger",
+      "does": "Off/On: fires one move in Ping Pong and Step modes; automate it to bounce the part on chosen beats",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "InputGain",
+      "does": "level into the plugin, ±24 dB (default 0 = unity); higher drives the window's Analog Style saturation"
+    },
+    {"name": "OutputGain", "does": "output level, ±24 dB (default 0)"},
+    {"name": "Bypass", "p": 0, "does": "the plugin's own bypass (Off/On); REAPER's Bypass is index 16"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "OutputGain", "auto_gain": null},
+  "start": [
+    {
+      "for": "pan",
+      "set": {"Rate": "0.2000", "Width": "60.00", "Offset": "0.00", "Smoothing": "0.50", "Mix": "100.0"},
+      "aim": "a slow drift around the centre for a shaker, pad or keys part (LFO mode, back-and-forth, in the window): it moves without leaving its place in the mix; 40–90° of Width"
+    },
+    {
+      "for": "pan",
+      "set": {"Width": "150.00", "Offset": "0.00", "Smoothing": "0.30", "Feel": "0.00"},
+      "aim": "a tempo-locked bounce for percussion or a delay return: Rhythm Step mode with a 1/4 or 1/8 Rhythm in the window, Tempo at the song's tempo or MIDI sync on"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Width",
+      "text": "A fresh instance sweeps the part across the whole stereo field at once: Width 180°, Rate 0.25 Hz, Mix 100 %. Narrow Width before judging, unless a full sweep is the point",
+      "source": "reamix"
+    },
+    {
+      "param": "Rate",
+      "text": "The mode (LFO, Rhythm Step, Rhythm Shape, Ping Pong, Random, Step), the direction, Rhythm and Steps, MIDI sync, the trigger threshold and divider, and the Threshold/Attack/Release behind the Mod controls are set only in the window. Rate works in LFO mode, Tempo in the rhythm modes",
+      "source": "manual"
+    },
+    {
+      "param": "Offset",
+      "text": "Offset past ±90° or Width over 180° pans \"beyond the speakers\" (yellow LEDs in the window): such tricks rely on out-of-phase content and can thin out or vanish in mono",
+      "source": "knowledge"
+    },
+    {
+      "param": "ManualTrigger",
+      "text": "ManualTrigger fires only while the audio is below the trigger threshold set in the window; to drive Ping Pong only from automation, turn that threshold fully up",
+      "source": "manual"
+    },
+    {
+      "param": "Tempo",
+      "text": "Rhythm modes follow Tempo (120 bpm on a fresh instance), not the project, unless MIDI sync is switched on in the window",
+      "source": "manual"
+    }
+  ],
+  "source": "Soundtoys manual + live parameter list"
+}

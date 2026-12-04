@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "id": "fabfilter.pro-ds",
+  "plugin": "VST3:Pro-DS (FabFilter)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 160, "fingerprint": "879bed25abeb", "date": "2026-12-04"},
+  "roles": ["deess", "eq.dynamic"],
+  "type": ["digital"],
+  "color": "clean",
+  "tone": ["transparent", "smooth"],
+  "era": "modern",
+  "speed": "program-dependent",
+  "emulates": [],
+  "practical": ["latency", "lookahead", "sidechain", "mid-side", "oversampling"],
+  "sound": "A transparent de-esser with a detector tuned to tell sibilance from the rest of a single voice (Single Vocal) and a plain band detector for anything else (Allround), cutting the whole signal or only the highs. Reach for it on lead vocals, or as a high-frequency limiter on drums, buses or a mix.",
+  "params": [
+    {
+      "name": "Mode",
+      "does": "Single Vocal (default): detection tuned to tell s and t sounds from the rest of one voice; Allround: triggers on the filtered band and Threshold only, for mixes, drums, groups",
+      "options": ["Single Vocal", "Allround"]
+    },
+    {
+      "name": "Threshold",
+      "does": "detector level above which it de-esses, -INF to 0 dB (default -36); in Single Vocal at -INF every ess is cut by about the full Range"
+    },
+    {
+      "name": "Range",
+      "does": "the most reduction, 0–24 dB (default 6 dB), written as a positive number: the amount of de-essing"
+    },
+    {
+      "name": "Band Processing",
+      "does": "Wide Band (default) turns the whole signal down on an ess, more natural on a single vocal; Split Band cuts only above the High-Pass Frequency, for mixes and dense material, with a little extra latency",
+      "options": ["Wide Band", "Split Band"]
+    },
+    {
+      "name": "High-Pass Frequency",
+      "does": "low edge of the band the detector listens to, 2–20 kHz (default 7 kHz); in Split Band also the split point"
+    },
+    {"name": "Low-Pass Frequency", "does": "high edge of the detector band, 2–20 kHz (default 14 kHz)"},
+    {
+      "name": "Lookahead",
+      "does": "0–15 ms, default 12 ms; about 10 ms suits most vocals, a shorter value leaves a bit of the ess onset for a natural s"
+    },
+    {
+      "name": "Lookahead Enabled",
+      "does": "Enabled by default: 720 samples (15 ms at 48 kHz) of latency; zero latency needs it Disabled with Wide Band and Oversampling Off",
+      "options": ["Disabled", "Enabled"]
+    },
+    {
+      "name": "Stereo Link Mode",
+      "does": "with Stereo Link pushed past 100 %: Mid de-esses only the center (a centered lead vocal), Side only the stereo part (panned backing vocals)",
+      "options": ["Mid", "Side"]
+    },
+    {
+      "name": "Audition Side Chain",
+      "does": "plays the filtered detector signal, to place the High-Pass and Low-Pass frequencies on the ess",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Audition Triggering",
+      "does": "plays only what triggers the de-esser and how hard, to check Threshold and Lookahead",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Side Chain Input Signal",
+      "does": "Normal input (default) or External: detect on another track, e.g. the clean vocal when this one is heavily processed",
+      "options": ["Normal input", "External"]
+    },
+    {"name": "Oversampling", "does": "Off (default), 2x or 4x; adds a little latency (4x: 40 samples)", "options": ["Off", "2x", "4x"]},
+    {"name": "Output Level", "does": "level after processing, up to +36 dB, default 0 dB"}
+  ],
+  "meters": [],
+  "sidechain": {"param": "Side Chain Input Signal", "value": "External"},
+  "output": {"param": "Output Level", "auto_gain": null},
+  "start": [
+    {
+      "for": "deess",
+      "set": {
+        "Mode": "Single Vocal",
+        "Band Processing": "Wide Band",
+        "High-Pass Frequency": "5500 Hz",
+        "Low-Pass Frequency": "12000 Hz",
+        "Lookahead": "10 ms",
+        "Range": "6.00 dB"
+      },
+      "aim": "lead vocal: place the band on the esses with Audition Side Chain (often 5–10 kHz, lower for deep voices), then set Threshold so only s and t sounds lose 3–6 dB and the voice keeps its air"
+    },
+    {
+      "for": "eq.dynamic",
+      "set": {
+        "Mode": "Allround",
+        "Band Processing": "Split Band",
+        "High-Pass Frequency": "8000 Hz",
+        "Low-Pass Frequency": "20000 Hz",
+        "Range": "3.00 dB"
+      },
+      "aim": "overheads, a bright bus or a mix: lower Threshold until only the harsh cymbal hits or bright peaks lose 2–3 dB; below 8 kHz nothing changes"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Range",
+      "text": "A fresh instance de-esses as soon as it is inserted (Threshold -36 dB, Range 6 dB); Range is written as a positive number of dB of reduction, unlike a signed gain",
+      "source": "reamix"
+    },
+    {
+      "param": "Lookahead Enabled",
+      "text": "Lookahead is on by default: 720 samples (15 ms at 48 kHz) of latency whatever the Lookahead time, a little more with Split Band or Oversampling (4x: 40). Zero latency needs Lookahead Enabled Disabled, Band Processing Wide Band and Oversampling Off",
+      "source": "manual"
+    },
+    {
+      "param": "Mode",
+      "text": "Single Vocal expects one voice: on a mix, a drum bus or a stack of backing vocals it misjudges what is sibilance; use Allround there",
+      "source": "manual"
+    },
+    {
+      "param": "Audition Side Chain",
+      "text": "Left On, the track plays only the filtered detector signal (Audition Triggering likewise plays only the triggers); set both back to Off",
+      "source": "knowledge"
+    },
+    {
+      "param": 19,
+      "text": "Two parameters are named Bypass: 19 is FabFilter's own (Not Bypassed/Bypassed), 157 REAPER's. The gain-reduction meter is in the window only: judge with reamix gain or by ear, and listen for a lisp or a dull voice (too much Range)",
+      "source": "reamix"
+    }
+  ],
+  "source": "FabFilter manual + live parameter list"
+}

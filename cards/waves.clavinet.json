@@ -1,0 +1,117 @@
+{
+  "schema": 1,
+  "id": "waves.clavinet",
+  "plugin": "VST3:Clavinet Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 166, "fingerprint": "ff12daac7d61", "date": "2026-12-04"},
+  "roles": ["sampler"],
+  "type": ["sampler"],
+  "color": "colored",
+  "tone": ["bright", "punchy"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Hohner Clavinet D6"],
+  "practical": ["latency"],
+  "sound": "A sampled Hohner Clavinet D6 in both damper positions, with key-up and mechanical noise levels, a 3-band EQ, compressor, amp with drive, auto-wah, phaser, chorus and reverb. Reach for it for funk rhythm parts, choppy stabs and clav bass lines.",
+  "params": [
+    {
+      "name": "Mute",
+      "does": "the damper lever: Un-Muted (default) rings open and bright, Muted chokes the sustain for a shorter, mellower pluck",
+      "options": ["Un-Muted ", "Muted "]
+    },
+    {"name": "Main", "does": "level of the main note samples, 0–100 (default 90.0)"},
+    {"name": "Key Up", "does": "level of the key-release samples, 0–100 (default 12.0)"},
+    {"name": "Mechanics", "does": "level of the key thump, 0–100 (default 12.0)"},
+    {
+      "name": "Formant",
+      "does": "shifts the timbre by semitone steps, -12 to +12 (default 0), the pitch unchanged: down sounds bigger and darker, up smaller and thinner"
+    },
+    {"name": "Vel Curve", "does": "velocity response, -50 to +50 (default 0, linear)"},
+    {"name": "Comp", "does": "amount of the internal compressor, 0–100 % (default 0.0 %)"},
+    {
+      "name": "Bass",
+      "does": "100 Hz bell, -50 to +50 where ±50 is ±18 dB (default 0); Mid is a 380 Hz bell and Treble a 7.5 kHz shelf on the same scale"
+    },
+    {
+      "name": "Amp On/off",
+      "does": "amp section, Off by default: Amp Drive 0–100 % overdrive, Mic Type Cond (default) or Dyn in front of the cabinet",
+      "options": ["Off ", "On "]
+    },
+    {
+      "name": "Fx On/off",
+      "does": "master switch of the effects (On by default); wah, phaser, chorus and reverb each have their own switch too, all Off on a fresh instance",
+      "options": ["Off ", "On "]
+    },
+    {
+      "name": "Wah On/off",
+      "does": "auto-wah that follows the playing: Wah Sens how much level opens it (default 80.0), Wah Speed (60.0), Wah Range the centre frequency (35.1), Wah Direction Up or Down",
+      "options": ["Off ", "On "]
+    },
+    {
+      "name": "Phaser On/off",
+      "does": "phaser: Phaser Mix (default 0.0 %), Phaser Depth (index 25) the feedback, Phaser Rate tempo-synced note values below the middle of its range, Hz above (default 0.18)",
+      "options": ["Off ", "On "]
+    },
+    {
+      "name": "Chorus On/off",
+      "does": "chorus; its amount is Chorus Depth (index 27, default 0.0)",
+      "options": ["Off ", "On "]
+    },
+    {
+      "name": "Reverb On/off",
+      "does": "built-in reverb: Reverb Mix (default 0.0 %), Reverb Time 0.4–6 s (2.0sec), Reverb Predelay 0–500 ms, Reverb Damp 0.1–2.0",
+      "options": ["Off ", "On "]
+    },
+    {
+      "name": "Volume",
+      "does": "output level, 0–10 with no dB scale (default 7.0); Limiter On/off (Off by default) holds the output under full scale"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Volume", "auto_gain": null},
+  "start": [
+    {
+      "for": "sampler",
+      "set": {"Comp": "40.0%", "Treble": "12.0", "Mid": "-8.0", "Mechanics": "8.0"},
+      "aim": "a percussive, bright funk clav that cuts through bass and guitars, the low mids thinned so it does not cloud them"
+    },
+    {
+      "for": "sampler",
+      "set": {"Wah On/off": "On ", "Wah Sens": "70.0", "Wah Range": "40.0", "Amp On/off": "On ", "Amp Drive": "25.0%"},
+      "aim": "the classic auto-wah clav with a little amp grit; velocity moves the wah, so play dynamics shape it"
+    },
+    {
+      "for": "sampler",
+      "set": {"Mute": "Muted ", "Phaser On/off": "On ", "Phaser Mix": "40.0%", "25": "30.0"},
+      "aim": "a short, rounder, phased clav for a background comping part"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Reverb Mix",
+      "text": "A fresh instance is dry and differs from the manual's initial values: Comp 0 %, Treble 0, Amp, Wah, Phaser, Chorus and Reverb Off, with Phaser Mix, Chorus Depth (index 27) and Reverb Mix at 0. Switching an effect On does nothing audible until its Mix or Depth is raised",
+      "source": "reamix"
+    },
+    {
+      "param": "Fx On/off",
+      "text": "Fx On/off is a master switch: with it Off the wah, phaser, chorus and reverb are all out, whatever their own switches say",
+      "source": "manual"
+    },
+    {
+      "text": "It plays the Waves Clavinet sample library, a separate download; without it the instance is silent. It sounds only from MIDI notes on its track. The D6's pickup and tone-tab switches are not there: shape the tone with Mute, Formant and the EQ",
+      "source": "manual"
+    },
+    {
+      "param": "Volume",
+      "text": "Volume is 0–10 with no dB scale and the Limiter is Off: hard chords with Comp, Amp Drive or EQ boosts can clip; measure the track and lower Volume or set Limiter On/off to On",
+      "source": "reamix"
+    },
+    {
+      "param": 25,
+      "text": "Two parameters are named Phaser Depth and two Chorus Depth: 25 and 27 are the plugin's, 130 and 128 belong to the MIDI controller block; refer to them by index",
+      "source": "reamix"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

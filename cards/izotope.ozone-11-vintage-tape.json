@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "id": "izotope.ozone-11-vintage-tape",
+  "plugin": "VST3:Ozone 11 Vintage Tape (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["tape", "saturation"],
+  "type": ["tape"],
+  "color": "colored",
+  "tone": ["warm", "smooth"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Studer A810"],
+  "practical": ["auto-gain"],
+  "sound": "A clean, well-kept Studer A810 two-track: tape's frequency and phase response, head bump and saturation, without hiss, wow, flutter or crosstalk. Gentle glue and warmth on a master or bus, more drive for audible saturation. Same controls as the Ozone 12 module.",
+  "params": [
+    {
+      "name": "Speed",
+      "does": "tape speed: faster keeps more highs and sounds cleaner; slower loses highs and moves the response lower",
+      "options": ["7.5 IPS", "15 IPS", "30 IPS"]
+    },
+    {
+      "name": "Input Drive",
+      "does": "level into the tape, i.e. how hard it saturates; the output is compensated automatically"
+    },
+    {
+      "name": "Bias",
+      "does": "shape of the distortion: negative adds high-frequency distortion, positive starts to limit the dynamics"
+    },
+    {"name": "Harmonics", "does": "amount of added even-order harmonics (electronics and bias character)"},
+    {
+      "name": "Low Emphasis",
+      "does": "head bump: low values flatten it (roll-off stays), high values boost it up to 10 dB"
+    },
+    {
+      "name": "High Emphasis",
+      "does": "high-frequency compensation: 4.0 (default) is close to flat, lower rolls off, higher adds shimmer"
+    },
+    {"name": "Delta", "does": "monitor only what the tape changes (exaggerated, see traps)"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "tape",
+      "set": {"Speed": "30 IPS", "High Emphasis": "4.0"},
+      "aim": "raise Input Drive until peaks just round off, then set Low Emphasis for as much head bump as the low end can take"
+    },
+    {
+      "for": "saturation",
+      "set": {"Speed": "15 IPS"},
+      "aim": "more Input Drive and Harmonics for audible warmth; Bias negative for more top-end grit, positive for denser, flatter dynamics"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Delta",
+      "text": "The tape shifts phase, and Delta hears that shift too: the change sounds far bigger in Delta than it really is",
+      "source": "manual"
+    },
+    {
+      "param": "Input Drive",
+      "text": "Input Drive is level-compensated inside the module: do not add your own compensation for it",
+      "source": "manual"
+    },
+    {
+      "param": "Low Emphasis",
+      "text": "High Low Emphasis adds up to 10 dB of head bump: easy to overload the low end and the limiter after it",
+      "source": "manual"
+    },
+    {
+      "param": "Speed",
+      "text": "Even with little drive the module already changes frequency and phase response (Speed, the emphases): inserting it is never neutral",
+      "source": "manual"
+    },
+    {
+      "param": "Bias",
+      "text": "Positive Bias starts limiting the dynamic range; negative raises high-frequency distortion",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

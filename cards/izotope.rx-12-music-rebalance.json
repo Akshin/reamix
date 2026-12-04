@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "izotope.rx-12-music-rebalance",
+  "plugin": "VST3:RX 12 Music Rebalance (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["stem.split"],
+  "type": ["neural"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["cpu-heavy", "gui-only-controls"],
+  "sound": "Machine-learning stem separation of a finished mix into Voice, Bass, Drums and Other, each with its own level: turns the vocal or drums up or down when no multitrack exists, or isolates one element. Large moves expose separation artifacts.",
+  "params": [
+    {"name": "Voice Gain", "does": "level in dB of the separated voice"},
+    {"name": "Bass Gain", "does": "level in dB of the separated bass"},
+    {"name": "Drums Gain", "does": "level in dB of drums and percussion"},
+    {"name": "Other Gain", "does": "level in dB of everything else (melodic instruments)"},
+    {
+      "name": "Sensitivity",
+      "does": "one per stem: how much subtle material is assigned to that stem (more breaths kept in Voice, but more leakage); the four work relative to each other"
+    },
+    {
+      "name": "Quality",
+      "does": "separation algorithm: Good / Real-time fastest, Better / Offline cleaner at little extra cost, Best / Offline best (with anti-phasing) and slowest",
+      "options": ["Good / Real-time", "Better / Offline", "Best / Offline"]
+    },
+    {"name": "Mute", "does": "M beside each gain: removes that stem from what is heard"},
+    {"name": "Solo", "does": "S beside each gain: hear only that stem"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "trim",
+      "set": {"Quality": "Good / Real-time"},
+      "aim": "move one stem a few dB at a time (e.g. Voice +2 dB) and listen for artifacts on the other stems; switch to an Offline quality for the final render"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Quality",
+      "text": "Only Good / Real-time is meant for playback; the Offline qualities are much slower and are for rendering",
+      "source": "manual"
+    },
+    {
+      "param": "Sensitivity",
+      "text": "Sensitivities are relative: raising all four together changes nothing. Raising one pulls more into that stem but also lets other elements leak into it",
+      "source": "manual"
+    },
+    {
+      "text": "In RX 12 the VST3 is an ARA plug-in (AU ARA on Mac); REAPER is not among the hosts the manual describes, so how it loads there is not verified",
+      "source": "manual"
+    },
+    {
+      "text": "Mute and Solo change what is heard and are easy to leave engaged; check all are off before a render",
+      "source": "knowledge"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

@@ -1,0 +1,123 @@
+{
+  "schema": 1,
+  "id": "fabfilter.pro-q-2",
+  "plugin": "VST3:Pro-Q 2 (FabFilter)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 331, "fingerprint": "330e96b3a76d", "date": "2026-12-04"},
+  "roles": ["eq.surgical", "eq.tone", "eq.filter"],
+  "type": ["parametric"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["zero-latency", "latency", "mid-side", "auto-gain"],
+  "sound": "A clean, precise parametric EQ with up to 24 bands, a selectable slope on every shape, and Zero Latency, Natural Phase or Linear Phase processing. The everyday EQ for cuts, filters, gentle boosts and mid/side work; it has no dynamic EQ.",
+  "params": [
+    {
+      "name": "Band 1 State",
+      "does": "whether the band exists: Unused (every band on a fresh instance) means no band, Enabled makes it work, Disabled keeps it but bypassed. Bands 2–24 have the same seven parameters (State, Frequency, Gain, Q, Shape, Slope, Stereo Placement)",
+      "options": ["Disabled", "Enabled", "Unused"]
+    },
+    {
+      "name": "Band 1 Shape",
+      "does": "filter type; Band 1 holds Low Cut on a fresh instance, bands 2–24 Bell",
+      "options": ["Bell", "Low Shelf", "Low Cut", "High Shelf", "High Cut", "Notch", "Band Pass", "Tilt Shelf"]
+    },
+    {"name": "Band 1 Frequency", "does": "10 Hz–30 kHz; Band 1 holds 200 Hz on a fresh instance, the others 1000 Hz"},
+    {
+      "name": "Band 1 Gain",
+      "does": "±30 dB boost or cut, used by Bell, the shelves and Tilt Shelf only; cuts, Notch and Band Pass ignore it"
+    },
+    {
+      "name": "Band 1 Q",
+      "does": "0.025–40, default 1 (Band 1 holds 1.25), higher is narrower (5–10 for a resonance cut); for shelves it shapes the knee; no effect at 6 dB/oct"
+    },
+    {
+      "name": "Band 1 Slope",
+      "does": "steepness for every shape, 6–96 dB/oct (default 12; Band 1 holds 48): 12–24 dB/oct for a usual low cut; on a Bell or shelf a steeper slope gives a tighter shape",
+      "options": ["6 dB/oct", "12 dB/oct", "18 dB/oct", "24 dB/oct", "36 dB/oct", "48 dB/oct", "72 dB/oct", "96 dB/oct"]
+    },
+    {
+      "name": "Band 1 Stereo Placement",
+      "does": "Stereo (default) works on both channels; Left (or Mid) and Right (or Side) on one only, read as Mid and Side when Channel Mode is Mid/Side",
+      "options": ["Left (or Mid)", "Right (or Side)", "Stereo"]
+    },
+    {
+      "name": "Channel Mode",
+      "does": "global: Left/Right (default) or Mid/Side, which turns every one-channel band into a Mid or Side band",
+      "options": ["Left/Right", "Mid/Side"]
+    },
+    {
+      "name": "Processing Mode",
+      "does": "Zero Latency (default): no delay, analog-like magnitude; Natural Phase: analog-like phase too, 320 samples of latency; Linear Phase: no phase shift, large latency and pre-ring",
+      "options": ["Zero Latency", "Natural Phase", "Linear Phase"]
+    },
+    {
+      "name": "Processing Resolution",
+      "does": "Linear Phase only: latency Low 3072, Medium (default) 5120, High 9216, Very High 17408, Maximum 66560 samples at any sample rate; higher resolves the low end better",
+      "options": ["Low", "Medium", "High", "Very High", "Maximum"]
+    },
+    {
+      "name": "Gain Scale",
+      "does": "0–200 %, default 100 %: scales the gain of all bell, shelf and tilt bands at once (cuts unaffected), an amount control for the whole curve"
+    },
+    {
+      "name": "Output Level",
+      "does": "-INF to +36 dB, default 0; match the level after boosts or cuts here (Pro-Q never clips internally)"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Level", "auto_gain": null},
+  "start": [
+    {
+      "for": "eq.filter",
+      "set": {
+        "Band 1 State": "Enabled",
+        "Band 1 Shape": "Low Cut",
+        "Band 1 Frequency": "80.0 Hz",
+        "Band 1 Slope": "24 dB/oct"
+      },
+      "aim": "rumble and mud below the source's lowest note gone; raise Frequency until the body thins, then back off"
+    },
+    {
+      "for": "eq.surgical",
+      "set": {"Band 2 State": "Enabled", "Band 2 Shape": "Bell", "Band 2 Gain": "-6.00 dB", "Band 2 Q": "6.000"},
+      "aim": "sweep Band 2 Frequency onto the ringing or boxy note, then settle the cut at 2–6 dB, as wide as still sounds clean"
+    },
+    {
+      "for": "eq.tone",
+      "set": {"Band 3 State": "Enabled", "Band 3 Shape": "High Shelf", "Band 3 Frequency": "8000 Hz", "Band 3 Gain": "2.00 dB"},
+      "aim": "broad 1–3 dB moves by ear; match the level with Output Level before comparing"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Band 1 State",
+      "text": "Every band is Unused on a fresh instance: its Frequency, Gain or Shape change nothing until State is Enabled. Band 1 holds a 48 dB/oct Low Cut at 200 Hz, so enabling it as is cuts everything below 200 Hz: set its Shape, Frequency and Slope first",
+      "source": "reamix"
+    },
+    {
+      "param": "Channel Mode",
+      "text": "Mid/Side is one switch for the whole plugin: it turns every Left (or Mid) / Right (or Side) band into a Mid / Side band, and one instance cannot hold left/right and mid/side bands together; use a second instance for that",
+      "source": "manual"
+    },
+    {
+      "param": "Processing Mode",
+      "text": "Linear Phase is not cleaner, only phase-free: it delays the track by thousands of samples and pre-rings on transients. REAPER compensates on playback, but keep it off tracks monitored while recording; use it where phase matters (parallel or crossfaded copies)",
+      "source": "manual"
+    },
+    {
+      "param": "Auto Gain",
+      "text": "Two auto-gain switches reach the host, Auto Gain (Off / On (Deprecated)) and Ex Auto Gain ((Other) / On), and which one the window's A button drives is not verified: leave both as they are and match the level with Output Level",
+      "source": "reamix"
+    },
+    {
+      "param": 174,
+      "text": "Index 174 is Pro-Q's own Bypass (soft, latency-compensated), 328 is REAPER's, and Host Bypass (191) is a third switch; to switch off one band, set its State to Disabled",
+      "source": "reamix"
+    }
+  ],
+  "source": "FabFilter manual + live parameter list"
+}

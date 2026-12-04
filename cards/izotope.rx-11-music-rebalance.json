@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "izotope.rx-11-music-rebalance",
+  "plugin": "VST3:RX 11 Music Rebalance (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["stem.split"],
+  "type": ["neural"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["cpu-heavy", "gui-only-controls"],
+  "sound": "Machine-learning separation of a finished mix into Vocal, Bass, Drums and Other, each with its own level: turns the vocal or drums up or down when no multitrack exists. RX 11 brought a new, cleaner network and per-stem Sensitivity.",
+  "params": [
+    {"name": "Vocal", "does": "level in dB of the separated vocal"},
+    {"name": "Bass", "does": "level in dB of the separated bass"},
+    {"name": "Drums", "does": "level in dB of drums and percussion"},
+    {"name": "Other", "does": "level in dB of everything else (melodic instruments)"},
+    {
+      "name": "Sensitivity",
+      "does": "one per stem: how much subtle material is assigned to that stem (more breaths kept in Vocal, but more leakage); the four work relative to each other"
+    },
+    {
+      "name": "Quality",
+      "does": "separation algorithm: Good fastest, Better cleaner at little extra cost, Best (with anti-phasing) cleanest and slowest",
+      "options": ["Good", "Better", "Best"]
+    },
+    {"name": "Mute", "does": "button beside each level: removes that stem from what is heard"},
+    {"name": "Solo", "does": "button beside each level: hear only that stem"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "trim",
+      "set": {"Quality": "Good"},
+      "aim": "move one stem a few dB at a time (e.g. Vocal +2 dB) and listen for artifacts on the other stems; a higher Quality for the final render"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Quality",
+      "text": "Better and Best are slower than Good; for playback in a session Good is the practical choice (the ARA version runs Good only)",
+      "source": "manual"
+    },
+    {
+      "param": "Sensitivity",
+      "text": "Sensitivities are relative: raising all four together changes nothing. Raising one pulls more into that stem but also lets other elements leak into it",
+      "source": "manual"
+    },
+    {
+      "text": "The manual names an ARA version for Logic (AU, Rosetta only) and a VST3 without saying whether that is a plain insert; how it loads in REAPER is not verified",
+      "source": "manual"
+    },
+    {
+      "text": "Mute and Solo change what is heard and are easy to leave engaged; check all are off before a render",
+      "source": "knowledge"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

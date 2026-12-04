@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "id": "kush-audio.omega-n",
+  "plugin": "VST3:Omega N (Kush Audio)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 9, "fingerprint": "882aad310f24", "date": "2026-12-04"},
+  "roles": ["saturation", "preamp"],
+  "type": ["transformer"],
+  "color": "colored",
+  "tone": ["warm", "dark", "lush"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Neve preamp (transformer stage)"],
+  "practical": ["latency"],
+  "sound": "One-knob saturation from the transformer stage of a Neve-style preamp: fullness, glow and a slightly dark, heavy weight that turns to grit as Intensity rises. Reach for it to warm and thicken thin digital tracks, bass, drums and vocals; keep it low on piano and other boomy sources.",
+  "params": [
+    {
+      "name": "Intensity",
+      "does": "the one main control: how hard the transformer is driven, 0–100 % (default 50.0%, already clearly audible); low values add fullness and glow, high values grit and weight"
+    },
+    {
+      "name": "Input",
+      "does": "level into the circuit, -9 to +9 dB (default 0.0dB): more Input drives it harder, much like more Intensity"
+    },
+    {
+      "name": "Output",
+      "does": "level after the circuit, -9 to +9 dB (default 0.0dB); saturation adds density and loudness, so match the level here before comparing with bypass"
+    },
+    {
+      "name": "-20dB",
+      "does": "pad, Off (default) or On: 20 dB less into the circuit and 20 dB made up at the output, for a cleaner, subtler colour on hot sources"
+    },
+    {"name": "Phase", "does": "polarity flip, Off (default) or On"},
+    {
+      "name": "Wet",
+      "does": "REAPER's wet/dry (the plugin has no mix control of its own), 100 by default; lower it for parallel saturation"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "preamp",
+      "set": {"Intensity": "20.0%"},
+      "aim": "Neve-style warmth on a thin vocal, guitar or keys, as if tracked through the hardware: fuller and rounder without audible grit; match the level with Output and compare with bypass"
+    },
+    {
+      "for": "saturation",
+      "set": {"Intensity": "55.0%"},
+      "aim": "bass, drums or a dull synth: fuller and heavier; back off at the first boom or when the low mids swell, then match the level with Output"
+    },
+    {
+      "for": "saturation",
+      "set": {"Intensity": "85.0%", "Wet": "35"},
+      "aim": "heavy drive tucked under the dry signal on a drum bus or bass: weight and density without losing the transients; set Wet by ear between 20 and 50"
+    }
+  ],
+  "traps": [
+    {
+      "text": "REAPER cannot preview this plugin's values: asked how any position would read, it answers with the current one, so setting by display text or option name fails (every scale looks like one point, 50.0% to 50.0%). Set a normalized number 0..1 and read the display back: Intensity = value × 100 %; Input and Output -9 dB at 0, 0 dB at 0.5, +9 dB at 1; Phase and -20dB Off at 0, On at 1",
+      "source": "reamix"
+    },
+    {
+      "param": "Intensity",
+      "text": "Not neutral when inserted: Intensity starts at 50.0 %, already a clearly audible colour. Set it before judging the sound; roughly 15–35 % is the subtle range",
+      "source": "reamix"
+    },
+    {
+      "param": "Intensity",
+      "text": "It turns tubby fast: on piano, acoustic guitar and other boomy sources the low mids swell, so keep Intensity low there and recheck the low end; judge against bypass at matched level, since the louder, fuller version always seems better",
+      "source": "knowledge"
+    },
+    {
+      "param": "-20dB",
+      "text": "-20dB is not a level cut: it pads the circuit's input and makes the 20 dB up at its output, so loudness stays about the same while the distortion drops a lot. Use it on hot sources or when even a low Intensity is too much; Input goes the other way (more Input, more drive)",
+      "source": "knowledge"
+    },
+    {
+      "param": "Wet",
+      "text": "No mix control of its own: for parallel saturation lower REAPER's Wet (index 7). Two parameters are named Bypass: 5 a plugin-side bypass (Off/On), 6 REAPER's",
+      "source": "reamix"
+    }
+  ],
+  "source": "knowledge + Kush Audio Omega 2 manual + live parameter list"
+}

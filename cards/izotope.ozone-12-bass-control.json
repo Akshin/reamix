@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "id": "izotope.ozone-12-bass-control",
+  "plugin": "VST3:Ozone 12 Bass Control (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["comp.bass", "eq.tone", "transient", "saturation"],
+  "type": ["multiband", "waveshaper"],
+  "color": "subtle",
+  "tone": ["tight", "punchy", "warm"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["gui-only-controls"],
+  "sound": "A low-end toolkit for the master: level, kick punch, upward compression for fuller sustained bass and a limiter for bass peaks, all below one cutoff, with meters for judging bass on poor monitors. Clean, or harmonically dirty to read on small speakers.",
+  "params": [
+    {"name": "Cutoff Frequency", "does": "only content below it is processed or soloed"},
+    {"name": "Bass Solo", "does": "plays only the band below Cutoff Frequency"},
+    {
+      "name": "Balance",
+      "does": "gain of everything below the cutoff, dB; has its own power button. Its meter's ball should sit in the target zone on loud full passages (left: too little bass, right: too much)"
+    },
+    {
+      "name": "Punch",
+      "does": "gain on the kick's low end only, shaping its impact without compressing or expanding; has its own power button"
+    },
+    {
+      "name": "Sustain Power Threshold",
+      "does": "upward compression works below this level (dashed line); set it between the kick peaks and the sustained bass"
+    },
+    {
+      "name": "Sustain Power Character",
+      "does": "Dirty (left): waveshaping that adds harmonics, audible on small speakers, distorts if pushed; Clean (right): transparent"
+    },
+    {"name": "Sustain Power Amount", "does": "how much the sustained bass below the threshold is lifted"},
+    {
+      "name": "Peak Control Threshold",
+      "does": "the bass limiter's threshold (solid line); set it at the kick's peaks so only the loudest hits are reduced"
+    },
+    {
+      "name": "Peak Control Character",
+      "does": "Dirty (left): clips the peaks, adding harmonics; Clean (right): transparent limiting"
+    },
+    {"name": "Zoom", "does": "display only: vertical zoom of the oscilloscope"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "comp.bass",
+      "set": {"Sustain Power Character": "Clean"},
+      "aim": "Sustain Power on, threshold just above the sustained bass and below the kick peaks, Amount until the bass holds steady; the Punch meter's ball should stay in its zone"
+    },
+    {
+      "for": "transient",
+      "set": {"Peak Control Character": "Clean"},
+      "aim": "Peak Control on at the kick's peaks, a few dB at most, so the final limiter pumps less; add Punch if the kick then loses impact"
+    }
+  ],
+  "traps": [
+    {
+      "text": "Each section (Balance, Punch, Sustain Power, Peak Control) has its own power button; the Sweet Spot meters, oscilloscope and gain readouts are window-only, and they are the main way the plug-in is meant to be judged",
+      "source": "manual"
+    },
+    {
+      "param": "Sustain Power Character",
+      "text": "Dirty adds harmonics (waveshaping in Sustain Power, clipping in Peak Control): it helps bass read on small speakers but distorts when pushed; listen on full-range monitors too",
+      "source": "manual"
+    },
+    {
+      "param": "Sustain Power Threshold",
+      "text": "A threshold above the kick peaks lifts the kick too and flattens the low end; it should sit between the sustained bass and the kick peaks",
+      "source": "manual"
+    },
+    {
+      "param": "Cutoff Frequency",
+      "text": "Every section acts only below Cutoff Frequency: a low cutoff leaves the bass's upper harmonics and the kick's click untouched",
+      "source": "manual"
+    },
+    {
+      "text": "Section names (Threshold, Character, Amount repeat in Sustain Power and Peak Control) are qualified here by their section; the host names may differ, check with --all",
+      "source": "knowledge"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

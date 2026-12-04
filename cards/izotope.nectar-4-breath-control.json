@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "id": "izotope.nectar-4-breath-control",
+  "plugin": "VST3:Nectar 4 Breath Control (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["noise.reduction"],
+  "type": ["neural"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": [],
+  "sound": "Machine-learning breath detection and reduction for vocals and dialogue: finds breaths by their sound rather than their level and turns them down, to a fixed amount or to a common level. Use it instead of editing breaths by hand.",
+  "params": [
+    {
+      "name": "Level",
+      "does": "Gain mode: how much every detected breath is lowered (down to full removal); Target mode: the level every breath is brought down to"
+    },
+    {
+      "name": "Target/Gain",
+      "does": "Target lowers only breaths louder than Level, the natural choice; Gain lowers all breaths by the same amount",
+      "options": ["Target", "Gain"]
+    },
+    {"name": "Sensitivity", "does": "how readily sounds are taken for breaths"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "noise.reduction",
+      "set": {"Target/Gain": "Target"},
+      "aim": "lower Level until loud breaths stop drawing attention while soft ones stay; raise Sensitivity only if breaths are missed"
+    }
+  ],
+  "traps": [
+    {
+      "text": "The Nectar 4 manual has no chapter on this plug-in: the controls are named after RX's Breath Control manual and need checking against the live plug-in",
+      "source": "knowledge"
+    },
+    {
+      "param": "Target/Gain",
+      "text": "Gain mode lowers every breath by the same amount: quiet breaths vanish while loud ones are only reduced, which can sound unnatural; Target treats loud breaths hardest",
+      "source": "knowledge"
+    },
+    {
+      "param": "Level",
+      "text": "Removing breaths completely makes a vocal sound edited and breathless; reduce them rather than delete",
+      "source": "knowledge"
+    },
+    {
+      "param": "Sensitivity",
+      "text": "Detection is by sound, not level: a high Sensitivity can catch breathy singing and soft consonants",
+      "source": "knowledge"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

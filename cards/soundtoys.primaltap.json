@@ -1,0 +1,144 @@
+{
+  "schema": 1,
+  "id": "soundtoys.primaltap",
+  "plugin": "VST3:PrimalTap (Soundtoys)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 36, "fingerprint": "d2dc41319277", "date": "2026-12-04"},
+  "roles": ["delay", "modulation", "lofi"],
+  "type": ["digital-delay"],
+  "color": "colored",
+  "tone": ["gritty", "dark"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Lexicon Prime Time 93"],
+  "practical": ["latency", "mono-to-stereo"],
+  "sound": "A Lexicon Prime Time model: two gritty digital delay lines, a Multiply switch that lengthens the delay while cutting bandwidth, a smooth Adjust bend, an LFO, six feedback routings and Freeze. Reach for it for character echoes, flange, chorus and frozen loops.",
+  "params": [
+    {
+      "name": "Sync_Mode_A",
+      "does": "BEATS (default) sets line A's time from Beats_A at the project tempo; TIME from Time_A in ms. Sync_Mode_B does the same for line B",
+      "options": ["TIME", "BEATS"]
+    },
+    {
+      "name": "Beats_A",
+      "does": "line A in beats, 0–4 (default 0.5000, an eighth): 1.0000 a quarter, 0.7500 a dotted eighth, 0.3333 an eighth triplet"
+    },
+    {
+      "name": "Time_A",
+      "does": "line A in ms, 0–8000 (default 250), used when Sync_Mode_A is TIME; moving it glitches like the hardware"
+    },
+    {
+      "name": "AB_Link",
+      "does": "On (default): line B follows line A's delay; Off to give B its own time (Beats_B, Time_B)",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Multiply",
+      "does": "multiplies the delay 2x, 4x or 8x and halves the bandwidth each step: about 12 kHz at 1x, 6, 3 and 1.5 kHz at 8x",
+      "options": ["1x", "2x", "4x", "8x"]
+    },
+    {
+      "name": "Delay_Adjust",
+      "does": "scales both delay times smoothly from 1.000 (default) down to 0.500, bending the pitch; automate this for sweeps, not the times"
+    },
+    {"name": "Feedback_A", "does": "repeats of line A, 0–125 % (default 0); Feedback_B for line B"},
+    {
+      "name": "Algorithm",
+      "does": "feedback routing: Parallel (default here; the manual says Classic) each line feeds itself, the stable choice; Classic mixes both back to both and runs away easily; Reverb a dense wash; Series A into B; CrissCross and Ping-Pong swap sides",
+      "options": ["Classic", "Parallel", "Reverb", "Series", "CrissCross", "Ping-Pong"]
+    },
+    {"name": "Mix", "does": "dry/wet, default 50 %: 100 on a return"},
+    {
+      "name": "Input_Gain",
+      "does": "drive into the delay, 0–32 dB (default 0): models overdriving the hardware's input, a grit unlike normal saturation"
+    },
+    {"name": "High_Cut", "does": "low-pass, 800–15000 Hz (default 15000, open)"},
+    {"name": "Low_Cut", "does": "high-pass, 0.1–1000 Hz (default 1 Hz, open)"},
+    {
+      "name": "Rolloff_Mode",
+      "does": "where High_Cut and Low_Cut act: Feedback (default) only in the feedback loop, so repeats darken one after another while the first stays full; Output on the whole output",
+      "options": ["Feedback", "Output"]
+    },
+    {
+      "name": "VCO_Depth",
+      "does": "LFO depth on the delay times, 0–1 (default 0, off); VCO_Rate 0.1–256 Hz (default 1 Hz), VCO_Shape the wave"
+    },
+    {
+      "name": "Output_Pan_A",
+      "does": "pan of line A, ±60° (default -45); Output_Pan_B defaults to +45, so the two lines sit left and right"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "delay",
+      "set": {
+        "Mix": "100.0",
+        "Sync_Mode_A": "BEATS",
+        "Sync_Mode_B": "BEATS",
+        "Beats_A": "0.7500",
+        "Feedback_A": "35.0",
+        "Feedback_B": "35.0",
+        "High_Cut": "6000"
+      },
+      "aim": "dotted-eighth echoes on a return, left and right, darkening with each repeat; set the amount with the send"
+    },
+    {
+      "for": "modulation",
+      "set": {
+        "Mix": "40.0",
+        "Sync_Mode_A": "TIME",
+        "Sync_Mode_B": "TIME",
+        "Time_A": "12.0",
+        "VCO_Depth": "0.300",
+        "VCO_Rate": "0.600",
+        "Feedback_A": "0.0"
+      },
+      "aim": "a wide chorus on guitar or keys; for flanging lower Time_A toward 2–5 ms and raise Feedback_A"
+    },
+    {
+      "for": "lofi",
+      "set": {
+        "Mix": "100.0",
+        "Sync_Mode_A": "TIME",
+        "Sync_Mode_B": "TIME",
+        "Time_A": "100.0",
+        "Multiply": "4x",
+        "Feedback_A": "40.0",
+        "Feedback_B": "40.0",
+        "Input_Gain": "6.0"
+      },
+      "aim": "dark, gritty echoes on a return (Time_A times four, bandwidth about 3 kHz); set the time by ear"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Mix",
+      "text": "Mix defaults to 50 %: on a return the dry comes back at half level next to the track's own; set 100 there",
+      "source": "reamix"
+    },
+    {
+      "param": "AB_Link",
+      "text": "AB_Link is On by default: line B copies line A's delay, so a different time on B does nothing until AB_Link is Off",
+      "source": "manual"
+    },
+    {
+      "param": "Feedback_A",
+      "text": "Above 100 % the lines self-oscillate and grow loud; Classic and CrissCross routings run away at moderate settings. Raise feedback in small steps",
+      "source": "manual"
+    },
+    {
+      "param": "Freeze",
+      "text": "Freeze On loops what is in the buffer forever and ignores new input (loop length set by Multiply); leave it Off unless it is the effect, and automate it",
+      "source": "manual"
+    },
+    {
+      "param": "Multiply",
+      "text": "Changing Time_A, Time_B or Multiply while audio plays glitches and jumps octaves, as on the hardware; for smooth moves automate Delay_Adjust",
+      "source": "manual"
+    }
+  ],
+  "source": "Soundtoys manual + live parameter list"
+}

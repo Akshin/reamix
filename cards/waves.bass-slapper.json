@@ -1,0 +1,118 @@
+{
+  "schema": 1,
+  "id": "waves.bass-slapper",
+  "plugin": "VST3:Bass Slapper Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 187, "fingerprint": "c2d998a00642", "date": "2026-12-04"},
+  "roles": ["sampler"],
+  "type": ["sampler"],
+  "color": "colored",
+  "tone": ["bright", "punchy"],
+  "era": null,
+  "speed": null,
+  "emulates": [],
+  "practical": ["latency", "presets-matter", "gui-only-controls"],
+  "sound": "A sampled slap bass (5-string) that chooses fretboard positions, slap or pull and legato by itself, then runs through a pedalboard (comp, drive, wah, phaser, chorus), a DI and amp blend with a 4-band EQ, delay, reverb and a limiter. Reach for it for funk, disco, pop and fusion slap lines from MIDI.",
+  "params": [
+    {
+      "name": "Slap/Pull",
+      "does": "which strings pop (Pull) instead of thump (Slap): the chosen string and those above it pull, the lower ones slap (default A: A, D and G pull); All Pull or All Slap for every string; Waves suggest D to start",
+      "options": ["All Pull ", "B ", "E ", "A ", "D ", "All Slap "]
+    },
+    {"name": "Vintage/Modern", "does": "base tone of the samples, 0 warm and full in the lows to 10 detailed and punchy (default 5.0)"},
+    {
+      "name": "Low Boost",
+      "does": "bass and sub lift added outside the effects chain, 0–10 (default 0), so the low end stays steady under drive and effects"
+    },
+    {
+      "name": "Sub Octave",
+      "does": "level of a synth layer one octave down, 0–10 (default 0); it goes through every effect"
+    },
+    {
+      "name": "Release Level",
+      "does": "level of the release samples, the string and fret noises when a note stops, 0–10 (default 5.0)"
+    },
+    {
+      "name": "Amp Type",
+      "does": "cabinet IR of the amp path: 8x10 (810c; 810d, default), 1x15 (V115) or 4x10 (410d)",
+      "options": ["Amp 810c ", "Amp 810d ", "Amp V115 ", "Amp 410d "]
+    },
+    {
+      "name": "EQ Bass",
+      "does": "4-band EQ of the amp section, ±20 each (EQ Bass, EQ Lo Mid, EQ Hi Mid, EQ Treble), flat by default"
+    },
+    {"name": "Direct", "does": "level of the DI path, 0–10 (default 7.0)"},
+    {
+      "name": "Amp",
+      "does": "level of the amp-simulation path, parallel to Direct, 0–10 (default 8.0); pick Amp or Direct as the main tone and blend in the other"
+    },
+    {
+      "name": "Comp On/Off",
+      "does": "pedal compressor, first in the chain: On by default with Comp Amount 3.2 and Comp Ratio 3.0 (both 0–10)",
+      "options": ["Off ", "On "]
+    },
+    {
+      "name": "Drive On/Off",
+      "does": "parallel overdrive, Off by default: Drive HiGain LoGn or HiGn, Drive Gain the amount (5.0), Drive Mix the blend with the clean signal (5.1)",
+      "options": ["Off ", "On "]
+    },
+    {"name": "Limiter", "does": "threshold of the output limiter, 0–10 (default 2.0): higher squeezes more"},
+    {"name": "Output", "does": "output level of the instrument, 0–10 with no dB scale (default 6.5)"},
+    {
+      "name": "Legato Type",
+      "does": "Realistic (default) follows string rules: a new note on the same string stops the old one, overlapping notes play hammer-ons and pull-offs; Extended allows longer legato on a string; Force Legato is legato everywhere; Always plays only legato samples, softer with no slap or pull attacks; Off is polyphonic",
+      "options": ["Realistic ", "Extended ", "Force Legato ", "Always ", "Off "]
+    },
+    {
+      "name": "Position",
+      "does": "Manual (default) keeps the fretboard position chosen in the window; Adaptive moves it with the notes played. The position itself (11 steps, 5 frets each) is not a host parameter",
+      "options": ["Manual ", "Adaptive "]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "sampler",
+      "set": {"Slap/Pull": "D ", "Vintage/Modern": "6.0", "Comp Amount": "5.0", "EQ Lo Mid": "-4.0", "EQ Treble": "3.0"},
+      "aim": "classic funk slap: thumb on the low strings, pops on D and G, scooped low mids and a firmer level; ease EQ Treble if the pops get harsh"
+    },
+    {
+      "for": "sampler",
+      "set": {"Low Boost": "4.0", "Direct": "8.0", "Amp": "6.0", "Limiter": "4.0"},
+      "aim": "slap that still carries the low end in a dense mix: a steady bottom from Low Boost and the DI, peaks of the pops held by the limiter"
+    },
+    {
+      "for": "sampler",
+      "set": {"Drive On/Off": "On ", "Drive HiGain": "LoGn ", "Drive Gain": "4.0", "Drive Mix": "3.0"},
+      "aim": "a gritty edge that cuts through rock or dense pop while the clean signal keeps the attack; add Low Boost for a clean bottom under the drive"
+    }
+  ],
+  "traps": [
+    {
+      "text": "It plays only with its Waves sample library (SD or HD, a separate download) installed and its folder chosen in the window; without it the instance is silent. It sounds only from MIDI notes on its track, and the lowest octave (C0–B0) holds keyswitches that change articulation instead of playing notes",
+      "source": "manual"
+    },
+    {
+      "param": "Slap/Pull",
+      "text": "The default A makes three of five strings pull, and the fretboard position decides the string, so the same MIDI note may slap or pop: a line full of unwanted pops usually needs Slap/Pull on D or G, or All Slap",
+      "source": "manual"
+    },
+    {
+      "param": "Comp On/Off",
+      "text": "A fresh instance is already processed: compressor On (Amount 3.2, Ratio 3.0), Limiter 2.0, amp path 8.0 over DI 7.0. Decide which stage compresses before stacking the mix's own compressor on top",
+      "source": "reamix"
+    },
+    {
+      "param": "Legato Type",
+      "text": "With Legato Type Realistic a new note on the same string cuts the previous one and overlapping notes become hammer-ons or pull-offs, so chords and overlapping MIDI do not play as written; use Off for polyphonic parts",
+      "source": "manual"
+    },
+    {
+      "text": "The fretboard position, Dead Notes, the Sustain pedal button, the keyswitch map and the power switches of the Tone, Pre FX, Amp, Post FX and Limiter sections live only in the window; Position and Dead Notes cannot be automated. The manual speaks of six amp IRs, the host's Amp Type offers four",
+      "source": "manual"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

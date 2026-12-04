@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "id": "kush-audio.pusher",
+  "plugin": "VST3:Pusher (Kush Audio)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 17, "fingerprint": "e0ca25d09e21", "date": "2026-12-04"},
+  "roles": ["saturation", "transient", "comp.drums", "exciter"],
+  "type": ["transformer", "diode"],
+  "color": "heavy",
+  "tone": ["aggressive", "punchy", "gritty"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["latency", "presets-matter"],
+  "sound": "A \"magnetic\" distortion box: four metal cores add harmonics while sharpening transients instead of flattening them, then a diode limiter reshapes the result. Reach for it to make a snare crack, a kick thump or a bass speak; from subtle bite to bizarre, broken textures.",
+  "params": [
+    {
+      "name": "Flux Drive",
+      "does": "how far the sound is bent into the cores' signature, 0–100% linear, default 26.3%: more adds harmonics and transient and phase distortion"
+    },
+    {
+      "name": "Flux 1 Nickel",
+      "does": "level of the Nickel core, −120 dB (none) to 0 dB, linear (normalized = 1 + dB/120), default −33dB; Nickel leans to even harmonics, softer"
+    },
+    {"name": "Flux 2 Iron", "does": "Iron core, same scale, default −32dB; leans to odd harmonics"},
+    {"name": "Flux 3 Cobalt", "does": "Cobalt core, same scale, default −34dB; a harder, odd-harmonic color"},
+    {"name": "Flux 4 Steel", "does": "Steel core, same scale, default −31dB; a harder, even-harmonic color"},
+    {
+      "name": "Bias",
+      "does": "stresses the transient and pushes the harmonics higher and more complex; default −22.0dB is its minimum. Interacts with Flux Drive"
+    },
+    {"name": "Blend - Magnetics", "does": "dry (0%) vs magnetized (100%) signal, linear, default 69.3%"},
+    {"name": "Limiter - Threshold", "does": "how hard the diode limiter works, 0–100% linear, default 64.0%; the pumping factory presets sit near 90–100%"},
+    {
+      "name": "Limiter - Attack",
+      "does": "Fast (normalized 0, about 1 ms), Medium (0.5, about 10 ms), Slow (1.0, about 20 ms, default)"
+    },
+    {"name": "Limiter - Release", "does": "about 40 ms to 1.2 s, default 127ms; short values pump"},
+    {
+      "name": "SideChain",
+      "does": "high-pass on the limiter's detector, Off to 300 Hz, linear (normalized = (Hz − 20)/280), default 100Hz"
+    },
+    {
+      "name": "Blend - Dynamics",
+      "does": "magnetized (0%) vs magnetized and limited (100%), linear, default 10.0%: the limiter is barely heard until this goes up"
+    },
+    {"name": "Output", "does": "master level, about ±15 dB (0 dB at normalized 0.5), default −2.3dB"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "saturation",
+      "set": {"Flux Drive": "40.0%", "Blend - Magnetics": "50.0%", "Blend - Dynamics": "0.0%"},
+      "aim": "balance the cores by ear (even: Nickel, Steel; odd: Iron, Cobalt), raise Flux Drive until the snare crack or the kick body comes forward, match with Output"
+    },
+    {
+      "for": "transient",
+      "set": {"Flux Drive": "50.0%", "Blend - Magnetics": "100.0%", "Blend - Dynamics": "30.0%"},
+      "aim": "more drive here means more transient definition; keep Attack Slow, add Bias in small steps for sharper hits, watch the level"
+    },
+    {
+      "for": "comp.drums",
+      "set": {"Limiter - Threshold": "80.0%", "Limiter - Release": "100ms", "Blend - Dynamics": "50.0%", "SideChain": "150Hz"},
+      "aim": "Attack Slow for punch; push Threshold toward 90–100% and shorten Release for pumping, then set the amount with Blend - Dynamics"
+    }
+  ],
+  "traps": [
+    {
+      "text": "The plugin returns the text of its current value for any position, so reamix sees no ranges or switch options (the live list shows each default as the whole range) and setting by displayed value or option name fails. Set parameters by normalized value 0..1 (positions above) and read the shown value back",
+      "source": "reamix"
+    },
+    {
+      "param": "Blend - Magnetics",
+      "text": "A fresh instance is not neutral: 69% of the signal is magnetized, 10% limited, and Output sits at −2.3 dB. Set both Blends to 0% to hear the dry sound, then bring them in",
+      "source": "reamix"
+    },
+    {
+      "param": "Flux 3 Cobalt",
+      "text": "The core parameters are not in core order: index 3 is Flux 4 Steel and index 4 is Flux 3 Cobalt",
+      "source": "reamix"
+    },
+    {
+      "param": "Flux Drive",
+      "text": "The cores interact: raising one can mask or bend another, and level climbs with Flux Drive and Bias; re-match Output after every change",
+      "source": "manual"
+    },
+    {
+      "param": "Bias",
+      "text": "High Bias throws the cores into overdrive and can squelch on dynamic material; small amounts are enough to tame spiky transients",
+      "source": "knowledge"
+    }
+  ],
+  "source": "Kush Audio manual + live parameter list"
+}

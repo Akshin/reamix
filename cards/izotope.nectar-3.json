@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "id": "izotope.nectar-3",
+  "plugin": "VST3:Nectar 3 (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["comp.vocal", "eq.tone", "deess", "reverb", "pitch.correct", "double"],
+  "type": ["channel-strip"],
+  "color": "subtle",
+  "tone": [],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["gui-only-controls", "presets-matter"],
+  "sound": "A whole vocal chain in one plug-in: Pitch first, then up to two EQs and two Compressors, De-esser, Gate, Saturation, Dimension, Delay, a plate Reverb and an eight-voice Harmony. Unlike Nectar 4 it has no AI backing voice, harmony styles, Breath Control or Auto-Level module in the chain.",
+  "params": [
+    {
+      "name": "Input Gain",
+      "does": "level into the chain, dB; Vocal Assistant sets it for a good working level"
+    },
+    {"name": "Output Gain", "does": "level after the chain, before the output limiter, dB"},
+    {
+      "name": "ALM",
+      "does": "Auto Level Mode: rides the input gain by at most 3 dB up or down, from the RMS level, toward the ALM target"
+    },
+    {"name": "ALM Target Level", "does": "the RMS level ALM rides the input toward"},
+    {
+      "name": "Limiter",
+      "does": "switches on a brickwall, zero-latency limiter at the very end, after Output Gain"
+    },
+    {"name": "Ceiling", "does": "the level the output limiter never lets the signal exceed"},
+    {
+      "name": "Match",
+      "does": "with the plug-in bypassed, sets the bypassed level to the processed level for a fair comparison; does nothing to the processed sound"
+    },
+    {
+      "name": "Width",
+      "does": "stereo width of the output, -100 % (mono) to wider than the source; stereo instances only (Pan likewise)"
+    },
+    {
+      "name": "Mix",
+      "does": "every module tile has its own dry/wet slider; the host shows one per module, prefixed by the module"
+    },
+    {
+      "name": "Vocal Register",
+      "does": "the singer's range for pitch detection, shared by Pitch and Harmony: Mid suits most; Low or High if correction glitches",
+      "options": ["Low", "Mid", "High"]
+    },
+    {
+      "name": "Scale",
+      "does": "Key (Chromatic, Major or Minor with a Root Note) or Custom (a keyboard of allowed notes); shared by Pitch and Harmony"
+    },
+    {"name": "Enable Correction", "does": "switches the Pitch module's automatic correction on or off"},
+    {"name": "Speed", "does": "Pitch: how fast notes are pulled in, 0-200 ms; low is robotic, high natural"},
+    {"name": "Strength", "does": "Pitch: how strictly notes are pulled; high flattens vibrato, low keeps it"},
+    {
+      "name": "Interval",
+      "does": "Harmony, per voice: the voice's pitch against the lead, -12 to +12 semitones, Unison by default"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "comp.vocal",
+      "set": {"Limiter": "Off", "Width": "0 %"},
+      "aim": "open the window, play the song (loop a clip shorter than 20 s) and run Vocal Assistant; then refine each module and match the output to bypass"
+    },
+    {
+      "for": "pitch.correct",
+      "set": {"Enable Correction": "On", "Speed": "60 ms"},
+      "aim": "set the Scale first (Chromatic when the key is unknown), then lower Speed and raise Strength only until sour notes land without a robotic flip"
+    }
+  ],
+  "traps": [
+    {
+      "text": "Vocal Assistant (Vibes and Intensity), Unmask, adding, removing or reordering modules, EQ bands and Harmony voices exist only in the window; Assist needs playback, about 20 s or a loop, and rewrites Input Gain (switching ALM on), EQ, Compressor, De-esser, Vocal Register and a little Reverb",
+      "source": "manual"
+    },
+    {
+      "text": "The Pitch module always sits first and cannot be moved or removed; EQ and Compressor may appear twice, the others once, so host names carry the module and its number: read the live list before setting anything. Transpose shifts only the Pitch output, not the Harmony voices",
+      "source": "manual"
+    },
+    {
+      "text": "Compressor, De-esser, Gate, EQ, Saturation, Delay, Dimension and Reverb have the same controls, modes and ranges as the Nectar 4 module cards of those names (checked in both manuals). Harmony is not Nectar 4 Voices: no styles, each voice has a fixed Interval, Fine, Delay, Gain and Pan, and Voices Only mutes the lead",
+      "source": "manual"
+    },
+    {
+      "param": "ALM",
+      "text": "ALM keeps moving the input gain (up to 3 dB either way) as the material changes, and the input meter shows the level after it; with Match only the plug-in's own bypass is levelled, so an A/B against REAPER's bypass is biased by level",
+      "source": "manual"
+    },
+    {
+      "text": "Scale Auto Detect and the advanced Unmask controls (Amount, Dynamic, Sidechain) are in the Plus edition only; Unmask writes its EQ cut into the other iZotope plug-in (Relay, Nectar or Neutron) on the masking track, not into this one",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

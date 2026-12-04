@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "id": "izotope.ozone-9-spectral-shaper",
+  "plugin": "VST3:Ozone 9 Spectral Shaper (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["eq.dynamic", "deess"],
+  "type": ["fft"],
+  "color": "clean",
+  "tone": ["smooth", "transparent"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["mid-side", "gui-only-controls"],
+  "sound": "A high-resolution resonance suppressor: it ducks whichever frequencies poke out inside a chosen range, moment to moment. Softens harshness, whistle or sibilance on a master or bus without a static cut. Ozone 9's version is driven by a Threshold, not an Amount.",
+  "params": [
+    {"name": "Mode", "does": "intensity of the reduction", "options": ["Low", "Medium", "High"]},
+    {
+      "name": "Threshold",
+      "does": "level above which spectral gain reduction is applied in the action region; lower reduces more"
+    },
+    {"name": "Tone", "does": "tilts the processing: positive leaves a brighter result, negative a darker one"},
+    {"name": "Attack", "does": "how fast the reduction is applied"},
+    {"name": "Release", "does": "how fast the reduction lets go"},
+    {"name": "Listen", "does": "plays only what is removed (input minus output)"},
+    {
+      "name": "Channel Processing Mode",
+      "does": "one process for both channels, or separate ones for Mid and Side",
+      "options": ["Stereo", "Mid/Side"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "eq.dynamic",
+      "set": {"Mode": "Low", "Tone": "0"},
+      "aim": "set the action region over the harsh range (say 2–8 kHz), lower Threshold until the edge softens, and check with Listen that only resonances are removed"
+    },
+    {
+      "for": "deess",
+      "set": {"Mode": "Medium"},
+      "aim": "narrow the action region to the sibilance (about 5–10 kHz), short Attack and Release, Threshold down until the esses sit back"
+    }
+  ],
+  "traps": [
+    {
+      "text": "The reduction acts only inside the action region, whose low and high cutoffs are dragged in the window's spectrum view (region solo plays the input there). Check the region before judging Threshold",
+      "source": "manual"
+    },
+    {
+      "param": "Threshold",
+      "text": "Its meter reads the loudest band inside the action region, not the full-band level as in the Maximizer: a Threshold value is not comparable between the two",
+      "source": "manual"
+    },
+    {
+      "param": "Threshold",
+      "text": "Pushed hard it removes the energy that makes a mix exciting and dulls it; Listen plays only what is taken away, the quickest check",
+      "source": "knowledge"
+    },
+    {
+      "param": "Tone",
+      "text": "Tone shifts where the reduction leans, so it changes the overall brightness, not just the amount: rebalance after moving it",
+      "source": "manual"
+    },
+    {
+      "text": "It works in the frequency domain; the manual states no latency, but expect some delay (knowledge): read REAPER's PDC figure if it matters",
+      "source": "knowledge"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

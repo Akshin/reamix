@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "izotope.rx-8-music-rebalance",
+  "plugin": "VST3:RX 8 Music Rebalance (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["stem.split"],
+  "type": ["neural"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["cpu-heavy", "gui-only-controls"],
+  "sound": "Machine-learning separation of a finished mix into Vocals, Bass, Percussion and Other, each with its own level, to rebalance when no stems exist. RX 8 has one Separation amount instead of the later per-stem sensitivities, and as a plug-in is AudioSuite or Logic ARA only.",
+  "params": [
+    {"name": "Vocals", "does": "gain in dB of the separated vocals"},
+    {"name": "Bass", "does": "gain in dB of the separated bass"},
+    {"name": "Percussion", "does": "gain in dB of drums and percussion"},
+    {"name": "Other", "does": "gain in dB of everything else, mostly the melodic instruments"},
+    {"name": "Solo", "does": "button under each gain: hear only that stem"},
+    {
+      "name": "Quality",
+      "does": "separation algorithm: Good is faster than real time; Better and Best are cleaner but much slower than real time",
+      "options": ["Good", "Better", "Best"]
+    },
+    {
+      "name": "Separation",
+      "does": "0 % sounds most natural with the most bleed between stems; toward 100 % isolates better but adds artifacts"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "trim",
+      "set": {"Quality": "Good"},
+      "aim": "move one stem a few dB at a time (e.g. Vocals +2 dB) and listen for artifacts on the other stems; keep Separation low unless one stem must be isolated"
+    }
+  ],
+  "traps": [
+    {
+      "text": "The RX 8 manual describes the plug-in only as an AudioSuite plug-in in Pro Tools (no preview) and an ARA 2 plug-in in Logic (AU); no VST3 is documented, so REAPER may not list it at all and this card's name is not verified",
+      "source": "manual"
+    },
+    {
+      "text": "The Logic ARA version must be the first insert, uses Good quality only, takes no automation or host presets, and needs playback restarted to pick up edits",
+      "source": "manual"
+    },
+    {
+      "param": "Separation",
+      "text": "High Separation trades bleed for audible artifacts; large gain moves expose them further",
+      "source": "manual"
+    },
+    {
+      "param": "Solo",
+      "text": "A Solo left engaged changes what is heard and rendered; check all are off",
+      "source": "knowledge"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

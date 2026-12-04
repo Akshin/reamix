@@ -1,0 +1,151 @@
+{
+  "schema": 1,
+  "id": "fabfilter.pro-q-4",
+  "plugin": "VST3:Pro-Q 4 (FabFilter)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 740, "fingerprint": "e36f44e9968c", "date": "2026-12-04"},
+  "roles": ["eq.surgical", "eq.tone", "eq.filter", "eq.dynamic", "deess", "phase"],
+  "type": ["parametric"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["zero-latency", "latency", "mid-side", "auto-gain", "sidechain"],
+  "sound": "A clean, precise parametric EQ with up to 24 bands, per-band mid/side, dynamic EQ with attack and release, spectral dynamics that duck only the frequencies poking out, and optional Subtle or Warm saturation. The everyday EQ that also handles harshness, sibilance and shifting resonances.",
+  "params": [
+    {
+      "name": "Band 1 Used",
+      "does": "whether the band exists: Unused on all 24 bands of a fresh instance, Used makes it work; Band 1 Enabled (default Enabled) is only its bypass. Bands 2–24 have the same parameters (Used, Enabled, Frequency, Gain, Q, Shape, Slope, Stereo Placement, Dynamic Range, Threshold, Attack, Release, Spectral…)",
+      "options": ["Unused", "Used"]
+    },
+    {
+      "name": "Band 1 Shape",
+      "does": "filter type, default Bell; All Pass changes only the phase, to line up related tracks",
+      "options": ["Bell", "Low Shelf", "Low Cut", "High Shelf", "High Cut", "Notch", "Band Pass", "Tilt Shelf", "Flat Tilt", "All Pass"]
+    },
+    {"name": "Band 1 Frequency", "does": "10 Hz–30 kHz, default 1000 Hz"},
+    {
+      "name": "Band 1 Gain",
+      "does": "±30 dB static boost or cut, used by Bell, the shelves and the tilts; cuts, Notch, Band Pass and All Pass ignore it"
+    },
+    {
+      "name": "Band 1 Q",
+      "does": "0.025–40, default 1, higher is narrower (5–10 for a resonance cut); for shelves it shapes the knee; no effect at 6 dB/oct"
+    },
+    {
+      "name": "Band 1 Slope",
+      "does": "continuous, fractional values allowed, default 12 dB/oct: up to 96 dB/oct, and Brickwall for Low Cut and High Cut; the lowest is 12 for Bell and Notch, 0 for the cuts and Band Pass, 6 otherwise. Set it by value (24 dB/oct)"
+    },
+    {
+      "name": "Band 1 Stereo Placement",
+      "does": "which channels the band works on, per band: Stereo (default), Left, Right, Mid or Side",
+      "options": ["Left", "Right", "Stereo", "Mid", "Side"]
+    },
+    {
+      "name": "Band 1 Dynamic Range",
+      "does": "-30 to +30 dB, default 0 (a static band). Not 0 makes a Bell, shelf or Flat Tilt band dynamic: negative dips it by up to that much when the band gets loud, positive lifts it; on top of Gain"
+    },
+    {
+      "name": "Band 1 Dynamics Auto",
+      "does": "Dynamics Auto sets threshold, attack and release from the signal; Dynamics Manual (what a fresh band reads) uses Threshold, Attack and Release as set",
+      "options": ["Dynamics Auto", "Dynamics Manual"]
+    },
+    {
+      "name": "Band 1 Threshold",
+      "does": "-90 dB up to Auto (the top of the range), -20 dB on a fresh band; acts above it with a soft knee, on the band-limited input or the side chain"
+    },
+    {
+      "name": "Band 1 Attack",
+      "does": "0–100 %, default 50 % (the automatic speed): lower is faster, higher slower; Band 1 Release likewise"
+    },
+    {
+      "name": "Band 1 Spectral Enabled",
+      "does": "makes a dynamic band spectral: only the frequencies inside it that pass the threshold are ducked. Band 1 Spectral Density (default 50 %) sets how narrow the dips are; Band 1 Spectral Tilt (Off on a fresh band) makes the highs trigger more",
+      "options": ["Disabled", "Enabled"]
+    },
+    {
+      "name": "Processing Mode",
+      "does": "Zero Latency (default): no delay, analog-like magnitude; Natural Phase: analog-like phase too, 320 samples of latency; Linear Phase: no phase shift, latency by Processing Resolution (Low 3072, Medium (default) 5120, High 9216, Very High 17408, Maximum 66560 samples at any sample rate)",
+      "options": ["Zero Latency", "Natural Phase", "Linear Phase"]
+    },
+    {
+      "name": "Character",
+      "does": "Clean (default) is transparent; Subtle adds light, program-dependent saturation, Warm a more audible tube-like color",
+      "options": ["Clean", "Subtle", "Warm"]
+    },
+    {
+      "name": "Output Level",
+      "does": "-INF to +36 dB, default 0; match the level here. Auto Gain (Off by default) adds make-up gain estimated from the curve, not measured"
+    }
+  ],
+  "meters": [],
+  "sidechain": {"param": "Band 1 External Side Chain", "value": "On"},
+  "output": {"param": "Output Level", "auto_gain": "Auto Gain"},
+  "start": [
+    {
+      "for": "eq.filter",
+      "set": {
+        "Band 1 Used": "Used",
+        "Band 1 Shape": "Low Cut",
+        "Band 1 Frequency": "80.0 Hz",
+        "Band 1 Slope": "24 dB/oct"
+      },
+      "aim": "rumble and mud below the source's lowest note gone; raise Frequency until the body thins, then back off"
+    },
+    {
+      "for": "eq.dynamic",
+      "set": {
+        "Band 2 Used": "Used",
+        "Band 2 Shape": "Bell",
+        "Band 2 Frequency": "250 Hz",
+        "Band 2 Q": "1.500",
+        "Band 2 Dynamic Range": "-6.00 dB",
+        "Band 2 Dynamics Auto": "Dynamics Auto"
+      },
+      "aim": "Gain stays at 0: the band dips only when the boom or mud (150–400 Hz) builds up; move Frequency onto it, switch to Dynamics Manual and a dB Threshold if it acts all the time"
+    },
+    {
+      "for": "deess",
+      "set": {
+        "Band 3 Used": "Used",
+        "Band 3 Shape": "Bell",
+        "Band 3 Frequency": "7000 Hz",
+        "Band 3 Q": "1.000",
+        "Band 3 Dynamic Range": "-6.00 dB",
+        "Band 3 Dynamics Auto": "Dynamics Auto",
+        "Band 3 Spectral Enabled": "Enabled",
+        "Band 3 Spectral Tilt": "On"
+      },
+      "aim": "esses and harsh peaks (4–10 kHz) dip only where and when they poke out; widen or move the band to cover them, more Range for more control. The spectral band adds linear-phase latency"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Band 1 Used",
+      "text": "All 24 bands are Unused on a fresh instance: a band's Frequency, Gain or Shape change nothing until its Used is Used. Band N Enabled is only the bypass and already reads Enabled. Take a band whose Used reads Unused; bands keep their numbers when others are deleted",
+      "source": "reamix"
+    },
+    {
+      "param": "Band 1 Dynamics Auto",
+      "text": "A band made dynamic by parameters reads Dynamics Manual with Threshold -20 dB, not the auto mode the window gives a new dynamic band: a fixed threshold that may act all the time or never. Set Dynamics Auto, or place Threshold just under the band's loud moments",
+      "source": "reamix"
+    },
+    {
+      "param": "Processing Mode",
+      "text": "Linear Phase delays the track by thousands of samples (doubled when left/right and mid/side bands are mixed) and pre-rings on transients; a Spectral band always runs linear phase, so one spectral band adds latency even in Zero Latency mode. Dynamic and spectral bands need Processing Resolution High or lower",
+      "source": "manual"
+    },
+    {
+      "param": "Character",
+      "text": "Subtle and Warm saturate depending on level, frequency and the bands: the EQ is no longer transparent and a hotter input gets more color. Keep Clean unless the color is wanted, and compare at matched level",
+      "source": "manual"
+    },
+    {
+      "param": 559,
+      "text": "Index 559 is Pro-Q's own Bypass (soft, latency-compensated), 737 is REAPER's, and Host Bypass (600) is a third switch; to switch off one band, set its Enabled to Disabled",
+      "source": "reamix"
+    }
+  ],
+  "source": "FabFilter manual + live parameter list"
+}

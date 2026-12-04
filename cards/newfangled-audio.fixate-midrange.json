@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "id": "newfangled-audio.fixate-midrange",
+  "plugin": "VST3:Fixate Midrange (Newfangled Audio)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2191, "fingerprint": "7008c1839c73", "date": "2026-12-04"},
+  "roles": ["eq.dynamic", "eq.tone"],
+  "type": ["multiband", "mid-side"],
+  "color": "clean",
+  "tone": ["transparent", "smooth"],
+  "era": "modern",
+  "speed": "program-dependent",
+  "emulates": [],
+  "practical": ["latency", "mid-side", "auto-gain", "gui-only-controls"],
+  "sound": "A dynamic spectral balancer for the midrange: five fixes (mud, thinness, honk, nasality, harshness) that act only when a band sticks out from its neighbours, each set between mid and side, plus an overall tonal Balance. Reach for it on vocals, buses or the mix when a static EQ won't do.",
+  "params": [
+    {
+      "name": "Demud",
+      "does": "dynamic cut of low-mid buildup around 200 Hz, 0–100 % = up to 12 dB; default 0"
+    },
+    {
+      "name": "Dethin",
+      "does": "the opposite of Demud: dynamic boost around 200 Hz when the low mids get thin, up to 6 dB; default 0"
+    },
+    {"name": "Dehonk", "does": "dynamic cut of boxy or honky resonance, 500 Hz–1 kHz, up to 12 dB; default 0"},
+    {
+      "name": "Denasal",
+      "does": "dynamic cut of nasal character around 2.5 kHz, up to 18 dB with compensation around it; default 0"
+    },
+    {
+      "name": "Deharsh",
+      "does": "dynamic smoothing of harshness around 3.5 kHz, up to 24 dB with compensation; default 0"
+    },
+    {
+      "name": "Demud Threshold",
+      "does": "TOLERANCE in the window: how far (dB) a band must stand out from its neighbours before the fix acts, 0–12; higher is more conservative. Defaults: Demud 1.5, Fullness (Dethin) 2.0, Dehonk 1.5, Denasal 1.0, Deharsh 0.5"
+    },
+    {
+      "name": "Mud Width",
+      "does": "where Demud works: 0 % mid (centre) only, 100 % side only, default 50 % both; Dethin Width, Dehonk Width, Denasal Width and Deharsh Width do the same for the others"
+    },
+    {
+      "name": "Demud/Dethin Linked",
+      "does": "On moves Demud and Dethin together by the same amount",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Peakiness Algorithm",
+      "does": "how problems are detected: Transparent (peaks vs local energy, most literal), Natural (default, perceptually weighted), Controlled (sharp peaks and dips rather than broad tilts)",
+      "options": ["Transparent", "Natural", "Controlled"]
+    },
+    {
+      "name": "Correct Balance",
+      "does": "overall tonal balance correction toward the reference across 15 bands: 0 % ORIGINAL (default, none), 50 % BALANCED (usually the most natural), 100 % FIXED"
+    },
+    {
+      "name": "Balance Offset 7",
+      "does": "manual offset of one balance band, ±6 dB (Balance Offset Low, 2–14, High; 7 is mid-band)"
+    },
+    {
+      "name": "Balance Low Enable",
+      "does": "whether balance correction touches the lowest band (default On; Balance High Enable likewise for the top); the 13 mid bands are always corrected",
+      "options": ["Off", "On"]
+    },
+    {"name": "Mix", "does": "dry/wet blend, default 100 %"},
+    {"name": "Input Level", "does": "level into the plugin, ±24 dB"},
+    {
+      "name": "Output Level",
+      "does": "level out, ±24 dB; the fixes already compensate their own gain changes"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Level", "auto_gain": null},
+  "start": [
+    {
+      "for": "eq.dynamic",
+      "set": {"Demud": "30.00", "Dehonk": "20.00", "Denasal": "20.00", "Deharsh": "30.00"},
+      "aim": "on a vocal or bus: each problem dips only when it flares up; raise a fix until it is gone, back off when the part loses body or presence"
+    },
+    {
+      "for": "eq.tone",
+      "set": {"Correct Balance": "50.00", "Balance Low Enable": "Off", "Balance High Enable": "Off"},
+      "aim": "on the mix bus, after the song has played through once so the analysis is built: an evener midrange with the lows and highs left alone"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Correct Balance",
+      "text": "A fresh instance changes nothing: all five fixes and Correct Balance start at 0. The FIX button that sets them all, ANALYZE, LEARN and the Match Profiles are in the window only, and balance correction works only after the plugin has analysed audio, so play the song before judging it",
+      "source": "manual"
+    },
+    {
+      "text": "Reports 3583 samples of latency (about 75 ms at 48 kHz): REAPER compensates on playback, but keep it off tracks monitored live while recording",
+      "source": "reamix"
+    },
+    {
+      "param": 36,
+      "text": "Listening switches change what you hear, not the processing: Delta (36; REAPER's is 2190), Balance Delta, Resonance Delta, the per-fix Solo and Delta switches, Mid Solo, Side Solo and Mid Focus Active must be Off before judging or rendering",
+      "source": "manual"
+    },
+    {
+      "param": "Fullness Threshold",
+      "text": "Names differ from the window: Dethin's controls are Fullness Threshold, Fullness Solo, Fullness Delta; Demud's are Mud Width and Mud Control Solo; TOLERANCE is the Threshold parameters. The Hint Sensitivity parameters change only the display, not the sound",
+      "source": "reamix"
+    },
+    {
+      "param": 107,
+      "text": "Two parameters are named Bypass: 107 is the plugin's own (Off/On), 2188 is REAPER's; Active (0) also switches all processing off",
+      "source": "reamix"
+    }
+  ],
+  "source": "Newfangled Audio manual + live parameter list"
+}

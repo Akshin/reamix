@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "id": "izotope.equinox",
+  "plugin": "VST3:Equinox (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["reverb", "surround"],
+  "type": ["algorithmic", "hall", "chamber", "plate"],
+  "color": "clean",
+  "tone": ["smooth", "lush", "wide"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["presets-matter"],
+  "sound": "Exponential Audio's two reverb engines in one plug-in: Natural (Stratus) for realistic plates, chambers and halls, and Color (Symphony) for vintage, chorused and frozen spaces, with drive, compander, gate and Unmask ducking; mono to Atmos. For vocals, instruments, drums and post.",
+  "params": [
+    {
+      "name": "Reverb Type",
+      "does": "plates (densest, for percussion), chambers (dense, uncoloured, all-round) or halls (slower build-up, for vocals and classical), each in the Natural or the Color engine"
+    },
+    {
+      "name": "Time",
+      "does": "decay time, roughly the RT60 of a full-range signal; it depends on Size, so think of it as how reflective the walls are"
+    },
+    {
+      "name": "Size",
+      "does": "room size in metres: larger builds up more slowly and is less dense, and also lengthens the decay"
+    },
+    {
+      "name": "Pre-delay",
+      "does": "gap before the reverb, in ms or, with Pre-Delay Sync at Note or Ratio, in tempo values; separates the source from the room and reduces mud"
+    },
+    {"name": "Tone", "does": "darker to the left, brighter to the right: the quick tone control"},
+    {"name": "Early Gain", "does": "level of the early reflections (closeness and room character)"},
+    {"name": "Reverb Gain", "does": "level of the tail"},
+    {"name": "Mix", "does": "wet/dry; only for insert use, keep it fully wet on a send"},
+    {"name": "Output", "does": "global output level in dB, in the header"},
+    {"name": "Freeze", "does": "holds the current tail as a drone; Color types only"},
+    {
+      "name": "Damping Freq",
+      "does": "Tail panel: above this frequency the tail decays faster; Damping sets how fast"
+    },
+    {
+      "name": "Diffusion",
+      "does": "Attack panel: how irregular the walls are; more smooths sharp transients but may colour some sources"
+    },
+    {"name": "Early Time", "does": "Early panel: the span in ms over which the early reflections are spread"},
+    {
+      "name": "Suppression",
+      "does": "Tail panel (advanced): ducks the tail while the input is loud, Recovery sets how fast it returns; the sensor sits on the input, the output or both"
+    },
+    {
+      "name": "Unmask Amount",
+      "does": "Unmask panel: ducks only the reverb frequencies that clash with the dry signal; Sensitivity, Attack, Release, and a Delta button to hear what is removed"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "reverb",
+      "set": {"Mix": "100 %", "Pre-delay": "25 ms"},
+      "aim": "a vocal hall or plate on a send: choose the type, then Time until the tail ends before the next phrase; Unmask on to keep the words clear; the send sets the amount"
+    },
+    {
+      "for": "reverb",
+      "set": {"Mix": "100 %", "Pre-delay": "0 ms"},
+      "aim": "a short Natural chamber or room for drums on a send: small Size, short Time, Early Gain up for room sound; keep the tail shorter than the gap between hits"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Mix",
+      "text": "Presets store every setting except Mix and Freeze: loading a preset keeps the current Mix, so an insert stays at its old balance and a send must already be at 100 %",
+      "source": "manual"
+    },
+    {
+      "param": "Size",
+      "text": "Time and Size interact: changing Size also changes the decay, so recheck Time after resizing the room",
+      "source": "manual"
+    },
+    {
+      "param": "Freeze",
+      "text": "Freeze, the Chorus panel and the Gate panel work only with the Color reverb types; with a Natural type they do nothing or are greyed out",
+      "source": "manual"
+    },
+    {
+      "text": "The Comp panel is a compander on the input: positive Comp lifts everything below Threshold (upward compression, noise too unless Cut is set), negative expands downward; it can change the level a lot, so match with its Gain and use the L limiter against overshoot. Drive adds saturation on the input",
+      "source": "manual"
+    },
+    {
+      "text": "Panels share space in the window: the EQ and Dynamics panels are hidden while Balance is open, the additional controls while Unmask is open. Balance only matters for surround and Atmos",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

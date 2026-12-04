@@ -1,0 +1,117 @@
+{
+  "schema": 1,
+  "id": "kush-audio.hammer-mk2",
+  "plugin": "VST3:Hammer Mk2 (Kush Audio)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 33, "fingerprint": "45d64b40f6a3", "date": "2026-12-04"},
+  "roles": ["eq.tone", "eq.filter"],
+  "type": ["tube", "shelving"],
+  "color": "subtle",
+  "tone": ["smooth", "warm", "tight"],
+  "era": null,
+  "speed": null,
+  "emulates": ["A-Designs Hammer"],
+  "practical": ["latency", "oversampling"],
+  "sound": "The Hammer hybrid tube EQ redone: three bands on fixed steps, now with twice the frequencies and low and high shelves, gentle cuts, and trims for gain staging. Reach for it for broad, musical tone on a mix bus, drums, bass or vocal: tube sheen on top, tight lows, thick mids.",
+  "params": [
+    {"name": "INPUT TRIM", "does": "level into the EQ, −12 to +12 dB, default 0.0"},
+    {
+      "name": "LF FREQ Left / Stereo / Mono",
+      "does": "low band: shelves at 30, 60, 125 Hz (LS) or bells from 30 to 560 Hz; default 30 LS",
+      "options": ["30 LS", "60 LS", "125 LS", "30", "50", "100", "150", "200", "300", "400", "470", "560"]
+    },
+    {"name": "LF GAIN Left / Stereo / Mono", "does": "low band boost or cut, −12 to +12 dB, default 0.00 dB"},
+    {
+      "name": "MF FREQ Left / Stereo / Mono",
+      "does": "mid bell from 125 Hz to 4.7 kHz, default 125",
+      "options": ["125", "175", "250", "500", "800", "1200", "1600", "2000", "2700", "3300", "3900", "4700"]
+    },
+    {"name": "MF GAIN Left / Stereo / Mono", "does": "mid band boost or cut, −12 to +12 dB"},
+    {
+      "name": "HF FREQ Left / Stereo / Mono",
+      "does": "high band: bells from 1.8 to 40 kHz or shelves at 4.8, 12.5, 30 kHz (HS); default 1800",
+      "options": ["1800", "2500", "3500", "5000", "7500", "10000", "15000", "20000", "40000", "4.8k HS", "12.5k HS", "30k HS"]
+    },
+    {"name": "HF GAIN Left / Stereo / Mono", "does": "high band boost or cut, −12 to +12 dB"},
+    {
+      "name": "LO CUT Left / Stereo / Mono",
+      "does": "gentle fixed high-pass (80 Hz on the original Hammer), OUT (default) / IN",
+      "options": ["OUT", "IN"]
+    },
+    {
+      "name": "HI CUT Left / Stereo / Mono",
+      "does": "gentle fixed low-pass (8 kHz on the original Hammer), OUT (default) / IN",
+      "options": ["OUT", "IN"]
+    },
+    {
+      "name": "EQ IN / OUT Left / Stereo / Mono",
+      "does": "IN (default) / OUT: OUT removes the EQ curves",
+      "options": ["OUT", "IN"]
+    },
+    {"name": "MAKEUP", "does": "gain after the EQ, −12 to +12 dB, default 0.00 dB"},
+    {"name": "OUTPUT TRIM", "does": "final level, −12 to +12 dB, default 0.0"},
+    {
+      "name": "Dual Mono Link",
+      "does": "Linked (default): the 'Left / Stereo / Mono' controls act on both channels; Un-Linked: they act on the left and the 'Right' parameters on the right",
+      "options": ["Un-Linked", "Linked"]
+    },
+    {
+      "name": "Oversampling",
+      "does": "Oversampling On (default; 105 samples of latency at 48 kHz on a fresh instance) / Oversampling Off",
+      "options": ["Oversampling Off", "Oversampling On"]
+    },
+    {"name": "VU TRIM", "does": "calibration of the VU meter in the window, −30 to 0, default −18"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "OUTPUT TRIM", "auto_gain": null},
+  "start": [
+    {
+      "for": "eq.tone",
+      "set": {
+        "LF FREQ Left / Stereo / Mono": "60 LS",
+        "LF GAIN Left / Stereo / Mono": "+1.50 dB",
+        "HF FREQ Left / Stereo / Mono": "12.5k HS",
+        "HF GAIN Left / Stereo / Mono": "+1.50 dB"
+      },
+      "aim": "broad shelves for weight and air on a bus; keep moves within 1–3 dB, a small MF cut at 250–500 if it gets thick; match the level with OUTPUT TRIM"
+    },
+    {
+      "for": "eq.filter",
+      "set": {
+        "HI CUT Left / Stereo / Mono": "IN",
+        "HF FREQ Left / Stereo / Mono": "10000",
+        "HF GAIN Left / Stereo / Mono": "+6.00 dB"
+      },
+      "aim": "the Hammer trick: a gentle Hi Cut with a compensating bell near it gives a smoother, focused top; likewise LO CUT IN with an LF bell at 30 or 50 boosted"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Dual Mono Link",
+      "text": "Each control has a 'Left / Stereo / Mono' and a 'Right' parameter. Linked (default): only the first acts, on both channels; the 'Right' ones matter only when Un-Linked",
+      "source": "reamix"
+    },
+    {
+      "param": "HF FREQ Left / Stereo / Mono",
+      "text": "Shelf or bell is chosen by the frequency step: entries with LS/HS are shelves, plain numbers are bells (the original Hammer's steps are among the bells)",
+      "source": "reamix"
+    },
+    {
+      "param": "Oversampling",
+      "text": "Oversampling is on by default and adds latency (105 samples at 48 kHz); turning it off removes the latency but lets aliasing back in",
+      "source": "reamix"
+    },
+    {
+      "param": "Control Values",
+      "text": "Control Values, Show Equalizer, Selected Preset Index and Selected Bank Index are window and preset state, not sound: leave them",
+      "source": "reamix"
+    },
+    {
+      "param": "MF FREQ Left / Stereo / Mono",
+      "text": "Fixed frequency steps and broad curves: there is no narrow cut for a resonance",
+      "source": "knowledge"
+    }
+  ],
+  "source": "knowledge + live parameter list"
+}

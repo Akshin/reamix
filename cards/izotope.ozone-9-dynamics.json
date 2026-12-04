@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "id": "izotope.ozone-9-dynamics",
+  "plugin": "VST3:Ozone 9 Dynamics (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["comp.multiband", "comp.glue", "comp.parallel", "expander"],
+  "type": ["multiband", "lookahead"],
+  "color": "clean",
+  "tone": ["transparent", "tight"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["latency", "lookahead", "auto-gain", "mid-side", "gui-only-controls"],
+  "sound": "Ozone's analog-modeled compressor and limiter in one, single-band or up to four bands, with upward compression and expansion too. Clean dynamics control for a master or bus. Ozone 9's version runs in Stereo or Mid/Side only.",
+  "params": [
+    {
+      "name": "Compressor Threshold",
+      "does": "level where the band's compressor starts, dB (the right handle of the threshold slider)"
+    },
+    {
+      "name": "Compressor Ratio",
+      "does": "default 2:1, up to 30:1; ratios below 1:1, down to (10):1 (0.1:1 in All Bands view), compress upward: quiet parts are raised"
+    },
+    {"name": "Limiter Threshold", "does": "level where the band's limiter starts, dB (the left handle)"},
+    {
+      "name": "Limiter Ratio",
+      "does": "default 10:1, up to 30:1; ratios below 1:1, down to (2.5):1, expand upward: peaks above the threshold get louder"
+    },
+    {"name": "Attack", "does": "ms to full gain reduction above the threshold"},
+    {"name": "Release", "does": "ms to recover once the signal falls below the threshold"},
+    {
+      "name": "Knee",
+      "does": "higher is a softer, more gradual onset; lower is a hard knee (only in Selected Band view)"
+    },
+    {"name": "Parallel", "does": "per band, blends the dry signal back in: built-in parallel compression"},
+    {
+      "name": "Level Detection Mode",
+      "does": "Peak follows sudden peaks; RMS reacts to average level and keeps character; Env is an even, artifact-free average. Shared by all bands",
+      "options": ["Peak", "Env", "RMS"]
+    },
+    {
+      "name": "Adaptive Release",
+      "does": "shortens the compressor's release on transients (less pumping) and lengthens it on sustained sound (less distortion), within about 0.2x–2x of Release"
+    },
+    {"name": "Auto Gain", "does": "adds make-up gain per band from the RMS difference of input and output"},
+    {"name": "Band Gain", "does": "gain of one band after processing, dB"},
+    {"name": "Global Gain", "does": "gain of all bands after processing, dB (shown in All Bands view)"},
+    {
+      "name": "Link Bands",
+      "does": "a change to one band's control moves the other bands by the same relative amount"
+    },
+    {
+      "name": "Detection Filter",
+      "does": "filter on the detector: None (default), Highpass (bass stops driving the compression), Tilt (high-weighted, like API's THRUST, with an Amount)",
+      "options": ["None", "Highpass", "Tilt"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Global Gain", "auto_gain": "Auto Gain"},
+  "start": [
+    {
+      "for": "comp.glue",
+      "set": {"Level Detection Mode": "RMS", "Compressor Ratio": "2:1", "Detection Filter": "Highpass"},
+      "aim": "single band: lower Compressor Threshold until the mix averages 1–2 dB of reduction; Adaptive Release on if it pumps"
+    },
+    {
+      "for": "comp.multiband",
+      "set": {"Level Detection Mode": "Peak", "Auto Gain": "On", "Adaptive Release": "On"},
+      "aim": "split where the problem sits and lower only that band's Compressor Threshold until it stops jumping out; leave the other bands untouched"
+    },
+    {
+      "for": "comp.parallel",
+      "set": {"Compressor Ratio": "4:1", "Parallel": "50 %"},
+      "aim": "compress hard (6+ dB), then use Parallel to bring back the dry transients"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Limiter Ratio",
+      "text": "The Dynamics limiter behaves like an analog limiter, not a brickwall: even at 30:1 some overshoot gets through. Use the Maximizer for the final ceiling",
+      "source": "manual"
+    },
+    {
+      "param": "Compressor Ratio",
+      "text": "Ratios below 1:1 do the opposite of reducing peaks: the compressor lifts quiet signal and the limiter lifts loud signal. Check which side of 1:1 a ratio is on; in All Bands view (10):1 reads as 0.1:1",
+      "source": "manual"
+    },
+    {
+      "text": "Look-ahead (0–10 ms), the crossover type (Analog, Digital, Hybrid), the Digital crossover's buffer size and Q are set in the Options window, not on the panel. Look-ahead and the Digital crossover add delay (knowledge); the manual gives no figures",
+      "source": "manual"
+    },
+    {
+      "param": "Auto Gain",
+      "text": "Auto Gain hides the level drop of the compression, and Learn moves the crossovers to dips in the spectrum by itself: confirm the crossovers after Learn, and judge the compression by bypass at matched level",
+      "source": "manual"
+    },
+    {
+      "text": "Single band by default; every band control exists per band (up to four) and, in Mid/Side, per channel: host parameter names will carry the band and channel, so check them with --all. Crossovers are set by dragging in the spectrum view",
+      "source": "knowledge"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

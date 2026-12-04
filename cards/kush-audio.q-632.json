@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "id": "kush-audio.q-632",
+  "plugin": "VST3:q.632 (Kush Audio)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 36, "fingerprint": "c351acaec74c", "date": "2026-12-04"},
+  "roles": ["eq.tone", "eq.surgical"],
+  "type": ["parametric", "shelving"],
+  "color": "clean",
+  "tone": ["smooth", "transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["latency"],
+  "sound": "A clean six-band parametric EQ with two shelves, built on Magpha EQ's filters, which follow analog curves in both magnitude and phase up to the top of the band. Smooth, natural boosts and very broad tilts; reach for it for mastering and bus tone, or musical corrections on any track.",
+  "params": [
+    {
+      "name": "EQ 1 Gain",
+      "does": "boost or cut of band 1, ±18 dB (default 0); EQ 2–6 Gain work alike"
+    },
+    {
+      "name": "EQ 1 Freq",
+      "does": "centre of band 1, 20–20000 Hz (default 125); bands 2–6 default to 250, 632, 2000, 4000 and 16000 Hz"
+    },
+    {
+      "name": "EQ 1 Q",
+      "does": "width, 0.0707–7.07 (default 0.71): below about 0.3 a band becomes a broad tilt across several octaves, 3–7 is narrow enough for a resonance"
+    },
+    {
+      "name": "EQ 1 Bypass",
+      "does": "0 (default) band in, 1 band out; a plain number, not a switch"
+    },
+    {"name": "EQ 3 Freq", "does": "centre of band 3 (default 632 Hz), the usual place for mud and boxiness"},
+    {"name": "EQ 6 Freq", "does": "centre of band 6 (default 16000 Hz); its curve keeps an analog shape near the top of the band"},
+    {"name": "Lo Shelf Gain", "does": "low shelf, ±18 dB (default 0)"},
+    {"name": "Lo Shelf Freq", "does": "low shelf corner, 6.3 Hz–20 kHz (default 500 Hz)"},
+    {"name": "Lo Shelf Bypass", "does": "0 (default) shelf in, 1 out"},
+    {"name": "Hi Shelf Gain", "does": "high shelf, ±18 dB (default 0)"},
+    {
+      "name": "Hi Shelf Freq",
+      "does": "high shelf corner, 20 Hz–34 kHz (default 8000 Hz): a corner above 20 kHz still lifts the top octave through its slope, an air shelf"
+    },
+    {"name": "Hi Shelf Bypass", "does": "0 (default) shelf in, 1 out"},
+    {"name": "Master Gain", "does": "output level, ±18 dB (default 0)"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Master Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "eq.tone",
+      "set": {"Lo Shelf Freq": "800 Hz", "Lo Shelf Gain": "-1 dB", "Hi Shelf Freq": "1500 Hz", "Hi Shelf Gain": "1 dB"},
+      "aim": "a gentle tilt toward brightness on a mix or master (swap the signs to darken); 0.5–1.5 dB per side is usually enough"
+    },
+    {
+      "for": "eq.tone",
+      "set": {"Hi Shelf Freq": "30000 Hz", "Hi Shelf Gain": "3 dB"},
+      "aim": "open air on a bus or vocal without harsh upper mids; judge the result, not the number, since most of the shelf lies above hearing"
+    },
+    {
+      "for": "eq.surgical",
+      "set": {"EQ 3 Freq": "400 Hz", "EQ 3 Q": "4.0", "EQ 3 Gain": "-4 dB"},
+      "aim": "sweep EQ 3 Freq onto the boxy or ringing note (200–800 Hz), then settle the cut at 2–5 dB"
+    }
+  ],
+  "traps": [
+    {
+      "param": "EQ 1 Bypass",
+      "text": "The band and shelf Bypass parameters are plain numbers 0..1, not switches: set exactly 0 (in) or 1 (out). Every band and both shelves are in by default, at 0 dB",
+      "source": "reamix"
+    },
+    {
+      "param": "EQ 1 Q",
+      "text": "Low Q values reach far: at Q 0.1 a band spans most of the spectrum, so a 2 dB boost raises the overall level noticeably; level-match with Master Gain before judging",
+      "source": "knowledge"
+    },
+    {
+      "param": "Hi Shelf Freq",
+      "text": "The shelf corner can sit above 20 kHz: the gain number then overstates what is heard, and a big boost still adds level and energy in the top octave; listen, and check the level after it",
+      "source": "knowledge"
+    },
+    {
+      "param": 0,
+      "text": "Three parameters are named Bypass: 0 is q.632's own (a plain 0..1 number too), 32 the VST3 host bypass, 33 REAPER's. The plugin reports 32 samples of latency",
+      "source": "reamix"
+    }
+  ],
+  "source": "knowledge + live parameter list"
+}

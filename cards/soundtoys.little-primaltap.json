@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "id": "soundtoys.little-primaltap",
+  "plugin": "VST3:Little PrimalTap (Soundtoys)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 10, "fingerprint": "da30572bdafb", "date": "2026-12-04"},
+  "roles": ["delay", "lofi"],
+  "type": ["digital-delay"],
+  "color": "colored",
+  "tone": ["gritty", "dark"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Lexicon Prime Time 93"],
+  "practical": ["latency"],
+  "sound": "The small Prime Time model: one gritty digital delay up to 511 ms, a Multiply switch that stretches it up to 8x while cutting the bandwidth down to about 1.5 kHz, a smooth Adjust and a driveable input. Reach for it for lo-fi slaps, dark echoes and pitch-bending feedback tricks.",
+  "params": [
+    {"name": "Time", "does": "delay in ms, 0–511 (default 113); no tempo sync; moving it glitches like the hardware"},
+    {
+      "name": "Multiply",
+      "does": "multiplies Time by 2, 4 or 8, halving the bandwidth each step (about 1.5 kHz at 8x)",
+      "options": ["1x", "2x", "4x", "8x"]
+    },
+    {
+      "name": "Adjust",
+      "does": "scales Time smoothly from 1.000 (default) down to 0.500, bending the pitch; automate this for sweeps"
+    },
+    {"name": "Feedback", "does": "repeats, 0–125 % (default 0); high values build into loud, saturated loops"},
+    {"name": "InputGain", "does": "drive into the delay, 0–32 dB (default 0); pushing it gives the unit's own saturation"},
+    {"name": "Mix", "does": "dry/wet, default 50 %: 100 on a return, 15–30 on an insert"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "delay",
+      "set": {"Time": "110", "Multiply": "1x", "Feedback": "0.0", "Mix": "25.0"},
+      "aim": "a single gritty slapback on a vocal or guitar insert, about 10 dB under the dry"
+    },
+    {
+      "for": "lofi",
+      "set": {"Time": "250", "Multiply": "2x", "Feedback": "35.0", "InputGain": "6.0", "Mix": "100.0"},
+      "aim": "dark echoes about 500 ms apart on a return (a quarter at 120 BPM); work Time out from the tempo"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Time",
+      "text": "No tempo sync: Time is in ms only. A quarter note is 60000/BPM ms (500 ms at 120 BPM); past 511 ms use Multiply 2x with half the Time, which also darkens the echo",
+      "source": "reamix"
+    },
+    {
+      "param": "Mix",
+      "text": "Mix defaults to 50 %: on a return the dry comes back at half level next to the track's own; set 100 there",
+      "source": "reamix"
+    },
+    {
+      "param": "Multiply",
+      "text": "Changing Time or Multiply while audio plays glitches and jumps octaves, as on the hardware; for smooth moves automate Adjust",
+      "source": "manual"
+    },
+    {
+      "param": "Feedback",
+      "text": "High Feedback builds into endless loops that can get very loud; raise it in small steps",
+      "source": "manual"
+    }
+  ],
+  "source": "Soundtoys manual + live parameter list"
+}

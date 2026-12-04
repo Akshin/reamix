@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "id": "soundtoys.crystallizer",
+  "plugin": "VST3:Crystallizer (Soundtoys)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 27, "fingerprint": "da9c10dc7319", "date": "2026-12-04"},
+  "roles": ["pitch.shift", "delay"],
+  "type": ["digital-delay"],
+  "color": "heavy",
+  "tone": ["lush", "wide"],
+  "era": "modern",
+  "speed": null,
+  "emulates": ["Eventide H3000 Crystal Echoes"],
+  "practical": ["latency", "gui-only-controls", "presets-matter", "mono-to-stereo"],
+  "sound": "A granular pitch-shifting echo after the H3000 Crystal Echoes patch: it grabs slices of the input, plays them forward or reversed, shifted up to three octaves, and feeds them back into rising or falling spirals. Reach for it for shimmering or reversed ambience, stereo detune and effect throws.",
+  "params": [
+    {"name": "Mix", "does": "dry/wet, default 50 %: 100 on a return"},
+    {"name": "Pitch", "does": "pitch of the slices, ±3600 cents (default 0): 1200 an octave up, 700 a fifth, small values detune"},
+    {
+      "name": "PitchOffset",
+      "does": "extra detune, 0–4800 cents (default 13): the left side goes down and the right side up by this much; 0 for none"
+    },
+    {
+      "name": "Direction",
+      "does": "reverse (default) plays each slice backwards, forward normally",
+      "options": ["forward", "reverse"]
+    },
+    {
+      "name": "SpliceValue",
+      "does": "the Splice knob: slice length, which is also roughly the delay before the effect (0–2050 ms free-running, a note value with MIDI sync); the host sees only a step number, 6 to 0, default 3"
+    },
+    {
+      "name": "DelayValue",
+      "does": "fixed extra delay before the effect (0–2050 ms or a note value); the host sees only a step number, 7 to 0, default 3"
+    },
+    {
+      "name": "Regenerate",
+      "does": "the Recycle knob, feedback, 0–1 (default 0.210): with Pitch set each repeat shifts again, into a rising or falling spiral"
+    },
+    {
+      "name": "SyncMode",
+      "does": "MIDI (default) locks Splice and Delay to note values at the project tempo and restarts the slice on each downbeat; FreeRun works in ms",
+      "options": ["FreeRun", "MIDI"]
+    },
+    {
+      "name": "FBMode",
+      "does": "where the repeats sit: Mixed (default) both sides blended, Dual each side on its own, PingPong alternating",
+      "options": ["Mixed", "Dual", "PingPong"]
+    },
+    {"name": "Smoothing", "does": "crossfade between slices, 20–2000 ms (default 20); higher is washier and less choppy"},
+    {"name": "LowCut", "does": "12 dB/oct high-pass on the effect only, 1–5000 Hz (default 10)"},
+    {"name": "HighCut", "does": "12 dB/oct low-pass on the effect only, 500–20000 Hz (default 10000)"},
+    {
+      "name": "GateDuck",
+      "does": "-60 to +60 dB, 0 (default) off: positive ducks the effect while the input is above Threshold, negative gates it so it is heard only above Threshold"
+    },
+    {
+      "name": "Threshold",
+      "does": "input level that switches GateDuck, -60 to 0 dB (default -40); Attack (100 ms) and Release (500 ms) set its speed"
+    },
+    {
+      "name": "OutputGain",
+      "does": "level of the effect only, ±24 dB; InputGain likewise drives only the effect path; the dry is untouched"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "pitch.shift",
+      "set": {"Mix": "100.0", "Pitch": "1200", "PitchOffset": "10", "Direction": "reverse", "Regenerate": "0.450"},
+      "aim": "Crystal Echoes on a return: octave-up reversed slices that climb with each repeat; lengthen Splice (about 1/4 note or 500 ms) in the window, duck with GateDuck if it clouds the vocal"
+    },
+    {
+      "for": "delay",
+      "set": {
+        "Mix": "100.0",
+        "Pitch": "0",
+        "PitchOffset": "0",
+        "Direction": "reverse",
+        "Regenerate": "0.300",
+        "GateDuck": "20.0",
+        "Threshold": "-30.00"
+      },
+      "aim": "reversed echoes on a return that step back while the source plays and bloom in the gaps; set Threshold so the ducking follows the phrases"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Direction",
+      "text": "A fresh instance is not neutral: reverse slices, 13 cents of stereo detune (PitchOffset) and Regenerate 0.210 at 50 % Mix; for a plain pitch shift set Direction forward, PitchOffset 0 and Regenerate 0",
+      "source": "reamix"
+    },
+    {
+      "param": "SpliceValue",
+      "text": "Splice and Delay reach the host only as step numbers (SpliceValue 6–0, DelayValue 7–0) with no ms or note text, and no other parameter holds the 0–2050 ms values: set them in the plugin window, or step them and listen",
+      "source": "reamix"
+    },
+    {
+      "text": "Long splices delay the effect by about their own length, plus the Delay setting; splices under about 30 ms lose the pitch and turn metallic",
+      "source": "manual"
+    },
+    {
+      "param": "Regenerate",
+      "text": "High Regenerate with Pitch set spirals up or down and keeps building, playing over the source; duck it (GateDuck positive) to keep it out of the way while the part plays",
+      "source": "manual"
+    },
+    {
+      "param": "OutputGain",
+      "text": "InputGain and OutputGain change only the effect, not the dry, so they set the wet level, not the overall level; LowCut and HighCut likewise filter only the effect",
+      "source": "manual"
+    }
+  ],
+  "source": "Soundtoys manual + live parameter list"
+}

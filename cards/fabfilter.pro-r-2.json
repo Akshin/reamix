@@ -1,0 +1,149 @@
+{
+  "schema": 1,
+  "id": "fabfilter.pro-r-2",
+  "plugin": "VST3:Pro-R 2 (FabFilter)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 276, "fingerprint": "1da485914e7e", "date": "2026-12-04"},
+  "roles": ["reverb"],
+  "type": ["algorithmic", "room", "hall", "plate"],
+  "color": "clean",
+  "tone": ["transparent", "smooth", "lush"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["mid-side"],
+  "sound": "Pro-R's algorithmic reverb in three styles: Modern (Pro-R's natural rooms and halls), Vintage (early digital, shimmering in long spaces) and Plate (fast build-up, metallic), plus ducking, thickness and an auto gate. Reach for it on vocals, drums and instruments.",
+  "params": [
+    {
+      "name": "Space",
+      "does": "room model and decay time in one knob, 200 ms to 10 s (default 2.5 s): under 1 s ambiences and rooms, 1–2.5 s rooms and halls, beyond that large halls and cathedrals; the model changes along with the time, without clicks"
+    },
+    {
+      "name": "Decay Rate",
+      "does": "scales the decay of the current Space, 25–400 % (default 100 %): lengthen or shorten a room without changing its model"
+    },
+    {
+      "name": "Style",
+      "does": "Modern (default) natural, realistic spaces as in Pro-R; Vintage early digital reverb, best in large spaces and long decays; Plate quick build-up with a metallic sheen, for vocals and snares",
+      "options": ["Modern", "Vintage", "Plate"]
+    },
+    {
+      "name": "Brightness",
+      "does": "high-frequency absorption, -100 to +100 % (default 0 %): lower is darker and its highs die sooner, which usually sounds more like a real room"
+    },
+    {
+      "name": "Character",
+      "does": "0–100 % (default 30 %): 0 is clean and predictable; up to 50 % adds modulation, stronger early reflections and late echoes; above 50 % ever more modulation, chorus-like at 100 % (for vocals and synths)"
+    },
+    {
+      "name": "Thickness",
+      "does": "-100 to +100 % (default 0 %): up is denser with slight saturation and dynamics, down is sparser and airier; how much it changes depends on the material"
+    },
+    {
+      "name": "Distance",
+      "does": "0–100 % (default 50 %): 0 sounds close to the source, with bright, pronounced early reflections; higher moves away, with a slower build-up and a more diffuse tail"
+    },
+    {
+      "name": "Stereo Width",
+      "does": "0–120 % (default 70 %): 0 mono; 50 % maximum cross-feed (a source on one side reverberates equally on both); 100 % independent channels; above 100 % lifts the side signal"
+    },
+    {
+      "name": "Ducking",
+      "does": "how far the reverb is turned down while the input plays, 0–48 dB (default 0, off): 3–8 dB keeps a vocal clear and lets the tail bloom in the gaps. It listens to the plugin's own input, so on a shared send it ducks under everything sent"
+    },
+    {
+      "name": "Mix",
+      "does": "dry/wet of the plugin, 0–100 % (default 22.5 %): 100 % on a send, 10–25 % on an insert. Lock Mix (Unlocked/Locked, remembered for new instances) keeps Mix when a preset is loaded"
+    },
+    {
+      "name": "Predelay",
+      "does": "gap before the reverb starts, 0–500 ms (default 0.645 ms, practically none): 10–40 ms keeps a vocal's attack clear of the tail; used with Predelay Sync Free. A note value in Predelay Sync locks it to the tempo and Predelay Offset (50–200 %, 150 % dotted, 67 % triplet) scales it"
+    },
+    {
+      "name": "Auto Gate Enabled",
+      "does": "gates the reverb off after the hold time Auto Gate (0–1 s, default 250 ms; Auto Gate Sync for note values), with automatic threshold; tuned for single drum hits: gated snare and tom reverbs",
+      "options": ["Disabled", "Enabled"]
+    },
+    {
+      "name": "Decay EQ Band 1 Rate",
+      "does": "decay time at the band's frequency relative to the main decay, 12.5–200 %. Band 1 is a Low Shelf at 15 Hz, 75 % on a fresh instance (barely acting): raise Decay EQ Band 1 Frequency to 150–300 Hz and set 50–70 % to stop a booming tail. Band 2 is a wide Bell at 2.2 kHz, 77 %"
+    },
+    {
+      "name": "Post EQ Band 1 Used",
+      "does": "Unused (the default for Post EQ bands 1 and 4–6, Decay EQ bands 3–6) is no band at all; a band acts only when Used and its Post EQ Band 1 Enabled is Enabled. Then set Shape, Frequency, Gain and Q. Stereo Placement (Left, Right, Stereo, Mid, Side) limits a band to part of the image",
+      "options": ["Unused", "Used"]
+    },
+    {
+      "name": "Post EQ Band 1 Shape",
+      "does": "Bell, shelves or Low/High Cut on the reverb only: a Low Cut at 150–300 Hz keeps the reverb out of the bass; cut slope is Post EQ Band 1 Slope, 6–96 dB/oct. Band 2 is a 12 dB/oct High Cut at 12 kHz on a fresh instance: lower it to 6–8 kHz to darken the tail",
+      "options": ["Bell", "Low Shelf", "Low Cut", "High Shelf", "High Cut"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Level", "auto_gain": null},
+  "start": [
+    {
+      "for": "reverb",
+      "set": {
+        "Mix": "100",
+        "Lock Mix": "Locked",
+        "Style": "Plate",
+        "Space": "1.800 sec",
+        "Predelay": "25 ms",
+        "Ducking": "6",
+        "Post EQ Band 1 Used": "Used",
+        "Post EQ Band 1 Enabled": "Enabled",
+        "Post EQ Band 1 Shape": "Low Cut",
+        "Post EQ Band 1 Frequency": "200 Hz",
+        "Post EQ Band 1 Q": "0.700"
+      },
+      "aim": "a vocal plate on a send, wet only, ducked under the singing and cut below 200 Hz; the send level sets the amount"
+    },
+    {
+      "for": "reverb",
+      "set": {"Mix": "15", "Style": "Modern", "Space": "600 ms", "Distance": "30", "Character": "20"},
+      "aim": "a short room straight on a drum or guitar track; raise Mix from 10 to 25 % until the room is heard, and keep the tail shorter than the gap between hits"
+    },
+    {
+      "for": "reverb",
+      "set": {
+        "Mix": "100",
+        "Style": "Modern",
+        "Space": "2.500 sec",
+        "Thickness": "40",
+        "Auto Gate Enabled": "Enabled",
+        "Auto Gate": "300 ms"
+      },
+      "aim": "a gated snare or tom reverb on a send: a dense burst cut off after the hold; set Auto Gate to end before the next hit"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Mix",
+      "text": "A fresh instance has Mix 22.5 % and Lock Mix Unlocked, so it passes the dry signal: on a send set Mix 100 % (and Lock Mix Locked, so a loaded preset cannot bring its own Mix and put dry signal on the return). On an insert 10–25 % is usual",
+      "source": "reamix"
+    },
+    {
+      "param": "Post EQ Band 3 Gain",
+      "text": "A fresh instance is already shaped: Post EQ band 2 High Cut at 12 kHz and band 3 Bell at 600 Hz, -4.5 dB; Decay EQ band 1 Low Shelf at 15 Hz, 75 % and band 2 Bell at 2.2 kHz, 77 %. Read the bands before adding new ones",
+      "source": "reamix"
+    },
+    {
+      "param": "Post EQ Band 1 Gain",
+      "text": "The Post EQ is gain-compensated: cuts and boosts change the reverb's tone, not its overall level. Set the amount with Mix or the send, not with Post EQ gains",
+      "source": "manual"
+    },
+    {
+      "param": "Post EQ Band 1 Used",
+      "text": "A band does nothing until both its Used (Used) and Enabled (Enabled) switches are on, however its Frequency and Gain are set. A cut band keeps its Q: band 1 defaults to Q 2.0, and on a cut a Q above about 0.7 adds a resonant bump (as in Pro-Q), so set about 0.7 for a plain cut",
+      "source": "knowledge"
+    },
+    {
+      "param": 132,
+      "text": "Two parameters are named Bypass: 132 is Pro-R 2's own (Not Bypassed/Bypassed), 273 is REAPER's. Bypassed, the plugin passes the dry input: on a 100 % wet return that adds the dry signal to the mix a second time",
+      "source": "reamix"
+    }
+  ],
+  "source": "FabFilter manual + live parameter list"
+}

@@ -1,0 +1,134 @@
+{
+  "schema": 1,
+  "id": "fabfilter.pro-c-2",
+  "plugin": "VST3:Pro-C 2 (FabFilter)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 186, "fingerprint": "c26ef298e3c6", "date": "2026-12-04"},
+  "roles": ["comp.vocal", "comp.drums", "comp.bass", "comp.glue", "comp.parallel"],
+  "type": ["digital", "opto"],
+  "color": "clean",
+  "tone": ["transparent", "punchy", "smooth"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["auto-gain", "sidechain", "mid-side", "lookahead", "oversampling", "latency", "zero-latency"],
+  "sound": "A clean, precise digital compressor whose eight styles run from transparent (Clean, Mastering) through analog-like and vintage (Punch, Bus, Classic, Opto) to deliberate pumping. Reach for it for almost any compression job: vocals, drums, bass, bus glue, parallel and side-chain ducking.",
+  "params": [
+    {
+      "name": "Style",
+      "does": "the compression algorithm: Clean all-round and transparent (default); Vocal for lead vocals (automatic knee and ratio, only Threshold matters); Bus for drum and mix glue; Punch analog-like, for drums and bass; Opto slow and soft-kneed for smooth leveling; Classic vintage feedback, very program-dependent; Mastering the least distortion; Pumping an obvious effect for drums or EDM",
+      "options": ["Clean", "Classic", "Opto", "Vocal", "Mastering", "Bus", "Punch", "Pumping"]
+    },
+    {"name": "Threshold", "does": "detector level above which gain is reduced, -60 to 0 dB (default -18)"},
+    {
+      "name": "Ratio",
+      "does": "1:1 (none) to 100:1 (limiting), default 4:1; 1.5–2:1 for glue, 3–6:1 for vocals and drums"
+    },
+    {
+      "name": "Knee",
+      "does": "0 dB (hard) to 72 dB (very soft), default 18 dB; above about 60 dB with a fast attack it starts to sound like saturation"
+    },
+    {
+      "name": "Range",
+      "does": "the most gain reduction allowed, 0 to 60 dB; the default 60 dB means no limit; 3–6 dB makes a leveler that cannot overcompress"
+    },
+    {
+      "name": "Attack",
+      "does": "0.005–250 ms, default 0.255 ms (very fast); 10–30 ms lets drum and bass transients through, 1–10 ms for vocals"
+    },
+    {
+      "name": "Release",
+      "does": "10 ms to 2.5 s, default 209 ms, largely program-dependent; with Auto Release On it scales the automatic release instead"
+    },
+    {
+      "name": "Lookahead",
+      "does": "0–20 ms of advance on peaks, more transparent catching of transients; acts only with Lookahead Enabled On, which adds 960 samples (20 ms at 48 kHz) of latency whatever the Lookahead time"
+    },
+    {
+      "name": "Wet Gain",
+      "does": "make-up gain of the compressed signal, up to +36 dB, on top of Auto Gain; its pan ring (Wet Pan) balances mid against side"
+    },
+    {
+      "name": "Dry Gain",
+      "does": "level of the uncompressed signal added to the output (parallel compression); default -INF, no dry signal"
+    },
+    {
+      "name": "Auto Gain",
+      "does": "automatic make-up gain estimated from Threshold, Ratio, Knee and Attack, not measured; On by default",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Mix",
+      "does": "0–200 %, scales all gain change (compression and make-up): 50 % is half the effect, above 100 % exaggerates it; default 100 %"
+    },
+    {
+      "name": "Side Chain Expert Mode",
+      "does": "switches the side-chain section on; the external input, the side-chain filters, stereo link and M/S modes act only while it is On",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Side Chain Low Frequency",
+      "does": "low-cut of the detector, default 100 Hz; works only with Side Chain Low Enabled set to Enabled (default Disabled) and Expert Mode On; keeps kick and bass from pumping a bus"
+    },
+    {
+      "name": "Stereo Link Mode",
+      "does": "with Stereo Link pushed past 100 % toward mid- or side-only: Mid compresses only the mid, Side only the side, M -> S triggers on mid and compresses side, S -> M the reverse",
+      "options": ["Mid", "Side", "M -> S", "S -> M"]
+    }
+  ],
+  "meters": [],
+  "sidechain": {"param": "Side Chain Input", "value": "External Input"},
+  "output": {"param": "Output Level", "auto_gain": "Auto Gain"},
+  "start": [
+    {
+      "for": "comp.vocal",
+      "set": {"Style": "Vocal", "Attack": "5 ms", "Release": "120 ms"},
+      "aim": "lower Threshold until the loud phrases lose 3–6 dB and the quiet ones are barely touched; Vocal sets ratio and knee itself (Opto is the smoother, slower alternative)"
+    },
+    {
+      "for": "comp.glue",
+      "set": {
+        "Style": "Bus",
+        "Ratio": "2.00:1",
+        "Attack": "30 ms",
+        "Auto Release": "On",
+        "Side Chain Expert Mode": "On",
+        "Side Chain Low Enabled": "Enabled"
+      },
+      "aim": "on a drum or mix bus, lower Threshold for 1–3 dB of reduction on the loudest hits; the detector low-cut keeps the kick from pumping everything"
+    },
+    {
+      "for": "comp.parallel",
+      "set": {"Style": "Punch", "Ratio": "6.00:1", "Attack": "1 ms", "Release": "80 ms", "Dry Gain": "0.00 dB"},
+      "aim": "on drums or bass, lower Threshold for 8–12 dB of reduction, then bring Wet Gain down until the squashed copy thickens the dry hits without flattening them"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Auto Gain",
+      "text": "Auto Gain is On in a fresh instance: lowering Threshold does not make the track quieter, so every change sounds 'better' by level alone; its make-up is a guess, not a measurement, so check the level with reamix gain and trim Output Level",
+      "source": "manual"
+    },
+    {
+      "param": "Attack",
+      "text": "A fresh instance has a very fast Attack (0.255 ms), Range at 60 dB (unlimited) and Ratio 4:1: on drums and bass it flattens the transients and can add distortion; set Attack for the source first",
+      "source": "reamix"
+    },
+    {
+      "param": "Side Chain Expert Mode",
+      "text": "The side-chain settings act only while the side-chain section is on: with Side Chain Expert Mode Off, Side Chain Input External Input, the detector filters and Stereo Link do nothing. For ducking set both, and bring the key in on channels 3/4 (rx.sidechain)",
+      "source": "manual"
+    },
+    {
+      "param": "Lookahead",
+      "text": "Lookahead does nothing until Lookahead Enabled is On (Off by default, zero latency); On adds 960 samples (20 ms at 48 kHz) whatever the Lookahead time, Oversampling 2x 34 and 4x 40 samples, so keep both off on tracks monitored while recording",
+      "source": "manual"
+    },
+    {
+      "param": 39,
+      "text": "Two parameters are named Bypass: 39 is FabFilter's own (Not Bypassed/Bypassed), 183 REAPER's. The gain-reduction meter is in the window only: judge the amount with reamix gain or by ear",
+      "source": "reamix"
+    }
+  ],
+  "source": "FabFilter manual + live parameter list"
+}

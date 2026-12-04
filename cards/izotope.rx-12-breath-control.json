@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "izotope.rx-12-breath-control",
+  "plugin": "VST3:RX 12 Breath Control (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["noise.reduction"],
+  "type": ["neural"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["cpu-heavy"],
+  "sound": "Detects breaths in a vocal or dialogue by their sound rather than their level (a machine-learning detector) and turns them down. Reach for it on a lead vocal or voice-over whose breaths are too loud, instead of editing each one by hand.",
+  "params": [
+    {
+      "name": "Level",
+      "does": "how far breaths are turned down, -Inf (removed) to 0 dB (untouched); in Target mode the level each breath is brought down to"
+    },
+    {
+      "name": "Target/Gain",
+      "does": "Target: each breath is lowered only as far as needed to reach Level, quiet breaths stay. Gain: every breath is cut by the same amount",
+      "options": ["Target", "Gain"]
+    },
+    {
+      "name": "Natural/Gated",
+      "does": "Natural keeps the room ambience under the breaths; Gated removes it too. Not available with Classic",
+      "options": ["Natural", "Gated"]
+    },
+    {"name": "Sensitivity", "does": "how readily sound is recognised as a breath"},
+    {
+      "name": "Algorithm",
+      "does": "Real-time: fastest, made for playback; Offline: best detection, heavier; Classic: the RX 11 detector",
+      "options": ["Real-time", "Offline", "Classic"]
+    }
+  ],
+  "meters": ["Reduction"],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "noise.reduction",
+      "set": {"Algorithm": "Real-time", "Target/Gain": "Target", "Natural/Gated": "Natural"},
+      "aim": "lower Level until the loud breaths sit just under the phrase around them, leaving quiet ones; raise Sensitivity only if breaths are missed"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Target/Gain",
+      "text": "Gain mode cuts every breath by the same amount: quiet breaths vanish while loud ones still stand out, which sounds unnatural. Target evens them out",
+      "source": "manual"
+    },
+    {
+      "param": "Natural/Gated",
+      "text": "Gated takes the room tone out with the breath and can leave audible holes between phrases; Natural keeps it",
+      "source": "manual"
+    },
+    {
+      "param": "Level",
+      "text": "-Inf removes breaths entirely: a sung phrase without its breaths often sounds edited and loses its phrasing; a few dB to around 10 dB of cut is usually enough",
+      "source": "knowledge"
+    },
+    {
+      "param": "Algorithm",
+      "text": "Real-time and Offline detect better with longer material (3 s or more): short items or playback started just before a breath can miss it. Offline costs more CPU; the manual gives no latency figure",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

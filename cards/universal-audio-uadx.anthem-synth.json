@@ -1,0 +1,138 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.anthem-synth",
+  "plugin": "VST3:UADx Anthem Synth (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2244, "fingerprint": "3f27f6d24258", "date": "2026-12-04"},
+  "roles": ["synth"],
+  "type": ["subtractive"],
+  "color": "colored",
+  "tone": ["warm", "punchy", "aggressive"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": [],
+  "practical": ["latency", "presets-matter"],
+  "sound": "A vintage-style analog mono synth with paraphonic and unison modes: two oscillators with sub, sync and ring mod, a resonant low-pass with drive and growl, a 16-step sequencer, chorus, modulation effects and echo or reverb. Reach for it for basses, leads and sequenced lines.",
+  "params": [
+    {
+      "name": "Voice Mode",
+      "does": "PARA (default): up to four notes sharing one filter and one pair of envelopes; MONO one note; UNISON all voices on one note, spread by Unison Detune (0–100, default 35)",
+      "options": ["PARA", "MONO", "UNISON"]
+    },
+    {
+      "name": "Legato",
+      "does": "OFF (default) or ON: a note played over a held one does not restart the envelopes; Glide Rate (0–100, default 0) slides only between such overlapping notes",
+      "options": ["OFF", "ON"]
+    },
+    {
+      "name": "Osc 1 Octave",
+      "does": "octave of oscillator 1, -1, 0 or 1; both oscillators default to -1, an octave below the key (Osc 2 Octave likewise)",
+      "options": ["-1", "0", "1"]
+    },
+    {
+      "name": "Osc 1 Shape",
+      "does": "wave of oscillator 1 (Osc 2 Shape likewise), a continuous sweep TRI, TRI-SAW, SAW (default), SAW-SQ, SQUARE, then narrowing pulses PULSE51–PULSE99"
+    },
+    {
+      "name": "Osc 1 Sub Level",
+      "does": "square sub one octave below oscillator 1 (Osc 1 Sub Octave -1, or -2), 0–100 (default 0): weight under a bass"
+    },
+    {
+      "name": "Osc 2 Warp",
+      "does": "0–36 semitones of hard sync (Osc 2 Warp Mode SYNC, default) or ring modulation (RING) on oscillator 2; 0 is off. Osc 1 Volume 58 and Osc 2 Volume 60 by default"
+    },
+    {
+      "name": "Filter Cutoff Freq",
+      "does": "low-pass cutoff, 10 Hz–30 kHz (default 289 Hz); the filter envelope opens it from there (Filter Env Amt, -100 to 100, default 72)"
+    },
+    {
+      "name": "Filter Resonance",
+      "does": "0–100 (default 43), self-oscillates near the top; Filter Growl (default 38) lets the signal wobble the cutoff, most audible with high resonance; Filter Drive (default 0) saturates the filter input"
+    },
+    {
+      "name": "Filter Env Decay",
+      "does": "decay of the filter envelope in seconds, .002–32 (default 3.94, Sustain 0 %, Release 3.61): the long default sweep; shorten it for plucks"
+    },
+    {
+      "name": "Filter Env Velocity",
+      "does": "how much velocity scales the filter envelope, 0–100 % (default 100 %); Amp Env Velocity defaults to 0 %"
+    },
+    {
+      "name": "Amp Env Release",
+      "does": "release of the amp envelope in seconds, .002–32 (default 0.40); Attack .001, Decay 0.30, Sustain 100 % by default"
+    },
+    {
+      "name": "HP Cutoff",
+      "does": "separate high-pass, 10 Hz (default, open) to 30 kHz; Mod to HP On makes it follow the low-pass cutoff for a band-pass sound"
+    },
+    {
+      "name": "Space FX Amount",
+      "does": "echo or reverb, 0–100 (default 0, off); Space FX Mode ECHO (default), SPRING or HALL; Space FX Param 1 is the time (1/8, synced to the host by Space FX Echo Tempo Sync), Param 2 the feedback (echo) or tone (reverbs)"
+    },
+    {
+      "name": "Seq Enable",
+      "does": "OFF (default) or ON: a held key plays the 16-step sequence at Seq Rate (1/16 NOTE by default) in the host tempo, transposed by the key",
+      "options": ["OFF", "ON"]
+    },
+    {"name": "Master Volume", "does": "output level, 0–100 (default 81)"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Master Volume", "auto_gain": null},
+  "start": [
+    {
+      "for": "synth",
+      "set": {
+        "Voice Mode": "MONO",
+        "Filter Cutoff Freq": "200 Hz",
+        "Filter Resonance": "20",
+        "Filter Env Decay": "0.40",
+        "Filter Env Velocity": "30%",
+        "Osc 1 Sub Level": "50",
+        "Amp Env Release": "0.10"
+      },
+      "aim": "a punchy mono bass with a short filter pluck and a sub under it; both oscillators already sit an octave down, raise Filter Cutoff Freq for bite"
+    },
+    {
+      "for": "synth",
+      "set": {
+        "Voice Mode": "MONO",
+        "Legato": "ON",
+        "Glide Rate": "25",
+        "Osc 1 Octave": "0",
+        "Osc 2 Octave": "0",
+        "Filter Cutoff Freq": "800 Hz",
+        "Space FX Amount": "20"
+      },
+      "aim": "a mono lead at the played pitch that glides between overlapping notes, with a synced 1/8 echo for space"
+    },
+    {
+      "for": "synth",
+      "set": {"Voice Mode": "UNISON", "Unison Detune": "25", "Chorus Enable": "ON", "Filter Cutoff Freq": "600 Hz"},
+      "aim": "a thick, detuned unison lead or bass; more Unison Detune is wider and less in tune"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Voice Mode",
+      "text": "A fresh instance is PARA: notes share one filter and one set of envelopes, so each new note in a chord restarts the sweep for all held notes (unless Legato is ON), and a fifth note steals one. Both oscillators sit an octave below the key, and the resonant low-pass at 289 Hz with a 3.9 s filter decay makes a slow sweep. Presets are chosen in the window only",
+      "source": "manual"
+    },
+    {
+      "param": "Filter Env Velocity",
+      "text": "Filter Env Velocity is 100 % by default: the filter sweep follows note velocity, so programmed MIDI with low or uniform velocities sounds dull or static. Lower it, or vary the velocities. The sequencer's Seq Velocity steps act only through these velocity amounts",
+      "source": "reamix"
+    },
+    {
+      "param": "Seq Retrigger",
+      "text": "With Seq Enable ON a held key plays the pattern, not the note. Seq Retrigger (true by default) restarts it at step 1 on every key; with false the pattern follows the project timeline and plays only while the transport runs. A gate step at LEGATO needs Legato ON",
+      "source": "manual"
+    },
+    {
+      "param": "Mod Wheel Dest",
+      "text": "CC1 in the MIDI part reaches the Mod Wheel parameter and adds vibrato (Mod Wheel Dest VIBRATO, Mod Wheel Amt 13) or moves the cutoff or LFO rate; pitch bend spans Pitch Bend Range (2 semitones). Controller data overrides values set from reamix, and the synth sounds only from MIDI notes on its track",
+      "source": "manual"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

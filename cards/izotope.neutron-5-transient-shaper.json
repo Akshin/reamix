@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "izotope.neutron-5-transient-shaper",
+  "plugin": "VST3:Neutron 5 Transient Shaper (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["transient"],
+  "type": ["multiband", "digital"],
+  "color": "clean",
+  "tone": ["punchy", "tight"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["mid-side", "latency", "gui-only-controls"],
+  "sound": "A level-independent transient shaper with up to three bands: boost or cut the attack and the sustain in dB, with three envelope modes and per-band contours. For snappier or softer drums, tighter rooms, longer or shorter tails.",
+  "params": [
+    {
+      "name": "Attack",
+      "does": "dB added to or taken from the transient: up is punchier, down softer and warmer"
+    },
+    {
+      "name": "Sustain",
+      "does": "dB added to or taken from what follows the transient: up is denser and roomier, down tighter"
+    },
+    {
+      "name": "Contour",
+      "does": "per band release shape: Sharp (fast, for short staccato parts), Medium (neutral, most material), Smooth (slowest, for sustained parts)"
+    },
+    {
+      "name": "Envelope Mode",
+      "does": "Precise recovers fastest between transients, Balanced in the middle, Loose recovers slowest and adds much sustain"
+    },
+    {"name": "Channel Mode", "does": "Stereo or Mid/Side"},
+    {
+      "name": "Learn",
+      "does": "places the crossovers at natural dips of the spectrum; needs audio playing and more than one band"
+    },
+    {"name": "Input Gain", "does": "level into the plug-in, dB"},
+    {"name": "Output Gain", "does": "level after processing, dB; Visual Mixer moves this one too"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "transient",
+      "set": {"Envelope Mode": "Precise", "Attack": "3.0 dB"},
+      "aim": "raise Attack until the hits snap without clicking; Sustain down a few dB to tighten a roomy kit"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Envelope Mode",
+      "text": "Loose adds a lot of sustain on its own and recovers slowly: on dense parts the gain may not return to 0 before the next hit (watch the gain envelope trace)",
+      "source": "manual"
+    },
+    {
+      "param": "Attack",
+      "text": "Attack and Sustain change level: big boosts raise the peaks and can clip what follows",
+      "source": "knowledge"
+    },
+    {
+      "text": "With more than one band the split uses the crossover type set in Options: Zero Latency (Analog) has some phase shift, Transparent (Hybrid) is cleaner; the mothership's Zero Latency switch forces Analog, so Hybrid costs latency (the manual gives no figure). One band has no crossover",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

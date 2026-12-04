@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "id": "izotope.neutron-3-compressor",
+  "plugin": "VST3:Neutron 3 Compressor (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["comp.vocal", "comp.drums", "comp.bass", "comp.multiband", "comp.parallel"],
+  "type": ["multiband", "digital"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["sidechain", "auto-gain", "latency", "gui-only-controls"],
+  "sound": "A one-to-three-band compressor: clean digital by default, or Vintage Mode for a livelier, colored sound that pumps at high ratios. RMS, Peak or True detection, detection filter, sidechain, per-band mix. No Punch mode yet: that came with Neutron 4.",
+  "params": [
+    {
+      "name": "Vintage Mode",
+      "does": "off: the default clean digital compression; on: vintage processing, less transparent, livelier and more colored"
+    },
+    {
+      "name": "Level Detection Mode",
+      "does": "RMS averages (level without changing character), Peak follows instantaneous peaks (taming transients), True averages like RMS but evenly across frequencies without its artifacts",
+      "options": ["RMS", "Peak", "True"]
+    },
+    {"name": "Threshold", "does": "level where compression begins"},
+    {
+      "name": "Knee",
+      "does": "higher is a softer, natural onset, lower a hard, aggressive one; fixed in Vintage Mode"
+    },
+    {
+      "name": "Ratio",
+      "does": "1:1 does nothing, 10:1 and above acts as a limiter; below 1:1 the band expands (the meter shows it inverted)"
+    },
+    {"name": "Attack", "does": "time to full compression, ms"},
+    {"name": "Release", "does": "time back to unity, ms"},
+    {
+      "name": "Auto Release",
+      "does": "release follows the material to avoid pumping; always on in Vintage Mode"
+    },
+    {"name": "Makeup Gain", "does": "static gain after compression, per band"},
+    {"name": "Mix", "does": "per-band dry/wet: parallel compression inside the plug-in"},
+    {"name": "Auto Gain", "does": "makes up the level lost to compression automatically"},
+    {
+      "name": "Output Gain",
+      "does": "module gain after compression (module header): sets the level into the next module, e.g. how hard Compressor 1 drives Compressor 2"
+    },
+    {
+      "name": "Sidechain",
+      "does": "the detector's source: Internal (a band, or Internal Full) or External (full, or through a band's filter)"
+    },
+    {
+      "name": "Detection Filter",
+      "does": "highpass and resonant lowpass nodes on the detector, e.g. so lows do not trigger it"
+    },
+    {
+      "name": "Learn",
+      "does": "places the crossovers at natural dips of the spectrum; needs more than one band"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Makeup Gain", "auto_gain": "Auto Gain"},
+  "start": [
+    {
+      "for": "comp.vocal",
+      "set": {
+        "Vintage Mode": "Off",
+        "Level Detection Mode": "RMS",
+        "Ratio": "3.0:1",
+        "Attack": "10.0 ms",
+        "Release": "100.0 ms"
+      },
+      "aim": "lower Threshold for 3–6 dB of reduction on the loud phrases; Auto Release if it pumps"
+    },
+    {
+      "for": "comp.parallel",
+      "set": {
+        "Vintage Mode": "On",
+        "Level Detection Mode": "Peak",
+        "Ratio": "8.0:1",
+        "Attack": "1.0 ms",
+        "Mix": "30 %"
+      },
+      "aim": "Threshold low enough for 8–10 dB of reduction, then Mix 20–40 %"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Vintage Mode",
+      "source": "manual",
+      "text": "Vintage Mode locks Knee and forces Auto Release on, so the Release setting is no longer the whole story"
+    },
+    {
+      "param": "Ratio",
+      "source": "manual",
+      "text": "A Ratio under 1:1 turns the band into an expander, not a gentler compressor"
+    },
+    {
+      "param": "Sidechain",
+      "source": "manual",
+      "text": "The external key is picked in the window (EXT. in the band's Sidechain menu), not by a host switch: route the key track with rx.sidechain to the plug-in's sidechain input (channels 3/4), then choose it there (not verified live in REAPER)"
+    },
+    {
+      "source": "manual",
+      "text": "With more than one band the split uses the crossover type set in Options (the module's tab): Zero Latency (Analog) has some phase shift, Transparent (Hybrid) is cleaner; the header's Zero Latency switch forces Analog, so Hybrid costs latency (the manual gives no figure). One band has no crossover"
+    },
+    {
+      "param": "Auto Gain",
+      "source": "manual",
+      "text": "Auto Gain lifts the output, so the output waveform hides the reduction and bypass comparisons are louder or quieter than they seem: read the gain-reduction trace. Output Gain may share its name with the I/O panel's: once checked, refer by index"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "id": "izotope.rx-9-de-clip",
+  "plugin": "VST3:RX 9 De-clip (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["noise.reduction"],
+  "type": ["digital"],
+  "color": "clean",
+  "tone": ["transparent", "smooth"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["gui-only-controls", "cpu-heavy"],
+  "sound": "A repair tool for clipping: it redraws flattened peaks above a threshold as a rounded waveform, taking the crunch out of an overloaded converter or saturated tape. Reach for it on a clipped take that cannot be recorded again; same controls as later RX versions.",
+  "params": [
+    {
+      "name": "Threshold",
+      "does": "level in dB above which audio counts as clipped and is rebuilt; set it just under the level where the peaks flatten"
+    },
+    {
+      "name": "Threshold Link",
+      "does": "unlinked, the positive and negative thresholds are set apart, for clipping on one side of the waveform only"
+    },
+    {"name": "Suggest", "does": "proposes thresholds from the levels the plug-in sees"},
+    {
+      "name": "Quality",
+      "does": "interpolation quality: Low is fast and often enough, High is slow and can be better",
+      "options": ["Low", "Medium", "High"]
+    },
+    {
+      "name": "Makeup Gain",
+      "does": "gain in dB after the repair, to keep the rebuilt peaks from clipping again or to match the level"
+    },
+    {
+      "name": "Post-Limiter",
+      "does": "a true-peak limiter after the repair that keeps the output under 0 dBFS"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Makeup Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "noise.reduction",
+      "set": {"Quality": "Low"},
+      "aim": "play the clipped part and set Threshold just below where the histogram piles up at the top; unlink for one-sided clipping; try High only if Low leaves crunch"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Makeup Gain",
+      "text": "The rebuilt peaks rise above the old clip level, so the output peaks higher than the input and can clip again: lower Makeup Gain or switch Post-Limiter on, and level-match before judging",
+      "source": "manual"
+    },
+    {
+      "param": "Threshold",
+      "text": "A Threshold well below the clip level rebuilds healthy peaks too and changes the sound; keep it just under where the waveform flattens",
+      "source": "manual"
+    },
+    {
+      "param": "Threshold Link",
+      "text": "Clipping is often one-sided: with the thresholds linked, the unclipped side gets processed for nothing",
+      "source": "manual"
+    },
+    {
+      "param": "Post-Limiter",
+      "text": "With Post-Limiter off, rebuilt peaks over 0 dBFS survive only in floating point and clip at the converter or in a fixed-point render",
+      "source": "manual"
+    },
+    {
+      "text": "In the plug-in the histogram is a real-time meter in the window only, and its zoom buttons rescale the Threshold range",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

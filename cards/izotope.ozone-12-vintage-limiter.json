@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "id": "izotope.ozone-12-vintage-limiter",
+  "plugin": "VST3:Ozone 12 Vintage Limiter (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["limiter", "comp.glue"],
+  "type": ["vari-mu", "tube"],
+  "color": "subtle",
+  "tone": ["warm", "punchy", "smooth"],
+  "era": "vintage",
+  "speed": "adjustable",
+  "emulates": ["Fairchild 670"],
+  "practical": ["gui-only-controls"],
+  "sound": "A Fairchild 670-inspired mastering limiter: thicker and rounder than the Maximizer, with a firm low end and analog-style smoothness. Reach for it when a master should get louder and fuller with some character rather than stay invisible.",
+  "params": [
+    {
+      "name": "Mode",
+      "does": "Analog: fast attack, variable release, tight thick bass; Tube: variable attack and release, smooth feedback limiting that changes with the input; Modern: the vintage thickness blended with IRC limiting and better transients",
+      "options": ["Analog", "Tube", "Modern"]
+    },
+    {"name": "Threshold", "does": "level where limiting starts, dB; lower limits more"},
+    {"name": "Ceiling", "does": "maximum output level, dB"},
+    {"name": "Link", "does": "ties Threshold and Ceiling so moving one moves the other by the same amount"},
+    {
+      "name": "True Peak",
+      "does": "limits inter-sample peaks too, so the converted signal stays under Ceiling; a little more CPU"
+    },
+    {
+      "name": "Character",
+      "does": "attack and release, 0.0 (Fast) to 10.0 (Slow); the exact times depend on Mode"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Ceiling", "auto_gain": null},
+  "start": [
+    {
+      "for": "limiter",
+      "set": {"Mode": "Analog", "Ceiling": "-0.3 dB", "True Peak": "On"},
+      "aim": "lower Threshold until loud passages lose 2–3 dB; a higher Character if the limiting pumps or distorts"
+    },
+    {
+      "for": "comp.glue",
+      "set": {"Mode": "Tube", "Character": "7.0"},
+      "aim": "1–2 dB of slow limiting for thickness before a final limiter; let the limiter after it set the ceiling"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Ceiling",
+      "text": "The manual suggests about -0.3 dB when dithering and -0.6 to -0.8 dB when the master will be encoded to MP3 or AAC, so the codec does not clip",
+      "source": "manual"
+    },
+    {
+      "param": "Link",
+      "text": "Unlike the Maximizer's link (which moves Gain and Output in opposite directions), this Link moves Threshold and Ceiling together by the same amount",
+      "source": "manual"
+    },
+    {
+      "param": "Threshold",
+      "text": "As in Ozone's older limiters, the output is brought up toward Ceiling, so lowering Threshold also makes the track louder: compare at matched level (Gain Match in the I/O panel) before judging the sound",
+      "source": "knowledge"
+    },
+    {
+      "param": "Mode",
+      "text": "The Tube mode is non-linear and reacts differently to each input: recheck the gain reduction after changing the mix or the material. Modern mode uses IRC limiting; the manual does not state its latency",
+      "source": "manual"
+    },
+    {
+      "text": "Delta does not include changes from Threshold or Ceiling. The gain-reduction readouts (threshold meter, trace) are in the plug-in window only",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

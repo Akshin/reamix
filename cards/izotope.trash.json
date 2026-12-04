@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "id": "izotope.trash",
+  "plugin": "VST3:Trash (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["saturation", "lofi", "amp"],
+  "type": ["waveshaper", "convolution", "multiband", "filter"],
+  "color": "heavy",
+  "tone": ["gritty", "aggressive", "warm"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["auto-gain", "oversampling", "presets-matter", "gui-only-controls"],
+  "sound": "The 2024 Trash: four of 69 distortion types blended on an XY pad, up to three bands, a convolution stage of speakers, radios, objects and spaces, an envelope follower and a resonant low-pass. From warm saturation to wrecked lo-fi; reach for it for character on drums, bass, synths or vocals.",
+  "params": [
+    {
+      "name": "Mix",
+      "does": "global dry/wet of the whole plug-in (header); the Trash and Convolve modules each have their own Mix as well"
+    },
+    {
+      "name": "In Gain",
+      "does": "level into the plug-in: changes how hard everything distorts, not only the level"
+    },
+    {
+      "name": "Drive",
+      "does": "input gain of the Trash module, the main amount of distortion; the Envelope can modulate it"
+    },
+    {
+      "name": "XY pad",
+      "does": "position between the four distortion types loaded in the corners; the types themselves are picked in the window (69, by category, or Randomize)"
+    },
+    {
+      "name": "Style",
+      "does": "per-type variation that turns the distortion harder to the right; greyed out for types without it (Style pane)"
+    },
+    {
+      "name": "Tilt",
+      "does": "tilt EQ before the distortion: centre is flat, left feeds more lows and fewer highs into it, right the reverse; Tilt Frequency sets the pivot"
+    },
+    {
+      "name": "Swap",
+      "does": "order of the Trash and Convolve modules: distort then convolve, or convolve then distort"
+    },
+    {
+      "name": "Frequency",
+      "does": "cutoff of the final resonant low-pass Filter (switched on in the Filter section); lower is darker"
+    },
+    {"name": "Scream", "does": "resonance of the Filter; high values self-oscillate"},
+    {"name": "Heat", "does": "drive into the Filter: a further layer of saturation after the modules"},
+    {
+      "name": "Modulation",
+      "does": "global Envelope amount for its targets (Drive, the XY pad path, Filter Frequency); 0 % switches all modulation off. The Envelope's Attack and Release set how it follows the input"
+    },
+    {
+      "name": "Auto Gain",
+      "does": "on: the output is adjusted to match the input loudness as closely as it can"
+    },
+    {"name": "Limiter", "does": "on: catches output peaks so the plug-in does not clip"},
+    {
+      "name": "Oversample",
+      "does": "on: oversampled processing for cleaner distortion (less aliasing), at a higher CPU cost"
+    },
+    {"name": "Out Gain", "does": "output level of the plug-in"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Out Gain", "auto_gain": "Auto Gain"},
+  "start": [
+    {
+      "for": "saturation",
+      "set": {"Auto Gain": "On", "Limiter": "On", "Oversample": "On"},
+      "aim": "pick gentle types, raise Drive until the harmonics are just audible against bypass, shape with Tilt, then pull Mix back for a parallel blend"
+    },
+    {
+      "for": "lofi",
+      "set": {"Auto Gain": "On", "Limiter": "On"},
+      "aim": "load digital or radio-like distortion types and a small speaker or radio impulse in Convolve, then lower the Filter Frequency to darken"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Out Gain",
+      "text": "Distortion types differ hugely in output level: switching types, presets or the random dice can jump the level a lot. Turn on Auto Gain and the Limiter, or turn Out Gain down, before auditioning",
+      "source": "manual"
+    },
+    {
+      "text": "With more than one band (crossover handles dragged in from the display edges), the Trash and Convolve controls belong to the selected band only; the host likely exposes a copy per band, so check the names with --all",
+      "source": "manual"
+    },
+    {
+      "param": "In Gain",
+      "text": "In Gain and Drive set the character of the distortion, not just the level: change them and the sound changes; match the level afterwards with Out Gain",
+      "source": "manual"
+    },
+    {
+      "param": "Mix",
+      "text": "Three controls are named Mix in the manual (header, Trash module, Convolve module); the card's Mix is the global one. The host names may differ: check them once the plug-in is installed",
+      "source": "knowledge"
+    },
+    {
+      "text": "Picking distortion types and impulse responses, loading a custom IR (up to 1 s), the modulation node path on the XY pad and the per-target modulation amounts are set in the plug-in window",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

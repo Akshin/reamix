@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "id": "kush-audio.ar-1",
+  "plugin": "VST3:AR-1 (Kush Audio)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 17, "fingerprint": "88f09ce567b5", "date": "2026-12-04"},
+  "roles": ["comp.glue", "comp.bass", "comp.drums", "comp.vocal", "comp.parallel", "saturation"],
+  "type": ["vari-mu", "tube"],
+  "color": "colored",
+  "tone": ["warm", "smooth", "gritty"],
+  "era": "vintage",
+  "speed": "adjustable",
+  "emulates": ["EMI RS124"],
+  "practical": ["latency", "oversampling", "sidechain"],
+  "sound": "Variable-mu tube compressor after Abbey Road's RS124: a gentle, roughly 2:1 squeeze with chunky tube breakup, rounder transients and real low-end weight. Reach for it on the mix or drum bus, bass, guitars and vocals, or with Threshold Off as a warm tube distortion.",
+  "params": [
+    {
+      "name": "Threshold",
+      "does": "Off (fully left: compression disabled, the tube stages stay) down to -50.0dBu, linear; lower means more compression (default -9.0dBu). The ratio is fixed, about 2:1"
+    },
+    {
+      "name": "Input",
+      "does": "-24 to +24 dB into the tube stages (default 0.0dB): more Input means more distortion and, below the Threshold, more compression"
+    },
+    {"name": "Output", "does": "-24 to +24 dB after everything (default 0.0dB)"},
+    {
+      "name": "Attack",
+      "does": "1.0–50.0 ms on a log scale (default 5.0ms); the fast end is quicker than the hardware"
+    },
+    {
+      "name": "Release",
+      "does": "50–2000 ms on a log scale (default 100ms), fully variable; the window's Release 1–4 buttons recall the hardware's steps"
+    },
+    {
+      "name": "Tone",
+      "does": "voicing, continuous: 100 Lift (fully left: 60s shelves up at 80 Hz and 8 kHz, softer 2.5 kHz) through Flat (default, centre) to 100 Dark (fully right: thicker 150 and 800 Hz, softer 4 and 10 kHz)"
+    },
+    {"name": "Mix", "does": "wet/dry, 0–100 % (default 100.0%), for parallel compression"},
+    {
+      "name": "I/O Link",
+      "does": "Off (default) or Enabled: Output moves against Input by half its change (+2 dB Input, -1 dB Output), which keeps the level steady while it compresses"
+    },
+    {
+      "name": "SC HPF",
+      "does": "Enabled (default) or Off: 6 dB/oct 60 Hz high-pass in the detector only, less pumping from the bass"
+    },
+    {
+      "name": "Sidechain",
+      "does": "Internal (default) or External: the detector listens to the track's sidechain input (channels 3/4) instead"
+    },
+    {"name": "Link", "does": "stereo detection, Linked (default) or Unlinked"},
+    {"name": "Phase", "does": "output polarity, Normal (default) or Inverted"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "comp.glue",
+      "set": {"Threshold": "-23.0dBu", "Attack": "30.0ms", "Release": "400ms"},
+      "aim": "mix or drum bus: 1–3 dB on the loudest hits for weight and glue; move Input (or Threshold) for the amount, Tone toward Lift for a more open top, then match the level with Output (normalized: 0.46, 0.87, 0.56)"
+    },
+    {
+      "for": "comp.bass",
+      "set": {"Threshold": "-35.0dBu", "Attack": "10.0ms", "Release": "300ms"},
+      "aim": "bass held steady with a thick, slightly driven tone: raise Input until the loud notes come down 4–8 dB, then match the level with Output; Threshold -35 is close to the hardware's distortion (normalized: 0.70, 0.59, 0.49)"
+    },
+    {
+      "for": "saturation",
+      "set": {"Threshold": "Off", "Input": "8.0dB"},
+      "aim": "no compression, only the tubes: warm, fuzzy drive on bass, kick, vocals or synths; set Input by ear (more is dirtier), take the level back with Output, blend with Mix if it is too much (normalized: 0, 0.67)"
+    }
+  ],
+  "traps": [
+    {
+      "text": "REAPER cannot preview this plugin's values: asked how any position would read, it answers with the current one, so setting by display text or option name fails (every scale looks like one point). Set a normalized number 0..1 and read the display back: Input and Output (dB + 24) / 48; Threshold -50 dBu × value (0 = Off); Attack ms = 50^value; Release ms = 50 × 40^value; Mix = value × 100 %; Tone 0 = 100 Lift, 0.5 = Flat, 1 = 100 Dark; the switches' second state (External, Linked, Enabled, Inverted) is 1",
+      "source": "reamix"
+    },
+    {
+      "param": "Input",
+      "text": "Input sets the distortion as much as the compression: hot Input with a high Threshold is dirty, low Input with a deep Threshold is clean. Pick the colour with Threshold first (-50 clean, -35 like the hardware, -20 warm and fuzzy), then Input for the amount of compression, then Output",
+      "source": "manual"
+    },
+    {
+      "param": "Sidechain",
+      "text": "To key it from another track, route the key to channels 3/4 (rx.sidechain), then set Sidechain to External with the normalized value 1 (the option name cannot be used); SC HPF stays in the detector path either way",
+      "source": "reamix"
+    },
+    {
+      "param": "I/O Link",
+      "text": "With I/O Link Enabled, every Input change also moves Output (half as far, the other way): gain-stage with it Off, then enable it; read Output back after any Input change",
+      "source": "manual"
+    },
+    {
+      "param": 0,
+      "text": "Three parameters are named Bypass: 0 the plugin's own (In), 13 a plugin-side bypass (Off/On), 14 REAPER's. AR-1 runs oversampled (a switch in the window only, shared by every AR-1 in the project) and reports 219 samples of latency",
+      "source": "reamix"
+    }
+  ],
+  "source": "Kush Audio manual + live parameter list"
+}

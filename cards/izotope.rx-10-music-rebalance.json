@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "izotope.rx-10-music-rebalance",
+  "plugin": "AU:iZotope: RX 10 Music Rebalance",
+  "aliases": [],
+  "checked": null,
+  "roles": ["stem.split"],
+  "type": ["neural"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["cpu-heavy", "gui-only-controls"],
+  "sound": "Machine-learning separation of a finished mix into Vocals, Bass, Percussion and Other, each with its own level. RX 10's plug-in is AudioSuite (Pro Tools) or AU ARA (Logic) only, with one Separation control instead of RX 12's per-stem Sensitivity.",
+  "params": [
+    {"name": "Vocals", "does": "gain in dB of the separated vocals"},
+    {"name": "Bass", "does": "gain in dB of the separated bass"},
+    {"name": "Percussion", "does": "gain in dB of drums and percussion"},
+    {"name": "Other", "does": "gain in dB of everything else (melodic instruments)"},
+    {"name": "Solo", "does": "button under each stem's slider: hear only that stem"},
+    {
+      "name": "Quality",
+      "does": "separation algorithm: Good is faster than real time; Better and Best are much slower than real time, for higher quality",
+      "options": ["Good", "Better", "Best"]
+    },
+    {
+      "name": "Separation",
+      "does": "0 % sounds most natural but lets the stems bleed into each other; toward 100 % isolates more at the risk of artifacts"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "trim",
+      "set": {"Quality": "Good"},
+      "aim": "move one stem a few dB at a time (e.g. Vocals +2 dB) and listen for artifacts on the others; keep Separation low unless an element must be isolated"
+    }
+  ],
+  "traps": [
+    {
+      "text": "RX 10 has no VST3 Music Rebalance: it is an AudioSuite plug-in in Pro Tools and an AU ARA plug-in documented for Logic only (first insert, playback needed to analyse). Whether REAPER can load it is not verified; otherwise use the RX 10 Audio Editor and import the result",
+      "source": "manual"
+    },
+    {
+      "param": "Quality",
+      "text": "Better and Best run far slower than real time; the ARA plug-in always uses Good, and the AudioSuite plug-in cannot preview before rendering",
+      "source": "manual"
+    },
+    {
+      "param": "Separation",
+      "text": "High Separation trades bleed for artifacts: a stem pushed far up or down exposes watery, phasey traces on the others",
+      "source": "manual"
+    },
+    {
+      "text": "The ARA version supports neither automation nor host presets, and must be re-played after the audio is edited",
+      "source": "manual"
+    },
+    {
+      "param": "Solo",
+      "text": "A Solo left engaged changes what is heard; check all are off before a render",
+      "source": "knowledge"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

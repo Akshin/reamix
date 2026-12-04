@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "id": "kush-audio.novatron",
+  "plugin": "VST3:Novatron (Kush Audio)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 19, "fingerprint": "efae6d9a4958", "date": "2026-12-04"},
+  "roles": ["comp.drums", "comp.bass", "comp.vocal", "comp.glue", "comp.parallel", "saturation"],
+  "type": ["fet", "vca", "vari-mu", "transformer"],
+  "color": "colored",
+  "tone": ["punchy", "warm", "tight"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["latency", "oversampling", "auto-gain", "sidechain", "gui-only-controls"],
+  "sound": "A colourful compressor whose attack and release morph through FET, VCA and vari-mu behaviour, between a steel input and a nickel output transformer with their own saturation, plus Dark and Airy voicings. Fast, firm and weighty on transients; for drums, bass, vocals and buses, from glue to smash.",
+  "params": [
+    {
+      "name": "Compress",
+      "does": "threshold tied to an automatic make-up gain, 0–100 % (default 0.0%: no compression); more means more gain reduction, the sweet spot is about 20–80 %"
+    },
+    {
+      "name": "Mode",
+      "does": "ratio and character: Mix (very gentle, soft knee: bus glue, delicate sources, vocals), Punish (smashing, parallel) or Limit (default: 6:1, medium knee, dense levelling)"
+    },
+    {
+      "name": "Attack",
+      "does": "0.1–30.0 ms (default 4.0ms), not linear; it also morphs the grab from FET growl (fastest) through VCA snap to vari-mu size (slowest). Fastest attack with fastest release sounds more like distortion"
+    },
+    {
+      "name": "Release",
+      "does": "15–1200 ms (default 198ms): fast is bright and aggressive (FET), middle thick and dense (VCA), slow transparent (vari-mu)"
+    },
+    {
+      "name": "Input Saturate",
+      "does": "steel input transformer before the compressor, 0–100 (default 11.1): odd harmonics, brighter and rougher, rounds transients before they are compressed"
+    },
+    {
+      "name": "Output Saturate",
+      "does": "nickel output transformer after it, 0–100 (default 15.1): even harmonics, warmer and weightier"
+    },
+    {
+      "name": "Sat Link",
+      "does": "On (default) or Off: links the two Saturate levers so they move together keeping their offset"
+    },
+    {
+      "name": "Tone Shift",
+      "does": "pre/post emphasis: Airy (LA-2A-like sparkle), Dark (rolled-off top, 525-like) or Flat (default, tone circuit off)"
+    },
+    {
+      "name": "Input Gain",
+      "does": "-18 to +18 dB into the whole chain (default 0.0dB): scales every stage's effect at once, the first thing to adjust when it is all a bit too much or too little"
+    },
+    {
+      "name": "Output Gain",
+      "does": "-18 to +18 dB after everything including Blend (default -2.0dB); compression and saturation lower peaks and raise the average, so match by loudness, not peaks"
+    },
+    {"name": "Blend", "does": "wet/dry, 0–100 % (default 100.0%), for parallel compression"},
+    {
+      "name": "SC HPF",
+      "does": "high-pass in the detector only, from Off up to 3000 Hz (default 69): lets the bass through uncompressed, or aims the compressor at harsh mids and presence"
+    },
+    {
+      "name": "Detector Link",
+      "does": "On (default, stereo linked, steady image) or Off (left and right react independently: wider, but the image can flicker)"
+    },
+    {"name": "Phase", "does": "output polarity, Normal (default) or Invert"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "comp.vocal",
+      "set": {"Compress": "65.0%", "Attack": "15.0ms", "Release": "80ms"},
+      "aim": "Mode stays Limit: even out a vocal by 3–6 dB on the loud phrases with a firm grab; lower both Saturate levers toward 0 for a cleaner sound, Tone Shift to Airy (normalized 0) for sparkle"
+    },
+    {
+      "for": "comp.glue",
+      "set": {"Compress": "60.0%", "Attack": "30.0ms", "Release": "350ms"},
+      "aim": "set Mode to Mix first (normalized 0): 1–2 dB of glue on a mix or drum bus; ease Compress or Input Gain if the transients flatten"
+    },
+    {
+      "for": "comp.parallel",
+      "set": {"Compress": "85.0%", "Attack": "0.5ms", "Release": "50ms", "Blend": "40.0%"},
+      "aim": "set Mode to Punish first (normalized 0.5): smash a drum bus or bass and blend it under the dry signal; raise Blend for more density, lower it when the transients go"
+    }
+  ],
+  "traps": [
+    {
+      "text": "REAPER cannot preview this plugin's values: asked how any position would read, it answers with the current one, so setting by display text or option name fails (every scale looks like one point). Set a normalized number 0..1 and read the display back: Compress and Blend = value × 100 %, the Saturate levers value × 100; Input Gain and Output Gain -18 dB at 0, 0 dB at 0.5, +18 dB at 1; Attack (4.0ms at 0.46), Release (198ms at 0.55) and SC HPF (Off at 0, 69 at 0.26) are not linear; Mode Mix 0, Punish 0.5, Limit 1; Tone Shift Airy 0, Dark 0.5, Flat 1; On/Invert at 1",
+      "source": "reamix"
+    },
+    {
+      "param": "Compress",
+      "text": "A fresh instance does not compress but does colour: Compress is 0.0 % while both transformers saturate (11.1 and 15.1) and Output Gain is -2.0 dB. Raise Compress to compress; set both Saturate levers to 0 for a clean compressor",
+      "source": "reamix"
+    },
+    {
+      "param": "Input Gain",
+      "text": "If the wanted compression needs Compress near 0 or 100 %, the level coming in is off: set Compress to 50 %, move Input Gain until 1–3 dB of reduction appears, then work Compress; the auto make-up stays in its sweet spot that way",
+      "source": "manual"
+    },
+    {
+      "param": "Sat Link",
+      "text": "Sat Link is On by default and ties the two Saturate levers together: after setting one, read both back, or switch Sat Link Off (0) to set them independently",
+      "source": "manual"
+    },
+    {
+      "param": 0,
+      "text": "The External sidechain and Oversampling switches exist only in the window (not as parameters); Oversampling is shared by every Novatron in the project and the plugin reports 219 samples of latency. Two of the three parameters named Bypass are plugin-side (0 and 15), 16 is REAPER's",
+      "source": "manual"
+    }
+  ],
+  "source": "Kush Audio manual + live parameter list"
+}

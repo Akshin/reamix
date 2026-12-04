@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "id": "kush-audio.ubk-2",
+  "plugin": "VST3:UBK-2 (Kush Audio)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 27, "fingerprint": "a0dd64a05899", "date": "2026-12-04"},
+  "roles": ["comp.drums", "comp.glue", "comp.vocal", "comp.bass", "comp.parallel", "saturation", "eq.tone"],
+  "type": ["channel-strip"],
+  "color": "colored",
+  "tone": ["punchy", "warm", "gritty"],
+  "era": null,
+  "speed": "adjustable",
+  "emulates": ["UBK Fatso"],
+  "practical": ["latency"],
+  "sound": "A four-band EQ, a saturator before and after, and a one-knob compressor with eight curves from Kush's UBK Fatso. Reach for it to give drums, bass, vocals or a bus groove, density and color quickly, from gentle glue (Cream) to smashed parallel crunch.",
+  "params": [
+    {
+      "name": "Input Gain",
+      "does": "trim into everything, dB, 0.0dB at the centre (normalized 0.5); the manual's target: input VU peaks −7 to −5 for drums, −1 to +1 for vocals, guitars, synths and mixes"
+    },
+    {
+      "name": "Headroom",
+      "does": "drive of both saturators and the compressor at once, shown in %, 0.0% at the centre (0.5): lower = more distortion and compression, higher = cleaner"
+    },
+    {
+      "name": "Smash Intensity",
+      "does": "amount of compression (the big knob), 0.0 = none (default) up to heavy smashing"
+    },
+    {
+      "name": "Smash Mode",
+      "does": "eight curves with their own attack, release, knee and ratio: Glue (normalized 0, default), Crush (0.14), Knock (0.29), Snap (0.43), Splat (0.57), Smooth (0.71), Squish (0.86), Cream (1.0, gentle low ratio for a mix bus); reduction is roughly matched between them"
+    },
+    {
+      "name": "Attack Mod",
+      "does": "scales the curve's own attack, 0.5x–3.0x, linear (normalized = (x − 0.5)/2.5), default 1.0x; lower is faster. Release Mod does the same for the release"
+    },
+    {
+      "name": "SC HPF",
+      "does": "12 dB/oct high-pass on the detector, Off (default) to 300 Hz: lets bass and kick through with less pumping"
+    },
+    {
+      "name": "Makeup",
+      "does": "gain after the compressor and before Sat Out, 0–16 dB in 0.25 dB steps (normalized = dB/16), default 0.00dB"
+    },
+    {
+      "name": "Sat In",
+      "does": "pre-compressor saturation that rounds transients, late-60s transistor-console midrange; 0.0 is its minimum, not off: Sat In Bypass 1 turns it off (0 = active, default)"
+    },
+    {
+      "name": "Sat Out",
+      "does": "post-compressor saturation, thicker lows and softer upper mids (70s console); 0.0 is minimum, Sat Out Bypass 1 turns it off"
+    },
+    {"name": "Bass", "does": "55 Hz wide bell, ±16 dB, 0 dB at 0.5; first in the chain, before the saturators"},
+    {"name": "Lo Mids", "does": "130 Hz bell, ±12 dB: cut for mud, boost for warmth"},
+    {"name": "Hi Mids", "does": "632 Hz shelf, ±6 dB: boosts wake a raw track up, small cuts blunt the edge before the distortion"},
+    {"name": "Top", "does": "13 kHz bell, ±12 dB: air on a vocal, or cut for a darker classic top"},
+    {
+      "name": "Blend",
+      "does": "wet vs dry, 0–100% (default 100%); what Dry means depends on Blend Mode"
+    },
+    {
+      "name": "Blend Mode",
+      "does": "Clean (normalized 0, default): ordinary wet/dry against the untouched input; Dirty (1): the blend sits after Makeup, so Dry is UBK-2 without compression — parallel compression with EQ and both saturators kept"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "comp.glue",
+      "set": {"Smash Intensity": "30.0", "Attack Mod": "1.5x", "SC HPF": "100Hz", "Blend": "50%"},
+      "aim": "input VU peaks around 0; Smash Intensity for 2–4 dB of reduction; try Smash Mode Cream (normalized 1.0) for the gentlest curve; match with Output Gain"
+    },
+    {
+      "for": "comp.drums",
+      "set": {"Smash Intensity": "50.0", "Attack Mod": "1.5x", "Release Mod": "0.8x", "SC HPF": "80Hz"},
+      "aim": "input VU peaks −7 to −5; pick the curve by ear (Crush, Knock, Snap, Splat); Makeup about 3 dB (normalized 0.19), Blend Mode Dirty with Blend 40–70% for parallel punch"
+    },
+    {
+      "for": "comp.vocal",
+      "set": {"Smash Intensity": "35.0", "Lo Mids": "-2.0dB", "Top": "2.0dB", "SC HPF": "120Hz"},
+      "aim": "input VU peaks around 0; 3–6 dB of reduction; Smooth or Cream for leveling, Glue or Squish for a firmer hold"
+    }
+  ],
+  "traps": [
+    {
+      "text": "The plugin returns the text of its current value for any position, so reamix sees no ranges or switch options (the live list shows each default as the whole range) and setting by displayed value or option name fails. Set parameters by normalized value 0..1 (positions above) and read the shown value back",
+      "source": "reamix"
+    },
+    {
+      "param": "Sat In",
+      "text": "Both saturators are active on a fresh instance: Sat In and Sat Out at 0.0 are at minimum, not off, and still color the sound. To remove one set Sat In Bypass or Sat Out Bypass to 1",
+      "source": "manual"
+    },
+    {
+      "param": "Headroom",
+      "text": "Headroom drives both saturators and the compressor together: lowering it adds distortion and compression without touching Input. Check it before chasing the sound with Input or Smash Intensity",
+      "source": "manual"
+    },
+    {
+      "param": "Blend Mode",
+      "text": "In Dirty mode Blend does not bring back the untouched input: Dry is the EQ'd and saturated signal without compression. For the clean input use Clean",
+      "source": "manual"
+    },
+    {
+      "param": "Input Gain",
+      "text": "Gain staging decides the sound: too hot an input saturates and compresses everything heavily. Aim the input VU (in the window) at −7 to −5 for drums and around 0 for other sources",
+      "source": "manual"
+    }
+  ],
+  "source": "Kush Audio manual + live parameter list"
+}

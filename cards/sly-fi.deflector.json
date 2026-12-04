@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "id": "sly-fi.deflector",
+  "plugin": "VST3:Deflector (Sly-Fi)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 16, "fingerprint": "787df8b608b6", "date": "2026-12-04"},
+  "roles": ["comp.drums", "comp.bass", "comp.vocal", "comp.parallel", "saturation"],
+  "type": ["vca"],
+  "color": "colored",
+  "tone": ["aggressive", "punchy", "gritty"],
+  "era": null,
+  "speed": "adjustable",
+  "emulates": ["Distressor"],
+  "practical": ["latency"],
+  "sound": "A Distressor-style VCA compressor with a fixed threshold, ratios from 2:1 to 40:1 and two grades of distortion. Reach for it to make drums, bass or vocals denser and more forward, for a crushed parallel blend with Mix, or to add grit while it compresses.",
+  "params": [
+    {
+      "name": "Input Gain",
+      "does": "drive into the compressor, 0.0dB at normalized 0.5: the threshold is fixed, so this sets how much it compresses"
+    },
+    {
+      "name": "Ratio",
+      "does": "7 steps: 2, 3, 4, 6, 10, 20, 40 at normalized 0, 0.167, 0.333, 0.5 (default 6), 0.667, 0.833, 1. 10 and up are limiting and crush territory"
+    },
+    {
+      "name": "Attack",
+      "does": "unitless scale, 50.0 at normalized 0.5 (default); interacts with Input Gain and Ratio as on the hardware. Read the display back and judge by ear"
+    },
+    {"name": "Release", "does": "unitless scale, 50.0 at normalized 0.5 (default)"},
+    {
+      "name": "THD",
+      "does": "distortion: Off at normalized 0 (default), 1 at 0.5 (mild crunch), 2 at 1 (much dirtier, thickens the low end)"
+    },
+    {
+      "name": "HP",
+      "does": "high-pass in the detector so the low end does not pump the compression: Off at 0 (default), then 60 Hz and 250 Hz at 0.5 and 1 (order from the reviews, unconfirmed)"
+    },
+    {
+      "name": "Push",
+      "does": "high-frequency emphasis in the detector, a de-essing effect: Off at 0 (default), then 2 kHz and 6 kHz at 0.5 and 1 (unconfirmed order)"
+    },
+    {
+      "name": "Link",
+      "does": "stereo link: Off at normalized 0 (default, the channels compress independently), On at 1"
+    },
+    {"name": "Mix", "does": "dry/wet, 100.0% at normalized 1 (default); lower for parallel compression"},
+    {"name": "Output Gain", "does": "output level, 0.0dB at normalized 0.5; there is no automatic make-up"},
+    {"name": "Meter", "does": "what the plugin's meter shows: IO (default) at 0, gain reduction at 1; display only"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [],
+  "traps": [
+    {
+      "text": "The plugin reports a display text only for the value it has now (the live scan read every range as its default, e.g. Ratio 6 .. 6): rx.fx_set by displayed value or option text fails as off the scale. Set normalized numbers (0..1) and read the display back",
+      "source": "reamix"
+    },
+    {
+      "param": "Input Gain",
+      "text": "Raising Input Gain both compresses harder and makes it louder, with no gain compensation: lower Output Gain by about as much and compare at matched level",
+      "source": "knowledge"
+    },
+    {
+      "param": "Link",
+      "text": "Link is off by default: on a stereo bus or stereo source the channels compress apart and the image can wander. Switch it on for stereo material",
+      "source": "reamix"
+    },
+    {
+      "param": "THD",
+      "text": "There is no 1:1 ratio: THD cannot be used without compression. For distortion alone, use a gentle Ratio with little Input Gain or blend it with Mix",
+      "source": "knowledge"
+    },
+    {
+      "param": 0,
+      "text": "Three parameters are named Bypass: 0 the plugin's own, 12 another plugin-side bypass (Off/On), 13 REAPER's",
+      "source": "reamix"
+    }
+  ],
+  "source": "knowledge + live parameter list"
+}

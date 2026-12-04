@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "id": "soundtoys.sie-q",
+  "plugin": "VST3:Sie-Q (Soundtoys)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 9, "fingerprint": "036c3928568f", "date": "2026-12-04"},
+  "roles": ["eq.tone", "saturation"],
+  "type": ["console", "shelving"],
+  "color": "subtle",
+  "tone": ["smooth", "airy", "warm"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Siemens W295b"],
+  "practical": ["auto-gain", "latency"],
+  "sound": "A model of the Siemens W295b console EQ: a low band, a high band and a six-step presence mid, all broad and gentle, plus a Drive that adds transistor saturation. Reach for it for smooth, musical tone moves, above all a silky top on vocals and instruments; not for surgical work.",
+  "params": [
+    {
+      "name": "Low Gain",
+      "does": "-15 to +15 dB (default 0): a cut is a low shelf; a boost is a broad bell centred very low, below 50 Hz"
+    },
+    {
+      "name": "Mid Frequency",
+      "does": "centre of the mid bell, six fixed steps (default 1.5 kHz)",
+      "options": ["0.7 kHz", "1.0 kHz", "1.5 kHz", "2.3 kHz", "3.5 kHz", "5.6 kHz"]
+    },
+    {
+      "name": "Mid Gain",
+      "does": "-8 to +8 dB (default 0), proportional Q: small amounts are very broad, large amounts narrower"
+    },
+    {
+      "name": "High Gain",
+      "does": "-15 to +15 dB (default 0): a boost is a broad bell peaking around 15–18 kHz (air); a cut is a gentle low-pass slope"
+    },
+    {
+      "name": "Drive",
+      "does": "-15 to +15 dB (default 0), gain into the output amplifier: positive values saturate it, with a fixed level compensation so the output stays near even; negative values are cleaner and quieter"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "eq.tone",
+      "set": {"High Gain": "3.0", "Mid Frequency": "3.5 kHz", "Mid Gain": "1.5"},
+      "aim": "a smooth, open top and a little presence on a vocal or acoustic instrument without harshness"
+    },
+    {
+      "for": "eq.tone",
+      "set": {"Low Gain": "3.0", "Mid Frequency": "0.7 kHz", "Mid Gain": "-2.0"},
+      "aim": "more weight and less boxiness on a kick, bass or drum bus"
+    },
+    {
+      "for": "saturation",
+      "set": {"Drive": "6.0"},
+      "aim": "edge and density on a bass or vocal; raise Drive until it bites, the level stays roughly even"
+    }
+  ],
+  "traps": [
+    {
+      "text": "It is not flat with every band at 0 dB: like the hardware, the response falls about 3 dB toward 20 kHz and about 1 dB at 20 Hz, so inserting it already softens the extremes",
+      "source": "manual"
+    },
+    {
+      "param": "Low Gain",
+      "text": "Low and High change shape with direction: a Low boost is a bell centred below 50 Hz (mostly sub, little 100–200 Hz body) while a cut is a shelf; a High boost peaks near 15–18 kHz while a cut is a gentle low-pass",
+      "source": "manual"
+    },
+    {
+      "param": "Mid Gain",
+      "text": "Mid Gain only reaches ±8 dB and is proportional-Q: a small cut is very wide, so it cannot notch a resonance; use a parametric EQ for that",
+      "source": "manual"
+    },
+    {
+      "param": "Drive",
+      "text": "There is no output control: band boosts raise the level, and only positive Drive is level-compensated (a fixed amount, not dynamic). Compare at matched loudness and trim after the plugin",
+      "source": "manual"
+    },
+    {
+      "param": 0,
+      "text": "Two parameters are named Bypass: 0 is Sie-Q's own (Off/On), 6 is REAPER's",
+      "source": "reamix"
+    }
+  ],
+  "source": "Soundtoys manual + live parameter list"
+}

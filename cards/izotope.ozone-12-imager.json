@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "id": "izotope.ozone-12-imager",
+  "plugin": "VST3:Ozone 12 Imager (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["width"],
+  "type": ["multiband", "mid-side"],
+  "color": "clean",
+  "tone": ["wide"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["mono-to-stereo", "gui-only-controls"],
+  "sound": "Multiband stereo width: each of up to four bands is narrowed or widened by side-channel gain, with Stereoize to create width from mono and Recover Sides to keep narrowed content. For a centred low end and a wider top on a mix or bus.",
+  "params": [
+    {
+      "name": "Width",
+      "does": "per band: side-channel gain; positive widens, negative narrows, -100 makes the band mono"
+    },
+    {
+      "name": "Amount",
+      "does": "scales every band's Width, 0–100 %; 100 % (default) leaves them as set, 0 % is no change"
+    },
+    {"name": "Link Bands", "does": "moving one band's Width moves the others by the same amount"},
+    {"name": "Stereoize", "does": "on/off; works only when some band's Width is above 0"},
+    {"name": "Stereoize Amount", "does": "how much width is generated from the centre"},
+    {
+      "name": "Stereoize Mode",
+      "does": "Mode I: Haas-style, a delayed copy of Mid fed into Side; Mode II: newer, different tone, keeps transients better at high settings"
+    },
+    {
+      "name": "Recover Sides",
+      "does": "on/off; works only when some band's Width is below 0: folds the removed side content back into the centre"
+    },
+    {
+      "name": "Channel Processing Mode",
+      "does": "Stereo, or separate widths for Transient/Sustain",
+      "options": ["Stereo", "Transient/Sustain"]
+    },
+    {"name": "Sum to Mono", "does": "I/O panel: listen in mono for compatibility"},
+    {"name": "Delta", "does": "monitor only what the module changes"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "width",
+      "set": {"Width": "-100"},
+      "aim": "on the lowest band, after adding a crossover around 100–200 Hz: bass and kick sit in the centre; then a small positive Width on the upper band, checked with Sum to Mono"
+    },
+    {
+      "for": "width",
+      "set": {"Stereoize Mode": "Mode II"},
+      "aim": "on a mono or near-mono source: raise a band's Width, turn Stereoize on and bring Stereoize Amount up until it opens without smearing"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Width",
+      "text": "On a mono or dual-mono input there is no side signal: Width does nothing until Stereoize is on",
+      "source": "manual"
+    },
+    {
+      "param": "Stereoize",
+      "text": "Stereoize needs at least one band widened and Recover Sides at least one narrowed; otherwise they are unavailable",
+      "source": "manual"
+    },
+    {
+      "text": "Widening pulls the correlation toward 0 and below: check the Correlation meter and Sum to Mono after every move",
+      "source": "manual"
+    },
+    {
+      "text": "Single band by default; crossovers are added in the window (Learn places them), and Crossover Type and buffer size live in Options. Per-band names in the host carry the band: read them with reamix fx --all",
+      "source": "manual"
+    },
+    {
+      "text": "The vectorscope and correlation meters show the output after all processing and are only in the window; nothing of them reaches the host",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

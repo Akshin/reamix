@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "id": "izotope.ozone-11-clarity",
+  "plugin": "VST3:Ozone 11 Clarity (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["eq.dynamic", "eq.tone"],
+  "type": ["fft"],
+  "color": "subtle",
+  "tone": ["bright", "transparent"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["mid-side"],
+  "sound": "An adaptive spectral processor with hundreds of bands that keeps nudging the spectrum toward a smooth target curve: it tames resonances and unmasks buried detail. Opens up a dull master or mix without plain harshness. Same controls as the Ozone 12 module.",
+  "params": [
+    {
+      "name": "Amount",
+      "does": "strength of the processing; at 100 a band may move by at most 6 dB up or down"
+    },
+    {
+      "name": "Tilt",
+      "does": "slope of the target, dB/oct: 0 (default) is pink noise; positive is brighter (+3 white noise), negative darker (-3 brown noise)"
+    },
+    {"name": "Attack", "does": "how fast it reacts to the signal, ms"},
+    {"name": "Release", "does": "how fast it returns to no change, ms"},
+    {
+      "name": "Channel Processing Mode",
+      "does": "Stereo, or separate settings for Mid/Side or Transient/Sustain",
+      "options": ["Stereo", "Mid/Side", "Transient/Sustain"]
+    },
+    {"name": "Delta", "does": "monitor only what Clarity adds or removes"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "eq.dynamic",
+      "set": {"Tilt": "0.0 dB/oct"},
+      "aim": "raise Amount from low while listening to Delta, stop when the mix opens up but before it turns thin or bright; narrow the action region if the mids should stay"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Amount",
+      "text": "The change is adaptive and moves over time, up to 6 dB per band at 100: a static view of the difference meter does not show it all",
+      "source": "manual"
+    },
+    {
+      "param": "Tilt",
+      "text": "Tilt sets the target, not a shelf: positive values make the whole result brighter, negative darker",
+      "source": "manual"
+    },
+    {
+      "text": "The action region (handles in the window) only spans 300 Hz–20 kHz: the low end is never processed",
+      "source": "manual"
+    },
+    {
+      "text": "It can raise perceived loudness at the same integrated LUFS: judge it level-matched by ear, not by the meter",
+      "source": "manual"
+    },
+    {
+      "text": "Spectral (FFT) processing: expect plug-in latency and CPU use; the manual gives no figure",
+      "source": "knowledge"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

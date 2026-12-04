@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "id": "styx-audio.room-service",
+  "plugin": "VST3:Room Service (Styx Audio)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 7, "fingerprint": "0f0259cddf2b", "date": "2026-12-04"},
+  "roles": ["reverb"],
+  "type": ["room"],
+  "color": "subtle",
+  "tone": ["warm", "tight"],
+  "era": null,
+  "speed": null,
+  "emulates": [],
+  "practical": ["latency"],
+  "sound": "A pre-shaped room: different rooms, EQ and saturation on the left and right for natural depth, its EQ and dynamics keeping the ambience from getting muddy or boomy, with optional ducking. Reach for it when vocals, guitars, keys or drums need a sense of space without blurring.",
+  "params": [
+    {
+      "name": "Room MIX",
+      "does": "how much room is blended in (the Space knob in the window), 0–100 %; default 0 %, so a fresh instance has no reverb"
+    },
+    {
+      "name": "SC Comp",
+      "does": "ducking of the room by the source, 0–100 % (default 0): keeps the source forward while the room opens up between phrases"
+    },
+    {
+      "name": "Drive",
+      "does": "saturation and body of the room, 0–100 % (default 50 %)"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "reverb",
+      "set": {"Room MIX": "20.00", "SC Comp": "30.00"},
+      "aim": "on a vocal or acoustic guitar: depth you notice when it is bypassed, not a reverb you hear; judge it in the mix, not solo"
+    },
+    {
+      "for": "reverb",
+      "set": {"Room MIX": "25.00", "SC Comp": "0.00"},
+      "aim": "on drums or a drum bus: a room glued around the kit; lower Drive if the cymbals get gritty"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Room MIX",
+      "text": "Room MIX defaults to 0 % and SC Comp to 0: inserted as is, it adds no room and no ducking",
+      "source": "reamix"
+    },
+    {
+      "text": "There is no size, decay, pre-delay or EQ control: the room is fixed; for a different space use another reverb",
+      "source": "reamix"
+    },
+    {
+      "text": "Made for an insert, blended in with Room MIX; there is no Wet Only switch, so on a send check that the dry signal is gone at Room MIX 100 % (not documented)",
+      "source": "reamix"
+    },
+    {
+      "text": "Reports 240 samples of latency (5 ms at 48 kHz); REAPER compensates, but avoid it on a track monitored live while recording",
+      "source": "reamix"
+    },
+    {
+      "param": 0,
+      "text": "Two parameters are named Bypass: 0 is the plugin's own (Off/On), 4 is REAPER's",
+      "source": "reamix"
+    }
+  ],
+  "source": "Styx Audio product page + knowledge + live parameter list"
+}

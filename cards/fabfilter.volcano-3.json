@@ -1,0 +1,159 @@
+{
+  "schema": 1,
+  "id": "fabfilter.volcano-3",
+  "plugin": "VST3:Volcano 3 (FabFilter)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 1036, "fingerprint": "f679622e55e6", "date": "2026-12-04"},
+  "roles": ["eq.filter", "eq.tone", "modulation"],
+  "type": ["filter"],
+  "color": "colored",
+  "tone": ["warm", "gritty"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["latency", "oversampling", "mid-side", "gui-only-controls", "presets-matter"],
+  "sound": "Up to four non-linear, self-oscillating filters with eleven styles and per-filter drive: low, high and band pass, plus bell, shelf, notch and all-pass, in series, parallel, L/R or M/S, with deep modulation. Reach for it for character filtering, sweeps, telephone sounds, gritty EQ.",
+  "params": [
+    {
+      "name": "Filter 1 Used",
+      "does": "whether the filter exists (Filter 2–4 Used likewise); fresh: only filter 1 is Used",
+      "options": ["Unused", "Used"]
+    },
+    {
+      "name": "Filter 1 Shape",
+      "does": "low-pass (fresh), high-pass, band-pass, bell, low and high shelf, notch or all-pass; even bell and shelf follow the style's non-linear character",
+      "options": ["Low Pass", "High Pass", "Band Pass", "Bell", "Low Shelf", "High Shelf", "Notch", "All Pass"]
+    },
+    {
+      "name": "Filter 1 Freq",
+      "does": "cutoff or centre (Filter 2–4 Freq likewise), 4.8 Hz–75.6 kHz (a low-pass above 20 kHz is fully open); fresh 8000 Hz"
+    },
+    {
+      "name": "Filter 1 Peak",
+      "does": "-1 to +1, fresh 0.350: resonance of pass filters, near the top most styles self-oscillate; for bell and shelf it sets gain and resonance, negative cuts, positive boosts"
+    },
+    {
+      "name": "Filter 1 Slope",
+      "does": "6–48 dB/oct (fresh 12); for bell and shelf it makes the filter narrower or wider; 6 dB does not apply to band pass and notch",
+      "options": ["6 dB", "12 dB", "24 dB", "48 dB"]
+    },
+    {
+      "name": "Filter 1 Style",
+      "does": "the filter's sound: Clean is linear with no drive at all, Gentle (fresh) and Smooth are clean and soft, Easy Going and Tube warm with overdrive, Hard, Hollow, Metal, Raw and Extreme distort more; Classic is the original synth filter",
+      "options": [
+        "Classic",
+        "Smooth",
+        "Raw",
+        "Hard",
+        "Hollow",
+        "Extreme",
+        "Gentle",
+        "Tube",
+        "Metal",
+        "Easy Going",
+        "Clean"
+      ]
+    },
+    {
+      "name": "Filter 1 Drive",
+      "does": "-18 to +18 dB (default 0), drive into the filter's saturation: clean to gritty; no effect with the Clean style"
+    },
+    {
+      "name": "Filter 1 Pan",
+      "does": "-1 to +1 (default 0), offsets the cutoff between the channels: negative filters the left lower and the right higher; disabled in Per Channel and Mid/Side"
+    },
+    {
+      "name": "Filter 1 Output Level",
+      "does": "level of the filter's output, -INF to +36 dB (default 0); for balancing filters in parallel or per-channel routings"
+    },
+    {"name": "Filter 1 Enabled", "does": "Disabled bypasses the filter", "options": ["Disabled", "Enabled"]},
+    {
+      "name": "Routing",
+      "does": "0–7 (default 0): which of the routing pictures in the window (series, parallel or mixed) connects the filters; the list depends on how many filters are Used and on Routing Mode"
+    },
+    {
+      "name": "Routing Mode",
+      "does": "Stereo (default): every filter on both channels; Per Channel: half of the filters on the left, half on the right; Mid/Side: half on the mid, half on the side. In the last two the filters come in pairs",
+      "options": ["Stereo", "Per Channel", "Mid/Side"]
+    },
+    {
+      "name": "High Quality",
+      "does": "oversampling of the filters against aliasing from drive and resonance, more CPU and 14 samples of latency; Disabled on a fresh instance",
+      "options": ["Disabled", "Enabled"]
+    },
+    {
+      "name": "Mix",
+      "does": "dry/wet, 0–100 % (default 100 %); the filter shifts the phase, so mixing it with the dry signal can partly cancel"
+    },
+    {
+      "name": "Output Gain",
+      "does": "level after the filters, ±36 dB (default 0); Input Gain up and Output Gain down drives all filters harder at the same level"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "eq.filter",
+      "set": {
+        "Filter 1 Shape": "Band Pass",
+        "Filter 1 Freq": "1500.0 Hz",
+        "Filter 1 Peak": "0.300",
+        "Filter 1 Slope": "12 dB",
+        "Filter 1 Style": "Hard",
+        "Filter 1 Drive": "6.00 dB"
+      },
+      "aim": "a thin, boxy telephone or radio voice: move Freq between 1 and 2.5 kHz for nasal or tinny, more Filter 1 Drive for grit; match the level with Output Gain"
+    },
+    {
+      "for": "eq.filter",
+      "set": {
+        "Filter 1 Shape": "Low Pass",
+        "Filter 1 Freq": "3000.0 Hz",
+        "Filter 1 Peak": "0.200",
+        "Filter 1 Slope": "24 dB",
+        "Filter 1 Style": "Smooth"
+      },
+      "aim": "a pad, loop or reverb return pushed back and darker; for a build-up, automate Filter 1 Freq up to 20 kHz in REAPER over the bars before the drop"
+    },
+    {
+      "for": "eq.filter",
+      "set": {
+        "Filter 1 Shape": "High Pass",
+        "Filter 1 Freq": "400.0 Hz",
+        "Filter 1 Peak": "0.400",
+        "Filter 1 Slope": "24 dB",
+        "Filter 1 Style": "Tube"
+      },
+      "aim": "a thin, resonant intro or breakdown version of drums or a whole mix; automate Filter 1 Freq down to 20 Hz to bring the low end back at the drop"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Filter 1 Freq",
+      "text": "A fresh instance already filters: filter 1 is a Gentle low-pass at 8 kHz with Peak 0.350, so the top of the track is cut as soon as it is inserted; set Shape and Freq first",
+      "source": "reamix"
+    },
+    {
+      "param": "Filter 2 Used",
+      "text": "Only filter 1 is Used on a fresh instance: the parameters of filters 2–4 move but do nothing until their Used is set to Used. Filter 2 then comes in as a high-pass at 20 Hz, filters 3 and 4 as open low-pass filters at 75.6 kHz",
+      "source": "reamix"
+    },
+    {
+      "param": "Auto Mute Self-Osc",
+      "text": "High Peak values make most styles self-oscillate into a loud tone, and Auto Mute Self-Osc is Off on a fresh instance, so the filter can keep howling after the input stops. Turn it On and raise Peak in small steps",
+      "source": "manual"
+    },
+    {
+      "param": "Routing",
+      "text": "Routing is only a number: what 0–7 means (series, parallel or mixed) depends on how many filters are Used and on Routing Mode; check the routing picture in the window. In Per Channel and Mid/Side the filters work in pairs and Filter Pan is off",
+      "source": "manual"
+    },
+    {
+      "text": "Moving filters (auto-filter, wobble, envelope wah) are built from XLFOs, envelopes and slots in the window; a modulation source added from the host keeps flat defaults (an XLFO's steps all at 0), not the shape the window loads (not verified live). For a sweep in a mix, automate Filter 1 Freq in REAPER instead",
+      "source": "reamix"
+    }
+  ],
+  "source": "FabFilter manual + live parameter list"
+}

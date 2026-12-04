@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "id": "izotope.rx-9-voice-de-noise",
+  "plugin": "VST3:RX 9 Voice De-noise (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["noise.reduction"],
+  "type": ["multiband"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["zero-latency", "gui-only-controls"],
+  "sound": "A light, zero-latency de-noiser built as a 64-band gate: removes steady background noise from dialogue and sung vocals while the track plays. Gentle filtering stays natural; Surgical removes more at the cost of timbre and watery artifacts. Same controls as later RX versions.",
+  "params": [
+    {
+      "name": "Adaptive Mode",
+      "does": "tracks the noise floor and moves the threshold curve by itself; good for most spoken word with changing noise. Off is Manual mode, set by Learn"
+    },
+    {
+      "name": "Learn",
+      "does": "Manual mode: sets the threshold curve from a stretch of pure noise, at least a second long"
+    },
+    {
+      "name": "Optimize for",
+      "does": "Dialogue reacts faster to noise changes; Music leaves sustained notes alone and suits sung vocals",
+      "options": ["Dialogue", "Music"]
+    },
+    {
+      "name": "Filter Type",
+      "does": "Surgical removes more noise but changes timbre and can chirp; Gentle is more transparent but leaves more high sizzle",
+      "options": ["Surgical", "Gentle"]
+    },
+    {
+      "name": "Threshold",
+      "does": "dB offset for all six threshold nodes at once: lower it if wanted signal is being processed"
+    },
+    {"name": "Reduction", "does": "maximum dB of attenuation per band while a band sits below its threshold"},
+    {
+      "name": "Threshold Nodes",
+      "does": "six points shaping the threshold curve (the noise profile); automatable, moved by the plug-in itself in Adaptive Mode"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "noise.reduction",
+      "set": {"Optimize for": "Dialogue", "Filter Type": "Gentle"},
+      "aim": "Adaptive Mode on for dialogue (Optimize for Music on sung vocals); raise Reduction until the noise sits under the voice, then Threshold down if the voice tails get chewed"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Optimize for",
+      "text": "Dialogue mode is not meant for sung vocals: it can attenuate sustained notes. Use Music on singing",
+      "source": "manual"
+    },
+    {
+      "param": "Adaptive Mode",
+      "text": "Adaptive Mode keeps the threshold lower than a learned one to avoid artifacts, so it removes less than Manual mode after Learn",
+      "source": "manual"
+    },
+    {
+      "param": "Filter Type",
+      "text": "Surgical trades timbre for depth and can leave chirpy, watery musical noise; switch to Gentle before cutting Reduction if the voice sounds processed",
+      "source": "manual"
+    },
+    {
+      "text": "Gates by band, so it targets steady broadband noise; tonal hum or buzz and clicks need De-hum or De-click, and heavier learned-profile work needs Spectral De-noise",
+      "source": "knowledge"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

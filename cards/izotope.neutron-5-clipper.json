@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "izotope.neutron-5-clipper",
+  "plugin": "VST3:Neutron 5 Clipper (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["clipper", "saturation"],
+  "type": ["soft-clip", "multiband"],
+  "color": "subtle",
+  "tone": ["punchy", "gritty"],
+  "era": "modern",
+  "speed": "fast",
+  "emulates": [],
+  "practical": ["oversampling", "mid-side", "gui-only-controls"],
+  "sound": "A soft clipper with up to three bands and stereo, mid/side or transient/sustain modes: shaves peaks to win headroom and adds density and drive. Gentle on drums and buses at a few dB, audibly gritty when pushed.",
+  "params": [
+    {
+      "name": "Soft Clip Boost",
+      "does": "dB of gain through the soft knee that drives the signal into Threshold"
+    },
+    {"name": "Threshold", "does": "level where the signal is hard clipped"},
+    {"name": "Oversampling", "does": "fixed 4x oversampling against aliasing"},
+    {"name": "Channel Mode", "does": "Stereo, Mid/Side or Transient/Sustain"},
+    {
+      "name": "Learn",
+      "does": "places the crossovers at natural dips of the spectrum; needs more than one band"
+    },
+    {"name": "Input Gain", "does": "level into the plug-in, dB"},
+    {"name": "Output Gain", "does": "level after processing, dB; Visual Mixer moves this one too"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "clipper",
+      "set": {"Oversampling": "On", "Soft Clip Boost": "2.0 dB"},
+      "aim": "set Threshold so drum peaks lose 1–3 dB, compare with bypass at matched level"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Soft Clip Boost",
+      "text": "Soft Clip Boost adds level (the gain trace shows it positive): a louder result is not a better one, match levels before judging",
+      "source": "manual"
+    },
+    {
+      "param": "Oversampling",
+      "text": "Without Oversampling, clipping harmonics fold back as aliasing",
+      "source": "manual"
+    },
+    {
+      "text": "With several bands each band clips on its own; their sum can peak above Threshold, so it is not a final ceiling",
+      "source": "knowledge"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

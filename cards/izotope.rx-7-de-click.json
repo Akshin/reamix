@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "id": "izotope.rx-7-de-click",
+  "plugin": "VST3:RX 7 De-click (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["noise.reduction"],
+  "type": ["digital", "multiband"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["latency", "cpu-heavy"],
+  "sound": "A repair tool that finds short impulse noises (digital clicks, vinyl pops and thumps, mouth clicks, phone interference) and smooths them out from the surrounding audio. Reach for it on a vocal, dialogue or vinyl transfer that ticks; set well, the rest is left alone.",
+  "params": [
+    {
+      "name": "Algorithm",
+      "does": "how clicks are found and repaired: Single Band for narrow digital clicks, Multi-band (Periodic Clicks) for regular wide clicks and thumps, Multi-band (Random Clicks) for vinyl while protecting brass and voice, Low Latency for mouth clicks and real-time use",
+      "options": ["Single Band", "Multi-band (Periodic Clicks)", "Multi-band (Random Clicks)", "Low Latency"]
+    },
+    {
+      "name": "Sensitivity",
+      "does": "how many clicks are detected; higher catches more but starts to eat plosives"
+    },
+    {
+      "name": "Frequency Skew",
+      "does": "weights detection toward lower (negative, generic and vinyl clicks) or higher clicks; 0 or above aims at mouth clicks in the mids. Not used by Single Band"
+    },
+    {
+      "name": "Click Widening",
+      "does": "widens the repaired area around each click, for lip smacks and clicks with a short decay"
+    },
+    {
+      "name": "Output Clicks Only",
+      "does": "outputs only the difference (the removed clicks), to check that no music goes with them"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "noise.reduction",
+      "set": {"Algorithm": "Low Latency", "Frequency Skew": "0.0"},
+      "aim": "mouth clicks on a vocal: raise Sensitivity until the ticks go, stop before consonants and plosives soften; add Click Widening for smacks that ring"
+    },
+    {
+      "for": "noise.reduction",
+      "set": {"Algorithm": "Multi-band (Random Clicks)"},
+      "aim": "vinyl clicks and thumps: a negative Frequency Skew, Sensitivity up until the pops are gone; follow with De-crackle for the low-level crackle"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Algorithm",
+      "text": "Only Low Latency is meant for real-time use; the other algorithms delay the signal more (no figure in the manual) and cost more CPU. The delay is reported to the host only with Enable Delay Compensation on in the plug-in's Latency options, which also show the Total System Delay",
+      "source": "manual"
+    },
+    {
+      "param": "Sensitivity",
+      "text": "Too much Sensitivity takes plosives and sharp transients for clicks and damages them: listen to consonants and drum hits while raising it",
+      "source": "manual"
+    },
+    {
+      "param": "Frequency Skew",
+      "text": "Frequency Skew has no effect with Algorithm Single Band",
+      "source": "manual"
+    },
+    {
+      "param": "Output Clicks Only",
+      "text": "Left on, the track plays only the removed clicks; turn it off after checking",
+      "source": "knowledge"
+    },
+    {
+      "text": "The editor's Instant Process, Preview and Compare are not in the plug-in: it processes everything that plays through it, so judge it against bypass",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

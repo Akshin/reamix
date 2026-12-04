@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "id": "izotope.ozone-9-match-eq",
+  "plugin": "VST3:Ozone 9 Match EQ (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["eq.tone"],
+  "type": ["fft"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["latency", "gui-only-controls", "mid-side"],
+  "sound": "A linear-phase EQ with over 8,000 bands that draws a curve to make your track's average spectrum approach a captured reference. For pulling a master toward a reference's tonal balance; used lightly it is transparent. Ozone 9 offers Stereo, Mid/Side and Left/Right.",
+  "params": [
+    {
+      "name": "Amount",
+      "does": "how much of the matched curve is applied (intensity, %); below about 50 % is usually enough"
+    },
+    {
+      "name": "Smoothing",
+      "does": "how detailed the matched curve is: higher is smoother and broader, lower follows every peak and dip"
+    },
+    {
+      "name": "Channel Processing Mode",
+      "does": "Stereo, or separate matching for Mid/Side or Left/Right",
+      "options": ["Stereo", "Mid/Side", "Left/Right"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "eq.tone",
+      "set": {"Amount": "40%"},
+      "aim": "after both snapshots are captured: keep Amount under 50 % and raise Smoothing until the curve has no narrow peaks; the goal is the reference's overall tilt, not an exact copy"
+    }
+  ],
+  "traps": [
+    {
+      "text": "It does nothing until a Reference snapshot and an Apply To snapshot are both captured, each by pressing Capture in the window during playback and then Stop: the user does this, no host parameter does",
+      "source": "manual"
+    },
+    {
+      "param": "Amount",
+      "text": "Amount 100 % with Smoothing 0 is the closest match and usually an extreme, unnatural EQ",
+      "source": "manual"
+    },
+    {
+      "text": "Linear-phase with thousands of bands: expect plug-in latency and pre-ringing on deep low moves; the manual gives no latency figure",
+      "source": "knowledge"
+    },
+    {
+      "text": "Reset does not clear the snapshots. The Reference snapshot is saved in presets (loading one replaces the current Reference); the Apply To snapshot is not",
+      "source": "manual"
+    },
+    {
+      "text": "Low and high cutoff handles in the window limit the frequency range the curve acts on; dragged inward they flatten it. Their host names are not given by the manual",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

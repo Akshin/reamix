@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "izotope.ozone-9",
+  "plugin": "VST3:Ozone 9 (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["limiter", "eq.tone", "eq.dynamic", "comp.multiband", "width"],
+  "type": ["channel-strip"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["latency", "cpu-heavy", "gui-only-controls", "presets-matter", "mid-side"],
+  "sound": "iZotope's 2019 mastering suite in one plug-in: a reorderable chain of 14 module types (two Equalizers), Master Assistant, referencing, codec preview and dither. No Stem Focus, Clarity, Impact or Stabilizer yet; each module's controls are on its own card (izotope.ozone-9-maximizer and the rest).",
+  "params": [
+    {"name": "Bypass", "does": "global bypass of every module in this instance (I/O panel)"},
+    {
+      "name": "Gain Match",
+      "does": "level-matched comparison; what it changes depends on the legacy gain match option (see traps)"
+    },
+    {"name": "Input Gain", "does": "level into the chain, dB; left and right can be linked or set apart"},
+    {"name": "Output Gain", "does": "level after the chain, dB; left and right can be linked or set apart"},
+    {
+      "name": "Dither",
+      "does": "power of the MBIT+ dither stage at the end: bit depth (24, 20, 16, 12, 8), amount, noise shaping, auto-blanking, peak limiting and a 1 Hz DC filter in its panel"
+    },
+    {
+      "name": "Codec",
+      "does": "power of Codec Preview (Advanced only): plays the output through MP3 or AAC at a constant 96–320 kbps, or solos the artifacts"
+    },
+    {
+      "name": "Reference",
+      "does": "power of reference playback: the output becomes one of up to 10 loaded reference files"
+    },
+    {"name": "Sum to Mono", "does": "folds the output to mono to check mono compatibility"},
+    {"name": "Swap Channels", "does": "swaps left and right at the output"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [],
+  "traps": [
+    {
+      "text": "A fresh instance holds Equalizer and Maximizer in its chain; modules (Dynamic EQ, Dynamics, Equalizer 1 and 2, Exciter, Imager, Match EQ, Maximizer, Vintage Compressor, EQ, Limiter, Tape; Advanced adds Low End Focus, Master Rebalance, Spectral Shaper) are added, ordered and removed only in the window or by Master Assistant or a global preset",
+      "source": "manual"
+    },
+    {
+      "text": "Reference, Codec, Sum to Mono, Swap Channels and module Solo are listening aids that replace or alter the output: switch them off before rendering, or the render carries them",
+      "source": "manual"
+    },
+    {
+      "param": "Gain Match",
+      "text": "With 'Enable legacy bypass gain match behavior' checked in Options, Gain Match only levels the bypassed signal; unchecked, Ozone lowers its own output to the input level (the output sliders turn blue) and the master really plays quieter: turn it off after comparing",
+      "source": "manual"
+    },
+    {
+      "text": "Latency follows the modules: Maximizer in IRC III or IRC IV adds high latency (more at high sample rates), Digital (linear-phase) EQ and Digital crossovers add more, and Codec Preview resamples above 48 kHz with notable delay. The manual gives no figures",
+      "source": "manual"
+    },
+    {
+      "param": "Dither",
+      "text": "Dither belongs last: put Ozone in the last post-fader slot and turn the render dialog's dither off, or it is applied twice. The DC filter exists only with Maximizer or Vintage Limiter in the chain. Master Assistant (target -14, -12 or -11 LUFS) rewrites the chain it builds",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

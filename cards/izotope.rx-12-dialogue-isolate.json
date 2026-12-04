@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "id": "izotope.rx-12-dialogue-isolate",
+  "plugin": "VST3:RX 12 Dialogue Isolate (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["noise.reduction", "dereverb"],
+  "type": ["neural"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["latency", "cpu-heavy", "gui-only-controls"],
+  "sound": "Machine-learning separation of speech from background noise and room reverb, each with its own gain: pulls dialogue out of crowds, traffic, weather or a reverberant room. Built for spoken word, not singing or instruments.",
+  "params": [
+    {"name": "Voice", "does": "gain in dB of the part identified as voice"},
+    {"name": "Reverb", "does": "gain in dB of the part identified as reverb; pull it down to dry the voice"},
+    {"name": "Noise", "does": "gain in dB of the part identified as noise; pull it down to clean"},
+    {
+      "name": "Sensitivity",
+      "does": "how much of the signal counts as noise and reverb rather than voice: higher cleans more but adds artifacts and costs clarity"
+    },
+    {
+      "name": "Quality",
+      "does": "RX Advanced only: Good / Real-time is fast and low latency; Best / Offline has fewer artifacts at much higher latency, for renders",
+      "options": ["Good / Real-time", "Best / Offline"]
+    },
+    {
+      "name": "Multi-band",
+      "does": "RX Advanced only, in the expanded window: how much of the processing applies in four bands (Low, Low Mid, High Mid, High), 0–100 % each, with movable crossovers"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "noise.reduction",
+      "set": {"Voice": "0 dB", "Reverb": "-10 dB", "Noise": "-10 dB"},
+      "aim": "lower Noise and Reverb until the background stops distracting, keeping some of it so the voice does not sound cut out; raise Sensitivity only if noise still leaks through"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Quality",
+      "text": "Best / Offline is meant for offline renders: it adds much more latency and CPU than Good / Real-time. Use Good while playing, Best for a render",
+      "source": "manual"
+    },
+    {
+      "param": "Sensitivity",
+      "text": "High Sensitivity hears more of the voice as noise or reverb: deeper cleaning but artifacts and a duller, less clear voice",
+      "source": "manual"
+    },
+    {
+      "text": "Trained on speech: for singing, instruments or full mixes use Spectral De-noise or De-reverb instead",
+      "source": "manual"
+    },
+    {
+      "param": "Multi-band",
+      "text": "Quality and the multi-band controls exist only in RX Advanced; any band left below 100 % changes the result (the Expand button lights blue)",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

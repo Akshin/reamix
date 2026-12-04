@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "id": "soundtoys.little-radiator",
+  "plugin": "VST3:Little Radiator (Soundtoys)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 8, "fingerprint": "4e31af8db60f", "date": "2026-12-04"},
+  "roles": ["saturation", "preamp"],
+  "type": ["tube"],
+  "color": "colored",
+  "tone": ["warm", "gritty"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Altec 1566A"],
+  "practical": ["latency"],
+  "sound": "A one-knob model of the Altec 1566A tube preamp: Heat drives a single tube stage from faint warmth to gritty breakup, Bias picks a gentler or a dirtier unit. Reach for it for quick tube colour on a vocal, bass, keys or drums when no EQ is needed.",
+  "params": [
+    {
+      "name": "Heat",
+      "does": "-15 to +15 dB (default 0), gain into the tube stage: more harmonics and more level as it rises; negative values are cleaner and quieter"
+    },
+    {
+      "name": "Bias",
+      "does": "Off/On (default Off): Off is the gentler, cleaner unit; On a more distorted one",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Noise",
+      "does": "Off/On (default On): the modelled hiss and hum of the hardware",
+      "options": ["Off", "On"]
+    },
+    {"name": "Mix", "does": "dry/wet, 0–100 % (default 100): lower for parallel saturation"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "preamp",
+      "set": {"Heat": "3.00", "Noise": "Off"},
+      "aim": "a touch of tube colour on a track, like a console front end; it should sound slightly fuller, not distorted"
+    },
+    {
+      "for": "saturation",
+      "set": {"Heat": "8.00", "Noise": "Off"},
+      "aim": "a warmer, denser vocal, bass or keys; lower the level after the plugin by about what Heat added and compare at matched loudness"
+    },
+    {
+      "for": "saturation",
+      "set": {"Heat": "12.00", "Bias": "On", "Mix": "40.0", "Noise": "Off"},
+      "aim": "gritty parallel tube drive under clean drums or bass; set the blend with Mix"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Heat",
+      "text": "There is no output control: Heat raises the level along with the distortion, and louder sounds better. Compensate after the plugin (a trim or the track volume) and compare at matched loudness",
+      "source": "manual"
+    },
+    {
+      "param": "Noise",
+      "text": "Noise is On by default: every instance adds modelled hiss and hum, which piles up across many tracks; switch it Off unless the noise is wanted",
+      "source": "reamix"
+    },
+    {
+      "param": "Mix",
+      "text": "With Mix below 100 the wet part is louder than the dry by what Heat added, so the blend also shifts the level; recheck it after changing Mix or Heat",
+      "source": "knowledge"
+    },
+    {
+      "param": 0,
+      "text": "Two parameters are named Bypass: 0 is Little Radiator's own (Off/On), 5 is REAPER's",
+      "source": "reamix"
+    }
+  ],
+  "source": "Soundtoys manual + live parameter list"
+}

@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "id": "izotope.neutron-4-exciter",
+  "plugin": "VST3:Neutron 4 Exciter (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["exciter", "saturation"],
+  "type": ["multiband", "waveshaper"],
+  "color": "colored",
+  "tone": ["warm", "bright", "gritty"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["latency", "gui-only-controls"],
+  "sound": "A multiband harmonic exciter: per band, an X/Y pad blends four Classic flavors (Retro, Tape, Tube, Warm) or, new in Neutron 4, four Trash distortions (Overdrive, Scream, Clipper, Scratch). Subtle presence to obvious drive; Tame keeps the original dynamics.",
+  "params": [
+    {"name": "Drive", "does": "amount of excitation in the band"},
+    {
+      "name": "Processing Mode",
+      "does": "per band: Classic for subtle excitation, Trash for heavy distortion",
+      "options": ["Classic", "Trash"]
+    },
+    {
+      "name": "X/Y Pad",
+      "does": "blends the mode's four flavors; Classic: Retro (biting transistor fuzz), Tape (bright, odd harmonics), Tube (clear, follows transients), Warm (like Tube with quickly decaying even harmonics)"
+    },
+    {"name": "Mix", "does": "dry/wet: high for an obvious effect, middle or lower to blend it in"},
+    {
+      "name": "Tone",
+      "does": "-100 to 100: below 0 the distortion favors lows, above 0 highs; acts on the whole wet signal"
+    },
+    {
+      "name": "Post Filter",
+      "does": "gentle high shelf on the wet signal, down to -12 dB, 1–20 kHz: tames added fizz"
+    },
+    {
+      "name": "Pre-Emphasis",
+      "does": "where the saturation is pushed: Full (low-mid bump, body), Defined (high-mid bump, presence), Clear (gentle low-mid dip)"
+    },
+    {
+      "name": "Tame",
+      "does": "restores the input's dynamics so soft and loud parts distort alike, and drops the level the drive added"
+    },
+    {
+      "name": "Learn",
+      "does": "places the crossovers at natural dips of the spectrum; needs more than one band"
+    },
+    {"name": "Input Gain", "does": "level into the plug-in, dB"},
+    {
+      "name": "Output Gain",
+      "does": "level after processing, dB; the Neutron 4 Visual Mixer moves this one too"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "exciter",
+      "set": {"Processing Mode": "Classic", "Tame": "On", "Mix": "30 %"},
+      "aim": "Drive up until the part gains presence or body, then set Mix so it is felt rather than heard"
+    },
+    {
+      "for": "saturation",
+      "set": {"Processing Mode": "Trash", "Tame": "Off"},
+      "aim": "Drive into audible distortion, blend with Mix, then pull the fizz back with Post Filter"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Drive",
+      "source": "manual",
+      "text": "Drive raises the level: compare with bypass at matched loudness, or use Tame, which drops the added gain"
+    },
+    {
+      "param": "Tame",
+      "source": "manual",
+      "text": "With Tame off it reacts like a pedal: loud passages distort more and the dynamics shrink, e.g. on a vocal"
+    },
+    {
+      "param": "Tone",
+      "source": "manual",
+      "text": "Tone and Post Filter act on the whole wet signal, across all bands"
+    },
+    {
+      "source": "manual",
+      "text": "With more than one band the split uses the crossover type set in Options (the module's tab): Zero Latency (Analog) has some phase shift, Transparent (Hybrid) is cleaner; the header's Zero Latency switch forces Analog, so Hybrid costs latency (the manual gives no figure). One band has no crossover"
+    },
+    {
+      "source": "knowledge",
+      "text": "The manual describes no oversampling switch for this version (Neutron 5's Exciter has one): hard Trash drive on bright material may alias, judge the top end by ear"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

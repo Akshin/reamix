@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "id": "soundtoys.devil-loc",
+  "plugin": "VST3:Devil-Loc (Soundtoys)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 6, "fingerprint": "811db231ae1c", "date": "2026-12-04"},
+  "roles": ["comp.drums", "comp.parallel", "saturation", "lofi"],
+  "type": ["brickwall"],
+  "color": "heavy",
+  "tone": ["gritty", "aggressive", "punchy"],
+  "era": "vintage",
+  "speed": "slow",
+  "emulates": ["Shure Level-Loc"],
+  "practical": ["latency"],
+  "sound": "A two-knob model of the Shure Level-Loc podium limiter: fast, slow-releasing limiting that pumps and sucks, into an output stage that distorts. Dirty, trashy and huge on drums; reach for it on room mics, a parallel drum bus or for lo-fi destruction, never for clean level control.",
+  "params": [
+    {
+      "name": "Crush",
+      "does": "0.0–10.0 (default 1.0), how hard the signal hits the limiter: more squash and pumping; driven hard the gain reduction itself saturates and the recovery gets much slower"
+    },
+    {
+      "name": "Crunch",
+      "does": "0.0–10.0 (default 1.0), gain after the limiter into the output stage: more distortion and more output level"
+    },
+    {
+      "name": "Wet",
+      "does": "REAPER's dry/wet in %, the only way to blend it in parallel inside the slot (the plugin has no Mix of its own)"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "comp.drums",
+      "set": {"Crush": "3.0", "Crunch": "2.0"},
+      "aim": "room mics or a duplicate of the drum bus: big, pumping, slightly dirty drums; blend it in under the clean kit"
+    },
+    {
+      "for": "comp.parallel",
+      "set": {"Crush": "6.0", "Crunch": "3.0"},
+      "aim": "on a parallel bus with its fader low: the kit sucks and swells between hits; bring it up until the room and sustain lift without the clean hits losing punch"
+    },
+    {
+      "for": "lofi",
+      "set": {"Crush": "5.0", "Crunch": "7.0"},
+      "aim": "a trashed, distorted loop or vocal effect; trim the level after it"
+    }
+  ],
+  "traps": [
+    {
+      "text": "It has no Mix and no output control: Crunch sets the distortion and the output level together. Blend with REAPER's Wet or put it on a parallel bus, and trim after it; high Crunch gets very loud",
+      "source": "manual"
+    },
+    {
+      "param": "Crush",
+      "text": "Crush and Crunch both start at 1.0, so it limits and colours as soon as it is inserted; there is no neutral setting",
+      "source": "reamix"
+    },
+    {
+      "param": "Crush",
+      "text": "Attack is about 1.3 ms and release about 1.7 s, stretching to about 22 s when Crush saturates the gain reduction: sustained parts duck and swell slowly. That pumping is the sound; on material that must stay steady lower Crush",
+      "source": "manual"
+    },
+    {
+      "param": 0,
+      "text": "Two parameters are named Bypass: 0 is Devil-Loc's own (Off/On), 3 is REAPER's",
+      "source": "reamix"
+    }
+  ],
+  "source": "Soundtoys manual + live parameter list"
+}

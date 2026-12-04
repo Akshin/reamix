@@ -46,11 +46,19 @@ def all() -> dict[str, dict]:  # noqa: A001 — cards.all() reads as "all cards"
 
 
 def load(card_id: str) -> dict | None:
-    """The card with this id, or the one that lists it among its aliases."""
+    """The card with this id, or the one that lists it among its aliases; else the one card with the same
+    plugin name from a vendor written differently ("iZotope" or "iZotope, Inc."): a card written without
+    the plugin at hand can only guess how REAPER will name the vendor."""
     found = all()
     if card_id in found:
         return found[card_id]
-    return next((card for card in found.values() if card_id in card.get("aliases", [])), None)
+    alias = next((card for card in found.values() if card_id in card.get("aliases", [])), None)
+    if alias or "." not in card_id:
+        return alias
+    vendor, name = card_id.split(".", 1)
+    same = [c for i, c in found.items() if "." in i and i.split(".", 1)[1] == name and i.split(".", 1)[0] != "js"
+            and (i.split(".", 1)[0].startswith(vendor) or vendor.startswith(i.split(".", 1)[0]))]
+    return same[0] if len(same) == 1 else None
 
 
 def fingerprint(names: list[str]) -> str:

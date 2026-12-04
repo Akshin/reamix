@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "id": "izotope.vinyl",
+  "plugin": "VST3:Vinyl (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["lofi"],
+  "type": ["digital", "filter"],
+  "color": "colored",
+  "tone": ["dark", "warm", "gritty"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["record player"],
+  "practical": [],
+  "sound": "A record and turntable emulation: the narrowed bandwidth of a chosen decade's player, groove wear, dust crackle, scratches, warp wobble, rumble and hum, vintage-sampler grit and a spin-down stop. Reach for it for old-record and lo-fi textures on beats, samples, vocals or a whole mix.",
+  "params": [
+    {"name": "Input Gain", "does": "level into the plug-in; raises the Wear distortion"},
+    {
+      "name": "Output Gain",
+      "does": "level after the plug-in (shares one knob with Input Gain in the window, switched by I/O)"
+    },
+    {
+      "name": "Decade",
+      "does": "filter response of a player from that decade, applied to the audio and to the dust and scratches: 2000 is very subtle, earlier decades narrow the bandwidth more and more"
+    },
+    {
+      "name": "RPM",
+      "does": "record speed (33, 45 or 78): no pitch change, but sets how often the warp, dust and scratches repeat"
+    },
+    {"name": "Spindown", "does": "on: the record slows to a stop, pitch and speed falling over time"},
+    {"name": "Lo-fi", "does": "artifacts of sampling a record through a vintage sampler"},
+    {
+      "name": "Wear",
+      "does": "high-frequency loss and distortion of worn grooves; the distortion depends on the input level"
+    },
+    {"name": "Mechanical Noise", "does": "turntable rumble and clicks"},
+    {"name": "Electrical Noise", "does": "preamp and circuit noise, mostly 60 Hz hum"},
+    {"name": "Dust Amount", "does": "how much dust is on the record"},
+    {"name": "Dust Gain", "does": "level of the dust crackle"},
+    {"name": "Scratch Amount", "does": "how many scratches"},
+    {"name": "Scratch Gain", "does": "level of the scratches"},
+    {"name": "Warp Amount", "does": "depth of the warp: pitch wobble, more with higher values"},
+    {"name": "Warp Model", "does": "shape of the warp: warped all round, a dimple, a single corner…"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "lofi",
+      "set": {"Decade": "2000", "Spindown": "Off"},
+      "aim": "add a little Dust Amount and a subtle Warp Amount, then step Decade earlier until the bandwidth feels old enough; noises last, lightly"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Spindown",
+      "text": "Spindown slows the record to a stop: keep it off unless a stop effect is wanted (automate it for an ending)",
+      "source": "manual"
+    },
+    {
+      "param": "Decade",
+      "text": "Earlier decades cut the bandwidth hard and change tone and loudness of everything through the plug-in; on a full mix compare at matched level",
+      "source": "manual"
+    },
+    {
+      "param": "Wear",
+      "text": "Wear distortion grows with Input Gain, and very worn settings lower the output slightly: match levels before judging",
+      "source": "manual"
+    },
+    {
+      "param": "Electrical Noise",
+      "text": "Mechanical and Electrical Noise are meant to be light: set them while listening to a quiet part or silence, so that they only fill digital silence and sink under the music",
+      "source": "manual"
+    },
+    {
+      "text": "A Mono/Stereo output selector sums the output to mono: check it is on stereo. Vinyl has no factory presets; save settings with the host",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

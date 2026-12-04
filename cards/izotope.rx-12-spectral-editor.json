@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "id": "izotope.rx-12-spectral-editor",
+  "plugin": "VST3:RX 12 Spectral Editor (iZotope)",
+  "aliases": [],
+  "checked": null,
+  "roles": ["noise.reduction"],
+  "type": ["fft"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["gui-only-controls"],
+  "sound": "An ARA spectral editor for clips: select a cough, squeak, click, hum or ringing note in a spectrogram and attenuate, replace, gain, de-click or de-hum just that region, without leaving the DAW. Edits are offline, per selection.",
+  "params": [
+    {
+      "name": "Processing Mode",
+      "does": "the repair applied to the selection",
+      "options": ["Attenuate", "Replace", "Gain", "De-click", "De-hum"]
+    },
+    {
+      "name": "Strength",
+      "does": "Attenuate: how far the selection is pulled toward its surroundings (inactive in Replace)"
+    },
+    {"name": "Region", "does": "Attenuate and Replace: how much surrounding audio feeds the interpolation"},
+    {"name": "Weight", "does": "Attenuate and Replace: favours the audio before or after the selection"},
+    {
+      "name": "Direction",
+      "does": "Attenuate: where the reference comes from; Replace always uses Horizontal",
+      "options": ["Horizontal", "2D", "Vertical"]
+    },
+    {"name": "Sensitivity", "does": "De-click: how many clicks are found; De-hum: how much hum is removed"},
+    {
+      "name": "Algorithm",
+      "does": "De-click method",
+      "options": ["Single Band", "Multi-band (Periodic Clicks)", "Multi-band (Random Clicks)", "Low Latency"]
+    },
+    {
+      "name": "Bands",
+      "does": "De-hum: number of dynamic notch filters; more handles complex hum but is less transparent"
+    },
+    {"name": "Filter Q", "does": "De-hum: notch bandwidth"},
+    {"name": "Process", "does": "applies the current mode to the selection"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [],
+  "traps": [
+    {
+      "text": "Everything happens in the plug-in window on selections; the manual says automation and host presets are not supported, so there is nothing for reamix to set",
+      "source": "manual"
+    },
+    {
+      "text": "ARA: it must be the first plug-in on an audio track and needs playback to pick up the audio (restart playback after trimming a clip). The manual documents Logic, Pro Tools and Studio One only; REAPER is not verified",
+      "source": "manual"
+    },
+    {
+      "text": "It outputs silence for stereo files on mono tracks and for clips whose sample rate differs from the project's",
+      "source": "manual"
+    },
+    {
+      "param": "Direction",
+      "text": "Attenuate Horizontal or 2D and Replace handle selections up to 10 s; longer ones fall back to Attenuate Vertical",
+      "source": "manual"
+    },
+    {
+      "text": "Undo history is cleared when the project is saved, and Undo applies to every non-unique copy of a clip",
+      "source": "manual"
+    }
+  ],
+  "source": "iZotope manual + knowledge"
+}

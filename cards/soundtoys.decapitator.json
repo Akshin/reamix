@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "id": "soundtoys.decapitator",
+  "plugin": "VST3:Decapitator (Soundtoys)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 15, "fingerprint": "e00659c673d2", "date": "2026-12-04"},
+  "roles": ["saturation", "lofi"],
+  "type": ["tube", "console"],
+  "color": "colored",
+  "tone": ["warm", "gritty", "punchy", "aggressive"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Ampex 350 preamp", "Chandler TG Channel", "Neve 1057", "Culture Vulture"],
+  "practical": ["auto-gain", "latency"],
+  "sound": "Analog saturation with five styles modelled on vintage gear: a tape-machine tube preamp (A), EMI TG (E), Neve 1057 (N), triode and pentode tube distortion (T, P). From gentle density to full distortion; reach for it to add weight, edge or grit to drums, bass, vocals, guitars or a bus.",
+  "params": [
+    {
+      "name": "Style",
+      "does": "the circuit: A tube tape preamp, the smoothest; E big lows and a smooth airy top; N weighty lows, focused mids, good on guitars; T triode, even harmonics, warm and punchy on drums; P pentode, odd harmonics, edgier. Default A; the same Drive distorts differently per style",
+      "options": ["A", "E", "N", "T", "P"]
+    },
+    {
+      "name": "Drive",
+      "does": "0.0–10.0 (default 0.0), input gain into the circuit: the main amount of saturation; it raises the level too"
+    },
+    {
+      "name": "Punish",
+      "does": "Off/On (default Off): adds 20 dB more gain into the circuit for heavy distortion",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "LowCut",
+      "does": "high-pass before the saturation, 20–1000 Hz (default 20, off): keeps lows from turning the distortion flabby; high settings with HighCut give a telephone sound"
+    },
+    {
+      "name": "LowThump",
+      "does": "Off/On (default Off): a few dB of bump right at the LowCut frequency, like a tape head bump; it also feeds more lows into the saturation",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Tone",
+      "does": "-12 to +12 dB (default 0), a gentle tilt before the saturation: negative is Dark (more lows, fewer highs), positive Bright; it changes which frequencies distort"
+    },
+    {
+      "name": "HighCut",
+      "does": "low-pass after the saturation, 1000–20000 Hz (default 20000, off): tames fizz from the distortion"
+    },
+    {
+      "name": "HighSlope",
+      "does": "slope of HighCut: Gentle 6 dB/octave (default) or Steep 30 dB/octave; Steep with HighCut at 4–5 kHz gives a guitar-cabinet-like top",
+      "options": ["Gentle", "Steep"]
+    },
+    {
+      "name": "Mix",
+      "does": "dry/wet, 0–100 % (default 100): lower for parallel saturation that keeps the dry transients"
+    },
+    {
+      "name": "AutoGain",
+      "does": "Off/On (default On): turns OutputTrim down as Drive goes up so the level stays near even",
+      "options": ["Off", "On"]
+    },
+    {"name": "OutputTrim", "does": "output level, -24 to 0 dB (default 0); it can only cut"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "OutputTrim", "auto_gain": "AutoGain"},
+  "start": [
+    {
+      "for": "saturation",
+      "set": {"Style": "A", "Drive": "3.0", "HighCut": "14000.0"},
+      "aim": "density and warmth on a vocal, keys or a bus that is felt more than heard; raise Drive until the loud notes thicken, back off as soon as it sounds distorted"
+    },
+    {
+      "for": "saturation",
+      "set": {"Style": "T", "Drive": "6.0", "LowCut": "80.0", "Mix": "35.0"},
+      "aim": "drums or a drum bus with attitude and grit while the dry signal keeps the transients; set the blend with Mix"
+    },
+    {
+      "for": "lofi",
+      "set": {"Style": "N", "Drive": "5.0", "LowCut": "500.0", "HighCut": "3500.0", "HighSlope": "Steep"},
+      "aim": "a telephone or AM-radio voice or loop: thin, mid-heavy and dirty; move LowCut and HighCut toward each other for a smaller sound"
+    }
+  ],
+  "traps": [
+    {
+      "param": "AutoGain",
+      "text": "AutoGain (on by default) moves OutputTrim itself as Drive changes, so a hand-set OutputTrim is overridden; and it only roughly matches level: saturated sound is denser and seems louder, so compare at matched loudness. Switch AutoGain Off before setting OutputTrim by hand",
+      "source": "manual"
+    },
+    {
+      "param": "Punish",
+      "text": "Punish adds 20 dB of gain: the sound turns into heavy distortion and gets much louder. It is for effects, not for subtle colour",
+      "source": "manual"
+    },
+    {
+      "param": "LowCut",
+      "text": "LowCut, LowThump and Tone act before the saturation and HighCut after it: Tone and LowThump change what distorts, not only the EQ. On bass-heavy sources the distortion goes flabby; raise LowCut to 60–150 Hz before driving hard and leave LowThump Off unless the extra low end is wanted",
+      "source": "manual"
+    },
+    {
+      "param": "OutputTrim",
+      "text": "OutputTrim only goes down (-24 to 0 dB): with AutoGain Off a cut-heavy setting (high LowCut, low HighCut) cannot be made up inside the plugin; raise the level after it",
+      "source": "reamix"
+    },
+    {
+      "param": 0,
+      "text": "Two parameters are named Bypass: 0 is Decapitator's own (Off/On), 12 is REAPER's",
+      "source": "reamix"
+    }
+  ],
+  "source": "Soundtoys manual + live parameter list"
+}

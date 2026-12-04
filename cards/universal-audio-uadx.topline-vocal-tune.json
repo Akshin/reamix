@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.topline-vocal-tune",
+  "plugin": "VST3:UADx Topline Vocal Tune (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2100, "fingerprint": "8e043e17ef71", "date": "2026-12-04"},
+  "roles": ["pitch.correct", "pitch.shift"],
+  "type": ["digital"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["gui-only-controls", "latency"],
+  "sound": "Real-time automatic pitch correction for a single vocal, from transparent touch-up to the hard-tuned robotic effect, with an octave pitch and formant shifter and MIDI repitching. Reach for it to tighten a lead or backing vocal without editing notes by hand.",
+  "params": [
+    {
+      "name": "Key",
+      "does": "root of the key notes are pulled to",
+      "options": ["C", "C#/Db", "D", "D#/Eb", "E", "F", "F#/Gb", "G", "G#/Ab", "A", "A#/Bb", "B"]
+    },
+    {
+      "name": "Scale",
+      "does": "which notes are allowed; Chromatic allows every semitone",
+      "options": [
+        "Chromatic",
+        "Major",
+        "Minor",
+        "Harmonic Minor",
+        "Melodic Minor",
+        "Dorian",
+        "Phrygian",
+        "Lydian",
+        "Mixolydian",
+        "Locrian"
+      ]
+    },
+    {
+      "name": "Speed",
+      "does": "correction time in ms, shown without a unit, REVERSED: the scale runs from 400 (slowest, most natural) at the bottom to 0 (instant, robotic) at the top"
+    },
+    {
+      "name": "Sustain",
+      "does": "0–100: higher tunes held notes more slowly than short ones, keeping long notes natural even with a fast Speed; 0 is off"
+    },
+    {
+      "name": "Natural Mode",
+      "does": "Expressive: pitches within a window around the note are left alone; Elastic: pitches far from the note (slides, scoops) are left alone",
+      "options": ["Expressive", "Elastic"]
+    },
+    {
+      "name": "Natural",
+      "does": "width of the Natural Mode window, 0–100 %: 0 corrects everything, higher corrects less"
+    },
+    {
+      "name": "Shift Enable",
+      "does": "switches the pitch/formant shifter on (applied after the correction)",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Pitch Shift",
+      "does": "shift in semitones, -12 to +12; anything but -12, 0, +12 can leave the key"
+    },
+    {
+      "name": "Formant Shift",
+      "does": "voice character in semitones, -12 to +12; 0 keeps the singer's own timbre"
+    },
+    {
+      "name": "Formant Link",
+      "does": "moves Formant Shift together with Pitch Shift; Off for natural harmonies",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Shift Mix",
+      "does": "shifted signal against the dry, 0–100 %: 100 replaces the voice, lower blends a harmony or octave under it"
+    },
+    {
+      "name": "MIDI Input",
+      "does": "Repitch: incoming MIDI notes set the target pitch; Define Scale: incoming notes define the allowed notes; Off ignores MIDI",
+      "options": ["Off", "Repitch", "Define Scale"]
+    },
+    {"name": "Power", "does": "On/Off of the whole plug-in; Off bypasses it", "options": ["Off", "On"]}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "pitch.correct",
+      "set": {"Speed": "100", "Sustain": "30", "Natural Mode": "Expressive", "Natural": "20"},
+      "aim": "transparent touch-up; set Key and Scale to the song first, then lower Speed only on phrases that still sound off"
+    },
+    {
+      "for": "pitch.correct",
+      "set": {"Speed": "0", "Sustain": "0", "Natural": "0"},
+      "aim": "the hard-tuned, stepped modern effect; needs the right Key and Scale or it jumps to wrong notes"
+    },
+    {
+      "for": "pitch.shift",
+      "set": {
+        "Shift Enable": "On",
+        "Pitch Shift": "-12.00",
+        "Formant Shift": "0.00",
+        "Formant Link": "Off",
+        "Shift Mix": "20"
+      },
+      "aim": "an octave-down layer barely heard under the lead for weight"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Speed",
+      "text": "Speed is reversed and unitless: a bigger number is slower and more natural (400 ms at the bottom of the range), 0 is the robotic extreme. A fresh instance sits at 40, already fairly fast",
+      "source": "reamix"
+    },
+    {
+      "param": "Scale",
+      "text": "A fresh instance is C Chromatic: every note snaps to the nearest semitone, including deliberate blue notes. Set Key and Scale to the song; Topline Key Finder's Send overwrites them while the window's Key Finder option is on (default)",
+      "source": "manual"
+    },
+    {
+      "param": "MIDI Input",
+      "text": "MIDI Input defaults to Repitch: any MIDI reaching the track (MIDI items, an armed MIDI input) repitches the vocal to those notes. Set it Off when MIDI control is not wanted",
+      "source": "manual"
+    },
+    {
+      "text": "Low Latency is a setting in the window only (Settings): fine for tracking, but for mixing, large corrections and octave shifts turn it off for more accurate tuning; the added latency is compensated",
+      "source": "manual"
+    },
+    {
+      "text": "Built for one solo voice: on doubled, stacked or group vocals the pitch detection fails and the correction warbles. Insert it on each vocal track, before other processing",
+      "source": "manual"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

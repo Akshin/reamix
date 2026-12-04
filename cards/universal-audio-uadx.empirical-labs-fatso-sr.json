@@ -1,0 +1,138 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.empirical-labs-fatso-sr",
+  "plugin": "VST3:UADx Empirical Labs FATSO Sr (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2107, "fingerprint": "b7bae1d72f30", "date": "2026-12-04"},
+  "roles": ["saturation", "comp.glue", "comp.drums", "comp.bass", "tape"],
+  "type": ["tape", "transformer"],
+  "color": "colored",
+  "tone": ["warm", "punchy", "gritty"],
+  "era": "vintage",
+  "speed": "adjustable",
+  "emulates": ["Empirical Labs EL7 FATSO Sr"],
+  "practical": [],
+  "sound": "Tape-style saturation, high-frequency softening, transformer weight and four preset compressors, plus Sr's threshold, attack, release, detector filter and transformer amount. Reach for it to thicken and glue drums, bass, vocals or a bus.",
+  "params": [
+    {
+      "name": "Ch1Input",
+      "does": "drive, knob position 0–10.5 (default 5): more input means more saturation and, with a compressor on, more compression. Ch2Input for channel 2"
+    },
+    {
+      "name": "Ch1Comp",
+      "does": "compressor type: BUSS gentle 2:1 (1–4 dB is typical), G Purpose medium attack and slow release, Tracking 1176-style, SPANK aggressive limiting (dominates when combined); Off disables it. Default Tracking. Ch2Comp for channel 2",
+      "options": ["Off", "BUSS", "G Purpose", "Tracking", "SPANK", "BUSS+SPK", "GP+SPK", "Trkng+SPK"]
+    },
+    {
+      "name": "Ch1Thresh",
+      "does": "manual threshold, 0–10.5: 5 is the Jr's fixed value, higher compresses more. Ch2Thresh for channel 2"
+    },
+    {
+      "name": "Ch1Attack",
+      "does": "overrides the compressor type's attack; Default keeps it; ignored with SPANK alone or Comp Off",
+      "options": ["0.9 ms", "10 ms", "30 ms", "60 ms", "Default"]
+    },
+    {
+      "name": "Ch1Release",
+      "does": "overrides the type's release; Default keeps it; ignored with SPANK alone or Comp Off",
+      "options": ["0.05 sec", "0.1 sec", "0.2 sec", "0.5 sec", "Default"]
+    },
+    {
+      "name": "Ch1Filter",
+      "does": "6 dB/oct high-pass in the detector only: less pumping from bass",
+      "options": ["60 Hz", "120 Hz", "240 Hz", "480 Hz", "Off"]
+    },
+    {
+      "name": "Ch1Warmth",
+      "does": "tape-like high-frequency limiter, 0 (off) to 7: higher softens bright transients more and sooner. Ch2Warmth for channel 2",
+      "options": ["0", "1", "2", "3", "4", "5", "6", "7"]
+    },
+    {
+      "name": "Ch1Bypass",
+      "does": "ENABLE processes with the transformer stage off, TRANNY adds transformer low-end saturation, BYPASS bypasses the channel. Ch2Bypass for channel 2",
+      "options": ["ENABLE", "TRANNY", "BYPASS"]
+    },
+    {
+      "name": "Ch1TrannyLvl",
+      "does": "amount of transformer saturation, 0–10.5 (5 is the Jr's value); only with TRANNY selected"
+    },
+    {"name": "Ch1Output", "does": "output level, knob position 0–10.5 (default 5). Ch2Output for channel 2"},
+    {
+      "name": "CompLink",
+      "does": "Linked makes both channels' compressors react together, keeping a stereo image steady",
+      "options": ["UnLinked", "Linked"]
+    },
+    {
+      "name": "CtrlLink",
+      "does": "Linked gangs the Ch2 controls to Ch1 in the window",
+      "options": ["UnLinked", "Linked"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Ch1Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "saturation",
+      "set": {
+        "Ch1Comp": "Off",
+        "Ch2Comp": "Off",
+        "Ch1Bypass": "TRANNY",
+        "Ch2Bypass": "TRANNY",
+        "Ch1Warmth": "2",
+        "Ch2Warmth": "2"
+      },
+      "aim": "raise both Inputs until the sound thickens; Ch1TrannyLvl/Ch2TrannyLvl above 5 for more low-end weight; match level with the Outputs"
+    },
+    {
+      "for": "comp.glue",
+      "set": {
+        "Ch1Comp": "BUSS",
+        "Ch2Comp": "BUSS",
+        "CompLink": "Linked",
+        "Ch1Filter": "120 Hz",
+        "Ch2Filter": "120 Hz"
+      },
+      "aim": "1–4 dB of reduction on the bus; raise both Thresh controls above 5 for more"
+    },
+    {
+      "for": "comp.drums",
+      "set": {
+        "Ch1Comp": "Tracking",
+        "Ch2Comp": "Tracking",
+        "Ch1Attack": "30 ms",
+        "Ch2Attack": "30 ms",
+        "CompLink": "Linked"
+      },
+      "aim": "4–8 dB of reduction with the hits coming through the slower attack; add SPANK for squash"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Ch1Comp",
+      "text": "Not neutral when inserted: Ch1Comp and Ch2Comp default to Tracking, so it compresses straight away; set both to Off for saturation only",
+      "source": "reamix"
+    },
+    {
+      "param": "Ch1Input",
+      "text": "Input drives saturation and compression together and the knobs are positions 0–10.5, not dB: compensate with Output and judge with reamix gain; Ch1Thresh also changes the amount",
+      "source": "manual"
+    },
+    {
+      "param": "CtrlLink",
+      "text": "Every channel control comes twice (Ch1…, Ch2…). CtrlLink gangs them in the window, but whether a host change to Ch1 moves Ch2 is not verified: set both. On a mono track only Ch1 works",
+      "source": "reamix"
+    },
+    {
+      "param": "Ch1Warmth",
+      "text": "Warmth and the compressor interact: set Comp and Input first, then Warmth. Warmth and Tranny are never stereo-linked, even with the links on",
+      "source": "manual"
+    },
+    {
+      "param": "Ch1Bypass",
+      "text": "ENABLE in Ch1Bypass means processing on with the transformer off, not a bypass. There is no Mix control: blend with REAPER's Wet. Power Off or Master Bypass On stop all processing",
+      "source": "reamix"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

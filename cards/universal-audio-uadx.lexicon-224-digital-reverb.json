@@ -1,0 +1,145 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.lexicon-224-digital-reverb",
+  "plugin": "VST3:UADx Lexicon 224 Digital Reverb (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2109, "fingerprint": "b6c6f9c9edac", "date": "2026-12-04"},
+  "roles": ["reverb", "modulation"],
+  "type": ["algorithmic", "hall", "plate", "chamber"],
+  "color": "colored",
+  "tone": ["lush", "warm", "wide", "smooth"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Lexicon 224"],
+  "practical": ["presets-matter"],
+  "sound": "The late-70s Lexicon 224 with its original programs, converters and noise: a lush, slightly grainy, moving tail with split bass/mid decay. Reach for it for big 80s halls and plates on vocals, snare and pads, or its eight-voice chorus.",
+  "params": [
+    {
+      "name": "Program",
+      "does": "the algorithm with its factory settings: halls (SmHall A/B, LgHall B), plates (VocPlate for voice, PercPlate for drums, ConstPlate), Chamber, Room A, Chorus; Chamber and ConstPlate take a mono input",
+      "options": [
+        "SmHall B",
+        "VocPlate",
+        "LgHall B",
+        "Chamber",
+        "PercPlate",
+        "SmHall A",
+        "Room A",
+        "ConstPlate",
+        "Chorus"
+      ]
+    },
+    {
+      "name": "Bass",
+      "does": "decay below Crossover, 0.6–70 s in steps; keep near Mid for a natural tail, longer for a bigger bottom"
+    },
+    {
+      "name": "Mid",
+      "does": "decay above Crossover (all the way up, not just mids), 0.6–70 s in steps; the main reverb time"
+    },
+    {
+      "name": "Crossover",
+      "does": "split between the Bass and Mid decays, 100 Hz–10.9 kHz; does nothing when Bass equals Mid"
+    },
+    {
+      "name": "Treble Decay",
+      "does": "frequency above which the tail dies fast, 100 Hz–10.9 kHz; 4–7 kHz is a typical darkened vintage tail"
+    },
+    {
+      "name": "Depth",
+      "does": "apparent distance between source and reverb, 0 (close) to 71 (far); arbitrary units"
+    },
+    {
+      "name": "Predelay",
+      "does": "gap before the reverb in ms; the range depends on Program (for example 24–152 in the halls, 0–107 in the plates)"
+    },
+    {
+      "name": "Diffusion",
+      "does": "how fast echo density builds, 0–63; 32–37 densest and smoothest for drums, low values grainy but clear for vocals and strings"
+    },
+    {
+      "name": "Immediate",
+      "does": "On keeps the current settings when Program changes; Off (default) loads the program's factory values",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Wet Solo",
+      "does": "On outputs the reverb only and ignores Mix: keep On on a send/return, Off on an insert",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Mix",
+      "does": "dry/wet balance, used only with Wet Solo Off (default 50 %, far too wet for an insert); 10–25 % on an insert, or Wet Solo On on a send"
+    },
+    {
+      "name": "In Gain L",
+      "does": "level into the reverb, ±12 dB, not the dry; with Link On it sets both channels"
+    },
+    {"name": "Out Lvl L", "does": "output level, -inf to +12 dB; with Link On it sets both channels"},
+    {
+      "name": "Link",
+      "does": "On ties the R input and output controls to the L ones",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Sys Noise",
+      "does": "modeled converter noise, quantization and zipper noise, On by default; Off for a cleaner, more modern 224",
+      "options": ["Off", "On"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Out Lvl L", "auto_gain": null},
+  "start": [
+    {
+      "for": "reverb",
+      "set": {
+        "Program": "VocPlate",
+        "Wet Solo": "On",
+        "Mid": "2.0",
+        "Bass": "2.0",
+        "Treble Decay": "6.60",
+        "Predelay": "30"
+      },
+      "aim": "a vocal plate on a reverb return, 100% wet; set Program first, set the amount with the send level and keep REAPER's own Wet at 100%"
+    },
+    {
+      "for": "reverb",
+      "set": {"Program": "SmHall A", "Wet Solo": "Off", "Mix": "15", "Mid": "1.8", "Bass": "2.0"},
+      "aim": "a small hall straight on a track; set Program first, then Mix 10–25 % by ear"
+    },
+    {
+      "for": "modulation",
+      "set": {"Program": "Chorus", "Wet Solo": "Off", "Mix": "30"},
+      "aim": "eight-voice chorus on an insert; in this program the Bass, Mid, Crossover and Treble Decay sliders set the levels of four voice pairs"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Program",
+      "text": "With Immediate Off (the default) changing Program reloads its factory values and wipes Bass, Mid, Crossover, Treble Decay, Depth, Predelay and Diffusion: set Program first, or turn Immediate On",
+      "source": "manual"
+    },
+    {
+      "param": "Wet Solo",
+      "text": "Defaults to On: the output is reverb only and Mix is ignored. On an insert switch it Off and lower Mix from its default 50 %; on a send keep it On",
+      "source": "manual"
+    },
+    {
+      "param": "Mid",
+      "text": "The decay controls interact: Crossover does nothing when Bass equals Mid, a low Treble Decay hides changes to Mid, and in the Chorus program these sliders are voice levels, not decays",
+      "source": "manual"
+    },
+    {
+      "param": "Enh -/+",
+      "text": "Mode enhancement scales run backwards: lower Enh -/+ (and Opt -/+) values make the effect stronger, while higher Pitch -/+ does; the factory values rarely need changing",
+      "source": "manual"
+    },
+    {
+      "param": "In Gain L",
+      "text": "Hot input or very long decays overload the modeled converters and processor, giving ringing and artifacts; lower In Gain L or the decays",
+      "source": "manual"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

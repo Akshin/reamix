@@ -1,0 +1,126 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.lion-68-super-lead-amp",
+  "plugin": "VST3:UADx Lion 68 Super Lead Amp (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2107, "fingerprint": "d7f91f9413d9", "date": "2026-12-04"},
+  "roles": ["amp"],
+  "type": ["amp-sim", "tube"],
+  "color": "heavy",
+  "tone": ["aggressive", "gritty", "punchy"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Marshall 1959 Super Lead (1968 plexi)", "Marshall Super Bass", "Variac'd 'brown sound' plexi"],
+  "practical": ["presets-matter"],
+  "sound": "The 100-watt British plexi head: open, crunchy rock rhythm, thick leads, and a hot-rodded high-gain Brown model. Reach for it on a DI guitar for classic and hard rock; the Bass model is the cleanest and darkest, a good base for pedals or a fat clean.",
+  "params": [
+    {
+      "name": "Input",
+      "does": "level into the amp, dB; 0.0 is the Hi-Z calibration (DI through an instrument input at minimum gain), -14.0 is the LINE end for hot, preamplified DIs; more input means more gain"
+    },
+    {
+      "name": "Model",
+      "does": "Lead: Super Lead, bright, tight crunch; Bass: Super Bass, cleanest, most low end, no bright cap; Brown: Variac'd and hot-biased Lead, darker, saggier, most gain",
+      "options": ["Lead", "Bass", "Brown"]
+    },
+    {"name": "Presence", "does": "power-amp brilliance, 0–10; also adds gain and edge"},
+    {"name": "Bass", "does": "tone stack lows, 0–10"},
+    {
+      "name": "Middle",
+      "does": "tone stack mids, 0–10, the most powerful knob: low for a scooped sound, high for lead weight and warmth"
+    },
+    {"name": "Treble", "does": "tone stack highs, 0–10"},
+    {"name": "Volume 1", "does": "channel I gain, 0–10: brighter and tighter as it rises"},
+    {
+      "name": "Volume 2",
+      "does": "channel II gain, 0–10: darker, adds low-end girth; blends with channel I as on a Y cable"
+    },
+    {
+      "name": "Input Routing",
+      "does": "which inputs the Y cable feeds: High brighter with more gain, Low cleaner and darker, Jump the jumpered-channels sound with a little less treble from channel II",
+      "options": ["Low", "High", "Jump"]
+    },
+    {"name": "Boost Enable", "does": "switches the boost in (EP-III preamp color)", "options": ["Off", "On"]},
+    {
+      "name": "Boost Amount",
+      "does": "1–10: clean push up to roughly 3.5 (10 o'clock), then a graphic-EQ mid hump for thicker drive"
+    },
+    {
+      "name": "Cab and Mic",
+      "does": "4x12 and other cab/mic pairs: Stripped On-Axis classic greenback bark, Off-Axis softer, GB30 tight, Brown JB adds JBL sizzle, V30 modern and scooped; Direct removes the cab and the room",
+      "options": ["Direct", "Stripped On-Axis", "Stripped Off-Axis", "GB30", "Brown JB", "EV12", "D65", "V30"]
+    },
+    {
+      "name": "Gate Enable",
+      "does": "noise gate that listens at the input and cuts at the output; Gate Thresh, Gate Release, Gate Attenuation and Gate Hold are 0–100 without units",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Room",
+      "does": "room mics blended in, %; 0 is a dry booth, there is no fully wet setting; no effect with Direct"
+    },
+    {"name": "Output", "does": "clean level after the amp, 0–10 (not dB); 5.0 is roughly the bypassed level"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "amp",
+      "set": {
+        "Model": "Lead",
+        "Volume 1": "7.0",
+        "Volume 2": "3.0",
+        "Input Routing": "High",
+        "Boost Enable": "Off",
+        "Cab and Mic": "Stripped On-Axis"
+      },
+      "aim": "classic rock crunch; balance brightness and girth with Volume 1 against Volume 2"
+    },
+    {
+      "for": "amp",
+      "set": {"Model": "Bass", "Volume 1": "3.0", "Volume 2": "0.0", "Boost Enable": "Off", "Cab and Mic": "GB30"},
+      "aim": "a big, dark clean that just breaks up when the player digs in"
+    },
+    {
+      "for": "amp",
+      "set": {
+        "Model": "Brown",
+        "Volume 1": "8.0",
+        "Boost Enable": "On",
+        "Boost Amount": "5.0",
+        "Gate Enable": "On",
+        "Cab and Mic": "V30"
+      },
+      "aim": "saturated hot-rod lead or heavy rhythm; tighten the low end with Bass before adding Volume 2"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Volume 2",
+      "text": "The two channels are joined as with a Y cable: any Volume above 0.0 mixes that channel in. A fresh instance has Volume 2 at 0.0 (channel I only); to hear one channel alone, set the other to 0.0",
+      "source": "manual"
+    },
+    {
+      "param": "Input",
+      "text": "Calibrated for a DI recorded through a Hi-Z input with no added gain; a DI recorded hot through a preamp or normalized drives the amp much harder than the presets expect: lower Input toward -14.0 dB before judging the gain",
+      "source": "manual"
+    },
+    {
+      "param": "Gate Thresh",
+      "text": "The gate is off by default and its controls are 0–100 with no dB; set Gate Thresh while the part plays so the quietest notes and tails are not chopped",
+      "source": "manual"
+    },
+    {
+      "param": "Lead Amp Bright Cap",
+      "text": "Lead Amp Bright Cap acts only on the Lead model, Brown Amp Bright Cap only on Brown, neither on Bass; their effect fades as Volume 1 rises",
+      "source": "manual"
+    },
+    {
+      "param": "Power",
+      "text": "Power Off and Master Bypass On both bypass the amp silently: check both before judging the sound",
+      "source": "reamix"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

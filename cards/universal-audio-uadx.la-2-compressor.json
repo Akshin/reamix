@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.la-2-compressor",
+  "plugin": "VST3:UADx LA-2 Compressor (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2090, "fingerprint": "181a826bc7c2", "date": "2026-12-04"},
+  "roles": ["comp.vocal", "comp.bass"],
+  "type": ["opto", "tube"],
+  "color": "subtle",
+  "tone": ["smooth", "warm", "dark"],
+  "era": "vintage",
+  "speed": "program-dependent",
+  "emulates": ["Teletronix LA-2"],
+  "practical": [],
+  "sound": "The early-60s LA-2: the slowest and most mellow of the Teletronix levelers, an aged optical cell that smooths rather than grabs. Reach for it on vocals and slow, legato parts that need gentle, transparent leveling.",
+  "params": [
+    {
+      "name": "Peak Reduct",
+      "does": "the amount of compression: higher lowers the threshold, from about 0 dB down to -40 dB over the knob; the 0–100 numbers are arbitrary. Min means no compression but still the tube color"
+    },
+    {
+      "name": "Gain",
+      "does": "make-up gain after the compression, up to about 40 dB over the knob; 0–100 numbers, not dB; does not change the amount of compression"
+    },
+    {
+      "name": "Emphasis",
+      "does": "HF emphasis on the detector only: 0 (default) is flat; toward 100 the lows trigger less and the highs more, so bright peaks and esses get compressed harder"
+    },
+    {
+      "name": "Mix",
+      "does": "dry/wet blend inside the plugin, 0–100; built-in parallel compression, phase-aligned"
+    },
+    {
+      "name": "Meter",
+      "does": "only picks what the window's VU shows: GR or output level at +4dB / +10dB",
+      "options": ["+10dB", "GR", "+4dB"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Gain", "auto_gain": null},
+  "start": [],
+  "traps": [
+    {
+      "param": "Peak Reduct",
+      "text": "Peak Reduct and Gain read Min and Max at their very ends: values between are set by number (0–100), the ends only as the 0..1 values 0 and 1",
+      "source": "reamix"
+    },
+    {
+      "param": "Gain",
+      "text": "Neither Peak Reduct nor Gain is in dB, and no gain-reduction readout reaches the host: judge the reduction with reamix gain or by ear, then match the level with Gain",
+      "source": "manual"
+    },
+    {
+      "text": "No Comp/Limit switch: the LA-2 is fixed in Limit mode, and it is the slowest of the family; for faster or softer-ratio opto pick the LA-2A Silver or Gray",
+      "source": "manual"
+    },
+    {
+      "text": "The optical cell releases in stages and can take seconds (minutes to recover fully) after loud passages: gain reduction hangs over the quiet part that follows. Judge it over a whole section, not one hit",
+      "source": "manual"
+    },
+    {
+      "param": "Emphasis",
+      "text": "Emphasis filters the detector, not the audio: raising it does not darken the sound, it makes the compressor react more to highs and less to lows. 0 is flat",
+      "source": "manual"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

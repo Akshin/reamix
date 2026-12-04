@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.capitol-mastering-compressor",
+  "plugin": "VST3:UADx Capitol Mastering Compressor (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2112, "fingerprint": "9c4636f587cb", "date": "2026-12-04"},
+  "roles": ["comp.glue", "saturation", "comp.parallel"],
+  "type": ["vari-mu", "tube", "mid-side"],
+  "color": "colored",
+  "tone": ["warm", "smooth"],
+  "era": "vintage",
+  "speed": "adjustable",
+  "emulates": ["Capitol CM5511"],
+  "practical": ["mid-side", "sidechain", "gui-only-controls"],
+  "sound": "A tube mastering compressor with stepped controls and a velvety, thick sound, plus plug-in-only saturation, bass mono fold and mid/side. Reach for it to glue a mix or bus gently and add weight and loudness.",
+  "params": [
+    {
+      "name": "L Input",
+      "does": "input gain in 5 steps of about 2.5 dB; more drives the tubes and the compression. R Input is the right/side channel",
+      "options": ["1", "2", "3", "4", "5"]
+    },
+    {
+      "name": "L Thresh",
+      "does": "threshold in 1 dB steps, 0 to -11 dB; more negative compresses more. R Thresh for the other channel"
+    },
+    {
+      "name": "L Ratio",
+      "does": "2:1 to 10:1; 3:1 and 4:1 are the hardware's own values. R Ratio for the other channel",
+      "options": ["2:1", "3:1", "4:1", "6:1", "10:1"]
+    },
+    {
+      "name": "L Attack",
+      "does": "five steps from slow to fast (mS medium-slow, med, mF medium-fast). R Attack for the other channel",
+      "options": ["slow", "mS", "med", "mF", "fast"]
+    },
+    {
+      "name": "L Release",
+      "does": "five steps from slow to fast; default fast. R Release for the other channel",
+      "options": ["slow", "mS", "med", "mF", "fast"]
+    },
+    {
+      "name": "L Output",
+      "does": "output trim, attenuation only: -11.5 to 0 dB in 0.5 dB steps, default -7 dB. R Output for the other channel"
+    },
+    {
+      "name": "L SC Filt",
+      "does": "6 dB/oct high-pass in the detector: 1 is about 365 Hz, 2 (default) about 700 Hz; less pumping from the bass",
+      "options": ["Off", "1", "2"]
+    },
+    {
+      "name": "GR Matrix",
+      "does": "L-R compresses left and right; M-S makes the L controls work on the mid and the R controls on the side",
+      "options": ["L-R", "M-S"]
+    },
+    {
+      "name": "SC Link",
+      "does": "Stereo links both detectors (stable image); Mono runs them as dual mono",
+      "options": ["Stereo", "Mono"]
+    },
+    {
+      "name": "Mono Fold",
+      "does": "sums everything below the set frequency (20–200 Hz) to mono after compression; Off by default"
+    },
+    {
+      "name": "Gain",
+      "does": "gain after the compressor and into the saturator, -12 to +12 dB in 1 dB steps; the way to raise the level"
+    },
+    {"name": "Saturator", "does": "switches the plug-in-only saturator on", "options": ["Off", "On"]},
+    {
+      "name": "Shape",
+      "does": "how much saturation is mixed in, 0–100 %; works with Saturator On, push Gain for more drive"
+    },
+    {"name": "Mix", "does": "dry/wet blend of the compressor only, 0–100 %"},
+    {
+      "name": "Headroom",
+      "does": "internal operating level in dB (shown without a unit): a higher value means less headroom and more compression and colour, a lower one cleaner. Default 16",
+      "options": ["4", "8", "12", "16", "20", "24", "28"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "comp.glue",
+      "set": {
+        "L Ratio": "2:1",
+        "R Ratio": "2:1",
+        "L Attack": "med",
+        "R Attack": "med",
+        "L Release": "med",
+        "R Release": "med"
+      },
+      "aim": "step L Thresh and R Thresh down together until the mix gets 1–2 dB of reduction, then match the level with Gain"
+    },
+    {
+      "for": "saturation",
+      "set": {"Saturator": "On", "Shape": "30", "Gain": "2 dB"},
+      "aim": "a little density and loudness; more Gain drives the saturator harder, check the level after it"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Ctrl Link",
+      "text": "Every compressor control comes twice (L … and R …). Ctrl Link gangs them in the window, but whether a host change to an L parameter moves its R twin is not verified: set both. With GR Matrix on M-S, L is the mid and R the side; L Ch In and R Ch In bypass a channel",
+      "source": "reamix"
+    },
+    {
+      "param": "L Output",
+      "text": "L Output and R Output only attenuate (default -7 dB). To add level use Gain, which also pushes the saturator",
+      "source": "manual"
+    },
+    {
+      "param": "Mix",
+      "text": "Mix blends only the compressor: Gain, Saturator/Shape and the other plug-in-only controls still process the signal at Mix 0 %",
+      "source": "manual"
+    },
+    {
+      "param": "L Thresh",
+      "text": "Thresh 0 dB is the highest threshold, so the default compresses little; a fixed parallel limiter with no controls also catches very loud peaks whatever the settings",
+      "source": "manual"
+    },
+    {
+      "text": "External sidechain is supported, but its switch sits on the plug-in window's control bar and is not a host parameter: route the key with rx.sidechain, then the user turns Sidechain on in the window (not verified live in REAPER)",
+      "source": "manual"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

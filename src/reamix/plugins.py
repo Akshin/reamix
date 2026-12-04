@@ -64,8 +64,12 @@ def card_id(add: str) -> str:
             name, vendor = vendor, ""
     else:
         name, vendor = _split_name(rest.strip())
-    if vendor and name.lower().startswith(vendor.lower() + " "):
-        name = name[len(vendor) + 1 :]
+    # The name may start with the vendor or with its line in parentheses: "UADx 1176 FET Compressor"
+    # by "Universal Audio (UADx)".
+    for prefix in [vendor, *re.findall(r"\(([^()]+)\)", vendor)]:
+        if prefix and name.lower().startswith(prefix.lower() + " "):
+            name = name[len(prefix) + 1 :]
+            break
     return f"{_slug(vendor) or 'unknown'}.{_slug(name)}"
 
 

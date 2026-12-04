@@ -1,0 +1,118 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.hitsville-eq-mastering",
+  "plugin": "VST3:UADx Hitsville EQ Mastering (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2136, "fingerprint": "bc5cefbce50e", "date": "2026-12-04"},
+  "roles": ["eq.tone", "eq.filter", "width"],
+  "type": ["graphic", "mid-side", "transformer"],
+  "color": "colored",
+  "tone": ["warm", "punchy"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Hitsville (Motown) disk mastering EQ"],
+  "practical": ["mid-side"],
+  "sound": "The Motown disk-mastering cousin of the Hitsville graphic EQ: seven stepped bands per channel in L/R or mid-side, half-frequency options and steep vintage cut filters. Reach for it on a mix bus or master for a fat, vintage hi-fi tone or to treat center and sides apart.",
+  "params": [
+    {
+      "name": "Ctrl Link",
+      "does": "Link runs both channels from the Left/Mid controls; Unlink lets the two channels differ (needed for mid-side)",
+      "options": ["Unlink", "Link"]
+    },
+    {
+      "name": "Mid Side",
+      "does": "L-R: the two channels are left and right; M-S: the Left controls work on the mid, the Right controls on the sides",
+      "options": ["L-R", "M-S"]
+    },
+    {
+      "name": "L1-Gain",
+      "does": "amount for band 1 of the Left/Mid channel, 0-8 dB in 1 dB steps; bands L1-L7 sit at 50, 130, 320, 800, 2000, 5000 and 12500 Hz (half that at 1/2 speed); R1-R7 are the same for Right/Side"
+    },
+    {
+      "name": "L1-Dip/Pk",
+      "does": "whether the band cuts (Dip) or boosts (Peak); every band has its own switch",
+      "options": ["Dip", "Peak"]
+    },
+    {
+      "name": "L1-Freq",
+      "does": "per-band choice of the normal or half frequency (here 50 or 25 Hz); every band has one",
+      "options": ["25 Hz", "50 Hz"]
+    },
+    {
+      "name": "Left Speed",
+      "does": "Normal or 1/2: halves every Left/Mid band frequency at once; Right Speed does the same for Right/Side",
+      "options": ["1/2", "Normal"]
+    },
+    {"name": "R1-Gain", "does": "band 1 of the Right/Side channel, same layout as L1"},
+    {
+      "name": "Filter",
+      "does": "steep elliptical disk-cutting filters on both channels: High Pass at 70 Hz, Low Pass at 15 kHz, or Band Pass (both)",
+      "options": ["Off", "High Pass", "Low Pass", "Band Pass"]
+    },
+    {"name": "Left Gain", "does": "Left/Mid output, -8 to +8 dB in 1 dB steps"},
+    {
+      "name": "Right Gain",
+      "does": "Right/Side output, -8 to +8 dB; in M-S it sets the side level, so the stereo width"
+    },
+    {
+      "name": "Left Byp",
+      "does": "In processes; Out takes the Left/Mid EQ out but keeps the amp and transformer color; Right Byp is the same for Right/Side",
+      "options": ["Out", "In"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Left Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "eq.tone",
+      "set": {
+        "Ctrl Link": "Link",
+        "Mid Side": "L-R",
+        "L1-Dip/Pk": "Peak",
+        "L1-Gain": "2 dB",
+        "L7-Dip/Pk": "Peak",
+        "L7-Gain": "2 dB"
+      },
+      "aim": "a gentle lift of sub and air on a mix; balance the level with Left Gain"
+    },
+    {
+      "for": "width",
+      "set": {"Ctrl Link": "Unlink", "Mid Side": "M-S", "R7-Dip/Pk": "Peak", "R7-Gain": "2 dB"},
+      "aim": "air on the sides only; then Right Gain sets the overall side level"
+    },
+    {
+      "for": "eq.filter",
+      "set": {"Filter": "High Pass"},
+      "aim": "a steep 70 Hz cut with a little resonance that tightens the sub of a mix"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Mid Side",
+      "text": "M-S only works with Ctrl Link at Unlink, and Link is the default",
+      "source": "manual"
+    },
+    {
+      "param": "L1-Dip/Pk",
+      "text": "Gain is an amount: the Dip/Pk switch sets the direction, and the defaults differ by band (bands 1 and 3 start at Dip, the others at Peak). Check the switch before raising a band",
+      "source": "reamix"
+    },
+    {
+      "param": "Left Speed",
+      "text": "Changing Left Speed or Right Speed resets every band whose frequency was switched on its own: set the speed first, then the per-band Freq switches",
+      "source": "manual"
+    },
+    {
+      "param": "Ctrl Link",
+      "text": "Switching Ctrl Link from Unlink to Link copies the Left/Mid settings onto the Right/Side channel, losing any difference",
+      "source": "manual"
+    },
+    {
+      "param": "Left Byp",
+      "text": "Left Byp and Right Byp at Out still color through the amps and transformers; Power Off is the full bypass (Master Bypass On also bypasses)",
+      "source": "manual"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

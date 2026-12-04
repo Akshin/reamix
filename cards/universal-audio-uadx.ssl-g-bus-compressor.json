@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.ssl-g-bus-compressor",
+  "plugin": "VST3:UADx SSL G Bus Compressor (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2095, "fingerprint": "f90d0d42adba", "date": "2026-12-04"},
+  "roles": ["comp.glue", "comp.drums", "comp.parallel"],
+  "type": ["vca", "console"],
+  "color": "subtle",
+  "tone": ["punchy", "tight"],
+  "era": "vintage",
+  "speed": "adjustable",
+  "emulates": ["SSL 4000 G bus compressor"],
+  "practical": ["sidechain", "gui-only-controls"],
+  "sound": "The SSL console bus compressor: tight, punchy VCA glue that pulls a mix together and adds energy with a few dB of reduction. Reach for it on the mix bus from the start of the mix, on drum buses, or for parallel drums.",
+  "params": [
+    {"name": "Thresh", "does": "-15 to +15 dB; lower compresses more. The default +15 dB does nothing"},
+    {
+      "name": "Ratio",
+      "does": "2:1 most transparent, 4:1 moderate, 10:1 hard and audible; a lower ratio also lowers the effective threshold",
+      "options": ["2:1", "4:1", "10:1"]
+    },
+    {
+      "name": "Attack",
+      "does": "0.1–30 ms; 10–30 ms keeps the punch on a bus, 0.1–1 ms flattens transients",
+      "options": ["0.1 ms", "0.3 ms", "1 ms", "3 ms", "10 ms", "30 ms"]
+    },
+    {
+      "name": "Release",
+      "does": "0.1–1.2 s, or Auto (default): program-dependent multi-stage release, the most transparent",
+      "options": ["0.1 s", "0.3 s", "0.6 s", "1.2 s", "Auto"]
+    },
+    {"name": "Make Up", "does": "output gain after compression, 0 to +15 dB; default +3 dB"},
+    {
+      "name": "SC Filter",
+      "does": "12 dB/oct high-pass in the detector, Off or 20–500 Hz: keeps the bass from pumping the mix"
+    },
+    {"name": "Mix", "does": "dry/wet blend, 0–100 %: built-in parallel compression"},
+    {
+      "name": "Headroom",
+      "does": "internal operating level, a plug-in-only control: a higher dB value means LESS headroom, so the same input compresses harder and with more colour; a lower value is cleaner. Default 16 dB; not for automation (level jumps)",
+      "options": ["4 dB", "8 dB", "12 dB", "16 dB", "20 dB", "24 dB", "28 dB"]
+    },
+    {
+      "name": "Fade",
+      "does": "auto fade: Out fades the output to silence over Fade Rate, In fades back in",
+      "options": ["In", "Out"]
+    },
+    {"name": "Fade Rate", "does": "auto fade time, 1–60 s"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Make Up", "auto_gain": null},
+  "start": [
+    {
+      "for": "comp.glue",
+      "set": {"Ratio": "2:1", "Attack": "30 ms", "Release": "Auto", "Make Up": "0.0"},
+      "aim": "lower Thresh until the mix averages 1–2 dB of reduction (more on peaks), then match bypass with Make Up"
+    },
+    {
+      "for": "comp.drums",
+      "set": {"Ratio": "10:1", "Attack": "3 ms", "Release": "0.1 s", "Make Up": "0.0"},
+      "aim": "4–8 dB of reduction on the drum bus; a slower Attack if the hits lose their snap"
+    },
+    {
+      "for": "comp.parallel",
+      "set": {"Ratio": "10:1", "Attack": "0.1 ms", "Release": "0.1 s", "Mix": "30"},
+      "aim": "Thresh low enough for 10+ dB of reduction, then Mix 20–40 %"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Make Up",
+      "text": "Make Up defaults to +3 dB while Thresh +15 dB does no compression: inserting it just makes the track 3 dB louder, which biases any A/B; set Make Up to 0 first",
+      "source": "reamix"
+    },
+    {
+      "param": "Fade",
+      "text": "Fade Out starts an automatic fade to silence over Fade Rate (default 24.8 s); keep it In unless a fade is wanted",
+      "source": "manual"
+    },
+    {
+      "param": "Ratio",
+      "text": "Ratio moves the effective threshold: going from 10:1 to 2:1 compresses more at the same Thresh; recheck the amount after changing it",
+      "source": "manual"
+    },
+    {
+      "text": "External sidechain is supported, but its switch sits on the plug-in window's control bar and is not a host parameter: route the key with rx.sidechain, then the user turns Sidechain on in the window (not verified live in REAPER)",
+      "source": "manual"
+    },
+    {
+      "param": "Power",
+      "text": "No gain-reduction readout reaches the host; judge the amount with reamix gain. Power Off or Master Bypass On stop all processing",
+      "source": "reamix"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

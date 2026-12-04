@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.la-2a-gray-compressor",
+  "plugin": "VST3:UADx LA-2A Gray Compressor (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2091, "fingerprint": "25eec40f6d17", "date": "2026-12-04"},
+  "roles": ["comp.vocal", "comp.bass"],
+  "type": ["opto", "tube"],
+  "color": "subtle",
+  "tone": ["smooth", "warm"],
+  "era": "vintage",
+  "speed": "program-dependent",
+  "emulates": ["LA-2A Gray"],
+  "practical": [],
+  "sound": "Jim Lawrence's mid-60s Gray LA-2A: smooth tube optical leveling with a medium time constant, between the slow LA-2 and the quicker Silver. Reach for it to even out vocals, bass, strings or horns without audible grab.",
+  "params": [
+    {
+      "name": "Peak Reduct",
+      "does": "the amount of compression: higher lowers the threshold, from about 0 dB down to -40 dB over the knob; the 0–100 numbers are arbitrary. Min means no compression but still the tube color"
+    },
+    {
+      "name": "Gain",
+      "does": "make-up gain after the compression, up to about 40 dB over the knob; 0–100 numbers, not dB; does not change the amount of compression"
+    },
+    {
+      "name": "Comp/Limit",
+      "does": "Comp is about 3:1, Limit about infinity:1; both are soft, program- and frequency-dependent",
+      "options": ["Comp", "Limit"]
+    },
+    {
+      "name": "Emphasis",
+      "does": "HF emphasis on the detector only: 0 (default) is flat; toward 100 the lows trigger less and the highs more, so bright peaks and esses get compressed harder"
+    },
+    {
+      "name": "Mix",
+      "does": "dry/wet blend inside the plugin, 0–100; built-in parallel compression, phase-aligned"
+    },
+    {
+      "name": "Meter",
+      "does": "only picks what the window's VU shows: GR or output level at +4dB / +10dB",
+      "options": ["+10dB", "GR", "+4dB"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "comp.vocal",
+      "set": {"Comp/Limit": "Comp", "Emphasis": "0"},
+      "aim": "raise Peak Reduct until loud phrases get 3–6 dB of reduction, then match the level with Gain"
+    },
+    {"for": "comp.bass", "set": {"Comp/Limit": "Comp"}, "aim": "3–6 dB of steady leveling on the loud notes"}
+  ],
+  "traps": [
+    {
+      "param": "Peak Reduct",
+      "text": "Peak Reduct and Gain read Min and Max at their very ends: values between are set by number (0–100), the ends only as the 0..1 values 0 and 1",
+      "source": "reamix"
+    },
+    {
+      "param": "Gain",
+      "text": "Neither Peak Reduct nor Gain is in dB, and no gain-reduction readout reaches the host: judge the reduction with reamix gain or by ear, then match the level with Gain",
+      "source": "manual"
+    },
+    {
+      "text": "The optical cell releases in stages and can take seconds (minutes to recover fully) after loud passages: gain reduction hangs over the quiet part that follows. Judge it over a whole section, not one hit",
+      "source": "manual"
+    },
+    {
+      "param": "Emphasis",
+      "text": "Emphasis filters the detector, not the audio: raising it does not darken the sound, it makes the compressor react more to highs and less to lows. 0 is flat",
+      "source": "manual"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

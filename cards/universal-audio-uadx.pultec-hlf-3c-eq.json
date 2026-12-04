@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.pultec-hlf-3c-eq",
+  "plugin": "VST3:UADx Pultec HLF-3C EQ (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2087, "fingerprint": "13ea9e222cce", "date": "2026-12-04"},
+  "roles": ["eq.filter"],
+  "type": ["pultec-style", "filter", "passive"],
+  "color": "subtle",
+  "tone": ["smooth"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Pultec HLF-3C"],
+  "practical": [],
+  "sound": "A passive Pultec high- and low-cut filter with gentle 12 dB/oct slopes and no level loss on insert. Reach for it for broad, musical clean-up of instruments and groups, or for band-limited retro and telephone effects.",
+  "params": [
+    {
+      "name": "Low Cut",
+      "does": "high-pass corner: Off, or 50 to 2000 CPS (Hz) in 10 steps",
+      "options": [
+        "Off",
+        "50 CPS",
+        "80 CPS",
+        "100 CPS",
+        "150 CPS",
+        "250 CPS",
+        "500 CPS",
+        "750 CPS",
+        "1000 CPS",
+        "1500 CPS",
+        "2000 CPS"
+      ]
+    },
+    {
+      "name": "High Cut",
+      "does": "low-pass corner: 1.5 to 15 KCS (kHz) in 10 steps, or Off",
+      "options": ["1.5 KCS", "2 KCS", "3 KCS", "4 KCS", "5 KCS", "6 KCS", "8 KCS", "10 KCS", "12 KCS", "15 KCS", "Off"]
+    },
+    {"name": "Enable", "does": "In processes; Out bypasses the whole plugin", "options": ["Out", "In"]}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "eq.filter",
+      "set": {"Low Cut": "80 CPS", "High Cut": "15 KCS"},
+      "aim": "gentle clean-up of rumble and hiss on an instrument or group"
+    },
+    {
+      "for": "eq.filter",
+      "set": {"Low Cut": "500 CPS", "High Cut": "3 KCS"},
+      "aim": "a narrow old-radio or telephone band for a vocal or effect"
+    }
+  ],
+  "traps": [
+    {
+      "param": "High Cut",
+      "text": "High Cut's Off is at the top of its range and Low Cut's at the bottom: to switch High Cut off set the text Off, not its lowest value",
+      "source": "reamix"
+    },
+    {
+      "text": "12 dB/oct slopes are gentle: a cut reaches well past its corner, so place it further from the wanted sound than with a steep filter",
+      "source": "knowledge"
+    },
+    {
+      "text": "No output control: the cuts lower the level; match it with the track volume",
+      "source": "reamix"
+    },
+    {
+      "param": "Enable",
+      "text": "Unlike the other Pultecs, Enable Out is a true bypass here; Master Bypass On also bypasses",
+      "source": "manual"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

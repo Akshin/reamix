@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.brigade-chorus",
+  "plugin": "VST3:UADx Brigade Chorus (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2092, "fingerprint": "fbf29cb2802b", "date": "2026-12-04"},
+  "roles": ["modulation", "width"],
+  "type": ["chorus", "bbd"],
+  "color": "colored",
+  "tone": ["warm", "lush", "wide"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["BOSS CE-1 Chorus Ensemble"],
+  "practical": ["mono-to-stereo"],
+  "sound": "A bucket-brigade chorus pedal: thick, warm, slightly dark shimmer, or a deep pitch-wobbling vibrato. Reach for it to widen and thicken clean guitars, bass, electric piano and pads, or for an obvious late-70s chorus.",
+  "params": [
+    {"name": "Mod Select", "does": "Chorus or Vibrato; one at a time", "options": ["Chorus", "Vibrato"]},
+    {
+      "name": "Chorus",
+      "does": "chorus intensity, 0–10: depth and rate rise together; 2–4 subtle, 7–10 thick and fast; chorus mode only"
+    },
+    {"name": "Vib Depth", "does": "vibrato depth, 0–10; vibrato mode only"},
+    {
+      "name": "Vib Rate",
+      "does": "vibrato speed, 0–10; even its slowest is faster than the chorus; vibrato mode only"
+    },
+    {
+      "name": "Mode",
+      "does": "Dual (default): each side its own pedal, dry plus chorus, LFOs 90° apart, keeps the stereo image; Classic: input summed to mono, dry left, effect right",
+      "options": ["Classic", "Dual"]
+    },
+    {
+      "name": "Enable",
+      "does": "Effect runs the chorus or vibrato; Normal is the pedal's own bypass, still coloured by its circuit",
+      "options": ["Effect", "Normal"]
+    },
+    {
+      "name": "Level",
+      "does": "signal level inside the pedal, 0–10, default 3.6; lower it if the sound distorts; it also sets the output level"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Level", "auto_gain": null},
+  "start": [
+    {
+      "for": "modulation",
+      "set": {"Mod Select": "Chorus", "Enable": "Effect", "Mode": "Dual", "Chorus": "3.0"},
+      "aim": "gentle shimmer and width on a clean guitar, keys or pad on an insert; raise Chorus for deeper, faster movement"
+    },
+    {
+      "for": "width",
+      "set": {"Mod Select": "Chorus", "Enable": "Effect", "Mode": "Classic", "Chorus": "5.0"},
+      "aim": "a mono source spread like the original pedal's two outputs, dry left and chorus right; check that the balance and mono sum still work"
+    },
+    {
+      "for": "modulation",
+      "set": {"Mod Select": "Vibrato", "Enable": "Effect", "Vib Depth": "3.0", "Vib Rate": "5.0"},
+      "aim": "a pitch wobble on a guitar or keys part; more Vib Depth quickly becomes seasick"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Enable",
+      "text": "Normal is not a true bypass: the modelled circuit still colours the sound and Level still applies; compare with Power or REAPER's bypass",
+      "source": "manual"
+    },
+    {
+      "param": "Mode",
+      "text": "Classic sums a stereo input to mono and puts only dry on the left and only effect on the right: the source's stereo image is lost and the sides are unbalanced",
+      "source": "manual"
+    },
+    {
+      "param": "Chorus",
+      "text": "Chorus sets depth and rate with one knob and does nothing in vibrato mode; Vib Depth and Vib Rate do nothing in chorus mode",
+      "source": "manual"
+    },
+    {
+      "text": "There is no mix or wet-solo control and its chorus output always carries the dry signal: use it on an insert and soften it with REAPER's Wet; on a send the return adds a second copy of the dry signal",
+      "source": "knowledge"
+    },
+    {
+      "param": "Level",
+      "text": "Level drives the modelled circuit as well as the output; the distortion warning light is only in the plugin window, so listen for grit after raising it",
+      "source": "manual"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

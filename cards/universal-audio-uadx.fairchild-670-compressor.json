@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.fairchild-670-compressor",
+  "plugin": "VST3:UADx Fairchild 670 Compressor (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2106, "fingerprint": "4e0028e5e909", "date": "2026-12-04"},
+  "roles": ["comp.glue", "comp.vocal", "comp.bass", "comp.drums"],
+  "type": ["vari-mu", "tube", "mid-side"],
+  "color": "colored",
+  "tone": ["warm", "smooth", "punchy"],
+  "era": "vintage",
+  "speed": "adjustable",
+  "emulates": ["Fairchild 670"],
+  "practical": ["mid-side"],
+  "sound": "The stereo Fairchild tube limiter: thick, warm vari-mu compression with left/right or mid/side (Lat/Vert) operation. Reach for it on a mix or drum bus for glue and vibe, or on vocals, bass and keys for colourful control.",
+  "params": [
+    {
+      "name": "L Input",
+      "does": "stepped input gain, -20 to 0 dB; -4 dB (default) is unity, more hits the tube harder: more compression and distortion. R Input for the right/side channel",
+      "options": [
+        "-20 dB",
+        "-19 dB",
+        "-18 dB",
+        "-17 dB",
+        "-16 dB",
+        "-15 dB",
+        "-14 dB",
+        "-13 dB",
+        "-12 dB",
+        "-11 dB",
+        "-10 dB",
+        "-9 dB",
+        "-8 dB",
+        "-7 dB",
+        "-6 dB",
+        "-5 dB",
+        "-4 dB",
+        "-3 dB",
+        "-2 dB",
+        "-1 dB",
+        "0 dB"
+      ]
+    },
+    {
+      "name": "L Thresh",
+      "does": "0–10 knob (not dB): a higher number compresses more; default 1.5. R Thresh for the other channel"
+    },
+    {
+      "name": "L TimeCnst",
+      "does": "attack/release: 1 fastest (release about 0.3 s), 2–4 successively slower (up to about 5 s), 5 and 6 program-dependent (5: 2 s on transients, up to 10 s on repeated peaks; 6: 0.3 s on transients, up to 25 s on sustained loud material). R TimeCnst for the other channel",
+      "options": ["1", "2", "3", "4", "5", "6"]
+    },
+    {
+      "name": "L DC Thr",
+      "does": "knee and ratio, 0–10: higher gives a lower ratio, broader knee and lower threshold; default 8.6. R DC Thr for the other channel"
+    },
+    {
+      "name": "L SC Filt",
+      "does": "12 dB/oct high-pass in the detector, Off or 20–500 Hz. R SC Filt for the other channel"
+    },
+    {
+      "name": "L Bal",
+      "does": "tube bias balance, -10 to +10; 0 is calibrated, off-centre adds a thump on attacks. R Bal for the other channel"
+    },
+    {"name": "L Output", "does": "clean output gain, -20 to +20 dB. R Output for the other channel"},
+    {
+      "name": "AGC Matrix",
+      "does": "L-R compresses left and right; L-V (lateral/vertical) compresses mid with the L controls and side with the R controls",
+      "options": ["L-R", "L-V"]
+    },
+    {
+      "name": "SC Link",
+      "does": "Link makes both channels compress by the same amount (stable image); Unlink runs them independently",
+      "options": ["Unlink", "Link"]
+    },
+    {
+      "name": "Ctrl Link",
+      "does": "Link gangs the R controls to the L controls in the window",
+      "options": ["Unlink", "Link"]
+    },
+    {"name": "Mix", "does": "dry/wet blend, 0–100 %: built-in parallel compression"},
+    {
+      "name": "Headroom",
+      "does": "internal operating level, a plug-in-only control: a higher dB value means LESS headroom, so the same input compresses harder and with more colour; a lower value is cleaner. Default 16 dB; not for automation (level jumps)",
+      "options": ["4 dB", "8 dB", "12 dB", "16 dB", "20 dB", "24 dB", "28 dB"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "L Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "comp.glue",
+      "set": {"AGC Matrix": "L-R", "SC Link": "Link", "L TimeCnst": "5", "R TimeCnst": "5", "Headroom": "12 dB"},
+      "aim": "raise L Thresh and R Thresh together until the mix gets 1–2 dB of reduction"
+    },
+    {
+      "for": "comp.vocal",
+      "set": {"L TimeCnst": "2", "R TimeCnst": "2", "SC Link": "Link"},
+      "aim": "3–5 dB of reduction on loud phrases via both Thresh controls; more Input for more tube colour"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Headroom",
+      "text": "At the default 16 dB, 0 dBFS equals about +20 dBu inside the model, so normal mix levels already give a lot of gain reduction: a lower Headroom value (12, 8 dB) compresses less and cleaner, a higher one more",
+      "source": "manual"
+    },
+    {
+      "param": "L Input",
+      "text": "Input and Thresh both set the amount: more Input with less Thresh gives the same compression with more distortion. Thresh is a 0–10 knob where higher compresses more; Input -4 dB is unity",
+      "source": "manual"
+    },
+    {
+      "param": "Ctrl Link",
+      "text": "Every channel control comes twice (L …, R …). Ctrl Link gangs them in the window, but whether a host change to L moves R is not verified: set both. With AGC Matrix on L-V, L is the mid and R the side; L Output and R Output then set mid and side level",
+      "source": "reamix"
+    },
+    {
+      "param": "L TimeCnst",
+      "text": "With SC Link on, attack and release follow the average of both TimeCnst settings; 5 and 6 release over many seconds on dense material, so gain reduction hangs into quiet passages",
+      "source": "manual"
+    },
+    {
+      "param": "L Bal",
+      "text": "Bal off 0.0 adds a thump on transients; Bal and Headroom are not for automation. Power Off or Master Bypass On stop all processing",
+      "source": "manual"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

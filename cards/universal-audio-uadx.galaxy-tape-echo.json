@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.galaxy-tape-echo",
+  "plugin": "VST3:UADx Galaxy Tape Echo (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2102, "fingerprint": "d87a43cc209f", "date": "2026-12-04"},
+  "roles": ["delay", "reverb", "saturation"],
+  "type": ["tape-delay", "spring", "multitap"],
+  "color": "colored",
+  "tone": ["warm", "dark", "gritty"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Roland RE-201 Space Echo"],
+  "practical": [],
+  "sound": "A tape echo with three playback heads and a spring reverb: warm, darkening repeats with wow, flutter and input grit, pitch-bending when the rate moves, self-oscillating at high feedback. Reach for it for slapback, dub throws and vintage echoes on vocals, guitars and drums.",
+  "params": [
+    {
+      "name": "Head Sel",
+      "does": "head combination: 1, 2, 3 single heads, 4 heads 2+3 (echo only); 5–11 echo plus spring reverb; Rev Only the spring alone"
+    },
+    {
+      "name": "Echo Rate ms",
+      "does": "repeat rate as a 0–10 knob (not ms), used with Sync Off: lower is slower and longer; head 1 spans about 69–177 ms, head 2 131–337, head 3 189–489; moving it bends the pitch like tape speed"
+    },
+    {
+      "name": "Echo Rate Note",
+      "does": "repeat rate with Sync On, 11 steps; the note value is shown only in the plugin window"
+    },
+    {
+      "name": "Sync",
+      "does": "On locks the repeats to the project tempo through Echo Rate Note",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Feedback",
+      "does": "repeats, 0–10: 0 one repeat, 2–4 a few, the upper range runs into self-oscillation"
+    },
+    {"name": "Echo Vol", "does": "level of the echoes, 0–10; 0 turns the echo off; default 5.0"},
+    {
+      "name": "Rev Vol",
+      "does": "level of the spring reverb, 0–10; default 0.0 (off); works only with Head Sel 5–11 or Rev Only"
+    },
+    {
+      "name": "Input Vol",
+      "does": "input level, 0–10, 5.0 is unity; above it the tape input clips and dirties echo and reverb"
+    },
+    {"name": "Output Vol", "does": "output of dry and wet together, 0–10, 5.0 is unity, about ±20 dB"},
+    {"name": "Treble", "does": "high shelf on the echoes only, -5.0 to 5.0; 0.0 flat"},
+    {
+      "name": "Bass",
+      "does": "low shelf on the echoes only, -5.0 to 5.0; cut to keep repeats out of the low end"
+    },
+    {
+      "name": "Input Send",
+      "does": "Mute stops new signal entering the echo while repeats continue: automate it for dub throws",
+      "options": ["Mute", "Echo"]
+    },
+    {
+      "name": "Loop Age",
+      "does": "tape condition: New cleanest, Used (default) some wear, Old duller with more wow and flutter",
+      "options": ["New", "Used", "Old"]
+    },
+    {"name": "Echo Pan", "does": "where the echoes sit in the stereo image; the dry signal is not moved"},
+    {
+      "name": "Wet Solo",
+      "does": "On mutes the dry signal: On on a delay return, Off on an insert",
+      "options": ["Off", "On"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Vol", "auto_gain": null},
+  "start": [
+    {
+      "for": "delay",
+      "set": {
+        "Wet Solo": "On",
+        "Head Sel": " 3",
+        "Sync": "Off",
+        "Feedback": "3.0",
+        "Treble": "-1.0",
+        "Loop Age": "Used"
+      },
+      "aim": "warm repeats on a return, 2–3 audible; set the time with Echo Rate ms by ear (head 3: about 190–490 ms) and the amount with the send level"
+    },
+    {
+      "for": "delay",
+      "set": {"Wet Solo": "Off", "Head Sel": " 1", "Feedback": "0.0", "Echo Vol": "3.0", "Loop Age": "New"},
+      "aim": "a single slapback of 70–180 ms on a vocal or guitar insert, sitting about 10 dB under the dry"
+    },
+    {
+      "for": "reverb",
+      "set": {"Wet Solo": "On", "Head Sel": "Rev Only", "Rev Vol": "5.0"},
+      "aim": "the spring reverb alone on a return for guitars, snare or a retro vocal"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Echo Rate ms",
+      "text": "Despite the name it shows 0–10, not milliseconds, and lower values give longer delays; the real time depends on Head Sel and is shown only in the plugin window, so judge it by ear",
+      "source": "manual"
+    },
+    {
+      "param": "Wet Solo",
+      "text": "Off by default and there is no mix knob: on a delay return the dry signal comes back at full level. Set it On on a return; on an insert balance with Echo Vol and Rev Vol",
+      "source": "manual"
+    },
+    {
+      "param": "Feedback",
+      "text": "High Feedback self-oscillates and the level keeps building even without input; toggling Power clears the loop",
+      "source": "manual"
+    },
+    {
+      "param": "Input Vol",
+      "text": "The tape input clips easily already at unity (5.0); for clean echoes lower Input Vol and raise Output Vol by the same amount",
+      "source": "manual"
+    },
+    {
+      "param": "Rev Vol",
+      "text": "Rev Vol starts at 0.0 and works only in Head Sel 5–11 and Rev Only; Echo Vol does nothing in Rev Only",
+      "source": "manual"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.capitol-chambers",
+  "plugin": "VST3:UADx Capitol Chambers (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2097, "fingerprint": "2c70c5f91d21", "date": "2026-12-04"},
+  "roles": ["reverb"],
+  "type": ["chamber"],
+  "color": "colored",
+  "tone": ["smooth", "warm", "lush"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Capitol Studios echo chambers"],
+  "practical": ["latency", "presets-matter"],
+  "sound": "Four real echo chambers under the Capitol Tower, with their speakers, mics and preamps: dense, natural, hi-fi reverb with long tails (5–9.5 s at full Decay). Reach for it for classic vocal, drum and string reverb that sounds like a real room rather than a plate or algorithm.",
+  "params": [
+    {
+      "name": "Chambers",
+      "does": "which chamber: 4 (default) the most balanced with the shortest natural tail, 2 rich low-mids, 6 warm and long, 7 the longest and most even decay",
+      "options": ["2", "4", "6", "7"]
+    },
+    {
+      "name": "Microphones",
+      "does": "mic pair: SM80 (default) even and far-reaching, 21D the original band-limited sound, 44 a coloured ribbon, C37A a refined cardioid",
+      "options": ["21D", "44", "SM80", "C37A"]
+    },
+    {
+      "name": "Position",
+      "does": "mic distance from the speakers, Min to Max; Max (default) is the original spot; closer is tighter, more present, louder and bassier"
+    },
+    {"name": "Decay", "does": "reverb time, Min (about 1 s) to Max (default, the chamber's natural 5–9.5 s)"},
+    {"name": "Predelay", "does": "gap before the reverb, 0–250 ms; 10–40 ms keeps the source's attack clear"},
+    {
+      "name": "Filter",
+      "does": "6 dB/oct low cut on the reverb, Off or 80–750 Hz; 150–300 Hz keeps the tail out of the low end"
+    },
+    {"name": "Bass", "does": "shelf at 125 Hz on the reverb, ±10.0 dB"},
+    {"name": "Mid", "does": "bell at 500 Hz on the reverb, ±10.0 dB; cut to clear mud"},
+    {"name": "Treble", "does": "shelf at 5 kHz on the reverb, ±10.0 dB"},
+    {
+      "name": "Mix",
+      "does": "dry/wet, 0–100 %, finely spaced at low values; 15 % is the knob's centre and default; ignored while Wet Solo is On"
+    },
+    {
+      "name": "Wet Solo",
+      "does": "On (default) mutes the dry and ignores Mix: On on a reverb return, Off on an insert",
+      "options": ["Off", "On"]
+    },
+    {"name": "Width", "does": "stereo width of the reverb, 0 % mono to 100 % (default) as recorded"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "reverb",
+      "set": {"Wet Solo": "On", "Chambers": "4", "Microphones": "SM80", "Predelay": "20", "Bass": "-3.0"},
+      "aim": "a classic natural chamber for vocals or drums on a return, 100% wet; shorten with Decay if the tail is too long and set the amount with the send level"
+    },
+    {
+      "for": "reverb",
+      "set": {"Wet Solo": "On", "Chambers": "7", "Microphones": "SM80", "Predelay": "40"},
+      "aim": "the longest, most even tail on a return for strings, pads or ballad vocals"
+    },
+    {
+      "for": "reverb",
+      "set": {"Wet Solo": "Off", "Mix": "12", "Chambers": "4", "Predelay": "10"},
+      "aim": "a touch of chamber on a single insert, felt more than heard"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Wet Solo",
+      "text": "Wet Solo is On by default: on an insert the dry signal is muted and Mix does nothing. Turn it Off on an insert; leave it On on a return",
+      "source": "reamix"
+    },
+    {
+      "param": "Decay",
+      "text": "Position and Decay read Min/Max and Filter reads Off at their very ends: values between are set by number, the ends only as the 0..1 values 0 and 1",
+      "source": "reamix"
+    },
+    {
+      "param": "Chambers",
+      "text": "Changing Chambers, Microphones, Position or Decay recalculates the model: the change is heard after a delay and may click; set them during silence and do not automate them",
+      "source": "manual"
+    },
+    {
+      "text": "Higher latency than most plugins; harmless on a return or at mixdown, but noticeable when monitoring a live input through it",
+      "source": "manual"
+    },
+    {
+      "param": "Position",
+      "text": "Moving the mics closer raises the reverb's level and bass (proximity); recheck the return level after changing Position",
+      "source": "manual"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

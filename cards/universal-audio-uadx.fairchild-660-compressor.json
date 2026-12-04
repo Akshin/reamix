@@ -1,0 +1,121 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.fairchild-660-compressor",
+  "plugin": "VST3:UADx Fairchild 660 Compressor (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2095, "fingerprint": "e713a385a09a", "date": "2026-12-04"},
+  "roles": ["comp.vocal", "comp.bass", "comp.drums"],
+  "type": ["vari-mu", "tube"],
+  "color": "colored",
+  "tone": ["warm", "smooth", "punchy"],
+  "era": "vintage",
+  "speed": "adjustable",
+  "emulates": ["Fairchild 660"],
+  "practical": [],
+  "sound": "The single-channel Fairchild tube limiter: thick, warm vari-mu compression that adds harmonics and weight. Reach for it on vocals, bass, piano, guitars and drums when you want character as well as control.",
+  "params": [
+    {
+      "name": "Input",
+      "does": "stepped input gain, -Inf to 0 dB; -14 dB (default) is unity, more hits the tube harder: more compression and distortion",
+      "options": [
+        "-Inf",
+        "-48 dB",
+        "-44 dB",
+        "-36 dB",
+        "-32 dB",
+        "-30 dB",
+        "-28 dB",
+        "-26 dB",
+        "-24 dB",
+        "-22 dB",
+        "-20 dB",
+        "-18 dB",
+        "-16 dB",
+        "-14 dB",
+        "-12 dB",
+        "-10 dB",
+        "-8 dB",
+        "-6 dB",
+        "-4 dB",
+        "-2 dB",
+        "0 dB"
+      ]
+    },
+    {
+      "name": "Thresh",
+      "does": "0–10 knob (not dB): a higher number lowers the threshold and compresses more; default 5"
+    },
+    {
+      "name": "Time Const",
+      "does": "attack/release: 1 fastest (release about 0.3 s), 2–4 successively slower (up to about 5 s), 5 and 6 program-dependent (5: 2 s on transients, up to 10 s on repeated peaks; 6: 0.3 s on transients, up to 25 s on sustained loud material)",
+      "options": ["1", "2", "3", "4", "5", "6"]
+    },
+    {
+      "name": "DC Thr",
+      "does": "knee and ratio, 0–10: higher gives a lower ratio, broader knee and lower threshold; lower is closer to limiting; default 7.5"
+    },
+    {
+      "name": "SC Filt",
+      "does": "12 dB/oct high-pass in the detector, Off or 20–500 Hz: bass drives the compression less"
+    },
+    {
+      "name": "Bal",
+      "does": "tube bias balance, -10 to +10; 0 is calibrated, off-centre adds a thump on each attack"
+    },
+    {"name": "Output", "does": "clean output gain, -20 to +20 dB"},
+    {"name": "Mix", "does": "dry/wet blend, 0–100 %: built-in parallel compression"},
+    {
+      "name": "Headroom",
+      "does": "internal operating level, a plug-in-only control: a higher dB value means LESS headroom, so the same input compresses harder and with more colour; a lower value is cleaner. Default 16 dB; not for automation (level jumps)",
+      "options": ["4 dB", "8 dB", "12 dB", "16 dB", "20 dB", "24 dB", "28 dB"]
+    },
+    {
+      "name": "Meter",
+      "does": "only chooses what the window's VU meter shows; the host cannot read the gain reduction",
+      "options": ["In", "GR", "Out"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "comp.vocal",
+      "set": {"Time Const": "2", "Input": "-14 dB"},
+      "aim": "raise Thresh until loud phrases get 3–5 dB of reduction; Headroom 12 dB if the default compresses too much"
+    },
+    {
+      "for": "comp.bass",
+      "set": {"Time Const": "1", "Input": "-14 dB"},
+      "aim": "3–6 dB of reduction on the loud notes; more Input for more tube growl"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Headroom",
+      "text": "At the default 16 dB, 0 dBFS equals about +20 dBu inside the model, so normal mix levels already give a lot of gain reduction: a lower Headroom value (12, 8 dB) compresses less and cleaner, a higher one more",
+      "source": "manual"
+    },
+    {
+      "param": "Input",
+      "text": "Input and Thresh both set the amount: more Input with less Thresh gives the same compression with more distortion. Input -14 dB is unity, 0 dB is 14 dB of drive, and -Inf still leaks some signal",
+      "source": "manual"
+    },
+    {
+      "param": "Thresh",
+      "text": "Thresh is a 0–10 knob where a higher number compresses more; it is not a level in dB",
+      "source": "manual"
+    },
+    {
+      "param": "Time Const",
+      "text": "Time Const 5 and 6 release over many seconds on dense material: gain reduction hangs into quiet passages. The default here is 1",
+      "source": "manual"
+    },
+    {
+      "param": "Bal",
+      "text": "Bal off 0.0 adds a thump on transients; Bal and Headroom are not for automation (settling artifacts, level jumps). Power Off or Master Bypass On stop all processing",
+      "source": "manual"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

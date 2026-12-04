@@ -1,5 +1,5 @@
 """Plugin cards (cards/*.json): the format, the vocabulary, the limits, and for stock plugins the
-parameter names against the live lists in tests/data/stock_params.json (read from REAPER 7)."""
+parameter names against the live lists in tests/data/live_params.json (read from REAPER 7.84)."""
 
 import json
 import re
@@ -13,7 +13,11 @@ from reamix.plugins import card_id
 ROOT = Path(__file__).resolve().parents[1]
 CARDS = ROOT / "cards"
 VOCAB = json.loads((CARDS / "vocabulary.json").read_text(encoding="utf-8"))
-LIVE = json.loads((ROOT / "tests" / "data" / "stock_params.json").read_text(encoding="utf-8"))
+LIVE = json.loads((ROOT / "tests" / "data" / "live_params.json").read_text(encoding="utf-8"))
+# The fixture keeps the names by index without VST3's thousands of "MIDI CC" parameters; here every
+# plugin gets its full list back, with a stand-in for each of those.
+for _live in LIVE.values():
+    _live["params"] = [_live["names"].get(str(i), f"(MIDI CC #{i})") for i in range(_live["count"])]
 FILES = sorted(p for p in CARDS.glob("*.json") if p.name != "vocabulary.json")
 FIELDS = {
     "schema", "id", "plugin", "aliases", "checked", "roles", "type", "color", "tone", "era", "speed",
@@ -38,6 +42,8 @@ FIELDS = {
         ("VST3i: Kontakt 8 (Native Instruments) (64 out)", "native-instruments.kontakt-8"),
         ("CLAPi:Surge XT (Surge Synth Team)", "surge-synth-team.surge-xt"),
         ("VST: ReaComp (Cockos)", "cockos.reacomp"),
+        ("VST3:UADx 1176 FET Compressor (Universal Audio (UADx))", "universal-audio-uadx.1176-fet-compressor"),
+        ("AU:Universal Audio (UADx): UADx 1176 FET Compressor", "universal-audio-uadx.1176-fet-compressor"),
     ],
 )
 def test_card_id(add, expected):
@@ -101,11 +107,11 @@ def test_card_format(path):
         assert set(card["output"]) == {"param", "auto_gain"}
 
 
-STOCK = [p for p in FILES if p.stem in LIVE]
+CHECKED = [p for p in FILES if p.stem in LIVE]
 
 
-@pytest.mark.parametrize("path", STOCK, ids=lambda p: p.stem)
-def test_stock_card_matches_the_live_plugin(path):
+@pytest.mark.parametrize("path", CHECKED, ids=lambda p: p.stem)
+def test_card_matches_the_live_plugin(path):
     card, live = load(path), LIVE[path.stem]
     names = live["params"]
     assert card["plugin"] == live["plugin"]
@@ -156,7 +162,8 @@ def number(text: str) -> float | None:
 
 def test_fingerprints_of_the_live_lists():
     for card_id_, live in LIVE.items():
-        assert cards.fingerprint(live["params"]) == live["fingerprint"], card_id_
+        if len(live["names"]) == live["count"]:  # the whole list is in the fixture
+            assert cards.fingerprint(live["params"]) == live["fingerprint"], card_id_
 
 
 def test_all_cards_are_read_and_vocabulary_is_not_a_card():

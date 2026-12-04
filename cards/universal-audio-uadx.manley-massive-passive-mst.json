@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.manley-massive-passive-mst",
+  "plugin": "VST3:UADx Manley Massive Passive MST (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2134, "fingerprint": "a9c83ed12c9d", "date": "2026-12-04"},
+  "roles": ["eq.tone", "eq.filter"],
+  "type": ["tube", "parametric", "shelving", "passive"],
+  "color": "subtle",
+  "tone": ["smooth", "airy", "warm"],
+  "era": "modern",
+  "speed": null,
+  "emulates": ["Manley Massive Passive Mastering"],
+  "practical": [],
+  "sound": "The mastering version of the Massive Passive: the same passive tube four-band EQ with stepped, repeatable gain and bandwidth, finer ranges and filters tuned for program material. Reach for it for gentle, musical tone moves on a mix bus or master.",
+  "params": [
+    {
+      "name": "Ch1LoEnable",
+      "does": "BOOST or CUT applies the band's gain, OUT disables the band; the same five controls exist for LoMid, HiMid and Hi (Ch1LoMid…, Ch1HiMid…, Ch1Hi…) and for channel 2 (Ch2…)",
+      "options": ["CUT", "OUT", "BOOST"]
+    },
+    {"name": "Ch1LoShape", "does": "SHELF or BELL; every band can be either", "options": ["BELL", "SHELF"]},
+    {
+      "name": "Ch1LoGain",
+      "does": "amount, 0-11 dB in 16 steps of about 0.73 dB, applied as boost or cut by the band's Enable switch; bands work in parallel, so boosts at the same frequency do not add up"
+    },
+    {
+      "name": "Ch1LoBW",
+      "does": "bandwidth, 1.00-3.00 in 16 steps (default 1.00, the widest): 1.00 widest, 3.00 narrowest; also limits the gain: in BELL the full gain needs a narrow setting"
+    },
+    {"name": "Ch1LoFreq", "does": "Lo band frequency, 22 Hz to 1 kHz in 11 steps"},
+    {"name": "Ch1LoMidFreq", "does": "LoMid band frequency, 82 Hz to 3.9 kHz in 11 steps"},
+    {"name": "Ch1HiMidFreq", "does": "HiMid band frequency, 220 Hz to 10 kHz in 11 steps"},
+    {"name": "Ch1HiFreq", "does": "Hi band frequency, 560 Hz to 27 kHz in 11 steps"},
+    {"name": "Ch1HiEnable", "does": "BOOST, CUT or OUT for the Hi band", "options": ["CUT", "OUT", "BOOST"]},
+    {"name": "Ch1HiGain", "does": "Hi band amount, 0-11 dB in 16 steps of about 0.73 dB"},
+    {
+      "name": "Ch1HiPass",
+      "does": "18 dB/oct high-pass, tuned for mastering",
+      "options": ["OFF", "12 Hz", "16 Hz", "23 Hz", "30 Hz", "39 Hz"]
+    },
+    {
+      "name": "Ch1LoPass",
+      "does": "low-pass; 18 dB/oct (30 dB/oct at 52 kHz), tuned for mastering",
+      "options": ["OFF", "52 kHz", "40 kHz", "27 kHz", "20 kHz", "15 kHz"]
+    },
+    {
+      "name": "Ch1GAIN",
+      "does": "channel output, -2.50 to +2.50 in 0.5 dB steps; for matching the level with the EQ in and out"
+    },
+    {
+      "name": "Ch1ENABLE",
+      "does": "IN engages the channel's EQ; OUT keeps the tube and transformer color",
+      "options": ["OUT", "IN"]
+    },
+    {
+      "name": "CtrlLink",
+      "does": "LINKED: the Ch1 controls drive both channels; UNLINKED for different settings per channel",
+      "options": ["UNLINKED", "LINKED"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Ch1GAIN", "auto_gain": null},
+  "start": [
+    {
+      "for": "eq.tone",
+      "set": {
+        "Ch1HiEnable": "BOOST",
+        "Ch1HiShape": "SHELF",
+        "Ch1HiFreq": "16 kHz",
+        "Ch1HiBW": "2.07",
+        "Ch1HiGain": "1.47"
+      },
+      "aim": "a touch of air on a master; step Ch1HiGain one step at a time"
+    },
+    {
+      "for": "eq.tone",
+      "set": {
+        "Ch1LoEnable": "BOOST",
+        "Ch1LoShape": "SHELF",
+        "Ch1LoFreq": "47 Hz",
+        "Ch1LoBW": "2.07",
+        "Ch1LoGain": "1.47"
+      },
+      "aim": "a little weight under a mix without mud"
+    },
+    {
+      "for": "eq.filter",
+      "set": {"Ch1HiPass": "16 Hz"},
+      "aim": "subsonic clean-up on a master; these filters stay flat up to the knee"
+    }
+  ],
+  "traps": [
+    {
+      "param": "CtrlLink",
+      "text": "LINKED by default: only the Ch1 parameters act, automation included; setting Ch2 parameters from the host does nothing. Unlink for different settings per channel",
+      "source": "manual"
+    },
+    {
+      "param": "Ch1LoGain",
+      "text": "Gain is an amount, not a boost/cut knob: the band's Enable switch sets the direction and is OUT by default, so raising Gain alone does nothing",
+      "source": "manual"
+    },
+    {
+      "param": "Ch1LoBW",
+      "text": "Bandwidth defaults to 1.00, the widest, unlike the middle setting of the standard version; in BELL a wide setting caps the band at about 6 dB, in SHELF a narrow (high) setting adds an opposite bump",
+      "source": "reamix"
+    },
+    {
+      "param": "Ch1LoPass",
+      "text": "Even the top positions touch the audible range: 52 kHz lifts 20 kHz by about 0.4 dB, 27 kHz is down about 0.6 dB there",
+      "source": "manual"
+    },
+    {
+      "param": "Ch1ENABLE",
+      "text": "OUT still passes the tubes and transformers; Power OFF (or Master Bypass On) is the true bypass",
+      "source": "manual"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

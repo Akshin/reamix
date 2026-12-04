@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.oxide-tape-recorder",
+  "plugin": "VST3:UADx Oxide Tape Recorder (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2091, "fingerprint": "0d7328483f26", "date": "2026-12-04"},
+  "roles": ["saturation", "tape"],
+  "type": ["tape"],
+  "color": "colored",
+  "tone": ["warm", "punchy"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": [],
+  "practical": [],
+  "sound": "A simplified tape recorder: 7.5 or 15 IPS, NAB or CCIR emphasis, tape or electronics-only path. Warm, punchy tape compression and head bump; reach for it first on individual tracks or groups, or on the mix bus, driving Input for more saturation.",
+  "params": [
+    {
+      "name": "Input Level",
+      "does": "level onto tape, -12 to +24 dB: the colour control, higher saturates and compresses more and is louder; -12 dBFS in reads 0 VU"
+    },
+    {"name": "Output Level", "does": "output gain, -24 to +12 dB, to bring the level back after Input Level"},
+    {
+      "name": "Path Select",
+      "does": "Repro: full tape sound; Input: machine electronics only, no tape",
+      "options": ["Input", "Repro"]
+    },
+    {
+      "name": "IPS",
+      "does": "15: warm head bump, flatter; 7.5: more colour and frequency shift",
+      "options": ["7.5 IPS", "15 IPS"]
+    },
+    {
+      "name": "Emphasis EQ",
+      "does": "NAB (US) or CCIR (European) tape EQ; also sets the hum to 60 or 50 Hz",
+      "options": ["NAB", "CCIR"]
+    },
+    {"name": "Noise Reduct", "does": "On removes the tape hiss and hum", "options": ["Off", "On"]},
+    {"name": "Power", "does": "On processes; Off bypasses the plugin", "options": ["Off", "On"]}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Level", "auto_gain": null},
+  "start": [
+    {
+      "for": "saturation",
+      "set": {"Path Select": "Repro", "IPS": "15 IPS", "Input Level": "4.0", "Output Level": "-4.0"},
+      "aim": "tape warmth and soft peaks on a track or bus; more Input Level for drive, 7.5 IPS for more colour, then match the level"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Input Level",
+      "text": "Input Level drives the tape and raises the level at once, with no auto gain: lower Output Level to compensate; equal and opposite settings are close to unity but not exact",
+      "source": "manual"
+    },
+    {
+      "param": "Path Select",
+      "text": "Input is the electronics only, without the tape sound; use Repro for tape",
+      "source": "manual"
+    },
+    {
+      "param": "Noise Reduct",
+      "text": "On by default; Off adds hiss and hum whose amount depends on the other settings",
+      "source": "manual"
+    },
+    {
+      "param": "Power",
+      "text": "Power Off (and Master Bypass On) silently bypasses the whole plugin",
+      "source": "reamix"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

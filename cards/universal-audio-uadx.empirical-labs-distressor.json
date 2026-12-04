@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.empirical-labs-distressor",
+  "plugin": "VST3:UADx Empirical Labs Distressor (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2095, "fingerprint": "57053127ab3e", "date": "2026-12-04"},
+  "roles": ["comp.vocal", "comp.drums", "comp.bass", "comp.parallel", "saturation"],
+  "type": [],
+  "color": "colored",
+  "tone": ["punchy", "aggressive", "warm"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": ["Empirical Labs EL8 Distressor"],
+  "practical": [],
+  "sound": "A versatile, colourful modern compressor: gentle long-knee ratios, opto-style 10:1, brick-wall NUKE, and Dist 2/Dist 3 harmonics. Reach for it on vocals, bass and drums, or to crush room mics.",
+  "params": [
+    {
+      "name": "Ratio",
+      "does": "each ratio also sets its own threshold and knee: 1:1 is saturation only, 2:1–3:1 very long soft knees, 4:1–6:1 general purpose, 10:1 opto-style curve, 20:1 and NUKE hard limiting",
+      "options": ["1:1", "2:1", "3:1", "4:1", "6:1", "10:1", "20:1", "NUKE"]
+    },
+    {
+      "name": "Input",
+      "does": "knob position 0–10.5 (no dB): drives the input and lowers the effective threshold, so it sets the amount of compression and saturation; there is no threshold control"
+    },
+    {
+      "name": "Attack",
+      "does": "knob position 0–10.5: 0 is the fastest (about 50 µs), 10 about 30 ms; above 3 keeps drum transients"
+    },
+    {
+      "name": "Release",
+      "does": "knob position 0–10.5: 0 is the fastest (0.05 s), 10 about 3.5 s; in 10:1 the release can stretch much longer"
+    },
+    {
+      "name": "Output",
+      "does": "output level as a knob position 0–10.5, default 6.5; non-linear, set by ear and reamix gain"
+    },
+    {
+      "name": "Detector",
+      "does": "detector options: HP keeps lows from triggering it, Emp makes it react to harsh 6 kHz content, Link links the stereo channels",
+      "options": ["Norm", "HP", "Emp", "HP+Emp", "Link", "HP+Link", "Emp+Link", "HP+Emp+Link"]
+    },
+    {
+      "name": "Audio",
+      "does": "processing in the audio path: HP is an 80 Hz high-pass, Dist 2 adds tube-like 2nd harmonic, Dist 3 tape-like 3rd harmonic",
+      "options": ["Norm", "HP", "Dist 2", "HP+Dist 2", "Dist 3", "HP+Dist 3"]
+    },
+    {"name": "Mix", "does": "dry/wet blend, 0–100 %: built-in parallel compression"},
+    {
+      "name": "Headroom",
+      "does": "internal operating level, a plug-in-only control: a higher dB value means LESS headroom, so the same input compresses harder and with more colour; a lower value is cleaner. Default 16 dB; not for automation (level jumps)",
+      "options": ["4 dB", "8 dB", "12 dB", "16 dB", "20 dB", "24 dB", "28 dB"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "comp.vocal",
+      "set": {"Ratio": "6:1", "Input": "5.0", "Attack": "5.0", "Release": "4.0", "Detector": "HP", "Audio": "HP"},
+      "aim": "raise Input until loud phrases get 3–10 dB of reduction, then match the level with Output"
+    },
+    {
+      "for": "comp.bass",
+      "set": {"Ratio": "4:1", "Attack": "5.0", "Release": "4.0"},
+      "aim": "4–8 dB of reduction on the loud notes via Input; Dist 2 or Dist 3 in Audio for more growl"
+    },
+    {
+      "for": "comp.drums",
+      "set": {"Ratio": "NUKE", "Attack": "5.0", "Release": "3.0"},
+      "aim": "room mics: drive Input for 15–20 dB of reduction and blend the room in with its fader or Mix"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Input",
+      "text": "Input sets both drive and threshold: more Input means more compression, more distortion and more level; compensate with Output",
+      "source": "manual"
+    },
+    {
+      "param": "Ratio",
+      "text": "1:1 does no compression at all: switching from heavily compressed settings to 1:1 makes the level jump. Every ratio also moves the threshold, so recheck the amount after changing it",
+      "source": "manual"
+    },
+    {
+      "param": "Attack",
+      "text": "Input, Attack, Release and Output are knob positions 0–10.5, not ms or dB; 0 is the fastest attack and release",
+      "source": "manual"
+    },
+    {
+      "param": 0,
+      "text": "Two parameters are named Bypass: 0 is the plug-in's own (Off/Byp), 2092 REAPER's. Power Off and Master Bypass On also stop processing",
+      "source": "reamix"
+    },
+    {
+      "param": "Detector",
+      "text": "On stereo sources the channels compress independently unless Detector includes Link; on a mono track Link emulates the hardware's unpatched link and changes threshold and distortion",
+      "source": "manual"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

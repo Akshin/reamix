@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.vibe-analog-machines-essentials",
+  "plugin": "VST3:UADx Vibe Analog Machines Essentials (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2087, "fingerprint": "364b22c61655", "date": "2026-12-04"},
+  "roles": ["saturation", "tape"],
+  "type": ["tape"],
+  "color": "colored",
+  "tone": ["warm", "gritty", "dark"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": [],
+  "practical": [],
+  "sound": "Four tape colour machines (Sweeten, Warm, Thicken, Vintagize) with one gain-compensated Drive control. From gentle tape warmth to dark lo-fi age; reach for it to add quick colour to beats, keys, vocals or buses.",
+  "params": [
+    {
+      "name": "Machine",
+      "does": "the tape model: SWEETEN gentle gloss, WARM vintage studio tape, THICKEN old recording, VINTAGIZE lo-fi",
+      "options": ["SWEETEN", "WARM", "THICKEN", "VINTAGIZE"]
+    },
+    {
+      "name": "Param 1",
+      "does": "Drive, 0–100: amount of tape overdrive; gain-compensated, so the level stays roughly the same"
+    },
+    {"name": "Power", "does": "ON processes; OFF bypasses the plugin", "options": ["OFF", "ON"]}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "saturation",
+      "set": {"Machine": "SWEETEN", "Param 1": "30.0"},
+      "aim": "gentle tape gloss on a track or bus; WARM or THICKEN for more age, VINTAGIZE for lo-fi"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Param 1",
+      "text": "Param 1 is the Drive control; there is no warble, tone or output control in this version: set the level after it with the track fader or reamix gain",
+      "source": "manual"
+    },
+    {
+      "param": "Machine",
+      "text": "Each machine keeps its own Drive: switching Machine recalls that machine's value",
+      "source": "manual"
+    },
+    {
+      "param": "Power",
+      "text": "Power uses upper-case texts ON and OFF; OFF (or Master Bypass On) silently bypasses the plugin",
+      "source": "reamix"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

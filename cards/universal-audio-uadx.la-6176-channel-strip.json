@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.la-6176-channel-strip",
+  "plugin": "VST3:UADx LA-6176 Channel Strip (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2109, "fingerprint": "e016f54ca9a9", "date": "2026-12-04"},
+  "roles": ["comp.vocal", "comp.drums", "comp.bass", "comp.parallel", "eq.tone", "saturation", "preamp"],
+  "type": ["channel-strip", "tube", "fet", "opto"],
+  "color": "colored",
+  "tone": ["warm", "punchy", "smooth"],
+  "era": "vintage",
+  "speed": "adjustable",
+  "emulates": ["UA 6176", "UA 610-B", "1176LN", "LA-2A"],
+  "practical": [],
+  "sound": "UA 610-B tube preamp with low and high shelves, then a switchable 1176 FET or LA-2A opto compressor. Warm tube colour plus either fast, punchy grab (1176: drums, bass, edgy vocals) or smooth levelling (LA-2A: vocals).",
+  "params": [
+    {
+      "name": "Input Select",
+      "does": "Line for mixing; the Mic entries add about 30 dB of tube gain and drive",
+      "options": ["Line", "(Mic) 500", "(Mic) 2.0k"]
+    },
+    {
+      "name": "Input Gain",
+      "does": "tube input stage, -10 to +10 dB in 5 dB steps; more gain means more colour",
+      "options": ["-10 dB", "-5 dB", "0 dB", "+5 dB", "+10 dB"]
+    },
+    {"name": "Level", "does": "tube output stage, bare 0–10: higher adds colour and level"},
+    {"name": "EQ Lo Gain", "does": "low shelf ±9 dB in steps at EQ Lo Freq (70, 100 or 200 Hz)"},
+    {"name": "EQ Hi Gain", "does": "high shelf ±9 dB in steps at EQ Hi Freq (4.5, 7 or 10 kHz)"},
+    {"name": "Dyn Mode", "does": "which compressor runs: 1176 FET or LA2A opto", "options": ["1176", "LA2A"]},
+    {
+      "name": "1176 Input",
+      "does": "bare 0–10: drives the 1176 into compression and raises level and distortion; there is no threshold"
+    },
+    {"name": "1176 Output", "does": "1176 make-up level, bare 0–10; does not change the compression"},
+    {"name": "1176 Atk", "does": "bare 0–10, 20–800 µs: 10 is fastest, 0 slowest"},
+    {"name": "1176 Rel", "does": "bare 0–10, 50 ms–1.1 s: 10 is fastest, 0 slowest"},
+    {
+      "name": "1176 Ratio",
+      "does": "4:1 compression, 8–20:1 limiting, ALL for the aggressive all-buttons sound, 1:1 for colour only",
+      "options": ["1:1", "4:1", "8:1", "12:1", "20:1", "ALL"]
+    },
+    {
+      "name": "1176 Mix",
+      "does": "dry/wet of the 1176, bare 0–10: 10 fully wet, 5 an equal blend; parallel compression without a send"
+    },
+    {
+      "name": "LA2A Pk Red",
+      "does": "LA-2A amount, bare 0–10: higher lowers the threshold, more gain reduction"
+    },
+    {"name": "LA2A Gain", "does": "LA-2A make-up level, bare 0–10; does not change the compression"},
+    {
+      "name": "LA2A Ratio",
+      "does": "Comp about 3:1, Limit near infinite; both vary with level and frequency",
+      "options": ["Comp", "Limit"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "1176 Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "comp.drums",
+      "set": {"Dyn Mode": "1176", "1176 Ratio": "4:1", "1176 Atk": "3.0", "1176 Rel": "7.0"},
+      "aim": "raise 1176 Input until hits come down 3–6 dB, then match the level with 1176 Output"
+    },
+    {
+      "for": "comp.vocal",
+      "set": {"Dyn Mode": "LA2A", "LA2A Ratio": "Comp", "LA2A Pk Red": "4.0"},
+      "aim": "3–5 dB of smooth levelling on the loud phrases, then match the level with LA2A Gain"
+    },
+    {
+      "for": "comp.parallel",
+      "set": {"Dyn Mode": "1176", "1176 Ratio": "ALL", "1176 Atk": "10.0", "1176 Mix": "4.0"},
+      "aim": "push 1176 Input for heavy crush, then set 1176 Mix 3–5 so the crushed sound sits under the dry"
+    }
+  ],
+  "traps": [
+    {
+      "param": "1176 Rel",
+      "text": "10 is the fastest end on both 1176 Atk and 1176 Rel, and the release default 10.0 is the fastest (50 ms): low notes can distort and pump; lower it for bass and vocals",
+      "source": "manual"
+    },
+    {
+      "param": "Dyn Mode",
+      "text": "Only the selected compressor's knobs act: the 1176 controls do nothing in LA2A mode and the reverse; the make-up level is 1176 Output in one mode and LA2A Gain in the other, and Dyn Bypass removes both",
+      "source": "manual"
+    },
+    {
+      "param": "1176 Input",
+      "text": "Input sets drive and threshold together and signal is compressed even at 0; with the defaults (Dyn In, 8:1) the strip compresses as soon as it is inserted",
+      "source": "manual"
+    },
+    {
+      "param": "LA2A Pk Red",
+      "text": "The manual describes the LA-2A knobs as 0–100; the host shows 0.0–10.0, uncalibrated, with no dB",
+      "source": "reamix"
+    },
+    {
+      "param": "Input Select",
+      "text": "The Mic entries add about 30 dB of tube gain, a large jump in level and distortion; the Hi-Z entries only work with an Apollo interface",
+      "source": "manual"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

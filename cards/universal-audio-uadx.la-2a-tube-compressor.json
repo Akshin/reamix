@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.la-2a-tube-compressor",
+  "plugin": "VST3:UADx LA-2A Tube Compressor (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2089, "fingerprint": "702d0064d196", "date": "2026-12-04"},
+  "roles": ["comp.vocal", "comp.bass"],
+  "type": ["opto", "tube"],
+  "color": "subtle",
+  "tone": ["smooth", "warm"],
+  "era": "vintage",
+  "speed": "program-dependent",
+  "emulates": ["LA-2A Silver"],
+  "practical": [],
+  "sound": "A simplified LA-2A Silver: smooth, program-dependent tube optical compression with just the essential controls. Reach for it to level vocals, bass, strings or horns gently and add a little tube warmth.",
+  "params": [
+    {
+      "name": "Peak Reduct",
+      "does": "the amount of compression: higher lowers the threshold, from about 0 dB down to -40 dB over the knob; the 0–100 numbers are arbitrary. Min means no compression but still the tube color"
+    },
+    {
+      "name": "Gain",
+      "does": "make-up gain after the compression, up to about 40 dB over the knob; 0–100 numbers, not dB; does not change the amount of compression"
+    },
+    {
+      "name": "Comp/Limit",
+      "does": "Comp is about 3:1, Limit about infinity:1; both are soft, program- and frequency-dependent",
+      "options": ["Comp", "Limit"]
+    },
+    {
+      "name": "Meter",
+      "does": "only picks what the window's VU shows: GR or output level at +4dB / +10dB",
+      "options": ["+10dB", "GR", "+4dB"]
+    },
+    {
+      "name": "Wet",
+      "does": "REAPER's dry/wet mix; this version has no Mix of its own, so use it for parallel compression"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "comp.vocal",
+      "set": {"Comp/Limit": "Comp"},
+      "aim": "raise Peak Reduct until loud phrases get 3–6 dB of reduction, then match the level with Gain"
+    },
+    {"for": "comp.bass", "set": {"Comp/Limit": "Comp"}, "aim": "3–6 dB of steady leveling on the loud notes"}
+  ],
+  "traps": [
+    {
+      "param": "Peak Reduct",
+      "text": "Peak Reduct and Gain read Min and Max at their very ends: values between are set by number (0–100), the ends only as the 0..1 values 0 and 1",
+      "source": "reamix"
+    },
+    {
+      "param": "Gain",
+      "text": "Neither Peak Reduct nor Gain is in dB, and no gain-reduction readout reaches the host: judge the reduction with reamix gain or by ear, then match the level with Gain",
+      "source": "manual"
+    },
+    {
+      "text": "The optical cell releases in stages and can take seconds (minutes to recover fully) after loud passages: gain reduction hangs over the quiet part that follows. Judge it over a whole section, not one hit",
+      "source": "manual"
+    },
+    {
+      "param": "Wet",
+      "text": "No Emphasis or Mix here (the LA-2A Silver in the Leveler Collection has both): for parallel use REAPER's Wet",
+      "source": "reamix"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

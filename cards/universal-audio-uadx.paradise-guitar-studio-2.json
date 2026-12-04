@@ -1,0 +1,123 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.paradise-guitar-studio-2",
+  "plugin": "VST3:UADx Paradise Guitar Studio 2 (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2138, "fingerprint": "19fc3d4c2dbb", "date": "2026-12-04"},
+  "roles": ["amp"],
+  "type": ["amp-sim", "tube"],
+  "color": "heavy",
+  "tone": ["warm", "gritty", "aggressive"],
+  "era": null,
+  "speed": null,
+  "emulates": [
+    "Fender Deluxe Reverb",
+    "Dumble Overdrive Special",
+    "Marshall Super Lead",
+    "Marshall JCM800",
+    "Vox AC30",
+    "Fender Showman",
+    "Fender Tweed Deluxe",
+    "Peavey 5150",
+    "Mesa/Boogie Dual Rectifier",
+    "Alembic F-2B"
+  ],
+  "practical": ["gui-only-controls", "presets-matter", "mono-to-stereo"],
+  "sound": "A whole guitar rig in one plug-in: ten UA amp models from vintage cleans to modern high gain, 50+ miked cabs, four room types, 30+ pedals and studio effects before and after the amp, gate and limiter. Reach for it on a DI guitar, or a DI bass through the cleaner amps, for a complete chain.",
+  "params": [
+    {
+      "name": "Input Trim",
+      "does": "level into the rig, dB (-24 to +24); 0.0 is the Hi-Z calibration (DI through an instrument input at minimum gain); lower it for hot, preamplified DIs"
+    },
+    {
+      "name": "Cab and Mic",
+      "does": "50+ cab/mic pairs named by size and type, e.g. '4x12 Stripped GB', '2x12 JBF120 Thick', '2x15 Dual Showtime Warm'; Direct removes the cab and the room; read the exact names with reamix fx --all"
+    },
+    {
+      "name": "Room",
+      "does": "room mics blended in after the cab, %; high settings also raise the level; the room type is chosen in the window"
+    },
+    {
+      "name": "Amp Output",
+      "does": "level after the amp and cab section, dB (-14 to +14); balances the amp against the effects"
+    },
+    {
+      "name": "Output",
+      "does": "final plug-in output, dB, -inf to +24 on a non-linear scale (halfway reads -18 dB); a fresh instance reads 12.0 dB"
+    },
+    {
+      "name": "Limiter Power",
+      "does": "hard limiter at the output that holds peaks under 0 dBFS; on in a fresh instance",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Gate Enable",
+      "does": "noise gate keyed from the input; acts before the amp or after it (position chosen in the window); Gate Threshold, Gate Attack, Gate Release, Gate Attenuation and Gate Hold are 0–100 without units",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Gate Threshold",
+      "does": "gate opening level, 0–100; set it while the part plays so the softest notes survive"
+    },
+    {
+      "name": "PreFX Power",
+      "does": "bypasses the whole effects section before the amp",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "PreFX 1 Power",
+      "does": "on/off of pre-amp slot 1 (PreFX 2–5 Power likewise, PostFX 1–5 Power after the amp); which effect sits in a slot is chosen only in the window",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "PreFX Output",
+      "does": "level out of the pre-amp effects into the amp, dB (-14 to +14): more drives the amp harder"
+    },
+    {
+      "name": "PostFX Power",
+      "does": "bypasses the whole effects section after the amp",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Amp Power",
+      "does": "bypasses the amp and cab, leaving only the effects",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Control 01",
+      "does": "first of 24 automation slots (Control 01–24): empty and 0–1 until a control is assigned to it in the window by right-click; changing the amp or effect clears its assignments"
+    },
+    {"name": "Power", "does": "On/Off of the whole plug-in; Off bypasses it", "options": ["Off", "On"]}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [],
+  "traps": [
+    {
+      "text": "The amp model, its knobs, the room type, the gate position, and the choice and settings of every pedal and effect are not host parameters: they are set in the plug-in window or by presets, or automated only through a Control 01–24 slot assigned in the window. Ask the user to pick the amp or preset",
+      "source": "manual"
+    },
+    {
+      "param": "Output",
+      "text": "Output reads 12.0 dB in a fresh instance on a non-linear scale, and what that number means against the bypassed level is not established: match levels with reamix gain rather than trusting 0 dB as unity",
+      "source": "reamix"
+    },
+    {
+      "param": "Amp Power",
+      "text": "Several switches bypass parts silently: Power and Master Bypass the whole plug-in, Amp Power the amp and cab, PreFX Power and PostFX Power each effects section, and each slot has its own Power (PreFX 3 Power and PostFX 1 Power are off in a fresh instance)",
+      "source": "reamix"
+    },
+    {
+      "param": "Input Trim",
+      "text": "Calibrated for a DI recorded through a Hi-Z input with no added gain; a DI recorded hot through a preamp or normalized drives the amp much harder than the presets expect: lower Input Trim before judging the gain",
+      "source": "manual"
+    },
+    {
+      "param": "Limiter Power",
+      "text": "The output limiter is on by default and hides overs; driven hard it distorts audibly. Lower Output instead of leaning on it",
+      "source": "manual"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

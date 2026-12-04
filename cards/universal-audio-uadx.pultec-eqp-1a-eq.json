@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.pultec-eqp-1a-eq",
+  "plugin": "VST3:UADx Pultec EQP-1A EQ (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2095, "fingerprint": "801215d02d85", "date": "2026-12-04"},
+  "roles": ["eq.tone"],
+  "type": ["pultec-style", "tube", "shelving", "passive"],
+  "color": "subtle",
+  "tone": ["smooth", "warm", "airy"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Pultec EQP-1A"],
+  "practical": [],
+  "sound": "The classic passive tube program EQ: broad, smooth low and high shelves and a peaking top boost that tolerate big moves, with tube and transformer warmth just passing through. Reach for it for weight on kick and bass, air on vocals and mixes.",
+  "params": [
+    {
+      "name": "Low Freq",
+      "does": "low shelf frequency, in CPS (Hz): 20, 30, 60 or 100",
+      "options": ["20 CPS", "30 CPS", "60 CPS", "100 CPS"]
+    },
+    {"name": "LF Boost", "does": "low shelf boost on the hardware's 0-10 scale, not dB"},
+    {
+      "name": "LF Atten",
+      "does": "low shelf cut, 0-10; together with LF Boost it gives a boost with a dip just above it (the Pultec low-end trick)"
+    },
+    {
+      "name": "High Freq",
+      "does": "peaking high boost, in KCS (kHz): 3, 4, 5, 8, 10, 12 or 16",
+      "options": ["3 KCS", "4 KCS", "5 KCS", "8 KCS", "10 KCS", "12 KCS", "16 KCS"]
+    },
+    {"name": "HF Boost", "does": "high boost amount, 0-10"},
+    {"name": "HF Q", "does": "bandwidth of the high boost, 0-10: lower is narrower, higher broader"},
+    {
+      "name": "HF Atten Freq",
+      "does": "high shelf cut frequency: 5, 10 or 20 KCS",
+      "options": ["5 KCS", "10 KCS", "20 KCS"]
+    },
+    {"name": "HF Atten", "does": "high shelf cut amount, 0-10"},
+    {
+      "name": "Enable",
+      "does": "In engages the EQ; Out still passes the tubes and transformers",
+      "options": ["Out", "In"]
+    },
+    {"name": "Output", "does": "output gain, ±12 dB; its lowest position is OFF (bypass)"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "eq.tone",
+      "set": {"Low Freq": "60 CPS", "LF Boost": "4.0", "LF Atten": "3.0"},
+      "aim": "weight on kick or bass with a tightening dip above it; raise LF Atten until the boom firms up"
+    },
+    {
+      "for": "eq.tone",
+      "set": {"High Freq": "12 KCS", "HF Q": "6.0", "HF Boost": "3.0"},
+      "aim": "smooth air on a vocal or mix; HF Atten at 20 KCS can trim brittleness on top"
+    }
+  ],
+  "traps": [
+    {
+      "param": "LF Boost",
+      "text": "Boost, attenuation and Q knobs run 0-10 on the hardware scale, not dB: 3 is already a clear move and 10 is far beyond 10 dB",
+      "source": "knowledge"
+    },
+    {
+      "param": "Output",
+      "text": "The bottom of Output is OFF, which bypasses the plugin instead of turning it down",
+      "source": "manual"
+    },
+    {
+      "text": "The plugin adds about 1.1 dB just by being inserted, as the hardware does; match levels before judging",
+      "source": "manual"
+    },
+    {
+      "param": "Enable",
+      "text": "Out keeps the tube and transformer color; Output OFF or Power Off is the true bypass",
+      "source": "manual"
+    },
+    {
+      "param": "Power",
+      "text": "Power Off and Master Bypass On both bypass the plugin without any other sign; check them when it seems to do nothing",
+      "source": "reamix"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

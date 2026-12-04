@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.hitsville-eq",
+  "plugin": "VST3:UADx Hitsville EQ (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2094, "fingerprint": "ca4679210acd", "date": "2026-12-04"},
+  "roles": ["eq.tone"],
+  "type": ["graphic", "transformer"],
+  "color": "colored",
+  "tone": ["warm", "punchy"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Hitsville (Motown) studio graphic EQ"],
+  "practical": [],
+  "sound": "The seven-band stepped graphic EQ of the Motown studio, with transformers and amps that color the sound even when flat. Broad, overlapping bands make quick, musical tone moves; reach for it on vocals, drums, bass and guitars.",
+  "params": [
+    {"name": "1-50", "does": "sub-bass band at 50 Hz, -8 to +8 dB in 1 dB steps"},
+    {"name": "2-130", "does": "bass band at 130 Hz, ±8 dB"},
+    {"name": "3-320", "does": "low-mid band at 320 Hz, ±8 dB"},
+    {"name": "4-800", "does": "mid band at 800 Hz, ±8 dB"},
+    {"name": "5-2000", "does": "high-mid band at 2 kHz, ±8 dB"},
+    {"name": "6-5000", "does": "presence band at 5 kHz, ±8 dB"},
+    {"name": "7-12500", "does": "air band at 12.5 kHz, ±8 dB"},
+    {
+      "name": "Bypass",
+      "p": 7,
+      "does": "the plugin's own switch: In processes; Out takes the EQ out but keeps the amp and transformer color; Off is a full bypass",
+      "options": ["Off", "Out", "In"]
+    },
+    {"name": "Gain", "does": "output gain, -8 to +8 dB in 1 dB steps"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "eq.tone",
+      "set": {"6-5000": "2 dB", "3-320": "-2 dB"},
+      "aim": "more presence, less boxiness on a vocal; the bands are about 1.5 octaves wide, so 1-2 dB steps go a long way"
+    },
+    {
+      "for": "eq.tone",
+      "set": {"1-50": "2 dB", "4-800": "-2 dB", "7-12500": "2 dB"},
+      "aim": "fuller, more open drums; balance the level with Gain"
+    }
+  ],
+  "traps": [
+    {
+      "param": 7,
+      "text": "Two parameters are named Bypass: 7 is the plugin's own In/Out/Off switch, 2091 is REAPER's bypass; address them by index",
+      "source": "reamix"
+    },
+    {
+      "param": 7,
+      "text": "Out is not a clean bypass: the amplifier and transformers stay in and color the sound; use Off to compare with the dry signal",
+      "source": "manual"
+    },
+    {
+      "text": "The bands overlap, so boosts on neighbouring bands add up into one broad lift",
+      "source": "manual"
+    },
+    {
+      "param": "Power",
+      "text": "Power Off and Master Bypass On both bypass the plugin without any other sign; check them when it seems to do nothing",
+      "source": "reamix"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

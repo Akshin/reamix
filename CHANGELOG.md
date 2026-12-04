@@ -16,8 +16,16 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - `reamix plugins find` also matches card roles, type, color, tone and emulated hardware
   (`reamix plugins find comp.vocal clean`) and shows a card's roles, color and tone on the plugin's line.
 - `reamix plugins card <id or words>` shows one card whole.
+- Plugin cards for 72 Universal Audio UADx effects (UAD Spark): compressors, EQs, channel strips, tape,
+  reverbs, delays, modulation, amps, mic models and the Topline vocal tools, written from UA's manuals and
+  checked against the live plugins.
 - The `reamix` skill chooses a plugin by the user's preferences and the cards' roles and tones instead of
   falling back to stock plugins, and reads a plugin's card before setting it.
+
+### Fixed
+
+- `rx.fx_set` with `fmt` on a scale that ends in words (Attack "OFF" then 1–7 on a 1176, "Min" … "Max" on
+  an LA-2A): the value is now searched between the words instead of failing.
 
 ## [0.3.0] - 2026-12-03
 

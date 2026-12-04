@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.dream-65-reverb-amp",
+  "plugin": "VST3:UADx Dream 65 Reverb Amp (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2100, "fingerprint": "47996b254eda", "date": "2026-12-04"},
+  "roles": ["amp"],
+  "type": ["amp-sim", "tube"],
+  "color": "heavy",
+  "tone": ["warm", "bright", "smooth"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Fender Deluxe Reverb (1965, blackface)"],
+  "practical": ["presets-matter"],
+  "sound": "The American blackface combo: big, glassy cleans that break up sweetly when pushed, with tube spring reverb and tremolo built in. Reach for it on a DI guitar for clean to bluesy parts; the Lead and D-Tex mods take it into overdrive.",
+  "params": [
+    {
+      "name": "Input",
+      "does": "level into the amp, dB; 0.0 is the Hi-Z calibration (DI through an instrument input at minimum gain), -14.0 is the LINE end for hot, preamplified DIs; more input breaks the amp up sooner"
+    },
+    {
+      "name": "Volume",
+      "does": "the amp's own gain, 1–10: clean at low settings, breaking up past the middle, compressed and saturated near 10; the output is compensated, so it changes character more than loudness"
+    },
+    {"name": "Treble", "does": "tone stack highs, 1–10"},
+    {"name": "Bass", "does": "tone stack lows, 1–10"},
+    {
+      "name": "Bright",
+      "does": "bright cap: extra top end, strongest at low Volume and fading as Volume goes up",
+      "options": ["Off", "On"]
+    },
+    {"name": "Reverb Enable", "does": "switches the tube spring reverb in", "options": ["Off", "On"]},
+    {
+      "name": "Reverb",
+      "does": "spring reverb amount, 1–10; obvious on clean sounds, seems to shrink as the amp saturates"
+    },
+    {
+      "name": "Vibrato Enable",
+      "does": "switches the amp's tremolo (volume modulation) in",
+      "options": ["Off", "On"]
+    },
+    {"name": "Intensity", "does": "tremolo depth, 1–10; Speed sets its rate"},
+    {
+      "name": "Amp Mod",
+      "does": "Stock: Boost is a clean boost of up to about 10 dB; Lead: '80s overdrive mod, warmer, mid lift as Boost rises; D-Tex: the 'SRV' mod, more gain and mids",
+      "options": ["Stock", "Lead", "D-Tex"]
+    },
+    {"name": "Boost Enable", "does": "switches the mod's boost in", "options": ["Off", "On"]},
+    {"name": "Boost Amount", "does": "how much gain the selected mod adds, 1–10"},
+    {
+      "name": "Cab and Mic",
+      "does": "speaker cab and mic pair; Oxford is the stock speaker, JBF120 detailed and clean, GB25 ribbon-smooth, S-Verb mid-heavy 4x10; Direct removes the cab",
+      "options": ["Direct", "GB25", "Oxford", "EV12", "Boutique D65", "S-Verb", "JBF120"]
+    },
+    {"name": "Output", "does": "clean level after the amp, 0–10 (not dB); 5.0 is roughly the bypassed level"},
+    {"name": "Power", "does": "On/Off of the whole plug-in; Off bypasses it", "options": ["Off", "On"]}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "amp",
+      "set": {
+        "Amp Mod": "Stock",
+        "Boost Enable": "Off",
+        "Volume": "3.5",
+        "Vibrato Enable": "Off",
+        "Reverb": "3.0",
+        "Cab and Mic": "Oxford"
+      },
+      "aim": "a full clean with a little spring; set Input for the DI's level first, then match the level with Output"
+    },
+    {
+      "for": "amp",
+      "set": {
+        "Amp Mod": "D-Tex",
+        "Boost Enable": "On",
+        "Boost Amount": "3.0",
+        "Volume": "5.5",
+        "Vibrato Enable": "Off",
+        "Cab and Mic": "Boutique D65"
+      },
+      "aim": "soft, compressed blues drive with an open midrange"
+    },
+    {
+      "for": "amp",
+      "set": {
+        "Amp Mod": "Lead",
+        "Boost Enable": "On",
+        "Boost Amount": "7.0",
+        "Volume": "6.0",
+        "Reverb": "2.0",
+        "Cab and Mic": "GB25"
+      },
+      "aim": "a singing overdriven lead; pull Boost Amount back if the low end gets loose"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Input",
+      "text": "Calibrated for a DI recorded through a Hi-Z input with no added gain; a DI recorded hot through a preamp or normalized drives the amp much harder than the presets expect: lower Input toward -14.0 dB before judging the gain",
+      "source": "manual"
+    },
+    {
+      "param": "Reverb Enable",
+      "text": "A fresh instance has the spring reverb on (Reverb 4.9) and the boost on: switch Reverb Enable Off when the mix reverb should place the guitar",
+      "source": "reamix"
+    },
+    {
+      "param": "Amp Mod",
+      "text": "With D-Tex and Boost on, the tremolo does not work at all, and Bass and Treble lose effect as Boost Amount rises, with none left at 10",
+      "source": "manual"
+    },
+    {
+      "param": "Power",
+      "text": "Power Off and Master Bypass On both bypass the amp silently: check both before judging the sound",
+      "source": "reamix"
+    },
+    {
+      "param": "Output",
+      "text": "Output and the tone knobs read 0–10 or 1–10, not dB; Volume is gain, not level: set the track's level with Output and confirm with reamix gain",
+      "source": "manual"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

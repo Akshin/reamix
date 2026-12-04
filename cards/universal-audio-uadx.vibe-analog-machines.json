@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.vibe-analog-machines",
+  "plugin": "VST3:UADx Vibe Analog Machines (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2089, "fingerprint": "ceb49a2508ae", "date": "2026-12-04"},
+  "roles": ["saturation", "modulation", "tape"],
+  "type": ["tape", "tube"],
+  "color": "heavy",
+  "tone": ["warm", "gritty", "dark"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": [],
+  "practical": [],
+  "sound": "Ten one-knob analog colour machines: six tape models (Sweeten to Fire) with warble and four solid-state ones (Edge, Glow, Distort, Sputter) with tone. From gentle warmth to lo-fi wobble and heavy distortion; for beats, keys, drums and creative textures.",
+  "params": [
+    {
+      "name": "Machine",
+      "does": "the model: tape SWEETEN, WARM, THICKEN, VINTAGIZE, OVERDRIVE, FIRE (gentle to extreme); solid state EDGE, GLOW, DISTORT, SPUTTER",
+      "options": ["SWEETEN", "WARM", "THICKEN", "VINTAGIZE", "OVERDRIVE", "FIRE", "EDGE", "GLOW", "DISTORT", "SPUTTER"]
+    },
+    {
+      "name": "Param 1",
+      "does": "Drive, 0–100: amount of overdrive; gain-compensated, so the level stays roughly the same"
+    },
+    {
+      "name": "Param 2",
+      "does": "Warble (tape-style pitch wobble) on tape machines, Tone (EQ) on solid-state ones, 0–100"
+    },
+    {
+      "name": "Output Trim",
+      "does": "output level, ±12 dB, shown without a unit; global, not stored per machine"
+    },
+    {"name": "Power", "does": "ON processes; OFF bypasses the plugin", "options": ["OFF", "ON"]}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Trim", "auto_gain": null},
+  "start": [
+    {
+      "for": "saturation",
+      "set": {"Machine": "SWEETEN", "Param 1": "30.0", "Param 2": "0.0"},
+      "aim": "gentle tape gloss on a track or bus; WARM or THICKEN for more age, OVERDRIVE or DISTORT for grit"
+    },
+    {
+      "for": "modulation",
+      "set": {"Machine": "VINTAGIZE", "Param 1": "30.0", "Param 2": "50.0"},
+      "aim": "lo-fi, wobbly old-record feel on keys or a loop"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Param 2",
+      "text": "Generic names: Param 1 is Drive; Param 2 is Warble on the tape machines (SWEETEN, WARM, THICKEN, VINTAGIZE, OVERDRIVE, FIRE) and Tone on the solid-state ones (EDGE, GLOW, DISTORT, SPUTTER)",
+      "source": "manual"
+    },
+    {
+      "param": "Machine",
+      "text": "Each machine keeps its own Drive and Warble/Tone: switching Machine recalls that machine's values, so automating Param 1/2 and then switching machines gives unpredictable results",
+      "source": "manual"
+    },
+    {
+      "param": "Power",
+      "text": "Power uses upper-case texts ON and OFF; OFF (or Master Bypass On) silently bypasses the plugin",
+      "source": "reamix"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

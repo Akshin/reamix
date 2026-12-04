@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.emt-140-plate-reverb",
+  "plugin": "VST3:UADx EMT 140 Plate Reverb (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2102, "fingerprint": "c124d3a7a0de", "date": "2026-12-04"},
+  "roles": ["reverb"],
+  "type": ["plate"],
+  "color": "colored",
+  "tone": ["bright", "smooth", "lush"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["EMT 140"],
+  "practical": [],
+  "sound": "Three modeled EMT 140 steel plates: a dense, bright, smooth tail with no early reflections, sitting well behind a lead voice. Reach for it on vocals, snare and anything that needs shine and sustain rather than a sense of a room.",
+  "params": [
+    {
+      "name": "Plate",
+      "does": "which of the three modeled plates is active; each has its own damper (DampA/B/C) and tone",
+      "options": ["A", "B", "C"]
+    },
+    {"name": "DampA", "does": "decay of plate A, 0.5–5.5 s; used only when Plate is A"},
+    {
+      "name": "DampB",
+      "does": "decay of plate B, 0.5–5.5 s (default 3.6); used only when Plate is B, the default plate"
+    },
+    {"name": "DampC", "does": "decay of plate C, 0.5–5.5 s; used only when Plate is C"},
+    {
+      "name": "LowCut",
+      "does": "input filter before the plate: M entries are Martech shelves below 90–360 Hz, E entries the original EMT cut around 80 Hz by 4/10/16 dB; M 180Hz–M 250Hz keeps a vocal plate clear of mud",
+      "options": ["Off", "M 90Hz", "M 125Hz", "M 180Hz", "M 250Hz", "M 270Hz", "M 360Hz", "E -4dB", "E -10dB", "E -16dB"]
+    },
+    {
+      "name": "PreDly",
+      "does": "pre-delay, 0–250 ms; 20–60 ms keeps the source's attack and consonants ahead of the tail"
+    },
+    {
+      "name": "EQ",
+      "does": "switches the two shelving bands on the reverb output; Out by default",
+      "options": ["Out", "In"]
+    },
+    {"name": "LGain", "does": "low shelf on the reverb, ±12 dB; cut 2–6 dB to thin a boomy tail"},
+    {"name": "LFreq", "does": "low shelf frequency, 20 Hz–2 kHz"},
+    {"name": "HGain", "does": "high shelf on the reverb, ±12 dB; cut to darken a splashy tail"},
+    {"name": "HFreq", "does": "high shelf frequency, 200 Hz–20 kHz; 4–8 kHz for taming sibilant plate wash"},
+    {
+      "name": "ModDepth",
+      "does": "slow modulation of the decay, 0–10 cents (ModRate sets its speed, 0.01–1 Hz); a few cents reduce ringing on percussive sources"
+    },
+    {"name": "Width", "does": "stereo width of the return, 0–100 %: 0 is mono, 100 full width"},
+    {
+      "name": "WetSolo",
+      "does": "Solo outputs the reverb only and ignores Mix: keep Solo on a send/return, Off on an insert",
+      "options": ["Off", "Solo"]
+    },
+    {
+      "name": "Mix",
+      "does": "dry/wet balance, used only with WetSolo Off; on an insert 5–20 % is usually plenty; on a send leave WetSolo on Solo instead"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "reverb",
+      "set": {"WetSolo": "Solo", "Plate": "B", "DampB": "2.0", "PreDly": "30", "LowCut": "M 180Hz"},
+      "aim": "a vocal plate on a reverb return, 100% wet; set the amount with the send level and keep REAPER's own Wet at 100%"
+    },
+    {
+      "for": "reverb",
+      "set": {"WetSolo": "Off", "Mix": "10", "Plate": "A", "DampA": "1.4", "PreDly": "20"},
+      "aim": "a short plate straight on the track; raise Mix from 5 to 20 % until it is heard, then back off a little"
+    }
+  ],
+  "traps": [
+    {
+      "param": "WetSolo",
+      "text": "Defaults to Solo: the output is reverb only and Mix is ignored. On an insert set it to Off or the dry track disappears; on a send keep Solo",
+      "source": "manual"
+    },
+    {
+      "param": "Plate",
+      "text": "Each plate has its own decay: DampA, DampB and DampC. Only the one matching Plate is heard, so changing another does nothing",
+      "source": "manual"
+    },
+    {
+      "param": "EQ",
+      "text": "EQ is Out by default: LGain and HGain have no effect until it is switched In",
+      "source": "reamix"
+    },
+    {
+      "param": "Power",
+      "text": "Power Off (or Master Bypass On) passes the input through unprocessed: on a 100% wet return that adds the dry signal to the mix a second time",
+      "source": "manual"
+    },
+    {
+      "param": "LowCut",
+      "text": "The input filter is already on by default (M 90Hz); Off lets the full low end into the plate, which turns to mud quickly",
+      "source": "reamix"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

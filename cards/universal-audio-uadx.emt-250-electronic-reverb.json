@@ -1,0 +1,138 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.emt-250-electronic-reverb",
+  "plugin": "VST3:UADx EMT 250 Electronic Reverb (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2099, "fingerprint": "cecd2da0221f", "date": "2026-12-04"},
+  "roles": ["reverb", "delay", "modulation", "double"],
+  "type": ["algorithmic", "digital-delay", "chorus"],
+  "color": "colored",
+  "tone": ["warm", "dark", "lush"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["EMT 250"],
+  "practical": ["mono-to-stereo", "latency"],
+  "sound": "The first digital reverb, modeled with its converters and noise: a warm, dense, slightly dark tail that sits behind vocals and drums without glare, plus simple delay, echo, chorus and phase programs. Reach for it for a classic thick reverb or vintage-flavored modulation.",
+  "params": [
+    {
+      "name": "Program",
+      "does": "the effect: Reverb, Delay (two taps, no repeats), Phase (static comb), Chorus, Echo (mono, with repeats) or Space (about 10 s tail)",
+      "options": ["Reverb", "Delay", "Phase", "Chorus", "Echo", "Space"]
+    },
+    {"name": "Time", "does": "Reverb program only: decay at 1 kHz, 16 steps from 0.4 to 4.5 s"},
+    {
+      "name": "LFDecay",
+      "does": "Reverb program only: low decay (at 300 Hz) as a multiple of Time; x 1.5–2.0 gives a fuller, longer bottom",
+      "options": ["x 0.5", "x 1.0", "x 1.5", "x 2.0"]
+    },
+    {
+      "name": "HFDecay",
+      "does": "Reverb: high decay (at 6 kHz) as a multiple of Time, lower is darker; Echo: damping of the repeats",
+      "options": ["x 0.25", "x 0.33", "x 0.50", "max"]
+    },
+    {
+      "name": "Predelay",
+      "does": "pre-delay in four steps, 0–60 ms, in every program; in Echo it delays only the first echo",
+      "options": ["0 ms", "20 ms", "40 ms", "60 ms"]
+    },
+    {
+      "name": "Outputs",
+      "does": "Reverb, Phase, Space: Front or Rear output pair, a slightly different sound; Delay, Chorus: Rear sums the output to mono; Echo: Rear mutes the input (dub switch)",
+      "options": ["Rear", "Front"]
+    },
+    {"name": "LDelayTime", "does": "Delay program only: left delay, 0–315 ms (plus Predelay)"},
+    {"name": "RDelayTime", "does": "Delay program only: right delay, 0–315 ms (plus Predelay)"},
+    {
+      "name": "Echo",
+      "does": "Echo program only: echo time, 0–315 ms; repeats fade by about a tenth each pass, so the tail is long"
+    },
+    {
+      "name": "Phase",
+      "does": "Phase program only: time shift of the comb filter, 0–15 ms in 16 steps; no LFO, automate it for a sweep"
+    },
+    {
+      "name": "ChorusMode",
+      "does": "Chorus program only: four variations, I and II simpler, III and IV denser and wider",
+      "options": ["  I", " II", "III", " IV"]
+    },
+    {
+      "name": "WetSolo",
+      "does": "On outputs the effect only and ignores Mix: keep On on a send/return, Off on an insert",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Mix",
+      "does": "dry/wet balance, used only with WetSolo Off; on an insert 10–25 % for reverb, 20–50 % for chorus or delay"
+    },
+    {
+      "name": "Noise",
+      "does": "the hardware's modeled noise floor, On by default; Off for a cleaner return",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Power",
+      "does": "Off disables the plug-in and passes the input unprocessed",
+      "options": ["Off", "On"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "reverb",
+      "set": {
+        "Program": "Reverb",
+        "WetSolo": "On",
+        "Time": "2.0",
+        "LFDecay": "x 1.0",
+        "HFDecay": "x 0.50",
+        "Predelay": "20"
+      },
+      "aim": "a warm vocal or snare reverb on a return, 100% wet; set the amount with the send level and keep REAPER's own Wet at 100%"
+    },
+    {
+      "for": "modulation",
+      "set": {"Program": "Chorus", "ChorusMode": "III", "WetSolo": "Off", "Mix": "30"},
+      "aim": "thickening on an insert (guitar, keys, backing vocals); Mix 20–50 % by ear"
+    },
+    {
+      "for": "double",
+      "set": {
+        "Program": "Delay",
+        "WetSolo": "Off",
+        "Mix": "30",
+        "LDelayTime": "15",
+        "RDelayTime": "30",
+        "Predelay": "0"
+      },
+      "aim": "a wide double of a mono part on an insert; check it in mono for comb filtering"
+    }
+  ],
+  "traps": [
+    {
+      "param": "WetSolo",
+      "text": "Defaults to On: the output is effect only and Mix is ignored. On an insert switch it Off or the dry track disappears; on a send keep it On",
+      "source": "manual"
+    },
+    {
+      "param": "Program",
+      "text": "Most controls work in one program only (Time and LFDecay in Reverb, LDelayTime/RDelayTime in Delay, Echo in Echo...); the others do nothing, and some inactive values are not saved with the project",
+      "source": "manual"
+    },
+    {
+      "text": "Like the hardware it has one input: a stereo signal is summed to mono before processing, while the dry part stays stereo",
+      "source": "manual"
+    },
+    {
+      "param": "Outputs",
+      "text": "Rear is not just another flavor: in Delay and Chorus it collapses the effect to mono, and in Echo it mutes the input so only the existing repeats continue",
+      "source": "manual"
+    },
+    {
+      "text": "The hardware's input clipping is modeled: a hot send distorts the effect, and the reported latency is exact only for low frequencies",
+      "source": "manual"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

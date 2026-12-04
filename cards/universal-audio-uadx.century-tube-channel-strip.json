@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.century-tube-channel-strip",
+  "plugin": "VST3:UADx Century Tube Channel Strip (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2099, "fingerprint": "b33000fd4fe8", "date": "2026-12-04"},
+  "roles": ["comp.vocal", "comp.bass", "eq.tone", "saturation", "preamp"],
+  "type": ["channel-strip", "tube", "opto"],
+  "color": "colored",
+  "tone": ["warm", "smooth"],
+  "era": "vintage",
+  "speed": "program-dependent",
+  "emulates": [],
+  "practical": ["auto-gain"],
+  "sound": "A simple tube channel: preamp with Low/Hi gain, three-band EQ (10 kHz and 110 Hz shelves, sweepable mid) and a one-knob opto leveler. Warm, forgiving colour; reach for it for quick, safe tone and levelling on vocals, guitars, bass and keys.",
+  "params": [
+    {
+      "name": "Input Select",
+      "does": "Line (default) for mixing; Mic adds a lot of gain and drive",
+      "options": ["Line", "Mic"]
+    },
+    {
+      "name": "Gain",
+      "does": "input gain and saturation character: Hi drives the tube harder than Low",
+      "options": ["Low", "Hi"]
+    },
+    {
+      "name": "Level",
+      "does": "tube output stage, bare 0–10 (default 5.8): higher adds tube distortion and level, lower is cleaner"
+    },
+    {"name": "Low Cut", "does": "80 Hz high-pass, 18 dB/oct", "options": ["Off", "80 Hz"]},
+    {"name": "High Shelf", "does": "fixed 10 kHz shelf, ±12 dB"},
+    {"name": "Mid Freq", "does": "mid band centre, 315 Hz–7.2 kHz"},
+    {"name": "Mid Gain", "does": "mid band ±12 dB; the band narrows as the gain grows"},
+    {"name": "Low Shelf", "does": "fixed 110 Hz shelf, shown -17.7 to +14.2 dB"},
+    {"name": "EQ In", "does": "switches the EQ in or out", "options": ["Out", "In"]},
+    {
+      "name": "Compression",
+      "does": "one-knob opto leveler, bare 0–10: higher means more gain reduction; make-up gain is automatic"
+    },
+    {"name": "GR In", "does": "switches the leveler in or out", "options": ["Out", "In"]},
+    {"name": "Output", "does": "clean output gain, -inf to +12 dB"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "comp.vocal",
+      "set": {"GR In": "In", "Compression": "5.0"},
+      "aim": "3–6 dB of levelling on the loud phrases; adjust Compression by ear"
+    },
+    {
+      "for": "eq.tone",
+      "set": {"EQ In": "In", "High Shelf": "3.0"},
+      "aim": "presence and sheen; take mud out with Mid Gain around 300–500 Hz"
+    },
+    {
+      "for": "saturation",
+      "set": {"Gain": "Hi", "Level": "7.5"},
+      "aim": "audible tube warmth; bring the loudness back with Output and check with reamix gain"
+    }
+  ],
+  "traps": [
+    {
+      "param": "GR In",
+      "text": "Both the EQ (EQ In) and the leveler (GR In) start Out: only the preamp colours the sound until they are switched In",
+      "source": "reamix"
+    },
+    {
+      "param": "Level",
+      "text": "Level is a drive control, not a clean output: raising it adds distortion and loudness; match levels with Output",
+      "source": "manual"
+    },
+    {
+      "param": "Low Shelf",
+      "text": "Shown as -17.7 to +14.2 dB although the manual gives ±12 dB: set the value the host displays, 0.0 is flat",
+      "source": "reamix"
+    },
+    {
+      "param": "Compression",
+      "text": "The automatic make-up gain hides the level drop, and gain reduction shows only in the plugin window: judge the amount with reamix gain or by ear",
+      "source": "reamix"
+    },
+    {
+      "param": "Input Select",
+      "text": "Mic raises the level sharply; Pad works only on Mic",
+      "source": "manual"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

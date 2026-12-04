@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.studer-a800-tape-recorder",
+  "plugin": "VST3:UADx Studer A800 Tape Recorder (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2102, "fingerprint": "6d54091bb5a1", "date": "2026-12-04"},
+  "roles": ["saturation", "tape"],
+  "type": ["tape"],
+  "color": "colored",
+  "tone": ["warm", "punchy"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Studer A800"],
+  "practical": ["presets-matter"],
+  "sound": "Studer A800 2-inch multitrack tape machine with selectable speed, tape formula and calibration. Warm, solid low end and tape compression; use it as the first insert on tracks for a multitrack-tape feel, or on buses, driving Input for more colour.",
+  "params": [
+    {
+      "name": "Input Level",
+      "does": "level onto tape, -12 to +24 dB: the colour control, higher saturates more and is louder; -12 dBFS in reads 0 VU"
+    },
+    {"name": "Output Level", "does": "output gain, -24 to +12 dB, to bring the level back after Input Level"},
+    {
+      "name": "Path Select",
+      "does": "Repro: full tape sound; Sync: record-head playback; Input: electronics only; Thru: bypass",
+      "options": ["Repro", "Sync", "Input", "Thru"]
+    },
+    {
+      "name": "IPS",
+      "does": "30: flattest and cleanest, 15: warm head bump, 7.5: most colour; Off is a bypass",
+      "options": ["7.5 IPS", "15 IPS", "30 IPS"]
+    },
+    {
+      "name": "Tape Type",
+      "does": "tape formula: each has its own saturation onset and tape compression",
+      "options": ["250", "456", "900", "GP9"]
+    },
+    {
+      "name": "Cal Level",
+      "does": "calibration: a lower Cal saturates sooner, a higher one leaves headroom; recommended +3 for 250, +6 for 456, +9 for 900 and GP9",
+      "options": ["+3 dB", "+6 dB", "+7.5 dB", "+9 dB"]
+    },
+    {
+      "name": "Emphasis EQ",
+      "does": "NAB (US) or CCIR (European) tape EQ at 7.5 and 15 IPS; also sets the hum to 60 or 50 Hz",
+      "options": ["NAB", "CCIR"]
+    },
+    {
+      "name": "Bias",
+      "does": "record bias, 0–15.5 V: above calibration gives warmer tape compression, far below adds distortion and dropouts"
+    },
+    {"name": "HF Record EQ", "does": "high-frequency boost before the tape: shapes the saturation"},
+    {"name": "Repro HF EQ", "does": "playback treble trim, Repro path only"},
+    {"name": "Repro LF EQ", "does": "playback bass trim, Repro path only"},
+    {"name": "Noise", "does": "master switch for hum and hiss", "options": ["Off", "On"]},
+    {"name": "Hum Noise", "does": "hum level ±25 dB around the hardware's amount"},
+    {"name": "Hiss Noise", "does": "hiss level ±25 dB around the hardware's amount"},
+    {
+      "name": "Auto Cal",
+      "does": "On recalibrates Bias and the record and playback EQs whenever tape, speed or emphasis change",
+      "options": ["Off", "On"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Level", "auto_gain": null},
+  "start": [
+    {
+      "for": "saturation",
+      "set": {
+        "Path Select": "Repro",
+        "IPS": "15 IPS",
+        "Tape Type": "456",
+        "Cal Level": "+6 dB",
+        "Input Level": "4.0",
+        "Output Level": "-4.0"
+      },
+      "aim": "multitrack tape warmth on a track or bus; more Input Level for drive, 30 IPS for a cleaner result, then match the level"
+    }
+  ],
+  "traps": [
+    {
+      "param": "IPS",
+      "text": "Off is a bypass, the same as Path Select Thru; Power Off and Master Bypass On also turn the plugin off silently",
+      "source": "manual"
+    },
+    {
+      "param": "Input Level",
+      "text": "Input Level drives the tape and raises the level at once, with no auto gain: lower Output Level to compensate",
+      "source": "manual"
+    },
+    {
+      "param": "Auto Cal",
+      "text": "On by default: changing tape, speed or emphasis resets Bias, HF Record EQ and the Sync/Repro EQs; manual calibration is lost",
+      "source": "manual"
+    },
+    {
+      "param": "Repro HF EQ",
+      "text": "Repro HF EQ and Repro LF EQ act only on the Repro path, Sync HF EQ and Sync LF EQ only on Sync",
+      "source": "manual"
+    },
+    {
+      "param": "Emphasis EQ",
+      "text": "At 30 IPS the emphasis is fixed AES and the switch only sets the hum frequency",
+      "source": "manual"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

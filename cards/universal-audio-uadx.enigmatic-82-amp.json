@@ -1,0 +1,133 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.enigmatic-82-amp",
+  "plugin": "VST3:UADx Enigmatic 82 Amp (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2112, "fingerprint": "3c0da2b56816", "date": "2026-12-04"},
+  "roles": ["amp"],
+  "type": ["amp-sim", "tube"],
+  "color": "heavy",
+  "tone": ["warm", "smooth", "punchy"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Dumble Overdrive Special"],
+  "practical": ["presets-matter"],
+  "sound": "Boutique 'D-style' Overdrive Special amps: touch-sensitive cleans and a smooth, vocal, liquid overdrive channel that sits forward in a mix. Reach for it on a DI guitar for blues, fusion and session-style clean to lead tones.",
+  "params": [
+    {
+      "name": "Input",
+      "does": "level into the amp, dB; 0.0 is the Hi-Z calibration (DI through an instrument input at minimum gain), -14.0 is the LINE end for hot, preamplified DIs"
+    },
+    {
+      "name": "Amp Model",
+      "does": "Suede: most gain and compression, warm mids; Silver: open, saggy, thick mids; Cream: extended lows, pushed mids and highs; Black: stiffest supply, snappy and articulate",
+      "options": ["Suede", "Silver", "Cream", "Black"]
+    },
+    {
+      "name": "Channel",
+      "does": "the amp's input: Norm has fixed gain; FET adds gain set by FET Trim and can be very quiet at low FET Trim",
+      "options": ["FET", "Norm"]
+    },
+    {
+      "name": "Volume",
+      "does": "first (clean) gain stage, 0–10; it feeds the overdrive, so it raises the overdrive gain too"
+    },
+    {
+      "name": "Tone Stack EQ",
+      "does": "Rock: punchy, mid push, more gain; Jazz: softer, scooped, less gain",
+      "options": ["Jazz", "Rock"]
+    },
+    {
+      "name": "Boost Enable",
+      "does": "preamp boost: takes the tone stack out for more gain; Treble, Middle and Bass stop working while it is on",
+      "options": ["Off", "On"]
+    },
+    {"name": "Treble", "does": "passive tone stack highs, 0–10; voicing depends on Tone Stack Type"},
+    {"name": "Middle", "does": "passive tone stack mids, 0–10"},
+    {"name": "Bass", "does": "passive tone stack lows, 0–10"},
+    {"name": "Overdrive Enable", "does": "switches the overdrive channel in", "options": ["Off", "On"]},
+    {"name": "Overdrive Level", "does": "overdrive gain, 0–10; OD Trim sets how much range it has"},
+    {
+      "name": "Overdrive Ratio",
+      "does": "output level of the overdrive channel, 0–10: balances the drive against the clean sound's loudness"
+    },
+    {"name": "Master Gain", "does": "power-amp level, 0–10; higher adds power-tube distortion"},
+    {
+      "name": "Cab and Mic",
+      "does": "cab/mic pairs: JBF120 detailed for cleans, Brute warm and never harsh with gain, V30 and Stripped thick for leads, D-EV12 vocal mids; Direct removes the cab and the room",
+      "options": ["Direct", "GB25", "Boutique D65", "Brute", "V30", "JBF120", "EV12", "Stripped", "JBG125", "D-EV12"]
+    },
+    {"name": "Output", "does": "clean level after the amp, 0–10 (not dB); no unity mark is documented"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "amp",
+      "set": {
+        "Amp Model": "Black",
+        "Channel": "Norm",
+        "Volume": "4.0",
+        "Tone Stack EQ": "Jazz",
+        "Boost Enable": "Off",
+        "Overdrive Enable": "Off",
+        "Cab and Mic": "JBF120"
+      },
+      "aim": "an articulate, glassy clean; set Input for the DI's level first"
+    },
+    {
+      "for": "amp",
+      "set": {
+        "Amp Model": "Silver",
+        "Tone Stack EQ": "Rock",
+        "Overdrive Enable": "On",
+        "Overdrive Level": "3.0",
+        "Overdrive Ratio": "5.0",
+        "Cab and Mic": "Boutique D65"
+      },
+      "aim": "edge-of-breakup rhythm crunch that cleans up with the guitar's volume"
+    },
+    {
+      "for": "amp",
+      "set": {
+        "Amp Model": "Suede",
+        "Volume": "5.0",
+        "Tone Stack EQ": "Rock",
+        "Overdrive Enable": "On",
+        "Overdrive Level": "6.0",
+        "Overdrive Ratio": "5.0",
+        "Cab and Mic": "Brute"
+      },
+      "aim": "a sustaining, vocal lead; match its loudness to the clean parts with Overdrive Ratio and Output"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Boost Enable",
+      "text": "With Boost Enable On the tone stack is removed: Treble, Middle and Bass do nothing. Only Deep Mid and, with the overdrive on, the HRM Overdrive EQ (HRM EQ Treble/Mid/Bass) still shape the tone",
+      "source": "manual"
+    },
+    {
+      "param": "Overdrive Enable",
+      "text": "The overdrive is off in a fresh instance with Overdrive Ratio at 0.8; switching it on changes level as well as drive, and OD Trim, Overdrive Level and the HRM EQ do nothing while it is off",
+      "source": "manual"
+    },
+    {
+      "param": "Deep Mid",
+      "text": "Deep Mid changes meaning with Tone Stack Type: with Classic it is Deep (cuts highs, darker), with Skyline it is Mid (a thick mid boost)",
+      "source": "manual"
+    },
+    {
+      "param": "Input",
+      "text": "Calibrated for a DI recorded through a Hi-Z input with no added gain; a DI recorded hot through a preamp or normalized drives the amp much harder than the presets expect: lower Input toward -14.0 dB before judging the gain",
+      "source": "manual"
+    },
+    {
+      "param": "Power",
+      "text": "Power Off and Master Bypass On both bypass the amp silently: check both before judging the sound",
+      "source": "reamix"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

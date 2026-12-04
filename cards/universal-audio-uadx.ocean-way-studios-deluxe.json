@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.ocean-way-studios-deluxe",
+  "plugin": "VST3:UADx Ocean Way Studios Deluxe (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2153, "fingerprint": "c49b8dc78a06", "date": "2026-12-04"},
+  "roles": ["reverb", "mic"],
+  "type": ["room", "chamber", "mic-model"],
+  "color": "colored",
+  "tone": ["warm", "smooth", "lush"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Ocean Way Studios A and B", "Putnam echo chambers"],
+  "practical": ["latency", "cpu-heavy"],
+  "sound": "Ocean Way's Studio A and B (Bill Putnam's rooms) modeled with movable mic pairs, console EQs, dynamics and three echo chambers. Reach for it to give dry tracks a rich, smooth real-room sound: as a room reverb on a send, or re-miked whole on a bus.",
+  "params": [
+    {
+      "name": "Mode",
+      "does": "Re-Mic (default) replaces the signal with the room as heard through the mics, direct sound included, and is louder; Reverb removes the direct sound and gives only the room's reflections and tail",
+      "options": ["Re-Mic", "Reverb"]
+    },
+    {
+      "name": "Studio",
+      "does": "OWR A: large, rich, smooth decay; OWR B (default): Putnam's small concert-hall room, bigger than life; switching loads that studio's default mics and EQ",
+      "options": ["OWR A", "OWR B"]
+    },
+    {
+      "name": "Source",
+      "does": "what the room 'hears' and where it stands (drums, piano, cabinets, vocals, horns, strings); resets the mics and their positions"
+    },
+    {"name": "Close Gain", "does": "level of the close mics, -inf to +10 dB"},
+    {"name": "Rm 1 Gain", "does": "level of the first room pair, -inf to +10 dB"},
+    {"name": "Rm 2 Gain", "does": "level of the second, usually farther, room pair, -inf to +10 dB"},
+    {
+      "name": "Rm 1 Dist",
+      "does": "first room pair's distance as 0–100 % of the range the source allows (the window shows feet); farther sounds bigger, closer louder and bassier"
+    },
+    {
+      "name": "Reverb Predelay",
+      "does": "Reverb mode only: gap before the room sound, 0–125 ms, added to the mics' own distance delay"
+    },
+    {
+      "name": "Reverb Mix",
+      "does": "Reverb mode only, with Reverb Wet Solo Out: dry/wet balance of the room (default 100 %); 10–30 % on an insert; does not touch EQ, dynamics or chamber"
+    },
+    {
+      "name": "Reverb Wet Solo",
+      "does": "In (default) outputs the room only: keep In on a send/return, Out on an insert in Reverb mode",
+      "options": ["Out", "In"]
+    },
+    {"name": "Level", "does": "master output after the mixer and effects, -inf to +10 dB"},
+    {
+      "name": "Bypass",
+      "p": 36,
+      "does": "In switches off the room and mics, leaving only EQ, dynamics and chamber; Out (default) keeps the room",
+      "options": ["Out", "In"]
+    },
+    {
+      "name": "Chamber In",
+      "does": "adds one of the echo chambers after the room (Out by default)",
+      "options": ["Out", "In"]
+    },
+    {
+      "name": "Chamber Select",
+      "does": "A: long and wide; D: short, complex decay; W: Putnam's Western chamber",
+      "options": ["A", "D", "W"]
+    },
+    {
+      "name": "Chamber Amount",
+      "does": "chamber return level, 0–100 %, added on top of the signal, not a dry/wet mix"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Level", "auto_gain": null},
+  "start": [
+    {
+      "for": "reverb",
+      "set": {"Mode": "Reverb", "Reverb Wet Solo": "In", "Reverb Predelay": "10"},
+      "aim": "Ocean Way room ambience on a reverb return, 100% wet; set the amount with the sends and keep REAPER's own Wet at 100%"
+    },
+    {
+      "for": "reverb",
+      "set": {
+        "36": "In",
+        "Chamber In": "In",
+        "Chamber Select": "A",
+        "Chamber Decay": "Long",
+        "Chamber PreDly": "20",
+        "Chamber Amount": "100"
+      },
+      "aim": "a pure echo-chamber return: room bypassed so the output is the chamber only, fully wet; level with the sends"
+    },
+    {
+      "for": "mic",
+      "set": {"Mode": "Re-Mic", "Studio": "OWR B", "Source": "Drums Corner", "Rm 1 Gain": "-3.0"},
+      "aim": "a drum bus played into Studio B, as an insert with no dry copy anywhere; balance Close, Rm 1 and Rm 2 Gain, then match the louder output with Level"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Mode",
+      "text": "Defaults to Re-Mic, which includes the direct sound: on a send it comb-filters against the dry track, and Reverb Mix, Predelay and Wet Solo are locked. Use Reverb mode for anything mixed with the dry signal",
+      "source": "manual"
+    },
+    {
+      "param": "Reverb Wet Solo",
+      "text": "Defaults to In and Reverb Mix to 100 %: on an insert in Reverb mode switching Wet Solo Out still leaves it fully wet until Reverb Mix is lowered",
+      "source": "manual"
+    },
+    {
+      "param": 36,
+      "text": "Two parameters are named Bypass: 36 bypasses only the room and mics (master effects keep running), 2150 is REAPER's bypass of the whole plug-in; address them by index",
+      "source": "reamix"
+    },
+    {
+      "param": "EQ 110 Para Freq",
+      "text": "The 110 EQ's mid frequency and Q show as bare 0–1 knob positions, not Hz; the frequency span also depends on EQ 110 Para Range (LF, LMF, HMF, HF). The 550 EQ's gains are fixed steps",
+      "source": "reamix"
+    },
+    {
+      "param": "Source",
+      "text": "Changing Source, Studio, a mic, Distance or the mic switches makes the model reload with audible glitches; set them while stopped and never automate them. The plug-in also has high latency, and Power Off passes the dry signal",
+      "source": "manual"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

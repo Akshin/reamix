@@ -573,7 +573,11 @@ Public release (plan of 2026-12-03, DECISIONS.md) — phases left:
 
 Plugin cards ([features/plugin-cards.md](features/plugin-cards.md), DECISIONS 2026-12-04):
 1. Stock REAPER plugins: 28 cards in `cards/`, names checked against the live lists (REAPER 7.84,
-   `tests/data/stock_params.json`).
+   `tests/data/live_params.json`). Universal Audio UADx: 72 effect cards (every UADx effect in UAD Spark;
+   instruments left out), written from UA's manuals (help.uaudio.com, read through its public API, not
+   kept) and checked against the live plugins. Open in them: a few scales whose direction the manuals do
+   not give (Avalon attack/release, Manley attack, A-Type knee), Hemisphere's controls with Source Mic
+   NONE, hardware names some cards infer (Showtime '64, Paradise 2 amps, Hemisphere models).
 2. Read by commands (src/reamix/cards.py): `reamix fx` prints the card above the parameters with the
    fingerprint check against the live names, `plugins find` matches card tags, `plugins card` shows one.
    The skill's plugin choice: preferences, then cards' roles and tones, stock plugins last; the card is
@@ -584,8 +588,13 @@ Plugin cards ([features/plugin-cards.md](features/plugin-cards.md), DECISIONS 20
    ReaFir 4096 on a fresh instance, the others none — but a JSFX may set its latency only once audio
    runs (utility/phase_adjust reports its FFT size from its processing code), so 0 is not proof; a
    parameter name that is not valid UTF-8 in the plugin (`Attack (µs)` in JS loser/masterLimiter, a code
-   page byte) comes back with U+FFFD, and `rx.fx_set` by that name cannot find it — only its index works. The test fixture keeps every parameter's names and
-   the texts of its stepped values (`tests/data/stock_params.json`).
+   page byte) comes back with U+FFFD, and `rx.fx_set` by that name cannot find it — only its index works.
+   `rx.fx_set` with `fmt` failed on scales that end in words (UA 1176 Attack "OFF" 1…7, LA-2A "Min" …
+   "Max"): fixed, the search runs between the words (verified live on UADx 1176 Rev A and LA-2A). Still
+   not searchable by number: a pan shown as "100 L" … "100 R" (the same number at both ends).
+   UADx plugins expose their GR meters only in the window, and their external sidechain switch only on the
+   window's control bar: rx.sidechain routes the key, the user switches it on. The test fixture keeps every parameter's names and
+   the texts of its stepped values (`tests/data/live_params.json`).
 4. `rx.trim` puts `JS:utility/volume`, which REAPER marks as a deprecated legacy version (not sample
    accurate); `JS:utility/volume_pan_sample_accurate_auto` replaces it.
 

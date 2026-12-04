@@ -1,0 +1,154 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.topline-vocal-suite",
+  "plugin": "VST3:UADx Topline Vocal Suite (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2159, "fingerprint": "43fd68f21507", "date": "2026-12-04"},
+  "roles": [
+    "pitch.correct",
+    "pitch.shift",
+    "comp.vocal",
+    "deess",
+    "saturation",
+    "eq.tone",
+    "double",
+    "delay",
+    "reverb"
+  ],
+  "type": ["channel-strip"],
+  "color": "colored",
+  "tone": ["warm", "airy", "smooth"],
+  "era": "modern",
+  "speed": null,
+  "emulates": ["1176", "LA-2A", "EMT 140", "Lexicon 224"],
+  "practical": ["latency", "auto-gain", "presets-matter", "mono-to-stereo", "gui-only-controls"],
+  "sound": "A complete vocal chain in one plug-in: auto-tune, pitch shift, preamp and tape color, gate, de-esser, one-knob compression, vocal EQ with Air, then modulation, delay and reverb with ducking. Reach for it for a fast, polished modern vocal; for detailed control use separate plug-ins.",
+  "params": [
+    {
+      "name": "Input Trim",
+      "does": "level into the chain, dB (±12): aim for vocal peaks of about -16 to -9 dBFS; hotter input means more saturation"
+    },
+    {"name": "Tune Power", "does": "switches the auto-tuner on", "options": ["Off", "On"]},
+    {
+      "name": "Tune Key",
+      "does": "root of the key notes are pulled to",
+      "options": ["C", "C#/Db", "D", "D#/Eb", "E", "F", "F#/Gb", "G", "G#/Ab", "A", "A#/Bb", "B"]
+    },
+    {
+      "name": "Tune Scale",
+      "does": "which notes are allowed; Chromatic allows every semitone",
+      "options": [
+        "Chromatic",
+        "Major",
+        "Minor",
+        "Harmonic Minor",
+        "Melodic Minor",
+        "Dorian",
+        "Phrygian",
+        "Lydian",
+        "Mixolydian",
+        "Locrian"
+      ]
+    },
+    {
+      "name": "Tune Speed",
+      "does": "how fast a note is pulled in, 0–200 ms: lower is faster and more obvious; around 60–120 ms sounds natural, 5 ms or less gives the hard-tuned effect"
+    },
+    {
+      "name": "Tune Depth",
+      "does": "how far a note is pulled toward the target, 0–100 %; with slow Speed even high Depth stays natural"
+    },
+    {
+      "name": "Shift Mode",
+      "does": "pitch processing mode: Live for the lowest latency while recording, Mixing adds a little latency but is more accurate",
+      "options": ["Mixing", "Live"]
+    },
+    {
+      "name": "Compression Amount",
+      "does": "one-knob compression, 0–10; it moves several settings at once and keeps the output level roughly even"
+    },
+    {
+      "name": "Compression Style",
+      "does": "Warm: opto, round; Transparent: gentle FET with parallel blend; Focused: FET into opto, vocal-forward; Tight: faster FET into opto; Aggressive: all-buttons FET",
+      "options": ["Warm", "Transparent", "Focused", "Tight", "Aggressive"]
+    },
+    {"name": "De-Esser Amount", "does": "de-essing depth, 0–100 %; De-Esser Solo plays what is removed"},
+    {
+      "name": "Color",
+      "does": "preamp drive, 0–100 %: warmth and grit low, heavy distortion high; Analog Circuit picks Solid State (punchy) or Tube (thick), Saturate adds tape drive 0–10, Analog Tone tilts both"
+    },
+    {
+      "name": "EQ Air",
+      "does": "additive high-end sparkle, 0–10; 0 is off; EQ Air Power switches it separately from the EQ"
+    },
+    {
+      "name": "Delay Mix",
+      "does": "delay wet/dry, 0–100, non-linear: the first half of the knob covers about 0–20; 100 is fully wet with no dry. Delay Time is a note value always synced to the project tempo"
+    },
+    {
+      "name": "Reverb Mix",
+      "does": "reverb wet/dry, 0–100, non-linear like Delay Mix; Reverb Type picks Ambience, Chamber, Hall, Plate or Room; FX Duck Amount lowers delay and reverb while the voice sings"
+    },
+    {"name": "Output Trim", "does": "final output level, dB (±12)"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Trim", "auto_gain": null},
+  "start": [
+    {
+      "for": "pitch.correct",
+      "set": {
+        "Tune Power": "On",
+        "Tune Speed": "80",
+        "Tune Depth": "70",
+        "Shift Power": "Off",
+        "Shift Mode": "Mixing"
+      },
+      "aim": "natural correction; set Tune Key and Tune Scale to the song first, then speed up only if notes still sound off"
+    },
+    {
+      "for": "comp.vocal",
+      "set": {
+        "Compression Power": "On",
+        "Compression Style": "Warm",
+        "Compression Amount": "4.0",
+        "Delay Power": "Off",
+        "Reverb Power": "Off",
+        "Modulation Power": "Off"
+      },
+      "aim": "use it as a channel strip and give the vocal its space from the mix's own sends"
+    },
+    {
+      "for": "double",
+      "set": {"Modulation Power": "On", "Modulation Style": "Doubler", "Modulation Blend": "30"},
+      "aim": "a thickened, doubled lead or backing vocal; best on a stereo track"
+    }
+  ],
+  "traps": [
+    {
+      "text": "A fresh instance has almost every section on: tuning (C Chromatic, 35 ms, 100 %), the pitch shifter at 50 % mix, gate, de-esser, color and tape, compression, Air, modulation, delay and reverb (both at mix 6), FX duck. Switch off the sections the mix does not need; Power and Master Bypass bypass it all",
+      "source": "reamix"
+    },
+    {
+      "param": "Tune Scale",
+      "text": "C Chromatic snaps every note to the nearest semitone, including deliberate blue notes; set Tune Key and Tune Scale to the song. Pressing Send in Topline Key Finder overwrites them while the window's Key Finder option is on (default)",
+      "source": "manual"
+    },
+    {
+      "param": "Delay Mix",
+      "text": "Delay Mix and Reverb Mix are not linear: half travel is only about 20 % wet, and 100 removes the dry vocal entirely. On an insert keep them low",
+      "source": "manual"
+    },
+    {
+      "param": "Shift Mode",
+      "text": "Live (the default) trades accuracy for low latency; for recorded vocals Mixing is more accurate and its small latency is compensated by REAPER",
+      "source": "manual"
+    },
+    {
+      "param": "Tune Power",
+      "text": "The tuner expects one dry, unprocessed voice: put the plug-in first in the chain and use one instance per vocal track, not on a vocal bus",
+      "source": "manual"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

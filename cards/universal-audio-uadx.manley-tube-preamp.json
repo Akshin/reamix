@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.manley-tube-preamp",
+  "plugin": "VST3:UADx Manley Tube Preamp (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2093, "fingerprint": "a06265bef034", "date": "2026-12-04"},
+  "roles": ["saturation", "preamp"],
+  "type": ["tube", "transformer"],
+  "color": "subtle",
+  "tone": ["warm", "smooth"],
+  "era": "modern",
+  "speed": null,
+  "emulates": ["Manley Mic Preamp"],
+  "practical": [],
+  "sound": "An all-tube Class-A Manley mic preamp with an output transformer: no EQ or dynamics, just gain, colour and a low cut. Adds clear, rich tube weight to vocals, bass, acoustic guitar and keys, without obvious distortion unless pushed.",
+  "params": [
+    {
+      "name": "Input",
+      "does": "attenuator before the tubes, bare 0–10 (default 3.0): the main drive control, raises level and colour together"
+    },
+    {
+      "name": "Gain",
+      "does": "40–60 dB: sets the preamp's negative feedback, so it changes transient response and harmonics as well as level; a colour control",
+      "options": ["40 dB", "45 dB", "50 dB", "55 dB", "60 dB"]
+    },
+    {
+      "name": "Transformer",
+      "does": "In routes through the output transformer for slight extra colour, Out bypasses it",
+      "options": ["Out", "In"]
+    },
+    {
+      "name": "Source Select",
+      "does": "Line attenuates about 4 dB compared with Mic",
+      "options": ["Line", "Mic"]
+    },
+    {
+      "name": "Low Cut",
+      "does": "gentle 6 dB/oct high-pass at 80 or 120 Hz",
+      "options": ["Off", "80 Hz", "120 Hz"]
+    },
+    {
+      "name": "Pad",
+      "does": "-20 dB before the preamp, for clean headroom when it distorts too early",
+      "options": ["0 dB", "-20 dB"]
+    },
+    {"name": "Output", "does": "clean digital output gain, -60 to +12 dB"},
+    {"name": "Power", "does": "On processes; Off bypasses the plugin", "options": ["Off", "On"]}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "saturation",
+      "set": {"Gain": "50 dB", "Transformer": "In", "Input": "4.0"},
+      "aim": "subtle tube weight; raise Input for more drive, try other Gain steps for character, and match loudness with Output"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Gain",
+      "text": "Gain is not a plain level knob: each step changes the feedback, hence the colour and the level; rebalance with Input or Output after switching",
+      "source": "manual"
+    },
+    {
+      "param": "Input",
+      "text": "Input drives the tubes and sets the level at once; its 0–10 values are arbitrary",
+      "source": "manual"
+    },
+    {
+      "param": "Power",
+      "text": "Power Off (and Master Bypass On) silently bypasses the whole plugin",
+      "source": "reamix"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.api-vision-channel-strip",
+  "plugin": "VST3:UADx API Vision Channel Strip (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2135, "fingerprint": "d8b1a30c7ff7", "date": "2026-12-04"},
+  "roles": ["comp.drums", "comp.bass", "comp.vocal", "eq.tone", "eq.filter", "gate", "expander", "preamp"],
+  "type": ["channel-strip", "console", "parametric", "graphic"],
+  "color": "colored",
+  "tone": ["punchy", "bright", "aggressive"],
+  "era": "vintage",
+  "speed": "adjustable",
+  "emulates": ["API Vision console", "API 212L", "API 215L", "API 235L", "API 225L", "API 550L", "API 560L"],
+  "practical": ["sidechain", "gui-only-controls"],
+  "sound": "API console channel: 212L preamp, 215L filters, 235L gate/expander, 225L compressor and a 550L parametric or 560L graphic EQ. Punchy, forward and a bit aggressive; reach for it on drums, bass, guitars and vocals that must push through a dense mix.",
+  "params": [
+    {
+      "name": "Line Gain",
+      "does": "preamp gain on the Line input (the default), 0–12 dB, 0 is unity; more gain drives the op-amp and transformers harder"
+    },
+    {
+      "name": "215 HP Filter",
+      "does": "high-pass 12–596 Hz, 12 dB/oct; 12.0 Hz is effectively off; needs 215 On"
+    },
+    {
+      "name": "215 LP Filter",
+      "does": "low-pass 643 Hz–40.8 kHz, gentle 6 dB/oct; 40.8 k is open; needs 215 On"
+    },
+    {
+      "name": "225 Thresh",
+      "does": "compressor threshold, from 13.0 dB (no compression) down to -18.0 dB; make-up gain follows automatically"
+    },
+    {"name": "225 Ratio", "does": "1.0 to Limit (infinite); 2–4 for control, Limit for peak catching"},
+    {
+      "name": "225 Attack",
+      "does": "Fast 2 ms, Medium 18 ms, Slow 75 ms; Slow keeps the drum hit",
+      "options": ["Fast", "Medium", "Slow"]
+    },
+    {"name": "225 Release", "does": "50 ms to 3 s, program dependent; 0.1–0.3 s on drums, 0.5–1 s on vocals"},
+    {
+      "name": "225 Type",
+      "does": "Old (FB) feedback, softer classic response; New (FF) feed-forward, tighter and more aggressive",
+      "options": ["Old (FB)", "New (FF)"]
+    },
+    {
+      "name": "235 Thresh",
+      "does": "gate/expander threshold; -47.0 dB (the default) gates nothing, raise it until the bleed between hits is cut"
+    },
+    {
+      "name": "235 Depth",
+      "does": "how far signal below the threshold drops, 0–80 dB; the first half of the knob covers 0–9 dB for subtle expansion"
+    },
+    {
+      "name": "EQ Type",
+      "does": "550L: 4-band parametric with stepped gains and proportional Q; 560L: 10-band graphic (560 31Hz … 560 16kHz, ±12 dB)",
+      "options": ["550L", "560L"]
+    },
+    {
+      "name": "550 HF Gain",
+      "does": "top band -12 to +12 dB in steps at 550 HF Freq (2.5–20 kHz), shelf unless 550 HF Filter is Peak; the bell narrows as gain grows. 550 HMF and 550 LMF work the same way"
+    },
+    {
+      "name": "550 LF Gain",
+      "does": "bottom band -12 to +12 dB in steps at 550 LF Freq (30–400 Hz), shelf unless 550 LF Filter is Peak"
+    },
+    {
+      "name": "EQ Predyn",
+      "does": "Off: EQ after the dynamics (default); On: EQ before them",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Level",
+      "does": "modeled console fader, -inf to +9 dB; the output buffer that clips sits before it"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Level", "auto_gain": null},
+  "start": [
+    {
+      "for": "comp.drums",
+      "set": {"225 On": "On", "225 Ratio": "4.0", "225 Attack": "Medium", "225 Type": "Old (FB)"},
+      "aim": "lower 225 Thresh until hits come down 3–6 dB; New (FF) for a tighter, harder grip"
+    },
+    {
+      "for": "eq.tone",
+      "set": {
+        "EQ On": "On",
+        "EQ Type": "550L",
+        "550 HF Freq": "10 kHz",
+        "550 HF Gain": "4 dB",
+        "550 LF Freq": "100 Hz",
+        "550 LF Gain": "2 dB"
+      },
+      "aim": "forward top and weight; cut boxiness with 550 LMF Gain at 240–500 Hz"
+    },
+    {
+      "for": "gate",
+      "set": {"235 On": "On", "235 G/E": "Gate", "235 Attack": "Fast", "235 Depth": "20.0"},
+      "aim": "raise 235 Thresh until bleed between hits drops; Expand for a softer result"
+    }
+  ],
+  "traps": [
+    {
+      "param": "EQ On",
+      "text": "Every module starts switched off: 215 On, 235 On, 225 On and EQ On are all Off, so only the preamp and fader colour the sound until each is turned on",
+      "source": "reamix"
+    },
+    {
+      "param": "225 Thresh",
+      "text": "Reversed scale: the range runs from 13.0 dB to -18.0 dB, lower dB is more compression. The automatic make-up gain is not linear, so the level moves with the threshold: recheck with reamix gain",
+      "source": "manual"
+    },
+    {
+      "param": "EQ Dyn SC",
+      "text": "On takes the EQ out of the audio path and uses it only to key the dynamics; 215 Dyn SC does the same with the filters",
+      "source": "manual"
+    },
+    {
+      "param": "EQ Type",
+      "text": "Only the selected EQ is heard: the 560 sliders do nothing while EQ Type is 550L, and the 550 bands nothing on 560L; 560L adds about 0.4 dB even when flat",
+      "source": "manual"
+    },
+    {
+      "text": "An external sidechain input exists, but it is switched on the plugin's control bar, not by a parameter; gain reduction is visible only in the plugin window",
+      "source": "manual"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.hitsville-reverb-chambers",
+  "plugin": "VST3:UADx Hitsville Reverb Chambers (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2098, "fingerprint": "b364663e2172", "date": "2026-12-04"},
+  "roles": ["reverb"],
+  "type": ["chamber"],
+  "color": "colored",
+  "tone": ["bright", "smooth", "wide"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Hitsville U.S.A. (Motown) reverb chambers"],
+  "practical": ["latency", "presets-matter"],
+  "sound": "The two attic chambers behind the Motown sound: 2648 bright and present with a hint of flutter echo, 2644 smooth, full-range and wide; tails of 3–4 s at full Decay. Reach for it for vintage soul vocal, handclap and tambourine reverb, or lush strings, horns and piano.",
+  "params": [
+    {
+      "name": "Chamber",
+      "does": "2648 (default) bright, slightly flutter-echoey, pushes vocals and percussion forward; 2644 smooth and wider, for strings, horns, piano, drums",
+      "options": ["2648", "2644"]
+    },
+    {
+      "name": "Speakers",
+      "does": "speaker setup of the chamber: Set 1 the earlier one (2648: Bozak midrange, 2644: Altec 605A), Set 2 the later (2648: JBL horn driver, 2644: Bose 901)",
+      "options": ["Set 1", "Set 2"]
+    },
+    {
+      "name": "Microphones",
+      "does": "mic pair: 545 (default) the classic dynamic, 44 a darker ribbon, 631 band-limited and tight, KM86 crisp and realistic",
+      "options": ["545", "44", "631", "KM86"]
+    },
+    {
+      "name": "Dist 2648",
+      "does": "mic distance in chamber 2648, Min to Max; Min (default) is the original spot; closer is tighter and louder"
+    },
+    {
+      "name": "Dist 2644",
+      "does": "mic distance in chamber 2644, Min to Max; 5.0 (default) is the original spot"
+    },
+    {"name": "Decay", "does": "reverb time, Min (about 0.5 s) to Max (default, the natural 3–4 s)"},
+    {"name": "Predelay", "does": "gap before the reverb, 0–250 ms; 10–40 ms keeps the source's attack clear"},
+    {
+      "name": "Low",
+      "does": "level of the speakers' low band, -36.0 to +6.0 dB; cutting thins the reverb's low end"
+    },
+    {"name": "High", "does": "level of the speakers' high band, ±6.0 dB"},
+    {"name": "Width", "does": "stereo width of the reverb, 0 % mono to 100 % (default) as recorded"},
+    {"name": "Mono", "does": "On sums the reverb to mono and overrides Width", "options": ["Off", "On"]},
+    {
+      "name": "Mix",
+      "does": "dry/wet, 0–100 %, finely spaced at low values; 15 % is the knob's centre and default; ignored while Wet Solo is On"
+    },
+    {
+      "name": "Wet Solo",
+      "does": "On (default) mutes the dry and ignores Mix: On on a reverb return, Off on an insert",
+      "options": ["Off", "On"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "reverb",
+      "set": {"Wet Solo": "On", "Chamber": "2648", "Speakers": "Set 1", "Microphones": "545", "Predelay": "20"},
+      "aim": "the classic bright Motown chamber on a return for vocals, claps and tambourine; set the amount with the send level"
+    },
+    {
+      "for": "reverb",
+      "set": {"Wet Solo": "On", "Chamber": "2644", "Speakers": "Set 1", "Predelay": "30", "Low": "-6.0"},
+      "aim": "a smooth, wide chamber on a return for strings, horns, piano or drums"
+    },
+    {
+      "for": "reverb",
+      "set": {"Wet Solo": "Off", "Mix": "12", "Predelay": "10"},
+      "aim": "a touch of chamber on a single insert, felt more than heard"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Wet Solo",
+      "text": "Wet Solo is On by default: on an insert the dry signal is muted and Mix does nothing. Turn it Off on an insert; leave it On on a return",
+      "source": "reamix"
+    },
+    {
+      "param": "Dist 2648",
+      "text": "Mic distance is a separate parameter per chamber: Dist 2648 acts only with Chamber 2648, Dist 2644 only with 2644; both and Decay read Min/Max at their very ends, set those only as the 0..1 values 0 and 1",
+      "source": "reamix"
+    },
+    {
+      "param": "Chamber",
+      "text": "Changing Chamber, Speakers, Microphones, the distances, Low, High or Decay recalculates the model: the change is heard after a delay and may click; set them during silence and do not automate them",
+      "source": "manual"
+    },
+    {
+      "text": "Higher latency than most plugins; harmless on a return or at mixdown, but noticeable when monitoring a live input through it",
+      "source": "manual"
+    },
+    {
+      "param": "Power",
+      "text": "Power Off or Master Bypass On passes the dry signal while REAPER shows the plugin as active; check both when it seems to do nothing",
+      "source": "reamix"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

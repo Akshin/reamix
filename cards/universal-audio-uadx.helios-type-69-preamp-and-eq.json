@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.helios-type-69-preamp-and-eq",
+  "plugin": "VST3:UADx Helios Type 69 Preamp and EQ (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2097, "fingerprint": "366bee8eacca", "date": "2026-12-04"},
+  "roles": ["eq.tone", "saturation", "eq.filter", "preamp"],
+  "type": ["console", "channel-strip", "transformer"],
+  "color": "colored",
+  "tone": ["punchy", "aggressive", "warm"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Helios Type 69"],
+  "practical": [],
+  "sound": "A late-60s British console channel: transformer preamp with a growling, forward midrange and an inductor EQ that stays musical at extreme settings. Reach for it to give guitars, drums and vocals rock attitude, or to fatten or clean up the low end.",
+  "params": [
+    {
+      "name": "Input Select",
+      "does": "Line or Mic; Mic is a large jump in gain for drive",
+      "options": ["Line", "Mic"]
+    },
+    {
+      "name": "Gain",
+      "does": "preamp gain, 20-70 dB in 10 dB steps (default 20 dB); each step up drives the preamp harder and louder",
+      "options": ["20 dB", "30 dB", "40 dB", "50 dB", "60 dB", "70 dB"]
+    },
+    {"name": "Pad", "does": "-20 dB pad, works only with Input Select at Mic", "options": ["Off", "-20 dB"]},
+    {"name": "Hi Shelf Gain", "does": "10 kHz shelf, -16 to +12 dB in 4 dB steps"},
+    {"name": "Mid Freq", "does": "mid band frequency, .7 to 6 kHz in 8 steps (texts like .7 kHz, 2.8 kHz)"},
+    {
+      "name": "Mid Gain",
+      "does": "amount for the mid band, 0-15.3 dB; Mid Type decides boost or cut; the band narrows as the amount rises"
+    },
+    {"name": "Mid Type", "does": "Peak boosts, Trough cuts with Mid Gain", "options": ["Trough", "Peak"]},
+    {
+      "name": "Bass",
+      "does": "one switch, two modes: 400, 250, 120 or 60 Hz picks a bass boost set by Bass Gain; 0 is off; -3 to -15 dB is a fixed 50 Hz low-cut shelf"
+    },
+    {
+      "name": "Bass Gain",
+      "does": "boost for the bass frequency positions: the lowest position bypasses the band, the first step gives about 3.3 dB, up to about 15 dB; no effect in the cut positions"
+    },
+    {
+      "name": "EQ In",
+      "does": "In engages the EQ; Byp takes it out but the circuit still colors",
+      "options": ["Byp", "In"]
+    },
+    {"name": "Level", "does": "clean output fader, -Inf to +10 dB, unity at its default (-0.0 dB)"},
+    {"name": "Polarity", "does": "polarity flip", "options": ["Normal", "Inverted"]}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Level", "auto_gain": null},
+  "start": [
+    {
+      "for": "eq.tone",
+      "set": {"Mid Type": "Peak", "Mid Freq": "2.8 kHz", "Mid Gain": "4.5"},
+      "aim": "forward bite on guitars or vocals; sweep Mid Freq between 1.4 and 4.5 kHz by ear"
+    },
+    {
+      "for": "eq.filter",
+      "set": {"Bass": "-6 dB"},
+      "aim": "a fixed 50 Hz low cut for overheads, rooms or guitars"
+    },
+    {
+      "for": "saturation",
+      "set": {"Gain": "30 dB"},
+      "aim": "more preamp growl; lower Level until the level matches bypass"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Bass",
+      "text": "The plugin shows 400, 250, 120 and 60 Hz for the boost positions where the manual lists 400, 200, 100 and 60 Hz; the dB positions are 50 Hz cuts, not boosts. Set it by exact text",
+      "source": "reamix"
+    },
+    {
+      "param": "Bass Gain",
+      "text": "In the live list Bass Gain showed only Off over its whole range (read with Bass at 0): its readout follows the Bass mode, so choose a Bass frequency first and read the value back. A frequency position alone already lifts the lows a little",
+      "source": "reamix"
+    },
+    {
+      "param": "EQ In",
+      "text": "Byp still colors the signal because the circuit stays in the path; for a true bypass use Power",
+      "source": "manual"
+    },
+    {
+      "param": "Input Select",
+      "text": "Mic adds a large jump in gain and distortion; lower Level before comparing",
+      "source": "manual"
+    },
+    {
+      "param": "Mid Type",
+      "text": "Trough lowers the overall output by about 1 dB, as on the hardware; match the level with Level before judging a cut",
+      "source": "manual"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

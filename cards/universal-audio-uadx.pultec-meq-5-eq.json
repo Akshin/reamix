@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.pultec-meq-5-eq",
+  "plugin": "VST3:UADx Pultec MEQ-5 EQ (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2093, "fingerprint": "291afaa7fca5", "date": "2026-12-04"},
+  "roles": ["eq.tone"],
+  "type": ["pultec-style", "tube", "passive"],
+  "color": "colored",
+  "tone": ["warm", "smooth"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Pultec MEQ-5"],
+  "practical": [],
+  "sound": "The Pultec midrange companion to the EQP-1A: two broad tube-colored mid boosts around a mid dip, with overlapping, interacting bands. Reach for it to shape the body and presence of vocals, guitars, snare and keys.",
+  "params": [
+    {
+      "name": "LM Freq",
+      "does": "low-mid boost frequency, in CPS (Hz): 200, 300, 500, 700 or 1000",
+      "options": ["200 CPS", "300 CPS", "500 CPS", "700 CPS", "1000 CPS"]
+    },
+    {"name": "LM Peak", "does": "low-mid boost on the hardware's 0-10 scale, not dB"},
+    {"name": "Mid Freq", "does": "dip frequency: 200 CPS to 7 KCS in 11 steps"},
+    {"name": "Mid Dip", "does": "mid cut amount, 0-10"},
+    {
+      "name": "HM Freq",
+      "does": "high-mid boost frequency, in KCS (kHz): 1.5, 2, 3, 4 or 5",
+      "options": ["1.5 KCS", "2 KCS", "3 KCS", "4 KCS", "5 KCS"]
+    },
+    {"name": "HM Peak", "does": "high-mid boost, 0-10"},
+    {
+      "name": "Enable",
+      "does": "In engages the EQ; Out still passes the tubes and transformers",
+      "options": ["Out", "In"]
+    },
+    {"name": "Output", "does": "output gain, ±12 dB; its lowest position is OFF (bypass)"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "eq.tone",
+      "set": {"Mid Freq": "500 CPS", "Mid Dip": "3.0", "HM Freq": "3 KCS", "HM Peak": "3.0"},
+      "aim": "less boxiness, more presence on a vocal or guitar"
+    },
+    {
+      "for": "eq.tone",
+      "set": {"LM Freq": "200 CPS", "LM Peak": "3.0", "HM Freq": "5 KCS", "HM Peak": "2.0"},
+      "aim": "body and crack on a snare"
+    }
+  ],
+  "traps": [
+    {
+      "param": "LM Peak",
+      "text": "Peak and Dip knobs run 0-10 on the hardware scale, not dB: 3 is already a clear move",
+      "source": "knowledge"
+    },
+    {
+      "param": "Output",
+      "text": "The bottom of Output is OFF, which bypasses the plugin instead of turning it down",
+      "source": "manual"
+    },
+    {
+      "text": "The bands overlap and interact: a dip next to a boost reshapes both, so judge the whole curve by ear",
+      "source": "manual"
+    },
+    {
+      "param": "Enable",
+      "text": "Out keeps the tube and transformer color; Output OFF or Power Off is the true bypass",
+      "source": "manual"
+    },
+    {
+      "param": "Power",
+      "text": "Power Off and Master Bypass On both bypass the plugin without any other sign; check them when it seems to do nothing",
+      "source": "reamix"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

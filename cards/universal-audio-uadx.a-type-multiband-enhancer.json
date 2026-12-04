@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.a-type-multiband-enhancer",
+  "plugin": "VST3:UADx A-Type Multiband Enhancer (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2104, "fingerprint": "5ebb764a8e95", "date": "2026-12-04"},
+  "roles": ["exciter", "expander", "comp.drums"],
+  "type": ["multiband"],
+  "color": "colored",
+  "tone": ["airy", "bright"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Dolby A-type noise reduction (A301, 361)"],
+  "practical": ["presets-matter"],
+  "sound": "Multiband compansion from vintage tape noise reduction: brightens quiet detail without adding harmonics (Excite), adds an airy top to vocals (Air), expands (Expand), or crushes and gates room sounds (Crush, Gated).",
+  "params": [
+    {
+      "name": "Mode",
+      "does": "Excite: four bands, quiet detail made brighter; Expand: downward expansion and A-type decoding; Air: top two bands only, vocal sheen; Crush: single-band room crush; Gated: gate in front of Crush",
+      "options": ["Excite", "Expand", "Air", "Crush", "Gated"]
+    },
+    {
+      "name": "Amount",
+      "does": "how much effect, 0–100 %: lowers the processing threshold while auto-gain keeps the level steady"
+    },
+    {
+      "name": "Mix",
+      "does": "how much processed signal is blended in, 0–100 %; the classic Air mods sit at 12, 16 and 22 %"
+    },
+    {
+      "name": "SC Filt",
+      "does": "detector filter: Cut On is a 150 Hz low cut, Tilt On a gentle 3 dB/oct tilt",
+      "options": ["Off", "Cut On", "Tilt On"]
+    },
+    {
+      "name": "SC Link",
+      "does": "On links both channels (stable image), Off runs them independently",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Auto Cal",
+      "does": "On resets the circuit mods (Ratio, Atk Knee, Release, crossovers, band gains) each time Mode changes",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Ratio",
+      "does": "Limit is the hardware's variable ratio (4:1 rising toward limiting, most transparent); Compress a fixed 4:1, the default for Crush and Gated",
+      "options": ["Compress", "Limit"]
+    },
+    {
+      "name": "Atk Knee",
+      "does": "attack knee, -10 to +10, 0 calibrated: toward soft is gentler with less transient, toward hard more aggressive"
+    },
+    {
+      "name": "Release",
+      "does": "release time, -10 to +10, 0 calibrated: faster reduces bloom, slower brings up room tone; in Gated also the gate release"
+    },
+    {
+      "name": "Gain Lo",
+      "does": "level of the lowest band into the processing, -Inf to 0 dB; Gain Lo Mid, Gain Hi Mid and Gain Hi for the others"
+    },
+    {
+      "name": "Gain Hi",
+      "does": "level of the top band into the processing, -Inf to 0 dB; pull down to tame an Excite or Air effect that hisses"
+    },
+    {
+      "name": "Xover Hi",
+      "does": "top crossover, 6–14 kHz (default 9.4 kHz); Xover Lo 50–250 Hz and Xover Mid 0.8–5 kHz for the others"
+    },
+    {"name": "Output", "does": "output level, -20 to +20 dB"},
+    {
+      "name": "Headroom",
+      "does": "internal operating level in dBu, default 16dBu: less headroom means more processing; it does not move the gate threshold in Gated",
+      "options": ["4dBu", "8dBu", "12dBu", "16dBu", "20dBu", "24dBu", "28dBu"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "exciter",
+      "set": {"Mode": "Air", "Mix": "16"},
+      "aim": "an airy top on a vocal: Mix 12–22 %, then raise Amount until the top opens up without hiss or harshness"
+    },
+    {
+      "for": "expander",
+      "set": {"Mode": "Expand", "Mix": "100"},
+      "aim": "lower Amount until quiet passages and hiss drop away while the loud parts stay intact"
+    },
+    {
+      "for": "comp.drums",
+      "set": {"Mode": "Crush", "SC Filt": "Cut On"},
+      "aim": "an explosive room mic: raise Amount, then blend with Mix or the track fader"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Auto Cal",
+      "text": "Auto Cal On (default) resets Ratio, Atk Knee, Release, crossovers and band gains whenever Mode changes: choose Mode first, or turn Auto Cal Off to keep custom circuit settings",
+      "source": "manual"
+    },
+    {
+      "param": "Mix",
+      "text": "Excite and Air add the processed bands on top of the dry signal, so more Mix also means more level: match with Output and reamix gain before judging",
+      "source": "manual"
+    },
+    {
+      "param": "Mode",
+      "text": "In Expand the direct signal is always present whatever Mix says, and the band gains feed only the processing: with all of them at minimum nothing happens. In Air the two low bands do nothing; Crush and Gated ignore the bands",
+      "source": "manual"
+    },
+    {
+      "param": "Amount",
+      "text": "In Gated, Amount sets both the gate and the Crush threshold, and Mix blends only the compression: Mix 0 % still gates",
+      "source": "manual"
+    },
+    {
+      "param": "Power",
+      "text": "Power Off or Master Bypass On stop all processing; the window's GR meter is not readable by the host",
+      "source": "reamix"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

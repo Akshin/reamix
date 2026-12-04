@@ -29,7 +29,13 @@
     "pitch.shift",
     "noise.reduction",
     "meter.loudness",
-    "meter.spectrum"
+    "meter.spectrum",
+    "amp",
+    "mic",
+    "double",
+    "key.detect",
+    "preamp",
+    "tape"
   ],
   "type": [
     "vca",
@@ -65,7 +71,15 @@
     "multitap",
     "mid-side",
     "utility",
-    "meter"
+    "meter",
+    "channel-strip",
+    "amp-sim",
+    "mic-model",
+    "rotary",
+    "chorus",
+    "bbd",
+    "echo",
+    "passive"
   ],
   "color": ["clean", "subtle", "colored", "heavy"],
   "tone": [
@@ -93,7 +107,9 @@
     "sidechain",
     "mid-side",
     "lookahead",
-    "gui-only-controls"
+    "gui-only-controls",
+    "mono-to-stereo",
+    "presets-matter"
   ],
   "trap_source": ["manual", "code", "knowledge", "reamix", "user"],
   "limits": {"params": 15, "traps": 5, "start": 3, "sound_chars": 300}

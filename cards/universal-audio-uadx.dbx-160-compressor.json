@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.dbx-160-compressor",
+  "plugin": "VST3:UADx dbx 160 Compressor (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2091, "fingerprint": "2eb0ac7ed117", "date": "2026-12-04"},
+  "roles": ["comp.drums", "comp.bass", "comp.parallel"],
+  "type": ["vca"],
+  "color": "colored",
+  "tone": ["punchy", "aggressive"],
+  "era": "vintage",
+  "speed": "program-dependent",
+  "emulates": ["dbx 160"],
+  "practical": [],
+  "sound": "Grabby, punchy vintage VCA compression with program-dependent timing and only threshold, ratio and gain to set. Reach for it to fatten bass, give snares and acoustic guitars thwack, or crush a parallel drum bus.",
+  "params": [
+    {
+      "name": "Thresh",
+      "does": "-55 to 0 dB; lower compresses more. The default -27 dB already compresses most tracks"
+    },
+    {
+      "name": "Compress",
+      "does": "ratio, continuous from 1.0:1 to Inf:1; above about 10:1 it acts like a peak limiter; default 4.0:1"
+    },
+    {"name": "Gain", "does": "output gain, -20 to +20 dB; does not change the amount of compression"},
+    {
+      "name": "SC Filter",
+      "does": "gentle 3 dB/oct high-pass in the detector: bass drives the compression less, the audio is not filtered",
+      "options": ["Off", "On"]
+    },
+    {"name": "Mix", "does": "dry/wet blend, 0–100 %: built-in parallel compression"},
+    {
+      "name": "Meter",
+      "does": "only chooses what the window's VU meter shows (GC is gain change); the host cannot read the gain reduction",
+      "options": ["Input", "Output", "GC"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "comp.bass",
+      "set": {"Compress": "4.0", "SC Filter": "Off"},
+      "aim": "move Thresh until loud notes get 4–6 dB of reduction, then match the level with Gain"
+    },
+    {
+      "for": "comp.drums",
+      "set": {"Compress": "6.0", "SC Filter": "On"},
+      "aim": "3–6 dB of reduction on the drum bus; the detector filter keeps the kick from pumping everything"
+    },
+    {
+      "for": "comp.parallel",
+      "set": {"Compress": "10.0", "Mix": "30"},
+      "aim": "Thresh low enough for 10+ dB of reduction, then Mix 20–40 %"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Gain",
+      "text": "Not neutral when inserted: Thresh -27 dB at 4:1 already compresses, and Gain defaults to +4.7 dB (the manual gives 0 dB): level and dynamics change at once; judge with reamix gain",
+      "source": "reamix"
+    },
+    {
+      "param": "Thresh",
+      "text": "Thresh is shown in dB here, while the plug-in window marks the knob in millivolts and volts like the hardware",
+      "source": "manual"
+    },
+    {
+      "param": "Compress",
+      "text": "No attack or release controls: timing is fixed and follows the material, so the only levers are Thresh and Compress",
+      "source": "manual"
+    },
+    {
+      "param": "Power",
+      "text": "Power Off or Master Bypass On stop all processing; the window's gain change meter is not readable by the host",
+      "source": "reamix"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

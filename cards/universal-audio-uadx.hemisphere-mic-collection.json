@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.hemisphere-mic-collection",
+  "plugin": "VST3:UADx Hemisphere Mic Collection (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2092, "fingerprint": "9a31003aae92", "date": "2026-12-04"},
+  "roles": ["mic"],
+  "type": ["mic-model"],
+  "color": "colored",
+  "tone": [],
+  "era": null,
+  "speed": null,
+  "emulates": ["Neumann U47, U67, U87, TLM 103, AKG C12, C414, Sony C800G and other classic mics"],
+  "practical": ["gui-only-controls"],
+  "sound": "Mic modeling for tracks recorded with a UA Standard Series mic (SC-1, SP-1, SD-1/3/5/7): swaps the recorded mic's character for a classic condenser, dynamic or ribbon, with proximity and axis control. Reach for it when a vocal or instrument needs a different mic's tone after tracking.",
+  "params": [
+    {
+      "name": "Source Mic",
+      "does": "the UA mic the track was actually recorded with; it decides which models are offered and what response is removed. NONE means no source mic is set",
+      "options": ["NONE", "SC-1", "SP-1", "SD-1", "SD-3", "SD-5", "SD-7"]
+    },
+    {
+      "name": "Mic Type",
+      "does": "the mic to emulate; as read with no source mic the list is the SC-1 condenser set: LD-47K warm and full, LD-67 NOS smooth, LD-87 Vintage, LD-103 bright 8–12 kHz presence, LD-12 silky top, LD-251, LD-414 US neutral, LD-800 modern pop sheen; None turns modeling off",
+      "options": ["LD-47K", "LD-67 NOS", "LD-87 Vintage", "LD-103", "LD-12", "LD-251", "LD-414 US", "LD-800", "None"]
+    },
+    {
+      "name": "Mic Filter",
+      "does": "the model's three switch settings (low-cut, pad, presence or tilt depending on the mic), shown as Low, Med, High",
+      "options": ["Off", "Low", "Med", "High"]
+    },
+    {
+      "name": "Proximity",
+      "does": "virtual distance: above 0 adds bass as if closer, below 0 removes it; the amount depends on the model"
+    },
+    {
+      "name": "Mic Axis Shift",
+      "does": "rotates the capsule off axis up to 180°: 30–45° softens and darkens the top; the effect varies by model"
+    },
+    {"name": "Phase", "does": "polarity flip", "options": ["Normal", "Invert"]},
+    {"name": "Output", "does": "level correction after the model, ±12 dB per the manual"},
+    {"name": "Power", "does": "On/Off of the whole plug-in; Off bypasses it", "options": ["Off", "On"]}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "mic",
+      "set": {"Source Mic": "SC-1", "Mic Type": "LD-67 NOS", "Mic Filter": "Off"},
+      "aim": "a smooth classic vocal condenser on an SC-1 vocal; compare with LD-47K and LD-251 by ear"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Source Mic",
+      "text": "The models are only accurate on audio recorded with the UA Standard mic named in Source Mic; on a track from any other mic it is just a tone filter. Ask which mic recorded the track before using it",
+      "source": "manual"
+    },
+    {
+      "param": "Mic Type",
+      "text": "The Mic Type texts were read with Source Mic NONE and match the SC-1 set; other source mics (SD-1, SD-3, SD-5, SD-7, SP-1) offer different dynamic, ribbon and small-condenser models. After changing Source Mic, read the list again with reamix fx --all",
+      "source": "reamix"
+    },
+    {
+      "param": "Output",
+      "text": "With no source mic set, Mic Axis Shift, Proximity and Output each read one fixed value (0deg, 0.0%, 0.0dB) across their whole range; whether they respond once a Source Mic is set is not verified: check their readout after setting them",
+      "source": "reamix"
+    },
+    {
+      "param": "Power",
+      "text": "Power Off and Master Bypass On both bypass the plug-in silently",
+      "source": "reamix"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

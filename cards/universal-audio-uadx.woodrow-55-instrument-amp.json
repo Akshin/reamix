@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.woodrow-55-instrument-amp",
+  "plugin": "VST3:UADx Woodrow 55 Instrument Amp (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2096, "fingerprint": "c19f293204a2", "date": "2026-12-04"},
+  "roles": ["amp"],
+  "type": ["amp-sim", "tube"],
+  "color": "heavy",
+  "tone": ["warm", "gritty"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Fender Tweed Deluxe 5E3 (mid-'50s)"],
+  "practical": ["presets-matter"],
+  "sound": "The mid-'50s tweed combo: a rich, mid-heavy, very touch-sensitive amp that goes from sweet clean to raw, grungy overdrive. Reach for it on a DI guitar for roots, Americana and garage rock crunch; it breaks up early, so cleans need low settings.",
+  "params": [
+    {
+      "name": "Input",
+      "does": "level into the amp, dB; 0.0 is the Hi-Z calibration (DI through an instrument input at minimum gain), -14.0 is the LINE end for hot, preamplified DIs"
+    },
+    {
+      "name": "Inst Volume",
+      "does": "instrument channel gain, 1–12 as on the original: brighter and more aggressive as it rises"
+    },
+    {
+      "name": "Mic Volume",
+      "does": "mic channel gain, 1–12: darker and cleaner with more low end; both channels are always jumped together"
+    },
+    {
+      "name": "Tone",
+      "does": "the single treble control, 1–12; raising it also adds drive and grit. Around the middle is cleaner"
+    },
+    {
+      "name": "Input Routing",
+      "does": "High: more gain and thickness; Low: cleaner and slightly brighter",
+      "options": ["Low", "High"]
+    },
+    {"name": "Boost Enable", "does": "switches the boost in front of the amp", "options": ["Off", "On"]},
+    {
+      "name": "Boost Type",
+      "does": "Stock: clean boost that leans to mids and highs; KP-3K: bright, detailed '80s digital-delay preamp; EP-III: thick, warm tape-echo preamp with lots of gain",
+      "options": ["Stock", "KP-3K", "EP-III"]
+    },
+    {"name": "Boost Amount", "does": "boost gain, 1–10"},
+    {
+      "name": "Cab and Mic",
+      "does": "JP12 is the stock speaker (thinner), Blu15 darker, GB25 thicker for drive, V30 big 4x12 lead sound, B-Man scooped hi-fi 4x10, JBF120 bright and midrangey; Direct removes the cab and the room",
+      "options": ["Direct", "Blu15", "JP12", "GB25", "V30", "B-Man", "JBF120"]
+    },
+    {
+      "name": "Room",
+      "does": "room mics blended in, %; 0 is a dry booth, there is no fully wet setting; no effect with Direct"
+    },
+    {
+      "name": "Output",
+      "does": "clean level after the amp, 0–10 (not dB); 5.0 is roughly the bypassed level; it also supplies extra make-up gain for clean settings"
+    },
+    {"name": "Power", "does": "On/Off of the whole plug-in; Off bypasses it", "options": ["Off", "On"]}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "amp",
+      "set": {
+        "Inst Volume": "3.0",
+        "Mic Volume": "1.0",
+        "Input Routing": "Low",
+        "Boost Enable": "On",
+        "Boost Type": "KP-3K",
+        "Boost Amount": "2.0",
+        "Cab and Mic": "B-Man"
+      },
+      "aim": "a clean, detailed sound; raise Output to bring the level back"
+    },
+    {
+      "for": "amp",
+      "set": {
+        "Inst Volume": "7.0",
+        "Mic Volume": "5.0",
+        "Tone": "6.5",
+        "Input Routing": "High",
+        "Boost Enable": "Off",
+        "Cab and Mic": "JP12"
+      },
+      "aim": "classic tweed crunch that cleans up when the player plays softer"
+    },
+    {
+      "for": "amp",
+      "set": {
+        "Inst Volume": "10.0",
+        "Mic Volume": "6.0",
+        "Boost Enable": "On",
+        "Boost Type": "EP-III",
+        "Boost Amount": "6.0",
+        "Cab and Mic": "V30"
+      },
+      "aim": "a fat, fuzz-edged lead"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Inst Volume",
+      "text": "A fresh instance is already well overdriven (Inst Volume 10.7, Mic Volume 8.1, Boost on at 4.7): lower both Volumes and switch the boost off before judging a clean part",
+      "source": "reamix"
+    },
+    {
+      "param": "Mic Volume",
+      "text": "The two channels are jumped: any value above the minimum mixes that channel in. To hear one channel alone set the other to 1.0, the bottom of its 1–12 scale (the manual's 'off')",
+      "source": "manual"
+    },
+    {
+      "param": "Tone",
+      "text": "Tone is not only EQ: raising it adds gain and distortion, so brightening the amp also dirties it",
+      "source": "manual"
+    },
+    {
+      "param": "Input",
+      "text": "Calibrated for a DI recorded through a Hi-Z input with no added gain; a DI recorded hot through a preamp or normalized drives the amp much harder than the presets expect: lower Input toward -14.0 dB before judging the gain",
+      "source": "manual"
+    },
+    {
+      "param": "Power",
+      "text": "Power Off and Master Bypass On both bypass the amp silently: check both before judging the sound",
+      "source": "reamix"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

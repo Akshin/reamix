@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.610-b-preamp-and-eq",
+  "plugin": "VST3:UADx 610-B Preamp and EQ (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2095, "fingerprint": "c98a00de9054", "date": "2026-12-04"},
+  "roles": ["saturation", "eq.tone", "preamp"],
+  "type": ["tube", "shelving", "channel-strip"],
+  "color": "colored",
+  "tone": ["warm"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["UA 610-B (2-610)"],
+  "practical": [],
+  "sound": "The modern UA 610 tube preamp (as in the 2-610 and LA-610) with stepped low and high shelves at selectable corners: tube warmth and body, fairly clean at low gain and saturating as it is pushed. Reach for it on vocals, bass and guitars.",
+  "params": [
+    {
+      "name": "Input Select",
+      "does": "Line is cleanest; (Mic) 500 and (Mic) 2.0k add about 30 dB of tube gain, with slightly different color from the two impedances",
+      "options": ["Line", "(Mic) 2.0k", "(Mic) 500"]
+    },
+    {
+      "name": "Input Gain",
+      "does": "first tube stage, -10 to +10 dB in 5 dB steps; more gain, more color",
+      "options": ["-10 dB", "-5 dB", "0 dB", "+5 dB", "+10 dB"]
+    },
+    {
+      "name": "Lo EQ Freq",
+      "does": "low shelf corner: 70, 100 or 200 Hz; no effect while Lo EQ Gain is 0 dB",
+      "options": ["70 Hz", "100 Hz", "200 Hz"]
+    },
+    {
+      "name": "Lo EQ Gain",
+      "does": "low shelf, ±1.5 to ±9 dB in steps; 0 dB switches the band off",
+      "options": [
+        "-9 dB",
+        "-6 dB",
+        "-4.5 dB",
+        "-3 dB",
+        "-1.5 dB",
+        "0 dB",
+        "+1.5 dB",
+        "+3 dB",
+        "+4.5 dB",
+        "+6 dB",
+        "+9 dB"
+      ]
+    },
+    {
+      "name": "Hi EQ Freq",
+      "does": "high shelf corner: 4.5, 7 or 10 kHz; no effect while Hi EQ Gain is 0 dB",
+      "options": ["4.5 kHz", "7 kHz", "10 kHz"]
+    },
+    {
+      "name": "Hi EQ Gain",
+      "does": "high shelf, ±1.5 to ±9 dB in steps; 0 dB switches the band off",
+      "options": [
+        "-9 dB",
+        "-6 dB",
+        "-4.5 dB",
+        "-3 dB",
+        "-1.5 dB",
+        "0 dB",
+        "+1.5 dB",
+        "+3 dB",
+        "+4.5 dB",
+        "+6 dB",
+        "+9 dB"
+      ]
+    },
+    {
+      "name": "Level",
+      "does": "drive of the tube output stage on an arbitrary 0-10 scale (default 6.0); higher adds color and level"
+    },
+    {
+      "name": "Output",
+      "does": "clean output gain after the emulation, Off to +12 dB; lower it to keep the level while driving the tubes"
+    },
+    {"name": "Polarity", "does": "polarity flip", "options": ["In 0", "Out 180"]},
+    {
+      "name": "Input Pad",
+      "does": "-15 dB pad for the Mic input only; the manual says it is fixed off in the native plugin",
+      "options": ["Off", "-15 dB"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "eq.tone",
+      "set": {"Lo EQ Freq": "100 Hz", "Lo EQ Gain": "+3 dB", "Hi EQ Freq": "10 kHz", "Hi EQ Gain": "+3 dB"},
+      "aim": "broad weight and air on a vocal or bass; bring the level back with Output"
+    },
+    {
+      "for": "saturation",
+      "set": {"Input Gain": "+10 dB"},
+      "aim": "more first-stage tube color; lower Level from 6.0 or lower Output until the level matches bypass"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Input Select",
+      "text": "(Mic) 500 and (Mic) 2.0k add about 30 dB of gain: the track gets much louder and distorted; lower Level or Output before comparing",
+      "source": "manual"
+    },
+    {
+      "param": "Lo EQ Freq",
+      "text": "The frequency switches do not run in order over their range (70, 200, 100 Hz; Hi EQ Freq 4.5, 10, 7 kHz): set them by exact text, never by position",
+      "source": "reamix"
+    },
+    {
+      "param": "Level",
+      "text": "Level is the tube output stage on a 0-10 scale, not a clean fader: it changes color and level together. On the 610-A the same control shows dB",
+      "source": "reamix"
+    },
+    {
+      "param": "Output",
+      "text": "The bottom of Output is Off, which disables processing instead of turning the level down",
+      "source": "manual"
+    },
+    {
+      "param": "Power",
+      "text": "Power Off and Master Bypass On both bypass the plugin without any other sign; check them when it seems to do nothing",
+      "source": "reamix"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

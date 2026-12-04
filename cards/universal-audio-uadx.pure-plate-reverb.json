@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.pure-plate-reverb",
+  "plugin": "VST3:UADx Pure Plate Reverb (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2093, "fingerprint": "d08aafe12711", "date": "2026-12-04"},
+  "roles": ["reverb"],
+  "type": ["plate"],
+  "color": "colored",
+  "tone": ["bright", "smooth", "lush"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": [],
+  "practical": [],
+  "sound": "UA's modeled steel plate in a pared-down set of controls: a dense, smooth, shimmering tail that flatters vocals, guitars, strings and synths. Reach for it when you want a classic plate quickly, without choosing between plates or filter types.",
+  "params": [
+    {
+      "name": "Decay",
+      "does": "reverb time set by the plate damper, 0.5–5.5 s; 1–2 s for most vocals, 2.5+ for ballads and pads"
+    },
+    {
+      "name": "Predelay",
+      "does": "gap before the reverb starts, 0–250 ms; 20–60 ms keeps the source's attack clear and makes the space feel larger"
+    },
+    {
+      "name": "Low Cut",
+      "does": "12 dB/oct high-pass into the plate; 180 Hz keeps vocals and guitars out of the low end",
+      "options": ["Off", "90 Hz", "180 Hz"]
+    },
+    {"name": "Bass", "does": "low shelf on the reverb only, ±12 dB"},
+    {
+      "name": "Treble",
+      "does": "high shelf on the reverb only, ±12 dB; -2 to -6 dB darkens a hissy, sibilant tail"
+    },
+    {
+      "name": "Bal",
+      "does": "left/right level balance of the reverb, not a pan; leave centered unless the return leans to one side"
+    },
+    {
+      "name": "Wet Solo",
+      "does": "On outputs the reverb only and ignores Mix: keep On on a send/return, Off on an insert",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Mix",
+      "does": "dry/wet balance, used only with Wet Solo Off; on an insert 5–20 % is usually enough; on a send use Wet Solo On instead"
+    },
+    {
+      "name": "Power",
+      "does": "Off disables the plug-in and passes the input unprocessed",
+      "options": ["Off", "On"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "reverb",
+      "set": {"Wet Solo": "On", "Decay": "2.0", "Predelay": "30", "Low Cut": "180 Hz", "Treble": "-3.0"},
+      "aim": "a vocal plate on a reverb return, 100% wet; set the amount with the send level and keep REAPER's own Wet at 100%"
+    },
+    {
+      "for": "reverb",
+      "set": {"Wet Solo": "Off", "Mix": "10", "Decay": "1.4", "Predelay": "20", "Low Cut": "180 Hz"},
+      "aim": "a short plate straight on the track; raise Mix from 5 to 20 % until it is heard"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Wet Solo",
+      "text": "Defaults to On: the output is reverb only and Mix is ignored. On an insert switch it Off or the dry track disappears; on a send keep it On",
+      "source": "manual"
+    },
+    {
+      "param": "Power",
+      "text": "Power Off (or Master Bypass On) passes the input through: on a 100% wet return that adds the dry signal to the mix a second time",
+      "source": "manual"
+    },
+    {
+      "param": "Bal",
+      "text": "Bal only lowers one side of the reverb; it cannot move a reverb image that is already centered",
+      "source": "manual"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

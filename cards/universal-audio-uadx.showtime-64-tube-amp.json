@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.showtime-64-tube-amp",
+  "plugin": "VST3:UADx Showtime 64 Tube Amp (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2097, "fingerprint": "bd62edf30746", "date": "2026-12-04"},
+  "roles": ["amp"],
+  "type": ["amp-sim", "tube"],
+  "color": "heavy",
+  "tone": ["bright", "warm", "punchy"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Fender Showman (early '60s piggyback head with 2x12 cab)"],
+  "practical": ["presets-matter"],
+  "sound": "A high-headroom American piggyback amp: huge, loud cleans with deep lows and twangy highs that barely break up, plus a lush harmonic vibrato. Reach for it on a DI guitar for surf, twang and big clean parts, as a clean base for drive, or on detuned guitar and bass.",
+  "params": [
+    {
+      "name": "Input",
+      "does": "level into the amp, dB; 0.0 is the Hi-Z calibration (DI through an instrument input at minimum gain), -14.0 is the LINE end for hot, preamplified DIs"
+    },
+    {
+      "name": "Volume",
+      "does": "the amp's own gain, 1–10: clean over most of the range, compressing and breaking up only near the top; the output is compensated, so it changes character more than loudness"
+    },
+    {"name": "Treble", "does": "tone stack highs, 1–10"},
+    {"name": "Middle", "does": "tone stack mids, 1–10"},
+    {"name": "Bass", "does": "tone stack lows, 1–10; this amp has a lot of low end"},
+    {
+      "name": "Bright",
+      "does": "bright cap: extra top end, strongest at low Volume and fading as Volume goes up",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Vibrato Enable",
+      "does": "switches in the harmonic vibrato: a watery, phase-like swirl closer to a rotary speaker than a plain tremolo",
+      "options": ["Off", "On"]
+    },
+    {"name": "Speed", "does": "vibrato rate, 1–10"},
+    {"name": "Intensity", "does": "vibrato depth, 1–10"},
+    {
+      "name": "Cab and Mic",
+      "does": "the amp's own 2x12 cab with three mic setups: 57 + Ribbon 121 punchy and full, Condenser 414 detailed and wide-range, Ribbon 160 smooth top, kind to drive",
+      "options": ["57 + Ribbon 121", "Condenser 414", "Ribbon 160"]
+    },
+    {"name": "Room", "does": "room mics blended in, %; 0 is a dry booth, there is no fully wet setting"},
+    {
+      "name": "Output",
+      "does": "clean level after the amp, 0–10 (not dB); its default (7.6 in a fresh instance) is roughly the bypassed level"
+    },
+    {"name": "Power", "does": "On/Off of the whole plug-in; Off bypasses it", "options": ["Off", "On"]}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "amp",
+      "set": {
+        "Volume": "4.0",
+        "Bright": "On",
+        "Vibrato Enable": "Off",
+        "Cab and Mic": "57 + Ribbon 121",
+        "Room": "20"
+      },
+      "aim": "a big, sparkling clean; trim Bass if it crowds the bass guitar"
+    },
+    {
+      "for": "amp",
+      "set": {"Volume": "8.0", "Bright": "Off", "Vibrato Enable": "Off", "Cab and Mic": "Ribbon 160"},
+      "aim": "the amp just starting to compress and break up, with a smooth top"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Input",
+      "text": "Calibrated for a DI recorded through a Hi-Z input with no added gain; a DI recorded hot through a preamp or normalized drives the amp much harder than the presets expect: lower Input toward -14.0 dB before judging the gain",
+      "source": "manual"
+    },
+    {
+      "param": "Cab and Mic",
+      "text": "There is no Direct setting: the cabinet is always in. Do not stack another cab simulation after it",
+      "source": "reamix"
+    },
+    {
+      "param": "Output",
+      "text": "Output reads 0–10, not dB, and unity is at its default (7.6), not at 5.0 as on UA's other amps; Volume is gain, not level: confirm the level with reamix gain",
+      "source": "manual"
+    },
+    {
+      "param": "Power",
+      "text": "Power Off and Master Bypass On both bypass the amp silently: check both before judging the sound",
+      "source": "reamix"
+    },
+    {
+      "param": "Bass",
+      "text": "The amp's low end is large; on a dense mix the guitar can mask the bass guitar and kick before any EQ is added",
+      "source": "knowledge"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

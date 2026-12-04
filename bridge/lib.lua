@@ -624,11 +624,28 @@ local function seek(tr, fx, p, target)
   end
   local want, unit = parse_number(target)
   if not want then fail('target is not a number: ' .. tostring(target)) end
+  local x_lo, x_hi = 0, 1
   local t_lo, t_hi = text_at(tr, fx, p, 0), text_at(tr, fx, p, 1)
   local v_lo, u_lo = parse_number(t_lo)
   local v_hi, u_hi = parse_number(t_hi)
+  -- A scale may end in words ("Off" before 1…7, "Min" and "Max" around 1…99): the numbers lie
+  -- between them, and the search runs there.
+  if not v_lo then
+    for i = 1, 399 do
+      local text = text_at(tr, fx, p, i / 400)
+      local v, u = parse_number(text)
+      if v then x_lo, t_lo, v_lo, u_lo = i / 400, text, v, u break end
+    end
+  end
+  if v_lo and not v_hi then
+    for i = 399, 1, -1 do
+      local text = text_at(tr, fx, p, i / 400)
+      local v, u = parse_number(text)
+      if v then x_hi, t_hi, v_hi, u_hi = i / 400, text, v, u break end
+    end
+  end
   local name = param_name(tr, fx, p)
-  if not v_lo or not v_hi then
+  if not v_lo or not v_hi or x_lo >= x_hi then
     give_up('the value of parameter "' .. name .. '" does not read as a number — set it with text')
   end
   local scale = 'the scale of parameter "' .. name .. '" runs from "' .. t_lo .. '" to "' .. t_hi .. '"'
@@ -660,13 +677,13 @@ local function seek(tr, fx, p, target)
     end
   end
   if v_lo == want or v_hi == want then
-    set_norm(tr, fx, p, v_lo == want and 0 or 1)
+    set_norm(tr, fx, p, v_lo == want and x_lo or x_hi)
     return
   end
   local rising = v_hi >= v_lo
   -- The point on the scale where the display stops being "before the target": left of it before_target(v) is true.
   local function flip(before_target)
-    local lo, hi = 0, 1
+    local lo, hi = x_lo, x_hi
     for _ = 1, 40 do
       local mid = (lo + hi) / 2
       local v = at(mid)

@@ -18,8 +18,11 @@ The file name is the card's id, computed from the name the catalog adds the plug
 | `VST3:Pro-C 2 (FabFilter)`, `VST:FabFilter Pro-C 2 (FabFilter)`, `AU:FabFilter: Pro-C 2` | `fabfilter.pro-c-2` |
 | `VST:ReaEQ (Cockos)` | `cockos.reaeq` |
 | `JS:sstillwell/1175` | `js.sstillwell-1175` |
+| `VST3:UADx 1176 FET Compressor (Universal Audio (UADx))` | `universal-audio-uadx.1176-fet-compressor` |
 
-A plugin whose names differ between formats beyond that lists the other ids in `aliases`.
+A name that starts with the vendor, or with the vendor's line in parentheses (`UADx` of
+`Universal Audio (UADx)`), loses that prefix. A plugin whose names differ between formats beyond that
+lists the other ids in `aliases`.
 
 ## Fields
 
@@ -75,3 +78,17 @@ the shipped card. A card is also found by any id in its `aliases` (`src/reamix/c
 
 `checked.fingerprint` is the first 12 hex digits of the SHA-1 of all parameter names, in order, joined
 with `\n`. When the live plugin's fingerprint differs, the plugin changed and the card's names are rechecked.
+
+## Where the cards come from
+
+| Cards | Source of the knowledge | Names checked against |
+|---|---|---|
+| stock REAPER plugins (`cockos.*`, `js.*`) | knowledge, REAPER's documentation, the JSFX source | REAPER 7.84 |
+| Universal Audio UADx (`universal-audio-uadx.*`) | UA's official manuals ([help.uaudio.com](https://help.uaudio.com), "UAD Plug-In Manuals"), knowledge | REAPER 7.84 with UAD Spark |
+
+Manuals are read to write a card and are not kept: the card says it in its own words. The live
+parameter lists are in `tests/data/live_params.json`: per plugin its parameter count, fingerprint, names by
+index and the texts of its stepped values. VST3 plugins expose thousands of `MIDI CC n|m` parameters
+(UADx: about 2080 of a plugin's 2090); the fixture leaves those names out, the count and the fingerprint
+include them.
+

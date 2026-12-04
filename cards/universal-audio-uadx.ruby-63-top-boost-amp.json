@@ -1,0 +1,134 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.ruby-63-top-boost-amp",
+  "plugin": "VST3:UADx Ruby 63 Top Boost Amp (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2099, "fingerprint": "be836ddb5338", "date": "2026-12-04"},
+  "roles": ["amp"],
+  "type": ["amp-sim", "tube"],
+  "color": "heavy",
+  "tone": ["bright", "gritty"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Vox AC30 Top Boost (1963)", "Vox AC30 non-Top-Boost (1961)"],
+  "practical": ["presets-matter"],
+  "sound": "The British Top Boost combo: chiming, jangly cleans and a complex, mid-rich overdrive that cuts through a dense mix. Reach for it on a DI guitar for '60s pop, indie and classic rock parts; the Normal channel with its treble booster gives the classic lead crunch.",
+  "params": [
+    {
+      "name": "Input",
+      "does": "level into the amp, dB; 0.0 is the Hi-Z calibration (DI through an instrument input at minimum gain), -14.0 is the LINE end for hot, preamplified DIs; more input breaks the amp up sooner"
+    },
+    {
+      "name": "Channel",
+      "does": "Brill: Top Boost channel, most gain and treble, the only one where Treble and Bass work; Norm: the earlier non-Top-Boost amp, more headroom; Vib: vibrato channel, the only one where the tremolo works",
+      "options": ["Vib", "Norm", "Brill"]
+    },
+    {
+      "name": "Volume",
+      "does": "the amp's own gain, 0–10: more breakup and compression as it rises; the output is compensated, so it changes character more than loudness"
+    },
+    {"name": "Treble", "does": "Brill channel only, REVERSED: higher values cut treble"},
+    {"name": "Bass", "does": "Brill channel only, REVERSED: higher values cut bass"},
+    {
+      "name": "Cut",
+      "does": "power-amp high cut on every channel: higher is darker; its range is spread out to make the useful part easier to find"
+    },
+    {
+      "name": "Vib-Trem Enable",
+      "does": "switches the vibrato in (Vib channel only)",
+      "options": ["Off", "On"]
+    },
+    {"name": "Speed", "does": "vibrato rate, 0–10, reaching slower than the original"},
+    {
+      "name": "Vib-Trem",
+      "does": "vibrato depth, 0–10: a softer, harmonic-tremolo pulse at low settings, a hard volume tremolo at high ones"
+    },
+    {"name": "Boost Enable", "does": "switches the channel's boost in", "options": ["Off", "On"]},
+    {
+      "name": "Boost Amount",
+      "does": "Norm: germanium treble booster, mid-forward lead gain; Brill: EP-III tape-echo preamp, a low setting smooths the channel; Vib: clean boost"
+    },
+    {
+      "name": "Cab and Mic",
+      "does": "2x12 and 1x12 cab/mic pairs: Blue is the classic chime, Silver warm, Green and Match thicker for drive, Gold narrow and mid-forward; Direct removes the cab and the room",
+      "options": ["Direct", "Silver", "Blue", "Green", "Blue Mod", "Match", "Gold"]
+    },
+    {
+      "name": "Room",
+      "does": "room mics blended in, %; 0 is a dry booth, there is no fully wet setting; no effect with Direct"
+    },
+    {"name": "Output", "does": "clean level after the amp, 0–10 (not dB); 5.0 is roughly the bypassed level"},
+    {"name": "Power", "does": "On/Off of the whole plug-in; Off bypasses it", "options": ["Off", "On"]}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "amp",
+      "set": {
+        "Channel": "Brill",
+        "Volume": "3.0",
+        "Treble": "4.0",
+        "Bass": "5.0",
+        "Cut": "3.0",
+        "Boost Enable": "Off",
+        "Cab and Mic": "Blue"
+      },
+      "aim": "a chiming, slightly hairy clean; the Brill channel with the Blue cab is the textbook pairing"
+    },
+    {
+      "for": "amp",
+      "set": {
+        "Channel": "Norm",
+        "Volume": "6.0",
+        "Boost Enable": "On",
+        "Boost Amount": "5.0",
+        "Cab and Mic": "Silver"
+      },
+      "aim": "treble-boosted, mid-forward lead crunch"
+    },
+    {
+      "for": "amp",
+      "set": {
+        "Channel": "Brill",
+        "Volume": "7.0",
+        "Treble": "5.0",
+        "Bass": "5.0",
+        "Cut": "5.0",
+        "Boost Enable": "On",
+        "Boost Amount": "3.0",
+        "Cab and Mic": "Green"
+      },
+      "aim": "a thick driven rhythm sound; raise Cut if the top end gets harsh"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Treble",
+      "text": "Treble and Bass work backwards: a higher value cuts. Both at 0.0 give an extreme scoop with the most bass and treble; around 5.0 the mids fill in. They do nothing on the Norm and Vib channels",
+      "source": "manual"
+    },
+    {
+      "param": "Input",
+      "text": "Calibrated for a DI recorded through a Hi-Z input with no added gain; a DI recorded hot through a preamp or normalized drives the amp much harder than the presets expect: lower Input toward -14.0 dB before judging the gain",
+      "source": "manual"
+    },
+    {
+      "param": "Vib-Trem Enable",
+      "text": "A fresh instance has the vibrato switched on but sits on the Brill channel, where it does nothing; the vibrato knobs still shift the level slightly on the other channels",
+      "source": "manual"
+    },
+    {
+      "param": "Power",
+      "text": "Power Off and Master Bypass On both bypass the amp silently: check both before judging the sound",
+      "source": "reamix"
+    },
+    {
+      "param": "Output",
+      "text": "Output and the tone knobs read 0–10, not dB; Volume is gain, not level: set the track's level with Output and confirm with reamix gain",
+      "source": "manual"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

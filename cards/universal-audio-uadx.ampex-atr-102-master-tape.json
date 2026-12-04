@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.ampex-atr-102-master-tape",
+  "plugin": "VST3:UADx Ampex ATR-102 Master Tape (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2113, "fingerprint": "aba294ad46ff", "date": "2026-12-04"},
+  "roles": ["saturation", "tape"],
+  "type": ["tape"],
+  "color": "subtle",
+  "tone": ["warm", "smooth", "punchy"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Ampex ATR-102"],
+  "practical": ["auto-gain", "presets-matter"],
+  "sound": "Ampex ATR-102 two-track mastering tape machine with selectable speed, tape formula, head width and calibration. Gentle glue, low-end head bump and soft saturation; put it last on the mix bus (before a limiter) or on groups for analog cohesion.",
+  "params": [
+    {
+      "name": "L Rec Level",
+      "does": "record level into the tape, -inf to +9.5 dB: the main colour control, higher saturates more; -12 dBFS in reads 0 VU at 0.0 dB"
+    },
+    {
+      "name": "L Repro Level",
+      "does": "playback level off the tape, -inf to +9.3 dB; 0.0 is the calibrated position"
+    },
+    {
+      "name": "Auto Gain",
+      "does": "On moves Rec and Repro in opposite directions so the loudness stays put while the drive changes",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Path Select",
+      "does": "REPRO: full tape sound; SYNC: record-head playback, duller; INPUT: electronics only, no tape; THRU: bypass",
+      "options": ["REPRO", "SYNC", "INPUT", "THRU"]
+    },
+    {
+      "name": "IPS",
+      "does": "tape speed: 30 flattest and cleanest, 15 warmer with more head bump, 7.5 and 3.75 increasingly lo-fi",
+      "options": ["3.75 IPS", "7.5 IPS", "15 IPS", "30 IPS"]
+    },
+    {
+      "name": "Tape Type",
+      "does": "tape formula: each has its own saturation onset and tape compression",
+      "options": ["250", "456", "900", "GP9"]
+    },
+    {
+      "name": "Cal Level",
+      "does": "calibration: a lower Cal saturates sooner at the same input, a higher one gives more headroom; recommended +3 for 250, +6 for 456, +9 for 900 and GP9",
+      "options": ["+3 dB", "+6 dB", "+7.5 dB", "+9 dB"]
+    },
+    {
+      "name": "Head Width",
+      "does": "1/4, 1/2 or 1 inch; wider is cleaner and quieter",
+      "options": ["1/4", "1/2", "1"]
+    },
+    {
+      "name": "Emphasis EQ",
+      "does": "NAB (US) or CCIR (European) pre-emphasis; also sets the hum to 60 or 50 Hz",
+      "options": ["NAB", "CCIR"]
+    },
+    {
+      "name": "Auto Cal",
+      "does": "On recalibrates bias and the record/repro EQs whenever tape, speed, head or emphasis change",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "L Bias",
+      "does": "record bias, 0–19.5 V: above calibration gives warmer tape compression, far below adds distortion and dropouts"
+    },
+    {"name": "Wow & Flutter", "does": "tape pitch wobble, fixed amount", "options": ["Off", "On"]},
+    {
+      "name": "Hiss & Hum",
+      "does": "tape noise, fixed amount depending on speed and calibration",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Transformer",
+      "does": "the machine's transformers; Off is the common cleaner modification",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Stereo Link",
+      "does": "On gangs left and right controls to the L parameters",
+      "options": ["Off", "On"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "L Repro Level", "auto_gain": "Auto Gain"},
+  "start": [
+    {
+      "for": "saturation",
+      "set": {
+        "Path Select": "REPRO",
+        "IPS": "15 IPS",
+        "Tape Type": "456",
+        "Cal Level": "+6 dB",
+        "Head Width": "1/2",
+        "L Rec Level": "3.0"
+      },
+      "aim": "mix-bus glue: warm low end and soft peaks; 30 IPS with GP9 and +9 dB for a cleaner result, more L Rec Level for more saturation"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Stereo Link",
+      "text": "On by default: the L controls drive both channels and the R parameters set from the host are ignored. Set the L parameters, or turn Stereo Link Off for independent channels",
+      "source": "manual"
+    },
+    {
+      "param": "Auto Gain",
+      "text": "On by default: L Rec Level changes the drive but not the loudness, and L Repro Level moves Rec the other way. Turn Auto Gain Off to set the output level with L Repro Level",
+      "source": "manual"
+    },
+    {
+      "param": "Path Select",
+      "text": "THRU is a bypass and INPUT has no tape sound at all; Power set to Bypass, or Master Bypass On, also turn the plugin off silently",
+      "source": "manual"
+    },
+    {
+      "param": "IPS",
+      "text": "Speed limits the rest: at 3.75 and 7.5 IPS only the 1/4 head is available and the Tape Type slots stand for other formulas; at 3.75 only NAB; at 30 IPS the emphasis is fixed AES and Emphasis EQ only sets the hum frequency",
+      "source": "manual"
+    },
+    {
+      "param": "Auto Cal",
+      "text": "With Auto Cal On, changing tape, speed, head or emphasis resets L/R Bias and the record/repro EQ calibration parameters; manual calibration is lost",
+      "source": "manual"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

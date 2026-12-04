@@ -241,6 +241,17 @@ def test_text_param_cannot_be_sought_and_stays_put(fake):
     assert client.call('return rx.fx_params("Kick", 2, "Style").params[1].fmt') == "Clean"
 
 
+def test_scale_that_ends_in_words_is_sought_between_them(fake):
+    client.call('rx.fx_add("Kick", "VST: ReaDelay (Cockos)")')
+    assert client.call('return rx.fx_set("Kick", "ReaDelay", "Attack", {fmt = "4"}).fmt') == "4.00"
+    assert client.call('return rx.fx_set("Kick", "ReaDelay", "Attack", {fmt = "7"}).fmt') == "7.00"
+    assert client.call('return rx.fx_set("Kick", "ReaDelay", "Peak Reduct", {fmt = "35"}).fmt') == "35"
+    with pytest.raises(client.BridgeError, match="off the scale"):
+        client.call('rx.fx_set("Kick", "ReaDelay", "Attack", {fmt = "9"})')
+    # The word at the edge is the edge itself: 0 (or 1) as a 0..1 value.
+    assert client.call('return rx.fx_set("Kick", "ReaDelay", "Attack", 0).fmt') == "OFF"
+
+
 def test_fx_params_filter(fake):
     info = client.call('return rx.fx_params("Kick", "Pro-C", "ratio")')
     assert info["total"] == 3 and [p["name"] for p in info["params"]] == ["Ratio"]

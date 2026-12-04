@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.avalon-vt-737-channel-strip",
+  "plugin": "VST3:UADx Avalon VT-737 Channel Strip (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2116, "fingerprint": "e4d20edd9037", "date": "2026-12-04"},
+  "roles": ["comp.vocal", "comp.bass", "eq.tone", "saturation", "preamp"],
+  "type": ["channel-strip", "tube", "opto"],
+  "color": "colored",
+  "tone": ["smooth", "airy", "warm"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": ["Avalon VT-737sp"],
+  "practical": [],
+  "sound": "Tube preamp, LED-opto compressor and four-band EQ with a 32 kHz air shelf. Glossy, forward and smooth: reach for it on vocals, bass and voice-over for polish and air with gentle compression that does not squash.",
+  "params": [
+    {
+      "name": "Preamp Gain",
+      "does": "tube preamp gain; shown -28 to +9 dB with Input Select on Line; more gain means more tube colour and level"
+    },
+    {
+      "name": "High Gain",
+      "does": "extra preamp gain: +8 dB on Line, +18 dB on Mic; with Output turned down it drives the tubes into overdrive",
+      "options": ["Off", "On"]
+    },
+    {"name": "HP Freq", "does": "high-pass 30–140 Hz, 6 dB/oct; only works with Filter set to In"},
+    {"name": "Comp Threshold", "does": "-30 to +20 dB; lower for more compression"},
+    {"name": "Comp Ratio", "does": "1:1 to 20:1; 2–4 for vocals and bass"},
+    {
+      "name": "Comp Attack",
+      "does": "bare 0–10 scale covering roughly 2–200 ms; faster clamps transients, slower lets plucks and consonants through"
+    },
+    {"name": "Comp Rel", "does": "bare 0–10 scale covering roughly 100 ms to 5 s"},
+    {
+      "name": "Comp /4",
+      "does": "makes the attack range four times faster (not on the hardware); for drums and other sharp sources",
+      "options": ["Off", "On"]
+    },
+    {"name": "Comp In", "does": "switches the opto compressor in or out", "options": ["Out", "In"]},
+    {
+      "name": "EQ In",
+      "does": "switches the EQ in or out; EQ to Comp set to EQ Pre puts the EQ before the compressor",
+      "options": ["Out", "In"]
+    },
+    {"name": "Bass Gain", "does": "low shelf ±24 dB at Bass Freq (15, 30, 60 or 150 Hz)"},
+    {
+      "name": "Lo Mid Gain",
+      "does": "low-mid bell ±16 dB at Lo Mid Freq (35–450 Hz); Lo Mid Q In narrows it, Lo Mid X10 moves it ten times higher"
+    },
+    {
+      "name": "Hi Mid Gain",
+      "does": "high-mid bell ±16 dB at Hi Mid Freq (220 Hz–2.8 kHz); Hi Mid Q In narrows it, Hi Mid X10 moves it ten times higher"
+    },
+    {
+      "name": "Treble Gain",
+      "does": "high shelf ±20 dB at Treble Freq (10, 15, 20 or 32 kHz); 32 kHz with a few dB adds air without harshness"
+    },
+    {"name": "Output", "does": "final output level, -40 to +10 dB"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "comp.vocal",
+      "set": {"Comp In": "In", "Comp Ratio": "3.0", "Comp /4": "Off"},
+      "aim": "lower Comp Threshold until loud phrases come down 3–6 dB, then match the level with Output"
+    },
+    {
+      "for": "eq.tone",
+      "set": {"EQ In": "In", "Treble Freq": "32 kHz", "Treble Gain": "3.0"},
+      "aim": "a little air and gloss on a vocal; trim mud with Lo Mid Gain around 200–400 Hz if needed"
+    },
+    {
+      "for": "saturation",
+      "set": {"High Gain": "On", "Output": "-8.0"},
+      "aim": "tube drive with the level brought back; raise Preamp Gain for more grit and recheck the level"
+    }
+  ],
+  "traps": [
+    {
+      "param": "EQ to SC",
+      "text": "In removes both mid bands from the audio and uses them only to key the compressor (for de-essing): the mid EQ stops being heard",
+      "source": "manual"
+    },
+    {
+      "param": "Input Select",
+      "text": "Mic raises the gain range to 0–45 dB and the level jumps sharply; Pad works only on Mic. Keep Line for mixing",
+      "source": "manual"
+    },
+    {
+      "param": "Comp Attack",
+      "text": "Comp Attack and Comp Rel show bare 0–10 numbers; the manual gives about 2–200 ms and 100 ms–5 s but not which end is fast, and Comp /4 speeds the attack up four times: set by ear",
+      "source": "manual"
+    },
+    {
+      "param": "Hi Mid X10",
+      "text": "X10 multiplies the band frequency by ten (Lo Mid 350 Hz–4.5 kHz, Hi Mid 2.2–28 kHz); the Freq parameter may still show the unmultiplied value",
+      "source": "manual"
+    },
+    {
+      "param": "Comp Meter",
+      "text": "Only selects what the plugin's own VU shows; gain reduction is not readable by the host: judge it with reamix gain or by ear",
+      "source": "reamix"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

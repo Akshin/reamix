@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.topline-key-finder",
+  "plugin": "VST3:UADx Topline Key Finder (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2087, "fingerprint": "a96db4ae3281", "date": "2026-12-04"},
+  "roles": ["key.detect"],
+  "type": ["utility"],
+  "color": "clean",
+  "tone": [],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["gui-only-controls"],
+  "sound": "Does not process the sound: it listens to the music, proposes likely keys and sends the chosen key and scale to Topline Vocal Suite and Topline Vocal Tune instances. Put it on the master or an instrumental bus while the song plays.",
+  "params": [
+    {
+      "name": "Key",
+      "does": "root of the selected key; after listening, the most confident candidate is selected in the window",
+      "options": ["C", "C#/Db", "D", "D#/Eb", "E", "F", "F#/Gb", "G", "G#/Ab", "A", "A#/Bb", "B"]
+    },
+    {
+      "name": "Scale",
+      "does": "scale of the selected key; detection proposes only Major or Minor, the modes are for setting a key by hand",
+      "options": [
+        "Chromatic",
+        "Major",
+        "Minor",
+        "Harmonic minor",
+        "Melodic minor",
+        "Dorian",
+        "Phrygian",
+        "Lydian",
+        "Mixolydian",
+        "Locrian"
+      ]
+    },
+    {"name": "Power", "does": "On/Off of the plug-in; Off bypasses it", "options": ["Off", "On"]}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [],
+  "traps": [
+    {
+      "text": "Listen/Manual, the candidate list with its confidence colours, the relative major/minor swap and the Send button exist only in the window: nothing reaches the tuners until the user presses Send",
+      "source": "manual"
+    },
+    {
+      "param": "Key",
+      "text": "Whether Key and Scale follow the detected key without anyone touching the window is not verified: before trusting them as the song's key, compare with what the window shows or confirm by ear",
+      "source": "reamix"
+    },
+    {
+      "text": "A sent key reaches only Topline instances with their own Key Finder option on (on by default, set in their windows), and only VST3/AU/AAX builds, not VST2; it overwrites the key those tuners had",
+      "source": "manual"
+    },
+    {
+      "text": "Detection works best on the full instrumental mix: on a single track or a lone vocal it may pick a relative or wrong key",
+      "source": "manual"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

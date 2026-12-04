@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.ssl-e-channel-strip",
+  "plugin": "VST3:UADx SSL E Channel Strip (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2127, "fingerprint": "0aafbdb839a4", "date": "2026-12-04"},
+  "roles": ["comp.drums", "comp.vocal", "eq.tone", "eq.surgical", "eq.filter", "gate", "expander"],
+  "type": ["channel-strip", "console", "vca", "parametric"],
+  "color": "colored",
+  "tone": ["punchy", "tight", "bright"],
+  "era": "vintage",
+  "speed": "adjustable",
+  "emulates": ["SSL 4000 E (82E10)", "SSL 02 Brown EQ", "SSL 242 Black EQ"],
+  "practical": ["auto-gain", "sidechain", "gui-only-controls"],
+  "sound": "SSL 4000 E console channel: preamp with Jensen transformer, VCA compressor with auto make-up, expander/gate, Brown or Black four-band EQ and high/low-pass filters. Punchy, tight and present; reach for it on drums, vocals and anything that must cut.",
+  "params": [
+    {"name": "COMP Ratio", "does": "1:1 to Inf, continuous; 2–4 for vocals, 4–10 for drums, Inf to limit"},
+    {
+      "name": "COMP Thresh",
+      "does": "from 10.0 dB down to -20.0 dB; lower is more compression, make-up gain rises automatically"
+    },
+    {
+      "name": "COMP Release",
+      "does": "0.10–4.00 s; short release on drums and rooms gives the classic pumping, aggressive sound"
+    },
+    {
+      "name": "COMP Attack",
+      "does": "Auto: program dependent 3–30 ms; Fast: 3 ms",
+      "options": ["Auto", "Fast"]
+    },
+    {
+      "name": "EXP Select",
+      "does": "Expand: gentle 1:2 downward expansion; Gate 1 and Gate 2: hard gating, two hardware generations",
+      "options": ["Expand", "Gate 1", "Gate 2"]
+    },
+    {
+      "name": "EXP Thresh",
+      "does": "-30 to +10 dB; set just above the noise or bleed, below the wanted signal"
+    },
+    {"name": "EXP Range", "does": "0–40 dB of attenuation below the threshold; 0 does nothing"},
+    {
+      "name": "HP Freq",
+      "does": "high-pass up to 350 Hz; Out is off; 18 dB/oct with Black, 6 dB/oct with Brown"
+    },
+    {"name": "LP Freq", "does": "low-pass down to 3 kHz, 12 dB/oct; Out is off"},
+    {
+      "name": "EQ Type",
+      "does": "Brown: the earlier, gentler 02 EQ; Black: the 242 EQ, wider range and more surgical; also changes the filters",
+      "options": ["Brown", "Black"]
+    },
+    {"name": "HF Gain", "does": "top band ±15 dB at HF Freq (1.5–16 kHz), shelf unless HF Bell is Bell"},
+    {
+      "name": "HMF Gain",
+      "does": "high-mid bell ±15 dB at HMF Freq (600 Hz–7 kHz), width HMF Q (0.5 wide to 3 narrow)"
+    },
+    {
+      "name": "LMF Gain",
+      "does": "low-mid bell ±15 dB at LMF Freq (200 Hz–2.5 kHz), width LMF Q (0.5 wide to 3 narrow)"
+    },
+    {"name": "LF Gain", "does": "bottom band ±15 dB at LF Freq (30–450 Hz), shelf unless LF Bell is Bell"},
+    {"name": "Output", "does": "clean output gain ±20 dB after the colouring Level fader"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "comp.drums",
+      "set": {"DYN In": "In", "COMP In": "In", "COMP Ratio": "4.00", "COMP Attack": "Auto", "COMP Release": "0.30"},
+      "aim": "lower COMP Thresh until hits come down 4–8 dB; Fast attack and a shorter release for a more aggressive room sound"
+    },
+    {
+      "for": "eq.tone",
+      "set": {"EQ In": "In", "EQ Type": "Brown", "HF Gain": "3.0", "LMF Freq": "400", "LMF Gain": "-3.0"},
+      "aim": "brighter, less boxy; Black for narrower, more surgical moves"
+    },
+    {
+      "for": "gate",
+      "set": {"DYN In": "In", "EXP In": "In", "EXP Select": "Gate 1", "EXP Attack": "Fast", "EXP Range": "20.0"},
+      "aim": "raise EXP Thresh until bleed between hits drops; Expand for a softer result"
+    }
+  ],
+  "traps": [
+    {
+      "param": "COMP In",
+      "text": "COMP In, EXP In and EQ In start Out and the dynamics also need DYN In: until switched on, the strip only adds preamp and fader colour",
+      "source": "reamix"
+    },
+    {
+      "param": "COMP Thresh",
+      "text": "Reversed scale: the range runs from 10.0 dB to -20.0 dB, lower dB is more compression; the automatic make-up gain raises the level as the threshold drops, so recheck with reamix gain",
+      "source": "manual"
+    },
+    {
+      "param": "EQ Dyn SC",
+      "text": "On takes the EQ out of the audio path and uses it only to key the dynamics; Filt Dyn SC does the same with the filters",
+      "source": "manual"
+    },
+    {
+      "param": "Transformer",
+      "text": "The Jensen transformer only acts on the Mic input; with Input Select on Line (the default) switching it changes nothing",
+      "source": "manual"
+    },
+    {
+      "text": "An external sidechain input exists, but it is switched on the plugin's control bar, not by a parameter; gain reduction is visible only in the plugin window",
+      "source": "manual"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

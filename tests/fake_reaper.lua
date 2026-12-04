@@ -73,6 +73,15 @@ local catalog = {
         if ms >= 1000 then return string.format('%.2f s', ms / 1000) end
         return string.format('%.1f ms', ms)
       end },
+      -- Scales that end in words, like UA's 1176 (Attack "OFF", then 1…7) and LA-2A ("Min" … "Max").
+      { name = 'Attack', norm = 0.5, fmt = function(norm)
+        if norm < 0.05 then return 'OFF' end
+        return string.format('%.2f', 1 + (norm - 0.05) / 0.95 * 6)
+      end },
+      { name = 'Peak Reduct', norm = 0.5, fmt = function(norm)
+        if norm <= 0 then return 'Min' elseif norm >= 1 then return 'Max' end
+        return string.format('%.0f', norm * 100)
+      end },
       -- Steps, like a Pultec: the whole scale in kilohertz.
       { name = 'High Freq', norm = 0, fmt = function(norm)
         local steps = { 3, 4, 5, 8, 10, 12, 16 }

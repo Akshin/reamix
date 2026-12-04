@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.610-a-preamp-and-eq",
+  "plugin": "VST3:UADx 610-A Preamp and EQ (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2093, "fingerprint": "75f80f86af40", "date": "2026-12-04"},
+  "roles": ["saturation", "eq.tone", "preamp"],
+  "type": ["tube", "shelving", "channel-strip"],
+  "color": "colored",
+  "tone": ["warm"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["UA 610-A"],
+  "practical": [],
+  "sound": "A vintage 1960s tube console preamp with two fixed, broad shelves (100 Hz, 10 kHz): it thickens and warms whatever passes, from clean to clipped as its two gain stages are pushed. Reach for it for tube body on vocals, bass, horns and strings.",
+  "params": [
+    {
+      "name": "Input Select",
+      "does": "Line is the cleaner input; Mic adds about 30 dB of tube gain for drive and clipping",
+      "options": ["Line", "Mic"]
+    },
+    {
+      "name": "Input Gain",
+      "does": "first tube stage: Hi adds about 8 dB and a grittier distortion than Lo; Off switches the plugin off",
+      "options": ["Lo", "Off", "Hi"]
+    },
+    {"name": "Low EQ Gain", "does": "100 Hz shelf: -6, 0 or +6 dB", "options": ["-6 dB", "0 dB", "+6 dB"]},
+    {
+      "name": "Hi EQ Gain",
+      "does": "10 kHz shelf: -6, 0, +3 or +6 dB",
+      "options": ["-6 dB", "0 dB", "+3 dB", "+6 dB"]
+    },
+    {
+      "name": "Level",
+      "does": "drive of the tube output stage, shown in dB from -oo to 0.0 dB (default -29.2 dB); higher adds color and a lot of level"
+    },
+    {
+      "name": "Output",
+      "does": "clean output gain after the emulation, up to +12 dB; lower it to keep the level while Input Gain and Level add color"
+    },
+    {"name": "Polarity", "does": "polarity flip", "options": ["0", "180"]},
+    {
+      "name": "Input Pad",
+      "does": "-20 dB pad for the Mic input only; the manual says it is fixed off in the native plugin",
+      "options": ["Off", "-20 dB"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "saturation",
+      "set": {"Input Gain": "Hi", "Level": "-20.0"},
+      "aim": "more tube color than the default; raise Level further toward 0 dB for more, then lower Output until the level matches bypass"
+    },
+    {
+      "for": "eq.tone",
+      "set": {"Low EQ Gain": "+6 dB", "Hi EQ Gain": "+3 dB"},
+      "aim": "broad weight and air on a vocal or bass; the shelves are wide, so watch the low end swelling"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Input Gain",
+      "text": "Its three positions run Lo, Off, Hi: the middle of the range is Off and turns the plugin off; use Lo or Hi",
+      "source": "manual"
+    },
+    {
+      "param": "Input Select",
+      "text": "Mic adds about 30 dB of gain: switching from Line makes the track much louder and distorted; lower Level or Output before comparing",
+      "source": "manual"
+    },
+    {
+      "param": "Level",
+      "text": "Level is shown in dB but it is the drive of the tube output stage, not a clean fader: it changes color and level together. On the 610-B the same control shows 0-10",
+      "source": "reamix"
+    },
+    {
+      "param": "Output",
+      "text": "The bottom of Output is Off, which disables processing instead of turning the level down",
+      "source": "manual"
+    },
+    {
+      "param": "Power",
+      "text": "Power Off and Master Bypass On both bypass the plugin without any other sign; check them when it seems to do nothing",
+      "source": "reamix"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

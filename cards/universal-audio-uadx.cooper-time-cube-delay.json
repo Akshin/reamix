@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.cooper-time-cube-delay",
+  "plugin": "VST3:UADx Cooper Time Cube Delay (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2102, "fingerprint": "b9ae09548495", "date": "2026-12-04"},
+  "roles": ["delay", "double", "width"],
+  "type": ["echo"],
+  "color": "colored",
+  "tone": ["warm", "dark", "wide"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Cooper Time Cube Model 920-16"],
+  "practical": ["mono-to-stereo"],
+  "sound": "A model of an acoustic delay that sends sound down coiled tubes: short, slightly hollow and band-limited echoes, two independent channels panned left and right. Reach for it to thicken and widen vocals, guitars and keys with 10–30 ms doubling, or for darker longer echoes up to 2.5 s.",
+  "params": [
+    {
+      "name": "Delay A",
+      "does": "delay of channel A (left by default), 5–2500 ms; default 16 ms, the original's fixed time"
+    },
+    {
+      "name": "Delay B",
+      "does": "delay of channel B (right by default), 5–2500 ms; default 14 ms, the original's fixed time"
+    },
+    {
+      "name": "Decay A",
+      "does": "feedback of channel A, 0–100 %: 0 one repeat, 20–40 a few, near 100 almost endless"
+    },
+    {"name": "Decay B", "does": "feedback of channel B, 0–100 %"},
+    {
+      "name": "Echo Vol A",
+      "does": "level of channel A's echoes, Off to +10.0 dB; default 0.0 dB; the dry signal is not affected"
+    },
+    {"name": "Echo Vol B", "does": "level of channel B's echoes, Off to +10.0 dB"},
+    {
+      "name": "Pan A",
+      "does": "where channel A's echoes sit, 100 L to 100 R; default 100 L; the dry signal stays put"
+    },
+    {"name": "Pan B", "does": "where channel B's echoes sit; default 100 R"},
+    {
+      "name": "HP Filter",
+      "does": "12 dB/oct high-pass on the echoes only, Off to 12 kHz; 200–400 Hz keeps the repeats out of the low end"
+    },
+    {
+      "name": "Treble",
+      "does": "high shelf on the echoes only, ±10 dB; cut 2–4 dB to push the repeats behind the source"
+    },
+    {"name": "Gain", "does": "input level, ±15 dB, for dry and echoes together"},
+    {
+      "name": "Color",
+      "does": "A the original's filter emphasis, B a flatter response that allows longer Decay; Coils 1/2 is a similar subtle choice (one coil or two in series)",
+      "options": ["A", "B"]
+    },
+    {
+      "name": "Send",
+      "does": "Off mutes the input to the delays while the trails ring on: automate it for echo throws",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Tempo Sync",
+      "does": "On locks Delay A/B to the project tempo, shown as fractions of a bar",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Wet Solo",
+      "does": "On mutes the dry signal: On on a delay return, Off on an insert",
+      "options": ["Off", "On"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "double",
+      "set": {"Wet Solo": "On", "Delay A": "16", "Delay B": "14", "Decay A": "0", "Decay B": "0"},
+      "aim": "the original's 16/14 ms tube doubling on a return, 100% wet; blend it under a vocal or guitar with the send level"
+    },
+    {
+      "for": "width",
+      "set": {"Wet Solo": "Off", "Delay A": "12", "Delay B": "22", "Decay A": "0", "Decay B": "0"},
+      "aim": "widen a mono source on an insert: echoes panned hard left and right, brought 6–10 dB under the dry with Echo Vol A/B; check it in mono"
+    },
+    {
+      "for": "delay",
+      "set": {
+        "Wet Solo": "On",
+        "Delay A": "240",
+        "Delay B": "360",
+        "Decay A": "25",
+        "Decay B": "25",
+        "Treble": "-3.0"
+      },
+      "aim": "dark ping-pong-style echoes on a return with 2–3 repeats a side; set the amount with the send level"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Wet Solo",
+      "text": "Off by default and there is no mix knob: on a delay return the dry signal comes back at full level. Set it On on a return; on an insert leave it Off and balance with Echo Vol A/B",
+      "source": "manual"
+    },
+    {
+      "param": "Echo Vol A",
+      "text": "Pan A/B read \"100 L\" to \"100 R\" with the same number at both ends, so a value cannot be found by number: set pan as a 0..1 value (0.5 is centre). Echo Vol A/B and HP Filter end in Off: numbers between are set by value, Off only as 0",
+      "source": "reamix"
+    },
+    {
+      "param": "Tempo Sync",
+      "text": "With Tempo Sync On, Delay A/B are bar fractions, not ms; a note longer than 2500 ms at the current tempo is out of range",
+      "source": "manual"
+    },
+    {
+      "param": "Gain",
+      "text": "Gain changes the level of the dry signal as well as the echoes; the echo-only levels are Echo Vol A/B",
+      "source": "manual"
+    },
+    {
+      "param": "Power",
+      "text": "Power Off or Master Bypass On passes the dry signal while REAPER shows the plugin as active; check both when it seems to do nothing",
+      "source": "reamix"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

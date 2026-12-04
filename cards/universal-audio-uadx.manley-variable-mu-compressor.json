@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.manley-variable-mu-compressor",
+  "plugin": "VST3:UADx Manley Variable Mu Compressor (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2106, "fingerprint": "b961b5e2ba67", "date": "2026-12-04"},
+  "roles": ["comp.glue", "comp.vocal", "comp.parallel"],
+  "type": ["vari-mu", "tube", "mid-side"],
+  "color": "subtle",
+  "tone": ["smooth", "warm"],
+  "era": "vintage",
+  "speed": "adjustable",
+  "emulates": ["Manley Stereo Variable Mu (T-Bar mod)"],
+  "practical": ["mid-side"],
+  "sound": "A smooth tube vari-mu compressor that adds warmth and cohesion without obvious pumping, in left/right or mid/side. Reach for it on the mix bus or a group for gentle glue and polish; it never does more than about 10 dB of reduction.",
+  "params": [
+    {
+      "name": "Dual Input",
+      "does": "input gain for both channels, unmarked 0–10 (default 6): more gives more colour and more compression"
+    },
+    {
+      "name": "L Thresh",
+      "does": "0–10, default 10: a LOWER number lowers the threshold and compresses more. R Thresh for the other channel"
+    },
+    {
+      "name": "L Attack",
+      "does": "0–10, continuously between about 70 ms (slow) and 25 ms (fast); the parameter does not say which end is fast, set it by ear. R Attack for the other channel"
+    },
+    {
+      "name": "L Recovery",
+      "does": "release: Slo 8 s, Med Slo 4 s, Med 0.6 s, Med Fast 0.4 s (default), Fast 0.2 s. R Recovery for the other channel",
+      "options": ["Slo", "Med Slo", "Med", "Med Fast", "Fast"]
+    },
+    {
+      "name": "L Output",
+      "does": "output attenuation, unmarked 0–10 (default 5); works only with L Bypass on In. R Output for the other channel"
+    },
+    {
+      "name": "L Comp/Lim",
+      "does": "Comp is about 1.5:1 with a soft knee; Limit starts at 4:1 and rises to 20:1 past 12 dB. R Comp/Lim for the other channel",
+      "options": ["Comp", "Limit"]
+    },
+    {
+      "name": "L HP SC Filt",
+      "does": "In rolls off the detector below about 100 Hz (6 dB/oct): less pumping from bass. R HP SC Filt for the other channel",
+      "options": ["Flat", "In"]
+    },
+    {
+      "name": "L Bypass",
+      "does": "In processes, Bypass passes the channel through. R Bypass for the other channel",
+      "options": ["Bypass", "In"]
+    },
+    {
+      "name": "In Matrix",
+      "does": "M-S encodes the input to mid (L controls) and side (R controls)",
+      "options": ["M-S", "L-R"]
+    },
+    {
+      "name": "Out Matrix",
+      "does": "M-S decodes the output back from mid/side; set it together with In Matrix",
+      "options": ["M-S", "L-R"]
+    },
+    {
+      "name": "SC Link",
+      "does": "Link makes both channels compress by the same amount; unlink for normal mid/side work",
+      "options": ["Unlink", "Link"]
+    },
+    {
+      "name": "Ctrl Link",
+      "does": "Link gangs the R controls to the L controls in the window",
+      "options": ["Unlink", "Link"]
+    },
+    {"name": "Mix", "does": "dry/wet blend, 0–100 %: built-in parallel compression"},
+    {
+      "name": "Headroom",
+      "does": "internal operating level: a higher dB value means less headroom, so it compresses harder with more colour; lower is cleaner. Default 16 dB; not for automation",
+      "options": [" 4 dB", " 8 dB", "12 dB", "14 dB", "16 dB", "18 dB", "20 dB", "24 dB", "28 dB"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "L Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "comp.glue",
+      "set": {
+        "L Comp/Lim": "Comp",
+        "R Comp/Lim": "Comp",
+        "L Recovery": "Med Fast",
+        "R Recovery": "Med Fast",
+        "L HP SC Filt": "In",
+        "R HP SC Filt": "In",
+        "SC Link": "Link"
+      },
+      "aim": "lower L Thresh and R Thresh together from 10 until the mix gets 1–3 dB of reduction"
+    },
+    {
+      "for": "comp.vocal",
+      "set": {"L Comp/Lim": "Limit", "R Comp/Lim": "Limit", "L Recovery": "Med", "R Recovery": "Med"},
+      "aim": "3–6 dB of reduction on loud phrases by lowering both Thresh controls"
+    },
+    {
+      "for": "comp.parallel",
+      "set": {"L Comp/Lim": "Limit", "R Comp/Lim": "Limit", "L Recovery": "Fast", "R Recovery": "Fast", "Mix": "40"},
+      "aim": "push Dual Input and lower both Thresh controls to the 10 dB maximum, then set Mix by ear"
+    }
+  ],
+  "traps": [
+    {
+      "param": "L Thresh",
+      "text": "Reversed scale: 10 (default) is the highest threshold and barely compresses; lower the number for more compression",
+      "source": "manual"
+    },
+    {
+      "param": "L Comp/Lim",
+      "text": "Gain reduction never exceeds about 10 dB, whatever the settings: for harder peak control use another compressor",
+      "source": "manual"
+    },
+    {
+      "param": "In Matrix",
+      "text": "For mid/side compression set both In Matrix and Out Matrix to M-S; one alone leaves the output encoded (or decodes an M/S recording). In M-S, L is the mid and R the side",
+      "source": "manual"
+    },
+    {
+      "param": "Ctrl Link",
+      "text": "Every channel control comes twice (L …, R …), Dual Input is shared. Ctrl Link gangs them in the window, but whether a host change to L moves R is not verified: set both",
+      "source": "reamix"
+    },
+    {
+      "param": "L Output",
+      "text": "Output does not reach the dry part of Mix, so with Mix below 100 % changing Output also shifts the balance. Power Off or Master Bypass On stop all processing",
+      "source": "manual"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

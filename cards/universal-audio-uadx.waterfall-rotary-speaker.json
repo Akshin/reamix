@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.waterfall-rotary-speaker",
+  "plugin": "VST3:UADx Waterfall Rotary Speaker (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2102, "fingerprint": "ed5e17fdb9b0", "date": "2026-12-04"},
+  "roles": ["modulation", "amp", "saturation"],
+  "type": ["rotary", "tube", "mic-model"],
+  "color": "heavy",
+  "tone": ["warm", "gritty", "wide"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Leslie 147"],
+  "practical": ["mono-to-stereo", "presets-matter"],
+  "sound": "A rotary speaker cabinet with its tube amp, spinning horn and drum and miked in stereo: swirling, three-dimensional movement from a slow churn to a fast warble, with warmth or growl from the amp. Reach for it on organ, electric piano, guitar, or a vocal for a psychedelic swirl.",
+  "params": [
+    {
+      "name": "Speed",
+      "does": "rotor speed: SLOW, FAST, or BRAKE (rotors stop); the change ramps up or down, the drum slower than the horn; automate it for speed-ups",
+      "options": ["SLOW", "BRAKE", "FAST"]
+    },
+    {
+      "name": "Volume",
+      "does": "input level into the cabinet's preamp, 1–10, default 5; higher drives the amp harder"
+    },
+    {
+      "name": "Drive",
+      "does": "amp gain, 1–10: 1 mild warmth, distortion audible above about 5, 8–10 hard grind"
+    },
+    {"name": "Output", "does": "level after the mics, 1–10, default 5.5; compensates for Volume and Drive"},
+    {
+      "name": "Mic Balance",
+      "does": "blend of drum (low) and horn (high) mics, 100 Drum to 100 Horn, centred by default"
+    },
+    {
+      "name": "Horn Position",
+      "does": "horn miking: Stereo Corners (default) a spaced pair angled into the horn, Stereo Sides mics at the side louvres, Mono Center one mic",
+      "options": ["Stereo Corners", "Stereo Sides", "Mono Center"]
+    },
+    {"name": "Horn Mic", "does": "microphone model on the horn, 7 choices; default CON 84"},
+    {"name": "Drum Mic", "does": "microphone model on the drum (bass rotor), 5 choices; default iFET 7"},
+    {
+      "name": "Drum Position",
+      "does": "drum mic aimed straight in (On Axis) or at an angle (Off Axis)",
+      "options": ["On Axis", "Off Axis"]
+    },
+    {
+      "name": "Acceleration Horn",
+      "does": "how quickly the horn ramps between speeds, 50–150 %; higher is quicker"
+    },
+    {"name": "Acceleration Drum", "does": "how quickly the drum ramps between speeds, 50–150 %"},
+    {"name": "Speed Trim Horn", "does": "horn rotation speed, 50–150 %; scales both SLOW and FAST"},
+    {"name": "Speed Trim Drum", "does": "drum rotation speed, 50–150 %; scales both SLOW and FAST"},
+    {
+      "name": "Mechanical Noise",
+      "does": "wind noise of the rotors and the relay click on speed changes, 0–100 %; default 100 % as recorded"
+    },
+    {
+      "name": "Speed MIDI Assign",
+      "does": "MIDI that switches Speed: None, Mod Wheel (default), Sustain (Hold) or Sustain (Toggle)",
+      "options": ["None", "Mod Wheel", "Sustain (Hold)", "Sustain (Toggle)"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "modulation",
+      "set": {"Speed": "SLOW", "Drive": "1", "Mechanical Noise": "30"},
+      "aim": "a slow, warm swirl on organ, electric piano or clean guitar; automate Speed to FAST for builds"
+    },
+    {
+      "for": "saturation",
+      "set": {"Speed": "FAST", "Volume": "7", "Drive": "7", "Output": "4"},
+      "aim": "a gritty, fast rotary growl on organ or guitar; match the level with Output"
+    },
+    {
+      "for": "modulation",
+      "set": {"Speed": "SLOW", "Drive": "1", "Horn Position": "Stereo Sides", "Mechanical Noise": "0"},
+      "aim": "a rotary-speaker vocal on a return, blended under the dry vocal with the send level"
+    }
+  ],
+  "traps": [
+    {
+      "text": "There is no dry signal and no mix control: on an insert the whole sound goes through the cabinet; blend with REAPER's Wet or put it on a return",
+      "source": "knowledge"
+    },
+    {
+      "text": "The input is summed to mono as on the real cabinet: a stereo source loses its own image and gets the cabinet's stereo instead",
+      "source": "manual"
+    },
+    {
+      "param": "Drive",
+      "text": "Volume and Drive interact and both raise the level as well as the distortion; rebalance with Output before judging the sound",
+      "source": "manual"
+    },
+    {
+      "param": "Mechanical Noise",
+      "text": "Defaults to 100 %: rotor wind noise and relay clicks are heard in quiet passages and on every speed change; lower it for a clean mix",
+      "source": "manual"
+    },
+    {
+      "param": "Speed MIDI Assign",
+      "text": "Mod Wheel by default: MIDI CC1 reaching the plugin on its track switches Speed and fights automation; set None on MIDI tracks",
+      "source": "manual"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

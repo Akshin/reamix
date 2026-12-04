@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.neve-1073-preamp-and-eq",
+  "plugin": "VST3:UADx Neve 1073 Preamp and EQ (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2100, "fingerprint": "ec363c92575e", "date": "2026-12-04"},
+  "roles": ["eq.tone", "saturation", "eq.filter", "preamp"],
+  "type": ["console", "channel-strip", "transformer"],
+  "color": "colored",
+  "tone": ["warm", "bright", "punchy"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Neve 1073"],
+  "practical": [],
+  "sound": "The classic class-A Neve channel: transformer preamp and a three-band EQ with a silky 12 kHz shelf, broad mids and a solid low shelf, clipping richly when pushed. Reach for it for sheen and bite on vocals, guitars and drums, or weight on bass.",
+  "params": [
+    {
+      "name": "EQL",
+      "does": "EQ on/off; Out by default, so the EQ is not heard until it is In",
+      "options": ["Out", "In"]
+    },
+    {"name": "HF Gain", "does": "12 kHz shelf, about -22 to +19.6 dB as shown"},
+    {
+      "name": "MF Freq",
+      "does": "mid bell: 0.36, 0.7, 1.6, 3.2, 4.8 or 7.2 kHz, or Off; narrower at the higher frequencies",
+      "options": ["Off", "0.36 kHz", "0.7 kHz", "1.6 kHz", "3.2 kHz", "4.8 kHz", "7.2 kHz"]
+    },
+    {"name": "MF Gain", "does": "mid bell gain, about -19 to +19.4 dB"},
+    {
+      "name": "LF Freq",
+      "does": "low shelf corner: 35, 60, 110 or 220 Hz, or Off",
+      "options": ["Off", "35 Hz", "60 Hz", "110 Hz", "220 Hz"]
+    },
+    {"name": "LF Gain", "does": "low shelf gain, -16.7 to +14.8 dB"},
+    {
+      "name": "HP Filt",
+      "does": "18 dB/oct high-pass: 50, 80, 160 or 300 Hz, or Off",
+      "options": ["Off", "50 Hz", "80 Hz", "160 Hz", "300 Hz"]
+    },
+    {
+      "name": "Input Select",
+      "does": "Line or Mic; Mic is a big jump in gain for drive; each input has its own gain parameter",
+      "options": ["Line", "Mic"]
+    },
+    {
+      "name": "Line Gain",
+      "does": "line input gain in 5 dB steps, texts L -20 dB to L +10 dB (default L   0 dB); acts only with Input Select at Line"
+    },
+    {
+      "name": "Mic Gain",
+      "does": "mic input gain in 5 dB steps, Neve sensitivity texts from M -20 dB (least gain) to M -80 dB (most); acts only with Input Select at Mic"
+    },
+    {"name": "Level", "does": "post-fader output amplifier, -oo to +10 dB; above 0 dB it starts to clip"},
+    {
+      "name": "Output",
+      "does": "clean output gain after the emulation, -24 to +12 dB as shown; keeps the level when driving"
+    },
+    {"name": "Phase", "does": "polarity flip", "options": ["Normal", "Inverted"]}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "eq.tone",
+      "set": {"EQL": "In", "HF Gain": "3.0", "MF Freq": "3.2 kHz", "MF Gain": "2.0", "HP Filt": "80 Hz"},
+      "aim": "sheen and presence on a vocal with the lows cleaned up; balance the level with Output"
+    },
+    {
+      "for": "saturation",
+      "set": {"Level": "6.0", "Output": "-6.0"},
+      "aim": "the output amplifier starts to clip for grit; push Level further for more and lower Output by the same amount"
+    }
+  ],
+  "traps": [
+    {
+      "param": "EQL",
+      "text": "EQL is Out by default: EQ moves are not heard until it is In. With EQL Out the band settings (except HP Filt) still change how the circuit clips; use Power for a true bypass",
+      "source": "manual"
+    },
+    {
+      "param": "Line Gain",
+      "text": "The top of Line Gain's range is Off, right after L +10 dB: pushing it to its maximum switches processing off. Its texts carry padding spaces (L   0 dB): set them by exact text",
+      "source": "reamix"
+    },
+    {
+      "param": "Mic Gain",
+      "text": "Mic Gain counts as sensitivity: the more negative the text, the more gain (M -80 dB is the hottest)",
+      "source": "manual"
+    },
+    {
+      "param": "Input Select",
+      "text": "Mic adds a large jump in level and distortion; lower Output or Level before comparing",
+      "source": "manual"
+    },
+    {
+      "param": "Power",
+      "text": "Power Off and Master Bypass On both bypass the plugin without any other sign; check them when it seems to do nothing",
+      "source": "reamix"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

@@ -494,3 +494,7 @@ parameter lists, and only the main controls are listed.
 Rejected: cards made on the user's machine at first use (a wait in the middle of mixing); a service with
 plugin documentation (hosting, upkeep, and the user's plugin list leaving the computer); storing manuals
 (copyright); genre tags (subjective).
+Cards for a vendor's plugins are written from the vendor's official manuals (Universal Audio first, read
+through its help center's public API): the manual is read to write the card and is not kept, the card
+says it in its own words, and the names are checked against the live plugins on a machine that has them.
+

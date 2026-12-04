@@ -1,0 +1,118 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.1176ae-compressor",
+  "plugin": "VST3:UADx 1176AE Compressor (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2094, "fingerprint": "32562f247f81", "date": "2026-12-04"},
+  "roles": ["comp.vocal", "comp.drums", "comp.bass", "comp.parallel", "saturation"],
+  "type": ["fet"],
+  "color": "colored",
+  "tone": ["punchy", "smooth"],
+  "era": "vintage",
+  "speed": "adjustable",
+  "emulates": ["1176AE"],
+  "practical": [],
+  "sound": "The 40th Anniversary 1176: the LN-style FET sound with a gentle 2:1 ratio and a fixed 10 ms slow attack. Reach for it when a 1176 should be softer: smooth vocal leveling or bass that keeps its attack.",
+  "params": [
+    {
+      "name": "Input",
+      "does": "input attenuator in front of a fixed threshold, -inf to 0 dB (-24 dB at mid-travel); toward 0 dB gives more gain reduction, more level and more distortion at once. The dB figure is not a threshold"
+    },
+    {
+      "name": "Output",
+      "does": "output attenuator, -inf to 0 dB; sets the level after compression without changing it, but higher settings add distortion"
+    },
+    {
+      "name": "Attack",
+      "does": "attack 1.00–7.00, where 7 is the fastest (about 20 µs) and 1 the slowest (about 800 µs); all settings grab transients; SLO at the bottom is a fixed 10 ms attack, much slower than the rest of the knob; there is no OFF"
+    },
+    {
+      "name": "Release",
+      "does": "release 1.00–7.00, where 7 is the fastest (about 50 ms) and 1 the slowest (about 1.1 s); program-dependent: it slows down after sustained compression. 5–7 lively, 1–3 smooth"
+    },
+    {
+      "name": "Ratio",
+      "does": "2:1 and 4:1 compress, 8:1 compresses hard, 20:1 limits. Combined entries are multi-button modes with more distortion; 2:1+20:1 holds all four buttons (the All-button sound). None turns compression off but keeps the amplifier color",
+      "options": [
+        "None",
+        "2:1",
+        "4:1",
+        "8:1",
+        "20:1",
+        "2:1+4:1",
+        "4:1+8:1",
+        "8:1+20:1",
+        "2:1+8:1",
+        "4:1+20:1",
+        "2:1+20:1"
+      ]
+    },
+    {
+      "name": "Mix",
+      "does": "dry/wet blend inside the plugin, 0–100 %; built-in parallel compression, phase-aligned"
+    },
+    {
+      "name": "Headroom",
+      "does": "internal operating level, 4–28 dB, default 16; a higher dB value means less headroom: the plugin compresses and colors more at the same Input. 4–8 for cleaner, 20–28 for more drive",
+      "options": ["4 dB", "8 dB", "12 dB", "16 dB", "20 dB", "24 dB", "28 dB"]
+    },
+    {
+      "name": "SC Filter",
+      "does": "gentle tilt filter (3 dB/oct) on the detector only: low end drives the compression less, less pumping on bass and kick",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Meter",
+      "does": "only picks what the window's VU shows: GR, +4 or +8 output; OFF switches the whole plugin off",
+      "options": ["OFF", "+4", "+8", "GR"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "comp.vocal",
+      "set": {"Ratio": "2:1", "Attack": "3.00", "Release": "5.00"},
+      "aim": "raise Input until loud phrases get 3–7 dB of reduction, then match the level with Output"
+    },
+    {
+      "for": "comp.bass",
+      "set": {"Ratio": "4:1", "Attack": "2.00", "Release": "3.00", "SC Filter": "On"},
+      "aim": "3–6 dB of reduction on the loud notes; the filter and slower release keep the lows steady"
+    },
+    {
+      "for": "comp.parallel",
+      "set": {"Ratio": "2:1+20:1", "Attack": "3.00", "Release": "7.00", "Mix": "30"},
+      "aim": "drive Input for 10+ dB of reduction, then set Mix 20–40 so the crushed sound sits under the dry"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Meter",
+      "text": "Meter = OFF does not just dim the meter: it switches processing off and the audio passes untouched. Keep GR, +4 or +8; Power = Off does the same",
+      "source": "manual"
+    },
+    {
+      "param": "Input",
+      "text": "Input drives compression, level and distortion together, and its dB figure is an attenuator, not a threshold; the same setting gives different amounts on each 1176 model. No gain-reduction readout reaches the host: judge it with reamix gain or by ear, then match the level with Output",
+      "source": "manual"
+    },
+    {
+      "param": "Attack",
+      "text": "The bottom of Attack is the word SLO, not a number: 1–7 are set by value (7 is the fastest), SLO only as the 0..1 value 0. SLO is a fixed 10 ms attack, not off.",
+      "source": "reamix"
+    },
+    {
+      "param": "Release",
+      "text": "Higher numbers are faster on both Attack and Release: Release 7 is about 50 ms, 1 about 1.1 s. Fast release on bass or a full mix distorts and pumps",
+      "source": "manual"
+    },
+    {
+      "param": "Ratio",
+      "text": "The ratios differ from the other 1176s: 2:1, 4:1, 8:1, 20:1 (no 12:1), and the All-button entry is 2:1+20:1; presets and settings do not carry over between 1176 models",
+      "source": "manual"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

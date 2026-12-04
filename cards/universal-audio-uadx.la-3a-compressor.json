@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.la-3a-compressor",
+  "plugin": "VST3:UADx LA-3A Compressor (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2091, "fingerprint": "c3ffa3c67290", "date": "2026-12-04"},
+  "roles": ["comp.vocal", "comp.drums", "comp.bass", "comp.parallel"],
+  "type": ["opto"],
+  "color": "colored",
+  "tone": ["punchy", "bright"],
+  "era": "vintage",
+  "speed": "program-dependent",
+  "emulates": ["Teletronix LA-3A"],
+  "practical": [],
+  "sound": "The solid-state LA-3A: optical leveling like the LA-2A but quicker, with a forward, punchy midrange and some grit. Reach for it to push vocals, acoustic or electric guitars, snare or bass to the front of the mix.",
+  "params": [
+    {
+      "name": "Peak Reduction",
+      "does": "the amount of compression: higher lowers the threshold; 0–10, arbitrary numbers, not dB. 0 means no compression but still the circuit's color"
+    },
+    {
+      "name": "Gain",
+      "does": "make-up gain after the compression, 0–10, arbitrary numbers, not dB; does not change the amount of compression"
+    },
+    {
+      "name": "Comp/Limit",
+      "does": "Comp is about 3:1, Limit about infinity:1; both are soft, program- and frequency-dependent",
+      "options": ["Comp", "Limit"]
+    },
+    {
+      "name": "HF Emphasis",
+      "does": "HF emphasis on the detector only: 0 (default) is flat; toward 100 the lows trigger less and the highs more, so a kick stops driving a drum bus and bright peaks get compressed harder"
+    },
+    {
+      "name": "Mix",
+      "does": "dry/wet blend inside the plugin, 0–100 %; built-in parallel compression, phase-aligned"
+    },
+    {
+      "name": "Meter",
+      "does": "picks what the window's VU shows, GR or Output; Off switches the whole plugin off",
+      "options": ["Off", "GR", "Output"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "comp.vocal",
+      "set": {"Comp/Limit": "Comp"},
+      "aim": "raise Peak Reduction until loud phrases get 3–6 dB of reduction, then match the level with Gain"
+    },
+    {
+      "for": "comp.drums",
+      "set": {"Comp/Limit": "Comp", "HF Emphasis": "50", "Mix": "50"},
+      "aim": "on a drum bus: 4–8 dB of reduction driven by snare and cymbals rather than the kick, blended with Mix"
+    },
+    {
+      "for": "comp.bass",
+      "set": {"Comp/Limit": "Comp"},
+      "aim": "3–6 dB of reduction on the loud notes, adding some grit"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Meter",
+      "text": "Meter = Off does not just dim the meter: it switches processing off and the audio passes untouched. Keep GR or Output; Power = Off does the same",
+      "source": "manual"
+    },
+    {
+      "param": "Peak Reduction",
+      "text": "Peak Reduction and Gain are 0–10 knobs, not dB, and no gain-reduction readout reaches the host: judge the reduction with reamix gain or by ear, then match the level with Gain",
+      "source": "manual"
+    },
+    {
+      "param": "HF Emphasis",
+      "text": "HF Emphasis filters the detector, not the audio: raising it does not darken the sound, it makes the compressor react more to highs and less to lows. 0 is flat",
+      "source": "manual"
+    },
+    {
+      "text": "Release is program-dependent and slows after long stretches of heavy reduction, as with any optical cell; judge it over a whole section",
+      "source": "knowledge"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

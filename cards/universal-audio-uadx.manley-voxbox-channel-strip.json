@@ -1,0 +1,154 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.manley-voxbox-channel-strip",
+  "plugin": "VST3:UADx Manley VOXBOX Channel Strip (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2108, "fingerprint": "3e934f1822b8", "date": "2026-12-04"},
+  "roles": ["comp.vocal", "comp.bass", "deess", "eq.tone", "saturation", "preamp"],
+  "type": ["channel-strip", "tube", "opto", "pultec-style"],
+  "color": "colored",
+  "tone": ["smooth", "warm", "airy"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": ["Manley VOXBOX"],
+  "practical": [],
+  "sound": "Manley's vocal channel: tube preamp, opto compressor placed before it, passive Pultec MEQ-5-style three-band EQ and an opto de-esser/limiter. Smooth, rich and polished; reach for it on lead vocals, also bass and acoustic sources.",
+  "params": [
+    {
+      "name": "Input",
+      "does": "level into the compressor and preamp, bare 0–10: changes both compression and drive"
+    },
+    {
+      "name": "Gain",
+      "does": "40–60 dB: preamp negative feedback, a colour control that also changes level",
+      "options": ["40 dB", "45 dB", "50 dB", "55 dB", "60 dB"]
+    },
+    {"name": "Comp Byp", "does": "In engages the opto compressor (about 3:1)", "options": ["Byp", "In"]},
+    {"name": "Comp Thresh", "does": "bare 0–10: higher lowers the threshold, more compression"},
+    {
+      "name": "Comp Attack",
+      "does": "five steps; with slower release the attack differences become more obvious",
+      "options": ["Fast", "Med Fast", "Medium", "Med Slow", "Slow"]
+    },
+    {
+      "name": "Comp Rel",
+      "does": "Fast 0.3 s, Med Fast 0.5 s, Medium 1 s, Med Slow 2 s (typical for vocals), Slow 5 s",
+      "options": ["Slow", "Med Slow", "Medium", "Med Fast", "Fast"]
+    },
+    {"name": "Lo Peak", "does": "passive low boost 0–10 dB at Lo Peak Freq (20 Hz–1 kHz)"},
+    {
+      "name": "Lo Peak Freq",
+      "does": "low band frequency, 11 steps",
+      "options": [
+        "20 Hz",
+        "35 Hz",
+        "50 Hz",
+        "70 Hz",
+        "100 Hz",
+        "150 Hz",
+        "200 Hz",
+        "300 Hz",
+        "500 Hz",
+        "700 Hz",
+        "1000 Hz"
+      ]
+    },
+    {"name": "Mid Dip", "does": "passive mid cut 0 to -10 dB at Mid Dip Freq (200 Hz–7 kHz); cut only"},
+    {
+      "name": "Mid Dip Freq",
+      "does": "mid band frequency, 11 steps",
+      "options": [
+        "200 Hz",
+        "300 Hz",
+        "500 Hz",
+        "700 Hz",
+        "1000  Hz",
+        "1.5 kHz",
+        "2 kHz",
+        "3 kHz",
+        "4 kHz",
+        "5 kHz",
+        "7 kHz"
+      ]
+    },
+    {"name": "Hi Peak", "does": "passive high boost 0–10 dB at Hi Peak Freq (1.5–20 kHz)"},
+    {
+      "name": "Hi Peak Freq",
+      "does": "high band frequency, 11 steps",
+      "options": [
+        "1.5  kHz",
+        "2 kHz",
+        "3 kHz",
+        "4 kHz",
+        "5 kHz",
+        "6.4 kHz",
+        "8 kHz",
+        "10 kHz",
+        "12 kHz",
+        "16  kHz",
+        "20 kHz"
+      ]
+    },
+    {
+      "name": "De Ess Sel",
+      "does": "sidechain notch at 3K, 6K, 9K or 12K for de-essing; Limit turns it into a 10:1 opto limiter",
+      "options": ["3K", "6K", "9K", "12K", "Limit"]
+    },
+    {"name": "De Ess Thr", "does": "bare 0–10: higher means more de-essing or limiting, up to about 20 dB"},
+    {"name": "Output", "does": "clean digital output gain, -60 to +12 dB"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "comp.vocal",
+      "set": {"Comp Byp": "In", "Comp Attack": "Medium", "Comp Rel": "Med Slow", "Comp Thresh": "5.0"},
+      "aim": "3–6 dB of smooth compression on the loud phrases; adjust Comp Thresh by ear and restore level with Output"
+    },
+    {
+      "for": "deess",
+      "set": {"De Ess Byp": "In", "De Ess Sel": "6K", "De Ess Thr": "5.0"},
+      "aim": "raise De Ess Thr until the esses soften without lisping; try 9K for brighter voices"
+    },
+    {
+      "for": "eq.tone",
+      "set": {
+        "EQ Byp": "In",
+        "Hi Peak Freq": "12 kHz",
+        "Hi Peak": "3.0",
+        "Mid Dip Freq": "300 Hz",
+        "Mid Dip": "-2.0"
+      },
+      "aim": "open, airy top and less mud on a vocal"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Input",
+      "text": "The compressor sits before the preamp, right after Input: Input changes compression and level together, and there is no make-up gain, so use Output",
+      "source": "manual"
+    },
+    {
+      "param": "Comp Thresh",
+      "text": "The compressor starts In with Comp Thresh 5.0, so the plugin compresses as soon as it is inserted",
+      "source": "reamix"
+    },
+    {
+      "param": "De Ess Sel",
+      "text": "Defaults to Limit (no notch, a 10:1 limiter) and De Ess Byp defaults to Byp: switch De Ess Byp In and pick 3K–12K to de-ess",
+      "source": "reamix"
+    },
+    {
+      "param": "Hi Peak Freq",
+      "text": "Some option texts contain two spaces: '1.5  kHz' and '16  kHz' here, '1000  Hz' in Mid Dip Freq; copy them exactly",
+      "source": "reamix"
+    },
+    {
+      "param": "Meter",
+      "text": "Only selects what the plugin's VU shows; gain reduction is not readable by the host: judge it with reamix gain or by ear",
+      "source": "reamix"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

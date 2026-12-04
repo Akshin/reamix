@@ -1,0 +1,9943 @@
+{
+ "cockos.reaeq": {
+  "plugin": "VST:ReaEQ (Cockos)",
+  "format": "VST",
+  "count": 19,
+  "fingerprint": "307b57eee44f",
+  "names": {
+   "0": "Freq-Low Shelf",
+   "1": "Gain-Low Shelf",
+   "2": "BW-Low Shelf",
+   "3": "Freq-Band 2",
+   "4": "Gain-Band 2",
+   "5": "BW-Band 2",
+   "6": "Freq-Band 3",
+   "7": "Gain-Band 3",
+   "8": "BW-Band 3",
+   "9": "Freq-High Shelf 4",
+   "10": "Gain-High Shelf 4",
+   "11": "BW-High Shelf 4",
+   "12": "Freq-High Pass 5",
+   "13": "Gain-High Pass 5",
+   "14": "BW-High Pass 5",
+   "15": "Global Gain",
+   "16": "Bypass",
+   "17": "Wet",
+   "18": "Delta"
+  },
+  "options": {
+   "16": [
+    "normal",
+    "bypassed"
+   ],
+   "18": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "cockos.reacomp": {
+  "plugin": "VST:ReaComp (Cockos)",
+  "format": "VST",
+  "count": 24,
+  "fingerprint": "e62bec082180",
+  "names": {
+   "0": "Threshold",
+   "1": "Ratio",
+   "2": "Attack",
+   "3": "Release",
+   "4": "Pre-comp",
+   "5": "resvd",
+   "6": "Lowpass",
+   "7": "Hipass",
+   "8": "SignIn",
+   "9": "AudIn",
+   "10": "Dry",
+   "11": "Wet",
+   "12": "Filter Preview",
+   "13": "RMS size",
+   "14": "Knee",
+   "15": "Auto Make Up Gain",
+   "16": "Auto Release",
+   "17": "Legacy Attack/Knee Options",
+   "18": "Deprecated Broken Anti-Alias",
+   "19": "Multichannel Mode",
+   "20": "Metering Index",
+   "21": "Bypass",
+   "22": "Wet",
+   "23": "Delta"
+  },
+  "options": {
+   "12": [
+    "0",
+    "1"
+   ],
+   "15": [
+    "0",
+    "1"
+   ],
+   "16": [
+    "0",
+    "1"
+   ],
+   "18": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13"
+   ],
+   "21": [
+    "normal",
+    "bypassed"
+   ],
+   "23": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "cockos.reaxcomp": {
+  "plugin": "VST:ReaXcomp (Cockos)",
+  "format": "VST",
+  "count": 51,
+  "fingerprint": "cdda14ad9e27",
+  "names": {
+   "0": "1-Band top frequency",
+   "1": "1-Gain",
+   "2": "1-Threshold",
+   "3": "1-Ratio",
+   "4": "1-Knee",
+   "5": "1-Attack",
+   "6": "1-Release",
+   "7": "1-RMS",
+   "8": "1-Make Up Gain",
+   "9": "1-Auto Release",
+   "10": "1-FeedBack Detector",
+   "11": "1-Active",
+   "12": "2-Band top frequency",
+   "13": "2-Gain",
+   "14": "2-Threshold",
+   "15": "2-Ratio",
+   "16": "2-Knee",
+   "17": "2-Attack",
+   "18": "2-Release",
+   "19": "2-RMS",
+   "20": "2-Make Up Gain",
+   "21": "2-Auto Release",
+   "22": "2-FeedBack Detector",
+   "23": "2-Active",
+   "24": "3-Band top frequency",
+   "25": "3-Gain",
+   "26": "3-Threshold",
+   "27": "3-Ratio",
+   "28": "3-Knee",
+   "29": "3-Attack",
+   "30": "3-Release",
+   "31": "3-RMS",
+   "32": "3-Make Up Gain",
+   "33": "3-Auto Release",
+   "34": "3-FeedBack Detector",
+   "35": "3-Active",
+   "36": "4-Band top frequency",
+   "37": "4-Gain",
+   "38": "4-Threshold",
+   "39": "4-Ratio",
+   "40": "4-Knee",
+   "41": "4-Attack",
+   "42": "4-Release",
+   "43": "4-RMS",
+   "44": "4-Make Up Gain",
+   "45": "4-Auto Release",
+   "46": "4-FeedBack Detector",
+   "47": "4-Active",
+   "48": "Bypass",
+   "49": "Wet",
+   "50": "Delta"
+  },
+  "options": {
+   "8": [
+    "OFF",
+    "ON"
+   ],
+   "9": [
+    "OFF",
+    "ON"
+   ],
+   "10": [
+    "OFF",
+    "ON"
+   ],
+   "11": [
+    "OFF",
+    "ON"
+   ],
+   "20": [
+    "OFF",
+    "ON"
+   ],
+   "21": [
+    "OFF",
+    "ON"
+   ],
+   "22": [
+    "OFF",
+    "ON"
+   ],
+   "23": [
+    "OFF",
+    "ON"
+   ],
+   "32": [
+    "OFF",
+    "ON"
+   ],
+   "33": [
+    "OFF",
+    "ON"
+   ],
+   "34": [
+    "OFF",
+    "ON"
+   ],
+   "35": [
+    "OFF",
+    "ON"
+   ],
+   "44": [
+    "OFF",
+    "ON"
+   ],
+   "45": [
+    "OFF",
+    "ON"
+   ],
+   "46": [
+    "OFF",
+    "ON"
+   ],
+   "47": [
+    "OFF",
+    "ON"
+   ],
+   "48": [
+    "normal",
+    "bypassed"
+   ],
+   "50": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "cockos.reagate": {
+  "plugin": "VST:ReaGate (Cockos)",
+  "format": "VST",
+  "count": 24,
+  "fingerprint": "91bb888c68bb",
+  "names": {
+   "0": "Threshold",
+   "1": "Attack",
+   "2": "Release",
+   "3": "Pre-open",
+   "4": "Hold",
+   "5": "Lowpass",
+   "6": "Hipass",
+   "7": "SignIn",
+   "8": "AudIn",
+   "9": "Dry",
+   "10": "Wet",
+   "11": "Noise level",
+   "12": "Hysteresis",
+   "13": "Preview Filter",
+   "14": "RMS size",
+   "15": "Send MIDI",
+   "16": "Midi Note",
+   "17": "Midi Channel",
+   "18": "Invert Wet",
+   "19": "Multichannel Mode",
+   "20": "Metering Index",
+   "21": "Bypass",
+   "22": "Wet",
+   "23": "Delta"
+  },
+  "options": {
+   "13": [
+    "0",
+    "1"
+   ],
+   "15": [
+    "0",
+    "1"
+   ],
+   "17": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16"
+   ],
+   "18": [
+    "disabled",
+    "enabled (legacy mode)",
+    "enabled"
+   ],
+   "21": [
+    "normal",
+    "bypassed"
+   ],
+   "23": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "cockos.realimit": {
+  "plugin": "VST:ReaLimit (Cockos)",
+  "format": "VST",
+  "count": 6,
+  "fingerprint": "d6ffd5c8bf34",
+  "names": {
+   "0": "Threshold",
+   "1": "Ceiling",
+   "2": "Release",
+   "3": "Bypass",
+   "4": "Wet",
+   "5": "Delta"
+  },
+  "options": {
+   "3": [
+    "normal",
+    "bypassed"
+   ],
+   "5": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "cockos.readelay": {
+  "plugin": "VST:ReaDelay (Cockos)",
+  "format": "VST",
+  "count": 15,
+  "fingerprint": "ea2a4bf1e133",
+  "names": {
+   "0": "Wet",
+   "1": "Dry",
+   "2": "1: Enabled",
+   "3": "1: Length (time)",
+   "4": "1: Length (musical)",
+   "5": "1: Feedback",
+   "6": "1: Lowpass",
+   "7": "1: Hipass",
+   "8": "1: Resolution",
+   "9": "1: Stereo width",
+   "10": "1: Volume",
+   "11": "1: Pan",
+   "12": "Bypass",
+   "13": "Wet",
+   "14": "Delta"
+  },
+  "options": {
+   "2": [
+    "OFF",
+    "ON"
+   ],
+   "8": [
+    "2 bits",
+    "3 bits",
+    "4 bits",
+    "5 bits",
+    "6 bits",
+    "7 bits",
+    "8 bits",
+    "9 bits",
+    "10 bits",
+    "11 bits",
+    "12 bits",
+    "13 bits",
+    "14 bits",
+    "15 bits",
+    "16 bits",
+    "17 bits",
+    "18 bits",
+    "19 bits",
+    "20 bits",
+    "21 bits",
+    "22 bits",
+    "23 bits",
+    "24 bits"
+   ],
+   "12": [
+    "normal",
+    "bypassed"
+   ],
+   "14": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "cockos.reaverbate": {
+  "plugin": "VST:ReaVerbate (Cockos)",
+  "format": "VST",
+  "count": 11,
+  "fingerprint": "b4df3830318b",
+  "names": {
+   "0": "Wet",
+   "1": "Dry",
+   "2": "Room size",
+   "3": "Dampening",
+   "4": "Width",
+   "5": "Delay",
+   "6": "Lowpass",
+   "7": "Hipass",
+   "8": "Bypass",
+   "9": "Wet",
+   "10": "Delta"
+  },
+  "options": {
+   "8": [
+    "normal",
+    "bypassed"
+   ],
+   "10": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "cockos.reaverb": {
+  "plugin": "VST:ReaVerb (Cockos)",
+  "format": "VST",
+  "count": 11,
+  "fingerprint": "dbf2ce61652f",
+  "names": {
+   "0": "Wet",
+   "1": "Dry",
+   "2": "Pre-verb",
+   "3": "Max FFT size",
+   "4": "Width",
+   "5": "Pan",
+   "6": "ZL mode",
+   "7": "LL mode",
+   "8": "Bypass",
+   "9": "Wet",
+   "10": "Delta"
+  },
+  "options": {
+   "6": [
+    "0",
+    "1"
+   ],
+   "7": [
+    "0",
+    "1"
+   ],
+   "8": [
+    "normal",
+    "bypassed"
+   ],
+   "10": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "cockos.reafir-fft-eq-dynamics-processor": {
+  "plugin": "VST:ReaFir (FFT EQ+Dynamics Processor) (Cockos)",
+  "format": "VST",
+  "count": 11,
+  "fingerprint": "784902455b48",
+  "names": {
+   "0": "Show analysis",
+   "1": "Processing mode",
+   "2": "Gate Floor",
+   "3": "Compressor Ratio",
+   "4": "Output Gain",
+   "5": "Analysis Floor",
+   "6": "Legacy Compatibility Modes",
+   "7": "Adjustment Graph Offset",
+   "8": "Bypass",
+   "9": "Wet",
+   "10": "Delta"
+  },
+  "options": {
+   "0": [
+    "0",
+    "1"
+   ],
+   "1": [
+    "0",
+    "1"
+   ],
+   "6": [
+    "0",
+    "1"
+   ],
+   "8": [
+    "normal",
+    "bypassed"
+   ],
+   "10": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "cockos.reatune": {
+  "plugin": "VST:ReaTune (Cockos)",
+  "format": "VST",
+  "count": 3,
+  "fingerprint": "e0a415536cb6",
+  "names": {
+   "0": "Bypass",
+   "1": "Wet",
+   "2": "Delta"
+  },
+  "options": {
+   "0": [
+    "normal",
+    "bypassed"
+   ],
+   "2": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "cockos.reapitch": {
+  "plugin": "VST:ReaPitch (Cockos)",
+  "format": "VST",
+  "count": 15,
+  "fingerprint": "aef69c802f56",
+  "names": {
+   "0": "Wet",
+   "1": "Dry",
+   "2": "1: Enabled",
+   "3": "1: Shift (full range)",
+   "4": "1: Shift (cents)",
+   "5": "1: Shift (semitones)",
+   "6": "1: Shift (oct)",
+   "7": "1: Formant adjust (full range)",
+   "8": "1: Formant adjust (cents)",
+   "9": "1: Formant adjust (semitones)",
+   "10": "1: Volume",
+   "11": "1: Pan",
+   "12": "Bypass",
+   "13": "Wet",
+   "14": "Delta"
+  },
+  "options": {
+   "2": [
+    "OFF",
+    "ON"
+   ],
+   "5": [
+    "-18 semitones",
+    "-17 semitones",
+    "-16 semitones",
+    "-15 semitones",
+    "-14 semitones",
+    "-13 semitones",
+    "-12 semitones",
+    "-11 semitones",
+    "-10 semitones",
+    "-9 semitones",
+    "-8 semitones",
+    "-7 semitones",
+    "-6 semitones",
+    "-5 semitones",
+    "-4 semitones",
+    "-3 semitones",
+    "-2 semitones",
+    "-1 semitones",
+    "-0 semitones",
+    "0 semitones",
+    "1 semitones",
+    "2 semitones",
+    "3 semitones",
+    "4 semitones",
+    "5 semitones",
+    "6 semitones",
+    "7 semitones",
+    "8 semitones",
+    "9 semitones",
+    "10 semitones",
+    "11 semitones",
+    "12 semitones",
+    "13 semitones",
+    "14 semitones",
+    "15 semitones",
+    "16 semitones",
+    "17 semitones",
+    "18 semitones"
+   ],
+   "6": [
+    "-2 oct",
+    "-1 oct",
+    "-0 oct",
+    "0 oct",
+    "1 oct",
+    "2 oct"
+   ],
+   "9": [
+    "-18 semitones",
+    "-17 semitones",
+    "-16 semitones",
+    "-15 semitones",
+    "-14 semitones",
+    "-13 semitones",
+    "-12 semitones",
+    "-11 semitones",
+    "-10 semitones",
+    "-9 semitones",
+    "-8 semitones",
+    "-7 semitones",
+    "-6 semitones",
+    "-5 semitones",
+    "-4 semitones",
+    "-3 semitones",
+    "-2 semitones",
+    "-1 semitones",
+    "-0 semitones",
+    "0 semitones",
+    "1 semitones",
+    "2 semitones",
+    "3 semitones",
+    "4 semitones",
+    "5 semitones",
+    "6 semitones",
+    "7 semitones",
+    "8 semitones",
+    "9 semitones",
+    "10 semitones",
+    "11 semitones",
+    "12 semitones",
+    "13 semitones",
+    "14 semitones",
+    "15 semitones",
+    "16 semitones",
+    "17 semitones",
+    "18 semitones"
+   ],
+   "12": [
+    "normal",
+    "bypassed"
+   ],
+   "14": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "js.utility-volume": {
+  "plugin": "JS:utility/volume",
+  "format": "JS",
+  "count": 5,
+  "fingerprint": "e67f05a408b6",
+  "names": {
+   "0": "Adjustment (dB)",
+   "1": "Max Volume (dB)",
+   "2": "Bypass",
+   "3": "Wet",
+   "4": "Delta"
+  },
+  "options": {
+   "2": [
+    "normal",
+    "bypassed"
+   ],
+   "4": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "js.utility-volume-pan-sample-accurate-auto": {
+  "plugin": "JS:utility/volume_pan_sample_accurate_auto",
+  "format": "JS",
+  "count": 6,
+  "fingerprint": "f2e459ded735",
+  "names": {
+   "0": "Volume (dB)",
+   "1": "Pan",
+   "2": "Pan Law (dB)",
+   "3": "Bypass",
+   "4": "Wet",
+   "5": "Delta"
+  },
+  "options": {
+   "3": [
+    "normal",
+    "bypassed"
+   ],
+   "5": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "js.sstillwell-1175": {
+  "plugin": "JS:sstillwell/1175",
+  "format": "JS",
+  "count": 9,
+  "fingerprint": "5afd42ee8f47",
+  "names": {
+   "0": "Threshold (dB)",
+   "1": "Ratio",
+   "2": "Gain (dB)",
+   "3": "Attack (uS)",
+   "4": "Release (mS)",
+   "5": "Mix (%)",
+   "6": "Bypass",
+   "7": "Wet",
+   "8": "Delta"
+  },
+  "options": {
+   "1": [
+    "Blown Capacitor 4 (Deprecated)",
+    "Blown Capacitor 8 (Deprecated)",
+    "Blown Capacitor 12 (Deprecated)",
+    "Blown Capacitor 20 (Deprecated)",
+    "Blown Capacitor All (Deprecated)",
+    "4",
+    "8",
+    "12",
+    "20",
+    "All"
+   ],
+   "6": [
+    "normal",
+    "bypassed"
+   ],
+   "8": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "js.sstillwell-expressbus": {
+  "plugin": "JS:sstillwell/expressbus",
+  "format": "JS",
+  "count": 11,
+  "fingerprint": "aab7a02a12ae",
+  "names": {
+   "0": "Threshold (dB)",
+   "1": "Ratio",
+   "2": "Gain",
+   "3": "Knee",
+   "4": "Detector Input",
+   "5": "Automatic Make-Up",
+   "6": "Detection",
+   "7": "Detection Source",
+   "8": "Bypass",
+   "9": "Wet",
+   "10": "Delta"
+  },
+  "options": {
+   "3": [
+    "Hard (Blown Capacitor)",
+    "Soft (Blown Capacitor)",
+    "Hard",
+    "Soft"
+   ],
+   "4": [
+    "Normal",
+    "Sidechain"
+   ],
+   "5": [
+    "No",
+    "Yes"
+   ],
+   "6": [
+    "Peak",
+    "RMS"
+   ],
+   "7": [
+    "Feedforward",
+    "Feedback"
+   ],
+   "8": [
+    "normal",
+    "bypassed"
+   ],
+   "10": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "js.sstillwell-hpflpf": {
+  "plugin": "JS:sstillwell/hpflpf",
+  "format": "JS",
+  "count": 6,
+  "fingerprint": "4614852e05c9",
+  "names": {
+   "0": "HPF",
+   "1": "LPF",
+   "2": "Gain",
+   "3": "Bypass",
+   "4": "Wet",
+   "5": "Delta"
+  },
+  "options": {
+   "3": [
+    "normal",
+    "bypassed"
+   ],
+   "5": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "js.sstillwell-rbj1073": {
+  "plugin": "JS:sstillwell/rbj1073",
+  "format": "JS",
+  "count": 10,
+  "fingerprint": "e894bcc00da7",
+  "names": {
+   "0": "HPF",
+   "1": "Low Shelf (Hz)",
+   "2": "Low Boost/Cut (dB)",
+   "3": "Mid Freq (Hz)",
+   "4": "Mid Boost/Cut (dB)",
+   "5": "High Shelf (12k) Boost/Cut (dB)",
+   "6": "Gain (dB)",
+   "7": "Bypass",
+   "8": "Wet",
+   "9": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "50",
+    "80",
+    "160",
+    "300"
+   ],
+   "1": [
+    "Off",
+    "35",
+    "60",
+    "110",
+    "220"
+   ],
+   "3": [
+    "360",
+    "700",
+    "1.6k",
+    "3.2k",
+    "4.8k",
+    "7.2k"
+   ],
+   "7": [
+    "normal",
+    "bypassed"
+   ],
+   "9": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "js.sstillwell-stereowidth": {
+  "plugin": "JS:sstillwell/stereowidth",
+  "format": "JS",
+  "count": 8,
+  "fingerprint": "16075951294d",
+  "names": {
+   "0": "Width Boost (dB)",
+   "1": "Center Boost (dB)",
+   "2": "Gain (dB)",
+   "3": "Width Balance (%)",
+   "4": "Width Rotation (deg)",
+   "5": "Bypass",
+   "6": "Wet",
+   "7": "Delta"
+  },
+  "options": {
+   "5": [
+    "normal",
+    "bypassed"
+   ],
+   "7": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "js.loser-saturation": {
+  "plugin": "JS:loser/Saturation",
+  "format": "JS",
+  "count": 4,
+  "fingerprint": "b9813bc71907",
+  "names": {
+   "0": "Amount (%)",
+   "1": "Bypass",
+   "2": "Wet",
+   "3": "Delta"
+  },
+  "options": {
+   "1": [
+    "normal",
+    "bypassed"
+   ],
+   "3": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "js.loser-transientcontroller": {
+  "plugin": "JS:loser/TransientController",
+  "format": "JS",
+  "count": 6,
+  "fingerprint": "45ab25c20465",
+  "names": {
+   "0": "Attack (%)",
+   "1": "Sustain (%)",
+   "2": "Output (dB)",
+   "3": "Bypass",
+   "4": "Wet",
+   "5": "Delta"
+  },
+  "options": {
+   "3": [
+    "normal",
+    "bypassed"
+   ],
+   "5": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "js.loser-exciter": {
+  "plugin": "JS:loser/Exciter",
+  "format": "JS",
+  "count": 7,
+  "fingerprint": "8ca8318ac4a6",
+  "names": {
+   "0": "Frequency (Hz)",
+   "1": "Clip Boost (dB)",
+   "2": "Harmonics (%)",
+   "3": "Mix Back (dB)",
+   "4": "Bypass",
+   "5": "Wet",
+   "6": "Delta"
+  },
+  "options": {
+   "4": [
+    "normal",
+    "bypassed"
+   ],
+   "6": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "js.liteon-deesser": {
+  "plugin": "JS:Liteon/deesser",
+  "format": "JS",
+  "count": 12,
+  "fingerprint": "50437996e8e3",
+  "names": {
+   "0": "Processing",
+   "1": "Target Type",
+   "2": "Monitor",
+   "3": "Frequency (Hz)",
+   "4": "Bandwidth (Oct)",
+   "5": "Threshold (dB)",
+   "6": "Ratio",
+   "7": "Time Constants",
+   "8": "Gain (-inf/+24dB)",
+   "9": "Bypass",
+   "10": "Wet",
+   "11": "Delta"
+  },
+  "options": {
+   "0": [
+    "Stereo",
+    "Mono"
+   ],
+   "1": [
+    "Bandpass",
+    "Hipass"
+   ],
+   "2": [
+    "Off",
+    "On"
+   ],
+   "7": [
+    "A: 3 �s - R: 50 ms",
+    "A: 30 �s - R: 100 ms",
+    "A: 100 �s - R: 300 ms"
+   ],
+   "9": [
+    "normal",
+    "bypassed"
+   ],
+   "11": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "js.liteon-tilteq": {
+  "plugin": "JS:Liteon/tilteq",
+  "format": "JS",
+  "count": 7,
+  "fingerprint": "a5ef63d06927",
+  "names": {
+   "0": "Processing",
+   "1": "Center Frequency (Scale)",
+   "2": "Tilt (Low/High) (dB)",
+   "3": "Output Gain (dB)",
+   "4": "Bypass",
+   "5": "Wet",
+   "6": "Delta"
+  },
+  "options": {
+   "0": [
+    "Stereo",
+    "Mono"
+   ],
+   "4": [
+    "normal",
+    "bypassed"
+   ],
+   "6": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "js.schwa-soft-clipper": {
+  "plugin": "JS:schwa/soft_clipper",
+  "format": "JS",
+  "count": 5,
+  "fingerprint": "3d9d0e99c1a3",
+  "names": {
+   "0": "Boost (dB)",
+   "1": "Output Brickwall (dB)",
+   "2": "Bypass",
+   "3": "Wet",
+   "4": "Delta"
+  },
+  "options": {
+   "2": [
+    "normal",
+    "bypassed"
+   ],
+   "4": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "js.loser-masterlimiter": {
+  "plugin": "JS:loser/masterLimiter",
+  "format": "JS",
+  "count": 10,
+  "fingerprint": "399c314b8335",
+  "names": {
+   "0": "Threshold (dB)",
+   "1": "Look Ahead (�s)",
+   "2": "Attack (�s)",
+   "3": "Hold (ms)",
+   "4": "Release (ms)",
+   "5": "Limit (dB)",
+   "6": "Reduction",
+   "7": "Bypass",
+   "8": "Wet",
+   "9": "Delta"
+  },
+  "options": {
+   "7": [
+    "normal",
+    "bypassed"
+   ],
+   "9": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "js.utility-phase-adjust": {
+  "plugin": "JS:utility/phase_adjust",
+  "format": "JS",
+  "count": 5,
+  "fingerprint": "de3349d7b580",
+  "names": {
+   "0": "Phase Adjustment",
+   "1": "FFT Size",
+   "2": "Bypass",
+   "3": "Wet",
+   "4": "Delta"
+  },
+  "options": {
+   "1": [
+    "1024",
+    "2048",
+    "4096",
+    "8192"
+   ],
+   "2": [
+    "normal",
+    "bypassed"
+   ],
+   "4": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "js.analysis-loudness-meter": {
+  "plugin": "JS:analysis/loudness_meter",
+  "format": "JS",
+  "count": 26,
+  "fingerprint": "fae84fc2b922",
+  "names": {
+   "0": "Peak",
+   "1": "RMS momentary",
+   "2": "RMS integrated",
+   "3": "LUFS momentary",
+   "4": "LUFS short-term",
+   "5": "LRA loudness range",
+   "6": "LUFS integrated",
+   "7": "LUFS alerts",
+   "8": "Yellow alert level",
+   "9": "Red alert level",
+   "10": "Reset on playback start",
+   "11": "Force mono analysis",
+   "12": "Text size",
+   "13": "Y axis scaling",
+   "14": "Output loudness values as automation",
+   "15": "Reset",
+   "16": "Peak/True peak dB (output)",
+   "17": "RMS-M (output)",
+   "18": "RMS-I (output)",
+   "19": "LUFS-M (output)",
+   "20": "LUFS-S (output)",
+   "21": "LUFS-I (output)",
+   "22": "LRA (output)",
+   "23": "Bypass",
+   "24": "Wet",
+   "25": "Delta"
+  },
+  "options": {
+   "0": [
+    "off",
+    "true peak",
+    "true peak clips",
+    "peak",
+    "peak clips"
+   ],
+   "1": [
+    "off",
+    "on"
+   ],
+   "2": [
+    "off",
+    "on"
+   ],
+   "3": [
+    "off",
+    "on",
+    "on + histogram"
+   ],
+   "4": [
+    "off",
+    "on"
+   ],
+   "5": [
+    "off",
+    "on"
+   ],
+   "6": [
+    "off",
+    "on"
+   ],
+   "7": [
+    "off",
+    "yellow",
+    "red",
+    "yellow + red"
+   ],
+   "10": [
+    "off",
+    "on"
+   ],
+   "11": [
+    "off",
+    "on"
+   ],
+   "14": [
+    "off",
+    "all",
+    "all (inverted)",
+    "Peak",
+    "Peak (inverted)",
+    "RMS-M",
+    "RMS-M (inverted)",
+    "RMS-I",
+    "RMS-I (inverted)",
+    "LUFS-M",
+    "LUFS-M (inverted)",
+    "LUFS-S",
+    "LUFS-S (inverted)",
+    "LUFS-I",
+    "LUFS-I (inverted)",
+    "LRA",
+    "LRA (inverted)"
+   ],
+   "15": [
+    "-",
+    "reset now"
+   ],
+   "23": [
+    "normal",
+    "bypassed"
+   ],
+   "25": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "js.dynamics-general-dynamics": {
+  "plugin": "JS:dynamics/general_dynamics",
+  "format": "JS",
+  "count": 13,
+  "fingerprint": "569f8e824dc6",
+  "names": {
+   "0": "Detector Input",
+   "1": "Detector Gain (dB)",
+   "2": "Detector RMS size (ms)",
+   "3": "Input lookahead (ms)",
+   "4": "Input Attack (ms)",
+   "5": "Input Release (ms)",
+   "6": "Gain Attack (ms)",
+   "7": "Gain Release (ms)",
+   "8": "Wet Mix (dB)",
+   "9": "Dry Mix (dB)",
+   "10": "Bypass",
+   "11": "Wet",
+   "12": "Delta"
+  },
+  "options": {
+   "0": [
+    "main",
+    "aux (use with caution! can result in loud signals!)",
+    "feedback (caution too!)"
+   ],
+   "10": [
+    "normal",
+    "bypassed"
+   ],
+   "12": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.avalon-vt-737-channel-strip": {
+  "plugin": "VST3:UADx Avalon VT-737 Channel Strip (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2116,
+  "fingerprint": "e4d20edd9037",
+  "names": {
+   "0": "Input Select",
+   "1": "Preamp Gain",
+   "2": "High Gain",
+   "3": "Phase",
+   "4": "Pad",
+   "5": "Filter",
+   "6": "HP Freq",
+   "7": "Comp Threshold",
+   "8": "Comp Ratio",
+   "9": "Comp Attack",
+   "10": "Comp Rel",
+   "11": "EQ to Comp",
+   "12": "Comp Link",
+   "13": "Comp Meter",
+   "14": "Comp /4",
+   "15": "Comp In",
+   "16": "Bass Gain",
+   "17": "Bass Freq",
+   "18": "Lo Mid Gain",
+   "19": "Lo Mid Q",
+   "20": "Lo Mid X10",
+   "21": "Lo Mid Freq",
+   "22": "Hi Mid Gain",
+   "23": "Hi Mid Q",
+   "24": "Hi Mid X10",
+   "25": "Hi Mid Freq",
+   "26": "Treble Gain",
+   "27": "Treble Freq",
+   "28": "EQ to SC",
+   "29": "EQ In",
+   "30": "Output",
+   "31": "Power",
+   "32": "Master Bypass",
+   "2113": "Bypass",
+   "2114": "Wet",
+   "2115": "Delta"
+  },
+  "options": {
+   "0": [
+    "Line",
+    "Mic"
+   ],
+   "2": [
+    "Off",
+    "On"
+   ],
+   "3": [
+    "0",
+    "Rev"
+   ],
+   "4": [
+    "0 dB",
+    "-20 dB"
+   ],
+   "5": [
+    "Out",
+    "In"
+   ],
+   "11": [
+    "Off",
+    "EQ Pre"
+   ],
+   "12": [
+    "Off",
+    "On"
+   ],
+   "13": [
+    "Output",
+    "GR"
+   ],
+   "14": [
+    "Off",
+    "On"
+   ],
+   "15": [
+    "Out",
+    "In"
+   ],
+   "17": [
+    "15 Hz",
+    "30 Hz",
+    "60 Hz",
+    "150 Hz"
+   ],
+   "19": [
+    "Out",
+    "In"
+   ],
+   "20": [
+    "Out",
+    "X10"
+   ],
+   "23": [
+    "Out",
+    "In"
+   ],
+   "24": [
+    "Out",
+    "X10"
+   ],
+   "27": [
+    "10 kHz",
+    "15 kHz",
+    "20 kHz",
+    "32 kHz"
+   ],
+   "28": [
+    "Out",
+    "In"
+   ],
+   "29": [
+    "Out",
+    "In"
+   ],
+   "31": [
+    "Off",
+    "On"
+   ],
+   "32": [
+    "Off",
+    "On"
+   ],
+   "2113": [
+    "normal",
+    "bypassed"
+   ],
+   "2115": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.api-vision-channel-strip": {
+  "plugin": "VST3:UADx API Vision Channel Strip (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2135,
+  "fingerprint": "d8b1a30c7ff7",
+  "names": {
+   "0": "Input Select",
+   "1": "Mic Gain",
+   "2": "Line Gain",
+   "3": "Pad",
+   "4": "Phase",
+   "5": "Cut Filter",
+   "6": "215 LP Filter",
+   "7": "215 HP Filter",
+   "8": "215 Dyn SC",
+   "9": "215 On",
+   "10": "235 Thresh",
+   "11": "235 Depth",
+   "12": "235 Attack",
+   "13": "235 Release",
+   "14": "235 R/H",
+   "15": "235 G/E",
+   "16": "235 On",
+   "17": "225 Thresh",
+   "18": "225 Ratio",
+   "19": "225 Attack",
+   "20": "225 Release",
+   "21": "225 Knee",
+   "22": "225 Type",
+   "23": "225 On",
+   "24": "550 HF Freq",
+   "25": "550 HF Gain",
+   "26": "550 HF Filter",
+   "27": "550 HMF Freq",
+   "28": "550 HMF Gain",
+   "29": "550 LMF Freq",
+   "30": "550 LMF Gain",
+   "31": "550 LF Freq",
+   "32": "550 LF Gain",
+   "33": "550 LF Filter",
+   "34": "560 16kHz",
+   "35": "560 8kHz",
+   "36": "560 4kHz",
+   "37": "560 2kHz",
+   "38": "560 1kHz",
+   "39": "560 500Hz",
+   "40": "560 250Hz",
+   "41": "560 125Hz",
+   "42": "560 63Hz",
+   "43": "560 31Hz",
+   "44": "EQ Predyn",
+   "45": "EQ Dyn SC",
+   "46": "EQ Type",
+   "47": "EQ On",
+   "48": "Level",
+   "49": "SC Link",
+   "50": "Power",
+   "51": "Master Bypass",
+   "2132": "Bypass",
+   "2133": "Wet",
+   "2134": "Delta"
+  },
+  "options": {
+   "0": [
+    "Line",
+    "Mic"
+   ],
+   "3": [
+    "Off",
+    "On"
+   ],
+   "4": [
+    "Normal",
+    "Inverted"
+   ],
+   "5": [
+    "Off",
+    "50 Hz"
+   ],
+   "8": [
+    "Off",
+    "On"
+   ],
+   "9": [
+    "Off",
+    "On"
+   ],
+   "12": [
+    "Normal",
+    "Fast"
+   ],
+   "14": [
+    "Release",
+    "Hold"
+   ],
+   "15": [
+    "Gate",
+    "Expand"
+   ],
+   "16": [
+    "Off",
+    "On"
+   ],
+   "19": [
+    "Medium",
+    "Slow",
+    "Fast"
+   ],
+   "21": [
+    "Soft",
+    "Hard"
+   ],
+   "22": [
+    "Old (FB)",
+    "New (FF)"
+   ],
+   "23": [
+    "Off",
+    "On"
+   ],
+   "24": [
+    "20 kHz",
+    "15 kHz",
+    "12.5 kHz",
+    "10 kHz",
+    "7 kHz",
+    "5 kHz",
+    "2.5 kHz"
+   ],
+   "25": [
+    "-12 dB",
+    "-9 dB",
+    "-6 dB",
+    "-4 dB",
+    "-2 dB",
+    "0 dB",
+    "2 dB",
+    "4 dB",
+    "6 dB",
+    "9 dB",
+    "12 dB"
+   ],
+   "26": [
+    "Shelf",
+    "Peak"
+   ],
+   "27": [
+    "12.5 kHz",
+    "10 kHz",
+    "8 kHz",
+    "5 kHz",
+    "3 kHz",
+    "1.5 kHz",
+    "800 Hz"
+   ],
+   "28": [
+    "-12 dB",
+    "-9 dB",
+    "-6 dB",
+    "-4 dB",
+    "-2 dB",
+    "0 dB",
+    "2 dB",
+    "4 dB",
+    "6 dB",
+    "9 dB",
+    "12 dB"
+   ],
+   "29": [
+    "1 kHz",
+    "700 Hz",
+    "500 Hz",
+    "240 Hz",
+    "180 Hz",
+    "150 Hz",
+    "75 Hz"
+   ],
+   "30": [
+    "-12 dB",
+    "-9 dB",
+    "-6 dB",
+    "-4 dB",
+    "-2 dB",
+    "0 dB",
+    "2 dB",
+    "4 dB",
+    "6 dB",
+    "9 dB",
+    "12 dB"
+   ],
+   "31": [
+    "400 Hz",
+    "300 Hz",
+    "200 Hz",
+    "100 Hz",
+    "50 Hz",
+    "40 Hz",
+    "30 Hz"
+   ],
+   "32": [
+    "-12 dB",
+    "-9 dB",
+    "-6 dB",
+    "-4 dB",
+    "-2 dB",
+    "0 dB",
+    "2 dB",
+    "4 dB",
+    "6 dB",
+    "9 dB",
+    "12 dB"
+   ],
+   "33": [
+    "Shelf",
+    "Peak"
+   ],
+   "44": [
+    "Off",
+    "On"
+   ],
+   "45": [
+    "Off",
+    "On"
+   ],
+   "46": [
+    "550L",
+    "560L"
+   ],
+   "47": [
+    "Off",
+    "On"
+   ],
+   "49": [
+    "Off",
+    "On"
+   ],
+   "50": [
+    "Off",
+    "On"
+   ],
+   "51": [
+    "Off",
+    "On"
+   ],
+   "2132": [
+    "normal",
+    "bypassed"
+   ],
+   "2134": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.century-tube-channel-strip": {
+  "plugin": "VST3:UADx Century Tube Channel Strip (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2099,
+  "fingerprint": "b33000fd4fe8",
+  "names": {
+   "0": "Input Select",
+   "1": "Low Cut",
+   "2": "Phase",
+   "3": "Pad",
+   "4": "Gain",
+   "5": "Level",
+   "6": "High Shelf",
+   "7": "Mid Freq",
+   "8": "Mid Gain",
+   "9": "Low Shelf",
+   "10": "EQ In",
+   "11": "Compression",
+   "12": "GR In",
+   "13": "Output",
+   "14": "Power",
+   "15": "Master Bypass",
+   "2096": "Bypass",
+   "2097": "Wet",
+   "2098": "Delta"
+  },
+  "options": {
+   "0": [
+    "Line",
+    "Mic"
+   ],
+   "1": [
+    "Off",
+    "80 Hz"
+   ],
+   "2": [
+    "Normal",
+    "Inverted"
+   ],
+   "3": [
+    "0 dB",
+    "-20 dB"
+   ],
+   "4": [
+    "Low",
+    "Hi"
+   ],
+   "10": [
+    "Out",
+    "In"
+   ],
+   "12": [
+    "Out",
+    "In"
+   ],
+   "14": [
+    "Off",
+    "On"
+   ],
+   "15": [
+    "Off",
+    "On"
+   ],
+   "2096": [
+    "normal",
+    "bypassed"
+   ],
+   "2098": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.la-6176-channel-strip": {
+  "plugin": "VST3:UADx LA-6176 Channel Strip (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2109,
+  "fingerprint": "e016f54ca9a9",
+  "names": {
+   "0": "Input Select",
+   "1": "Input Pad",
+   "2": "Input Gain",
+   "3": "Polarity",
+   "4": "Cut Filter",
+   "5": "EQ Bypass",
+   "6": "EQ Lo Freq",
+   "7": "EQ Lo Gain",
+   "8": "EQ Hi Freq",
+   "9": "EQ Hi Gain",
+   "10": "Level",
+   "11": "Dyn Bypass",
+   "12": "Dyn Mode",
+   "13": "1176 Atk",
+   "14": "1176 Rel",
+   "15": "1176 Ratio",
+   "16": "1176 Input",
+   "17": "1176 Output",
+   "18": "1176 SC Filt",
+   "19": "1176 Mix",
+   "20": "LA2A Ratio",
+   "21": "LA2A Pk Red",
+   "22": "LA2A Gain",
+   "23": "Meter",
+   "24": "Power",
+   "25": "Master Bypass",
+   "2106": "Bypass",
+   "2107": "Wet",
+   "2108": "Delta"
+  },
+  "options": {
+   "0": [
+    "(Mic) 500",
+    "(Mic) 2.0k",
+    "Line",
+    "(Hi-Z) 47k",
+    "(Hi-Z) 2.2M"
+   ],
+   "1": [
+    "Off",
+    "-15 dB"
+   ],
+   "2": [
+    "-10 dB",
+    "-5 dB",
+    "0 dB",
+    "+5 dB",
+    "+10 dB"
+   ],
+   "3": [
+    "In 0",
+    "Out 180"
+   ],
+   "4": [
+    "Off",
+    "75Hz"
+   ],
+   "5": [
+    "EQ In",
+    "EQ Byp"
+   ],
+   "6": [
+    "70 Hz",
+    "200 Hz",
+    "100 Hz"
+   ],
+   "7": [
+    "-9 dB",
+    "-6 dB",
+    "-4.5 dB",
+    "-3 dB",
+    "-1.5 dB",
+    "0 dB",
+    "+1.5 dB",
+    "+3 dB",
+    "+4.5 dB",
+    "+6 dB",
+    "+9 dB"
+   ],
+   "8": [
+    "4.5 kHz",
+    "10 kHz",
+    "7 kHz"
+   ],
+   "9": [
+    "-9 dB",
+    "-6 dB",
+    "-4.5 dB",
+    "-3 dB",
+    "-1.5 dB",
+    "0 dB",
+    "+1.5 dB",
+    "+3 dB",
+    "+4.5 dB",
+    "+6 dB",
+    "+9 dB"
+   ],
+   "11": [
+    "Dyn In",
+    "Dyn Byp"
+   ],
+   "12": [
+    "1176",
+    "LA2A"
+   ],
+   "15": [
+    "1:1",
+    "4:1",
+    "8:1",
+    "12:1",
+    "20:1",
+    "ALL"
+   ],
+   "18": [
+    "Off",
+    "On"
+   ],
+   "20": [
+    "Comp",
+    "Limit"
+   ],
+   "23": [
+    "Preamp",
+    "GR",
+    "Out"
+   ],
+   "24": [
+    "Off",
+    "On"
+   ],
+   "25": [
+    "Off",
+    "On"
+   ],
+   "2106": [
+    "normal",
+    "bypassed"
+   ],
+   "2108": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.manley-tube-preamp": {
+  "plugin": "VST3:UADx Manley Tube Preamp (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2093,
+  "fingerprint": "a06265bef034",
+  "names": {
+   "0": "Source Select",
+   "1": "Low Cut",
+   "2": "Polarity",
+   "3": "Pad",
+   "4": "Input",
+   "5": "Gain",
+   "6": "Transformer",
+   "7": "Output",
+   "8": "Power",
+   "9": "Master Bypass",
+   "2090": "Bypass",
+   "2091": "Wet",
+   "2092": "Delta"
+  },
+  "options": {
+   "0": [
+    "Line",
+    "Mic"
+   ],
+   "1": [
+    "Off",
+    "80 Hz",
+    "120 Hz"
+   ],
+   "2": [
+    "0",
+    "180"
+   ],
+   "3": [
+    "0 dB",
+    "-20 dB"
+   ],
+   "5": [
+    "40 dB",
+    "45 dB",
+    "50 dB",
+    "55 dB",
+    "60 dB"
+   ],
+   "6": [
+    "Out",
+    "In"
+   ],
+   "8": [
+    "Off",
+    "On"
+   ],
+   "9": [
+    "Off",
+    "On"
+   ],
+   "2090": [
+    "normal",
+    "bypassed"
+   ],
+   "2092": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.manley-voxbox-channel-strip": {
+  "plugin": "VST3:UADx Manley VOXBOX Channel Strip (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2108,
+  "fingerprint": "3e934f1822b8",
+  "names": {
+   "0": "Source Select",
+   "1": "Low Cut",
+   "2": "Phase",
+   "3": "Input",
+   "4": "Gain",
+   "5": "SC Link",
+   "6": "Comp Byp",
+   "7": "Comp Thresh",
+   "8": "Comp Attack",
+   "9": "Comp Rel",
+   "10": "EQ Byp",
+   "11": "Lo Peak",
+   "12": "Lo Peak Freq",
+   "13": "Mid Dip",
+   "14": "Mid Dip Freq",
+   "15": "Hi Peak",
+   "16": "Hi Peak Freq",
+   "17": "De Ess Byp",
+   "18": "De Ess Sel",
+   "19": "De Ess Thr",
+   "20": "Meter",
+   "21": "Transformer Byp",
+   "22": "Output",
+   "23": "Power",
+   "24": "Master Bypass",
+   "2105": "Bypass",
+   "2106": "Wet",
+   "2107": "Delta"
+  },
+  "options": {
+   "0": [
+    "Line",
+    "Mic"
+   ],
+   "1": [
+    "Off",
+    "80 Hz",
+    "120 Hz"
+   ],
+   "2": [
+    "0",
+    "180"
+   ],
+   "4": [
+    "40 dB",
+    "45 dB",
+    "50 dB",
+    "55 dB",
+    "60 dB"
+   ],
+   "5": [
+    "Sep",
+    "Link"
+   ],
+   "6": [
+    "Byp",
+    "In"
+   ],
+   "8": [
+    "Fast",
+    "Med Fast",
+    "Medium",
+    "Med Slow",
+    "Slow"
+   ],
+   "9": [
+    "Slow",
+    "Med Slow",
+    "Medium",
+    "Med Fast",
+    "Fast"
+   ],
+   "10": [
+    "Byp",
+    "In"
+   ],
+   "12": [
+    "20 Hz",
+    "35 Hz",
+    "50 Hz",
+    "70 Hz",
+    "100 Hz",
+    "150 Hz",
+    "200 Hz",
+    "300 Hz",
+    "500 Hz",
+    "700 Hz",
+    "1000 Hz"
+   ],
+   "14": [
+    "200 Hz",
+    "300 Hz",
+    "500 Hz",
+    "700 Hz",
+    "1000  Hz",
+    "1.5 kHz",
+    "2 kHz",
+    "3 kHz",
+    "4 kHz",
+    "5 kHz",
+    "7 kHz"
+   ],
+   "16": [
+    "1.5  kHz",
+    "2 kHz",
+    "3 kHz",
+    "4 kHz",
+    "5 kHz",
+    "6.4 kHz",
+    "8 kHz",
+    "10 kHz",
+    "12 kHz",
+    "16  kHz",
+    "20 kHz"
+   ],
+   "17": [
+    "Byp",
+    "In"
+   ],
+   "18": [
+    "3K",
+    "6K",
+    "9K",
+    "12K",
+    "Limit"
+   ],
+   "20": [
+    "GR",
+    "In",
+    "Pre Out",
+    "Out",
+    "DS"
+   ],
+   "21": [
+    "Byp",
+    "In"
+   ],
+   "23": [
+    "Off",
+    "On"
+   ],
+   "24": [
+    "Off",
+    "On"
+   ],
+   "2105": [
+    "normal",
+    "bypassed"
+   ],
+   "2107": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.ssl-e-channel-strip": {
+  "plugin": "VST3:UADx SSL E Channel Strip (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2127,
+  "fingerprint": "0aafbdb839a4",
+  "names": {
+   "0": "Input Select",
+   "1": "Line Gain",
+   "2": "Mic Gain",
+   "3": "Pad",
+   "4": "Phase",
+   "5": "Transformer",
+   "6": "COMP Ratio",
+   "7": "COMP Thresh",
+   "8": "COMP Release",
+   "9": "COMP Attack",
+   "10": "Stereo Link",
+   "11": "EXP Select",
+   "12": "EXP Thresh",
+   "13": "EXP Range",
+   "14": "EXP Release",
+   "15": "EXP Attack",
+   "16": "DYN In",
+   "17": "COMP In",
+   "18": "EXP In",
+   "19": "HP Freq",
+   "20": "LP Freq",
+   "21": "Filt Dyn SC",
+   "22": "Filt Pre Dyn",
+   "23": "HF Gain",
+   "24": "HF Freq",
+   "25": "HF Bell",
+   "26": "HMF Gain",
+   "27": "HMF Freq",
+   "28": "HMF Q",
+   "29": "LMF Gain",
+   "30": "LMF Freq",
+   "31": "LMF Q",
+   "32": "LF Gain",
+   "33": "LF Freq",
+   "34": "LF Bell",
+   "35": "EQ In",
+   "36": "EQ Dyn SC",
+   "37": "EQ Pre Dyn",
+   "38": "EQ Type",
+   "39": "Hold",
+   "40": "Level",
+   "41": "Output",
+   "42": "Power",
+   "43": "Master Bypass",
+   "2124": "Bypass",
+   "2125": "Wet",
+   "2126": "Delta"
+  },
+  "options": {
+   "0": [
+    "Line",
+    "Mic"
+   ],
+   "3": [
+    "Off",
+    "On"
+   ],
+   "4": [
+    "Normal",
+    "Inverted"
+   ],
+   "5": [
+    "Off",
+    "On"
+   ],
+   "9": [
+    "Auto",
+    "Fast"
+   ],
+   "10": [
+    "UnLink",
+    "Link"
+   ],
+   "11": [
+    "Expand",
+    "Gate 1",
+    "Gate 2"
+   ],
+   "15": [
+    "Auto",
+    "Fast"
+   ],
+   "16": [
+    "Out",
+    "In"
+   ],
+   "17": [
+    "Out",
+    "In"
+   ],
+   "18": [
+    "Out",
+    "In"
+   ],
+   "21": [
+    "Off",
+    "On"
+   ],
+   "22": [
+    "Off",
+    "On"
+   ],
+   "25": [
+    "Shelf",
+    "Bell"
+   ],
+   "34": [
+    "Shelf",
+    "Bell"
+   ],
+   "35": [
+    "Out",
+    "In"
+   ],
+   "36": [
+    "Off",
+    "On"
+   ],
+   "37": [
+    "Off",
+    "On"
+   ],
+   "38": [
+    "Black",
+    "Brown"
+   ],
+   "39": [
+    "Off",
+    "On"
+   ],
+   "42": [
+    "Off",
+    "On"
+   ],
+   "43": [
+    "Off",
+    "On"
+   ],
+   "2124": [
+    "normal",
+    "bypassed"
+   ],
+   "2126": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.cooper-time-cube-delay": {
+  "plugin": "VST3:UADx Cooper Time Cube Delay (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2102,
+  "fingerprint": "b9ae09548495",
+  "names": {
+   "0": "Tempo Sync",
+   "1": "Send",
+   "2": "Gain",
+   "3": "Coils",
+   "4": "Color",
+   "5": "HP Filter",
+   "6": "Treble",
+   "7": "Bass",
+   "8": "Delay A",
+   "9": "Delay B",
+   "10": "Decay A",
+   "11": "Decay B",
+   "12": "Pan A",
+   "13": "Pan B",
+   "14": "Echo Vol A",
+   "15": "Echo Vol B",
+   "16": "Wet Solo",
+   "17": "Power",
+   "18": "Master Bypass",
+   "2099": "Bypass",
+   "2100": "Wet",
+   "2101": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "1": [
+    "Off",
+    "On"
+   ],
+   "3": [
+    "1",
+    "2"
+   ],
+   "4": [
+    "A",
+    "B"
+   ],
+   "16": [
+    "Off",
+    "On"
+   ],
+   "17": [
+    "Off",
+    "On"
+   ],
+   "18": [
+    "Off",
+    "On"
+   ],
+   "2099": [
+    "normal",
+    "bypassed"
+   ],
+   "2101": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.galaxy-tape-echo": {
+  "plugin": "VST3:UADx Galaxy Tape Echo (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2102,
+  "fingerprint": "d87a43cc209f",
+  "names": {
+   "0": "Echo Pan",
+   "1": "Rev Pan",
+   "2": "Input Vol",
+   "3": "Input Send",
+   "4": "Head Sel",
+   "5": "Bass",
+   "6": "Treble",
+   "7": "Rev Vol",
+   "8": "Sync",
+   "9": "Echo Rate ms",
+   "10": "Echo Rate Note",
+   "11": "Feedback",
+   "12": "Echo Vol",
+   "13": "Loop Age",
+   "14": "Loop Splice",
+   "15": "Wet Solo",
+   "16": "Output Vol",
+   "17": "Power",
+   "18": "Master Bypass",
+   "2099": "Bypass",
+   "2100": "Wet",
+   "2101": "Delta"
+  },
+  "options": {
+   "3": [
+    "Mute",
+    "Echo"
+   ],
+   "4": [
+    " 1",
+    " 2",
+    " 3",
+    " 4",
+    " 5",
+    " 6",
+    " 7",
+    " 8",
+    " 9",
+    "10",
+    "11",
+    "Rev Only"
+   ],
+   "8": [
+    "Off",
+    "On"
+   ],
+   "10": [
+    "0.0",
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0",
+    "5.0",
+    "6.0",
+    "7.0",
+    "8.0",
+    "9.0",
+    "10"
+   ],
+   "13": [
+    "New",
+    "Used",
+    "Old"
+   ],
+   "14": [
+    "Off",
+    "On"
+   ],
+   "15": [
+    "Off",
+    "On"
+   ],
+   "17": [
+    "Off",
+    "On"
+   ],
+   "18": [
+    "Off",
+    "On"
+   ],
+   "2099": [
+    "normal",
+    "bypassed"
+   ],
+   "2101": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.ampex-atr-102-master-tape": {
+  "plugin": "VST3:UADx Ampex ATR-102 Master Tape (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2113,
+  "fingerprint": "aba294ad46ff",
+  "names": {
+   "0": "Auto Gain",
+   "1": "L Rec Level",
+   "2": "R Rec Level",
+   "3": "L Repro Level",
+   "4": "R Repro Level",
+   "5": "Path Select",
+   "6": "IPS",
+   "7": "Tape Type",
+   "8": "Cal Level",
+   "9": "Head Width",
+   "10": "Emphasis EQ",
+   "11": "Auto Cal",
+   "12": "L HF EQ",
+   "13": "R HF EQ",
+   "14": "L Shelf EQ",
+   "15": "R Shelf EQ",
+   "16": "L Repro HF EQ",
+   "17": "R Repro HF EQ",
+   "18": "L Repro LF EQ",
+   "19": "R Repro LF EQ",
+   "20": "L Bias",
+   "21": "R Bias",
+   "22": "Crosstalk",
+   "23": "Wow & Flutter",
+   "24": "Hiss & Hum",
+   "25": "Transformer",
+   "26": "Stereo Link",
+   "27": "Meter",
+   "28": "Power",
+   "29": "Master Bypass",
+   "2110": "Bypass",
+   "2111": "Wet",
+   "2112": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "5": [
+    "SYNC",
+    "REPRO",
+    "INPUT",
+    "THRU"
+   ],
+   "6": [
+    "3.75 IPS",
+    "7.5 IPS",
+    "15 IPS",
+    "30 IPS"
+   ],
+   "7": [
+    "250",
+    "456",
+    "900",
+    "GP9"
+   ],
+   "8": [
+    "+3 dB",
+    "+6 dB",
+    "+7.5 dB",
+    "+9 dB"
+   ],
+   "9": [
+    "1/4",
+    "1/2",
+    "1"
+   ],
+   "10": [
+    "NAB",
+    "CCIR"
+   ],
+   "11": [
+    "Off",
+    "On"
+   ],
+   "22": [
+    "Off",
+    "On"
+   ],
+   "23": [
+    "Off",
+    "On"
+   ],
+   "24": [
+    "Off",
+    "On"
+   ],
+   "25": [
+    "Off",
+    "On"
+   ],
+   "26": [
+    "Off",
+    "On"
+   ],
+   "27": [
+    "Input",
+    "Output"
+   ],
+   "28": [
+    "Bypass",
+    "On"
+   ],
+   "29": [
+    "Off",
+    "On"
+   ],
+   "2110": [
+    "normal",
+    "bypassed"
+   ],
+   "2112": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.oxide-tape-recorder": {
+  "plugin": "VST3:UADx Oxide Tape Recorder (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2091,
+  "fingerprint": "0d7328483f26",
+  "names": {
+   "0": "Input Level",
+   "1": "Output Level",
+   "2": "Path Select",
+   "3": "IPS",
+   "4": "Emphasis EQ",
+   "5": "Noise Reduct",
+   "6": "Power",
+   "7": "Master Bypass",
+   "2088": "Bypass",
+   "2089": "Wet",
+   "2090": "Delta"
+  },
+  "options": {
+   "2": [
+    "Input",
+    "Repro"
+   ],
+   "3": [
+    "7.5 IPS",
+    "15 IPS"
+   ],
+   "4": [
+    "NAB",
+    "CCIR"
+   ],
+   "5": [
+    "Off",
+    "On"
+   ],
+   "6": [
+    "Off",
+    "On"
+   ],
+   "7": [
+    "Off",
+    "On"
+   ],
+   "2088": [
+    "normal",
+    "bypassed"
+   ],
+   "2090": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.studer-a800-tape-recorder": {
+  "plugin": "VST3:UADx Studer A800 Tape Recorder (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2102,
+  "fingerprint": "6d54091bb5a1",
+  "names": {
+   "0": "Input Level",
+   "1": "Output Level",
+   "2": "Path Select",
+   "3": "IPS",
+   "4": "Tape Type",
+   "5": "Cal Level",
+   "6": "Emphasis EQ",
+   "7": "HF Record EQ",
+   "8": "Bias",
+   "9": "Sync HF EQ",
+   "10": "Sync LF EQ",
+   "11": "Repro HF EQ",
+   "12": "Repro LF EQ",
+   "13": "Noise",
+   "14": "Hum Noise",
+   "15": "Hiss Noise",
+   "16": "Auto Cal",
+   "17": "Power",
+   "18": "Master Bypass",
+   "2099": "Bypass",
+   "2100": "Wet",
+   "2101": "Delta"
+  },
+  "options": {
+   "2": [
+    "Thru",
+    "Input",
+    "Sync",
+    "Repro"
+   ],
+   "3": [
+    "Off",
+    "7.5 IPS",
+    "15 IPS",
+    "30 IPS"
+   ],
+   "4": [
+    "250",
+    "456",
+    "900",
+    "GP9"
+   ],
+   "5": [
+    "+3 dB",
+    "+6 dB",
+    "+7.5 dB",
+    "+9 dB"
+   ],
+   "6": [
+    "NAB",
+    "CCIR"
+   ],
+   "13": [
+    "Off",
+    "On"
+   ],
+   "16": [
+    "Off",
+    "On"
+   ],
+   "17": [
+    "Off",
+    "On"
+   ],
+   "18": [
+    "Off",
+    "On"
+   ],
+   "2099": [
+    "normal",
+    "bypassed"
+   ],
+   "2101": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.vibe-analog-machines": {
+  "plugin": "VST3:UADx Vibe Analog Machines (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2089,
+  "fingerprint": "ceb49a2508ae",
+  "names": {
+   "0": "Power",
+   "1": "Output Trim",
+   "2": "Machine",
+   "3": "Param 1",
+   "4": "Param 2",
+   "5": "Master Bypass",
+   "2086": "Bypass",
+   "2087": "Wet",
+   "2088": "Delta"
+  },
+  "options": {
+   "0": [
+    "OFF",
+    "ON"
+   ],
+   "2": [
+    "THICKEN",
+    "VINTAGIZE",
+    "OVERDRIVE",
+    "EDGE",
+    "SPUTTER",
+    "GLOW",
+    "DISTORT",
+    "SWEETEN",
+    "WARM",
+    "FIRE"
+   ],
+   "5": [
+    "Off",
+    "On"
+   ],
+   "2086": [
+    "normal",
+    "bypassed"
+   ],
+   "2088": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.vibe-analog-machines-essentials": {
+  "plugin": "VST3:UADx Vibe Analog Machines Essentials (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2087,
+  "fingerprint": "364b22c61655",
+  "names": {
+   "0": "Power",
+   "1": "Machine",
+   "2": "Param 1",
+   "3": "Master Bypass",
+   "2084": "Bypass",
+   "2085": "Wet",
+   "2086": "Delta"
+  },
+  "options": {
+   "0": [
+    "OFF",
+    "ON"
+   ],
+   "1": [
+    "THICKEN",
+    "VINTAGIZE",
+    "SWEETEN",
+    "WARM"
+   ],
+   "3": [
+    "Off",
+    "On"
+   ],
+   "2084": [
+    "normal",
+    "bypassed"
+   ],
+   "2086": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.1176-fet-compressor": {
+  "plugin": "VST3:UADx 1176 FET Compressor (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2091,
+  "fingerprint": "f0f78d2f37e5",
+  "names": {
+   "0": "Input",
+   "1": "Output",
+   "2": "Attack",
+   "3": "Release",
+   "4": "Ratio",
+   "5": "Meter",
+   "6": "Power",
+   "7": "Master Bypass",
+   "2088": "Bypass",
+   "2089": "Wet",
+   "2090": "Delta"
+  },
+  "options": {
+   "4": [
+    "4:1",
+    "8:1",
+    "12:1",
+    "20:1",
+    "ALL"
+   ],
+   "5": [
+    "OFF",
+    "+4",
+    "+8",
+    "GR"
+   ],
+   "6": [
+    "Off",
+    "On"
+   ],
+   "7": [
+    "Off",
+    "On"
+   ],
+   "2088": [
+    "normal",
+    "bypassed"
+   ],
+   "2090": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.1176-rev-a-compressor": {
+  "plugin": "VST3:UADx 1176 Rev A Compressor (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2094,
+  "fingerprint": "32562f247f81",
+  "names": {
+   "0": "Input",
+   "1": "Output",
+   "2": "Attack",
+   "3": "Release",
+   "4": "Ratio",
+   "5": "Meter",
+   "6": "SC Filter",
+   "7": "Mix",
+   "8": "Headroom",
+   "9": "Power",
+   "10": "Master Bypass",
+   "2091": "Bypass",
+   "2092": "Wet",
+   "2093": "Delta"
+  },
+  "options": {
+   "4": [
+    "None",
+    "4:1",
+    "8:1",
+    "12:1",
+    "20:1",
+    "4:1+8:1",
+    "8:1+12:1",
+    "12:1+20:1",
+    "4:1+12:1",
+    "8:1+20:1",
+    "4:1+20:1"
+   ],
+   "5": [
+    "OFF",
+    "+4",
+    "+8",
+    "GR"
+   ],
+   "6": [
+    "Off",
+    "On"
+   ],
+   "8": [
+    "4 dB",
+    "8 dB",
+    "12 dB",
+    "16 dB",
+    "20 dB",
+    "24 dB",
+    "28 dB"
+   ],
+   "9": [
+    "Off",
+    "On"
+   ],
+   "10": [
+    "Off",
+    "On"
+   ],
+   "2091": [
+    "normal",
+    "bypassed"
+   ],
+   "2093": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.1176ae-compressor": {
+  "plugin": "VST3:UADx 1176AE Compressor (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2094,
+  "fingerprint": "32562f247f81",
+  "names": {
+   "0": "Input",
+   "1": "Output",
+   "2": "Attack",
+   "3": "Release",
+   "4": "Ratio",
+   "5": "Meter",
+   "6": "SC Filter",
+   "7": "Mix",
+   "8": "Headroom",
+   "9": "Power",
+   "10": "Master Bypass",
+   "2091": "Bypass",
+   "2092": "Wet",
+   "2093": "Delta"
+  },
+  "options": {
+   "4": [
+    "None",
+    "2:1",
+    "4:1",
+    "8:1",
+    "20:1",
+    "2:1+4:1",
+    "4:1+8:1",
+    "8:1+20:1",
+    "2:1+8:1",
+    "4:1+20:1",
+    "2:1+20:1"
+   ],
+   "5": [
+    "OFF",
+    "+4",
+    "+8",
+    "GR"
+   ],
+   "6": [
+    "Off",
+    "On"
+   ],
+   "8": [
+    "4 dB",
+    "8 dB",
+    "12 dB",
+    "16 dB",
+    "20 dB",
+    "24 dB",
+    "28 dB"
+   ],
+   "9": [
+    "Off",
+    "On"
+   ],
+   "10": [
+    "Off",
+    "On"
+   ],
+   "2091": [
+    "normal",
+    "bypassed"
+   ],
+   "2093": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.1176ln-rev-e-compressor": {
+  "plugin": "VST3:UADx 1176LN Rev E Compressor (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2094,
+  "fingerprint": "32562f247f81",
+  "names": {
+   "0": "Input",
+   "1": "Output",
+   "2": "Attack",
+   "3": "Release",
+   "4": "Ratio",
+   "5": "Meter",
+   "6": "SC Filter",
+   "7": "Mix",
+   "8": "Headroom",
+   "9": "Power",
+   "10": "Master Bypass",
+   "2091": "Bypass",
+   "2092": "Wet",
+   "2093": "Delta"
+  },
+  "options": {
+   "4": [
+    "None",
+    "4:1",
+    "8:1",
+    "12:1",
+    "20:1",
+    "4:1+8:1",
+    "8:1+12:1",
+    "12:1+20:1",
+    "4:1+12:1",
+    "8:1+20:1",
+    "4:1+20:1"
+   ],
+   "5": [
+    "OFF",
+    "+4",
+    "+8",
+    "GR"
+   ],
+   "6": [
+    "Off",
+    "On"
+   ],
+   "8": [
+    "4 dB",
+    "8 dB",
+    "12 dB",
+    "16 dB",
+    "20 dB",
+    "24 dB",
+    "28 dB"
+   ],
+   "9": [
+    "Off",
+    "On"
+   ],
+   "10": [
+    "Off",
+    "On"
+   ],
+   "2091": [
+    "normal",
+    "bypassed"
+   ],
+   "2093": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.175-b-compressor": {
+  "plugin": "VST3:UADx 175-B Compressor (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2096,
+  "fingerprint": "609e7ffd9a98",
+  "names": {
+   "0": "Gain",
+   "1": "Input",
+   "2": "Output",
+   "3": "Attack",
+   "4": "Release",
+   "5": "Meter",
+   "6": "Headroom",
+   "7": "Balance",
+   "8": "SC Link",
+   "9": "Vernier",
+   "10": "Mix",
+   "11": "Power",
+   "12": "Master Bypass",
+   "2093": "Bypass",
+   "2094": "Wet",
+   "2095": "Delta"
+  },
+  "options": {
+   "0": [
+    "Low",
+    "Hi"
+   ],
+   "5": [
+    "Input",
+    "GR",
+    "Output"
+   ],
+   "6": [
+    "4 dB",
+    "8 dB",
+    "12 dB",
+    "16 dB",
+    "20 dB",
+    "24 dB",
+    "28 dB"
+   ],
+   "8": [
+    "Off",
+    "On"
+   ],
+   "9": [
+    "Off",
+    "On"
+   ],
+   "11": [
+    "Off",
+    "On"
+   ],
+   "12": [
+    "Off",
+    "On"
+   ],
+   "2093": [
+    "normal",
+    "bypassed"
+   ],
+   "2095": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.176-compressor": {
+  "plugin": "VST3:UADx 176 Compressor (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2096,
+  "fingerprint": "90526546e15b",
+  "names": {
+   "0": "Ratio",
+   "1": "Input",
+   "2": "Output",
+   "3": "Attack",
+   "4": "Release",
+   "5": "Meter",
+   "6": "Headroom",
+   "7": "Balance",
+   "8": "SC Link",
+   "9": "Vernier",
+   "10": "Mix",
+   "11": "Power",
+   "12": "Master Bypass",
+   "2093": "Bypass",
+   "2094": "Wet",
+   "2095": "Delta"
+  },
+  "options": {
+   "0": [
+    "2:1",
+    "4:1",
+    "8:1",
+    "12:1"
+   ],
+   "5": [
+    "Input",
+    "GR",
+    "Output"
+   ],
+   "6": [
+    "4 dB",
+    "8 dB",
+    "12 dB",
+    "16 dB",
+    "20 dB",
+    "24 dB",
+    "28 dB"
+   ],
+   "8": [
+    "Off",
+    "On"
+   ],
+   "9": [
+    "Off",
+    "On"
+   ],
+   "11": [
+    "Off",
+    "On"
+   ],
+   "12": [
+    "Off",
+    "On"
+   ],
+   "2093": [
+    "normal",
+    "bypassed"
+   ],
+   "2095": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.a-type-multiband-enhancer": {
+  "plugin": "VST3:UADx A-Type Multiband Enhancer (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2104,
+  "fingerprint": "5ebb764a8e95",
+  "names": {
+   "0": "Mode",
+   "1": "Amount",
+   "2": "Mix",
+   "3": "SC Filt",
+   "4": "Meter",
+   "5": "SC Link",
+   "6": "Auto Cal",
+   "7": "Ratio",
+   "8": "Atk Knee",
+   "9": "Release",
+   "10": "Gain Lo",
+   "11": "Xover Lo",
+   "12": "Gain Lo Mid",
+   "13": "Xover Mid",
+   "14": "Gain Hi Mid",
+   "15": "Xover Hi",
+   "16": "Gain Hi",
+   "17": "Output",
+   "18": "Headroom",
+   "19": "Power",
+   "20": "Master Bypass",
+   "2101": "Bypass",
+   "2102": "Wet",
+   "2103": "Delta"
+  },
+  "options": {
+   "0": [
+    "Excite",
+    "Expand",
+    "Air",
+    "Crush",
+    "Gated"
+   ],
+   "3": [
+    "Off",
+    "Cut On",
+    "Tilt On"
+   ],
+   "4": [
+    "In",
+    "GR"
+   ],
+   "5": [
+    "Off",
+    "On"
+   ],
+   "6": [
+    "Off",
+    "On"
+   ],
+   "7": [
+    "Compress",
+    "Limit"
+   ],
+   "18": [
+    "4dBu",
+    "8dBu",
+    "12dBu",
+    "16dBu",
+    "20dBu",
+    "24dBu",
+    "28dBu"
+   ],
+   "19": [
+    "Off",
+    "On"
+   ],
+   "20": [
+    "Off",
+    "On"
+   ],
+   "2101": [
+    "normal",
+    "bypassed"
+   ],
+   "2103": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.api-2500-bus-compressor": {
+  "plugin": "VST3:UADx API 2500 Bus Compressor (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2102,
+  "fingerprint": "7b27f70cacb0",
+  "names": {
+   "0": "Threshold",
+   "1": "Attack",
+   "2": "Ratio",
+   "3": "Release",
+   "4": "Release Vari",
+   "5": "Knee",
+   "6": "Thrust",
+   "7": "Type",
+   "8": "L/R Link",
+   "9": "Link Shape",
+   "10": "Comp In",
+   "11": "Bypass",
+   "12": "Gain Enable",
+   "13": "Gain",
+   "14": "VU Meter",
+   "15": "Mix",
+   "16": "Headroom",
+   "17": "Power",
+   "18": "Master Bypass",
+   "2099": "Bypass",
+   "2100": "Wet",
+   "2101": "Delta"
+  },
+  "options": {
+   "1": [
+    "0.03 ms",
+    "0.1 ms",
+    "0.3 ms",
+    "1 ms",
+    "3 ms",
+    "10 ms",
+    "30 ms"
+   ],
+   "2": [
+    "1.5:1",
+    "2:1",
+    "3:1",
+    "4:1",
+    "6:1",
+    "10:1",
+    "oo:1"
+   ],
+   "3": [
+    ".05 s",
+    "0.1 s",
+    "0.2 s",
+    "0.5 s",
+    "1 s",
+    "2 s",
+    "Vari"
+   ],
+   "5": [
+    "Soft",
+    "Medium",
+    "Hard"
+   ],
+   "6": [
+    "Norm",
+    "Med",
+    "Loud"
+   ],
+   "7": [
+    "Old (FB)",
+    "New (FF)"
+   ],
+   "8": [
+    "Ind",
+    "50%",
+    "60%",
+    "70%",
+    "80%",
+    "90%",
+    "100%"
+   ],
+   "9": [
+    "Byp",
+    "LP",
+    "HP",
+    "BP"
+   ],
+   "10": [
+    "Out",
+    "In"
+   ],
+   "11": [
+    "Off",
+    "Byp"
+   ],
+   "12": [
+    "Off",
+    "On"
+   ],
+   "14": [
+    "In",
+    "Out",
+    "GR"
+   ],
+   "16": [
+    " 4 dB",
+    " 8 dB",
+    "12 dB",
+    "16 dB",
+    "20 dB",
+    "24 dB",
+    "28 dB"
+   ],
+   "17": [
+    "Off",
+    "On"
+   ],
+   "18": [
+    "Off",
+    "On"
+   ],
+   "2099": [
+    "normal",
+    "bypassed"
+   ],
+   "2101": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.capitol-mastering-compressor": {
+  "plugin": "VST3:UADx Capitol Mastering Compressor (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2112,
+  "fingerprint": "9c4636f587cb",
+  "names": {
+   "0": "Ctrl Link",
+   "1": "L Ch In",
+   "2": "L Input",
+   "3": "L Thresh",
+   "4": "L Attack",
+   "5": "L Release",
+   "6": "L Ratio",
+   "7": "L Output",
+   "8": "L SC Filt",
+   "9": "R Ch In",
+   "10": "R Input",
+   "11": "R Thresh",
+   "12": "R Attack",
+   "13": "R Release",
+   "14": "R Ratio",
+   "15": "R Output",
+   "16": "R SC Filt",
+   "17": "VU Meter",
+   "18": "Output Meter",
+   "19": "GR Matrix",
+   "20": "SC Link",
+   "21": "Mono Fold",
+   "22": "Gain",
+   "23": "Saturator",
+   "24": "Shape",
+   "25": "Mix",
+   "26": "Headroom",
+   "27": "Power",
+   "28": "Master Bypass",
+   "2109": "Bypass",
+   "2110": "Wet",
+   "2111": "Delta"
+  },
+  "options": {
+   "0": [
+    "Unlink",
+    "Link"
+   ],
+   "1": [
+    "Byp",
+    "In"
+   ],
+   "2": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "3": [
+    "0 dB",
+    "-1 dB",
+    "-2 dB",
+    "-3 dB",
+    "-4 dB",
+    "-5 dB",
+    "-6 dB",
+    "-7 dB",
+    "-8 dB",
+    "-9 dB",
+    "-10 dB",
+    "-11 dB"
+   ],
+   "4": [
+    "slow",
+    "mS",
+    "med",
+    "mF",
+    "fast"
+   ],
+   "5": [
+    "slow",
+    "mS",
+    "med",
+    "mF",
+    "fast"
+   ],
+   "6": [
+    "2:1",
+    "3:1",
+    "4:1",
+    "6:1",
+    "10:1"
+   ],
+   "7": [
+    "-11.5 dB",
+    "-11 dB",
+    "-10.5 dB",
+    "-10 dB",
+    "-9.5 dB",
+    "-9 dB",
+    "-8.5 dB",
+    "-8 dB",
+    "-7.5 dB",
+    "-7 dB",
+    "-6.5 dB",
+    "-6 dB",
+    "-5.5 dB",
+    "-5 dB",
+    "-4.5 dB",
+    "-4 dB",
+    "-3.5 dB",
+    "-3 dB",
+    "-2.5 dB",
+    "-2 dB",
+    "-1.5 dB",
+    "-1 dB",
+    "-0.5 dB",
+    "0 dB"
+   ],
+   "8": [
+    "Off",
+    "1",
+    "2"
+   ],
+   "9": [
+    "Byp",
+    "In"
+   ],
+   "10": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "11": [
+    "0 dB",
+    "-1 dB",
+    "-2 dB",
+    "-3 dB",
+    "-4 dB",
+    "-5 dB",
+    "-6 dB",
+    "-7 dB",
+    "-8 dB",
+    "-9 dB",
+    "-10 dB",
+    "-11 dB"
+   ],
+   "12": [
+    "slow",
+    "mS",
+    "med",
+    "mF",
+    "fast"
+   ],
+   "13": [
+    "slow",
+    "mS",
+    "med",
+    "mF",
+    "fast"
+   ],
+   "14": [
+    "2:1",
+    "3:1",
+    "4:1",
+    "6:1",
+    "10:1"
+   ],
+   "15": [
+    "-11.5 dB",
+    "-11 dB",
+    "-10.5 dB",
+    "-10 dB",
+    "-9.5 dB",
+    "-9 dB",
+    "-8.5 dB",
+    "-8 dB",
+    "-7.5 dB",
+    "-7 dB",
+    "-6.5 dB",
+    "-6 dB",
+    "-5.5 dB",
+    "-5 dB",
+    "-4.5 dB",
+    "-4 dB",
+    "-3.5 dB",
+    "-3 dB",
+    "-2.5 dB",
+    "-2 dB",
+    "-1.5 dB",
+    "-1 dB",
+    "-0.5 dB",
+    "0 dB"
+   ],
+   "16": [
+    "Off",
+    "1",
+    "2"
+   ],
+   "17": [
+    "Input",
+    "GR"
+   ],
+   "18": [
+    "dBFS",
+    "LUFS"
+   ],
+   "19": [
+    "L-R",
+    "M-S"
+   ],
+   "20": [
+    "Stereo",
+    "Mono"
+   ],
+   "22": [
+    "-12 dB",
+    "-11 dB",
+    "-10 dB",
+    "-9 dB",
+    "-8 dB",
+    "-7 dB",
+    "-6 dB",
+    "-5 dB",
+    "-4 dB",
+    "-3 dB",
+    "-2 dB",
+    "-1 dB",
+    "0 dB",
+    "1 dB",
+    "2 dB",
+    "3 dB",
+    "4 dB",
+    "5 dB",
+    "6 dB",
+    "7 dB",
+    "8 dB",
+    "9 dB",
+    "10 dB",
+    "11 dB",
+    "12 dB"
+   ],
+   "23": [
+    "Off",
+    "On"
+   ],
+   "26": [
+    "4",
+    "8",
+    "12",
+    "16",
+    "20",
+    "24",
+    "28"
+   ],
+   "27": [
+    "Off",
+    "On"
+   ],
+   "28": [
+    "Off",
+    "On"
+   ],
+   "2109": [
+    "normal",
+    "bypassed"
+   ],
+   "2111": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.dbx-160-compressor": {
+  "plugin": "VST3:UADx dbx 160 Compressor (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2091,
+  "fingerprint": "2eb0ac7ed117",
+  "names": {
+   "0": "Thresh",
+   "1": "Compress",
+   "2": "Gain",
+   "3": "Meter",
+   "4": "SC Filter",
+   "5": "Mix",
+   "6": "Power",
+   "7": "Master Bypass",
+   "2088": "Bypass",
+   "2089": "Wet",
+   "2090": "Delta"
+  },
+  "options": {
+   "3": [
+    "Input",
+    "Output",
+    "GC"
+   ],
+   "4": [
+    "Off",
+    "On"
+   ],
+   "6": [
+    "Off",
+    "On"
+   ],
+   "7": [
+    "Off",
+    "On"
+   ],
+   "2088": [
+    "normal",
+    "bypassed"
+   ],
+   "2090": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.empirical-labs-distressor": {
+  "plugin": "VST3:UADx Empirical Labs Distressor (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2095,
+  "fingerprint": "57053127ab3e",
+  "names": {
+   "0": "Bypass",
+   "1": "Ratio",
+   "2": "Detector",
+   "3": "Audio",
+   "4": "Input",
+   "5": "Attack",
+   "6": "Release",
+   "7": "Output",
+   "8": "Mix",
+   "9": "Headroom",
+   "10": "Power",
+   "11": "Master Bypass",
+   "2092": "Bypass",
+   "2093": "Wet",
+   "2094": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "Byp"
+   ],
+   "1": [
+    "1:1",
+    "2:1",
+    "3:1",
+    "4:1",
+    "6:1",
+    "10:1",
+    "20:1",
+    "NUKE"
+   ],
+   "2": [
+    "Norm",
+    "HP",
+    "Emp",
+    "HP+Emp",
+    "Link",
+    "HP+Link",
+    "Emp+Link",
+    "HP+Emp+Link"
+   ],
+   "3": [
+    "Norm",
+    "HP",
+    "Dist 2",
+    "HP+Dist 2",
+    "Dist 3",
+    "HP+Dist 3"
+   ],
+   "9": [
+    "4 dB",
+    "8 dB",
+    "12 dB",
+    "16 dB",
+    "20 dB",
+    "24 dB",
+    "28 dB"
+   ],
+   "10": [
+    "Off",
+    "On"
+   ],
+   "11": [
+    "Off",
+    "On"
+   ],
+   "2092": [
+    "normal",
+    "bypassed"
+   ],
+   "2094": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.empirical-labs-fatso-jr": {
+  "plugin": "VST3:UADx Empirical Labs FATSO Jr (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2097,
+  "fingerprint": "31746d254c6e",
+  "names": {
+   "0": "Ch1Input",
+   "1": "Ch1Comp",
+   "2": "Ch1Warmth",
+   "3": "Ch1Bypass",
+   "4": "Ch1Output",
+   "5": "Ch2Input",
+   "6": "Ch2Comp",
+   "7": "Ch2Warmth",
+   "8": "Ch2Bypass",
+   "9": "Ch2Output",
+   "10": "CompLink",
+   "11": "CtrlLink",
+   "12": "Power",
+   "13": "Master Bypass",
+   "2094": "Bypass",
+   "2095": "Wet",
+   "2096": "Delta"
+  },
+  "options": {
+   "1": [
+    "Off",
+    "BUSS",
+    "G Purpose",
+    "Tracking",
+    "SPANK",
+    "BUSS+SPK",
+    "GP+SPK",
+    "Trkng+SPK"
+   ],
+   "2": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7"
+   ],
+   "3": [
+    "ENABLE",
+    "TRANNY",
+    "BYPASS"
+   ],
+   "6": [
+    "Off",
+    "BUSS",
+    "G Purpose",
+    "Tracking",
+    "SPANK",
+    "BUSS+SPK",
+    "GP+SPK",
+    "Trkng+SPK"
+   ],
+   "7": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7"
+   ],
+   "8": [
+    "ENABLE",
+    "TRANNY",
+    "BYPASS"
+   ],
+   "10": [
+    "UnLinked",
+    "Linked"
+   ],
+   "11": [
+    "UnLinked",
+    "Linked"
+   ],
+   "12": [
+    "Off",
+    "On"
+   ],
+   "13": [
+    "Off",
+    "On"
+   ],
+   "2094": [
+    "normal",
+    "bypassed"
+   ],
+   "2096": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.empirical-labs-fatso-sr": {
+  "plugin": "VST3:UADx Empirical Labs FATSO Sr (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2107,
+  "fingerprint": "b7bae1d72f30",
+  "names": {
+   "0": "Ch1Input",
+   "1": "Ch1Comp",
+   "2": "Ch1Warmth",
+   "3": "Ch1Bypass",
+   "4": "Ch1Output",
+   "5": "Ch1Thresh",
+   "6": "Ch1Filter",
+   "7": "Ch1Attack",
+   "8": "Ch1Release",
+   "9": "Ch1TrannyLvl",
+   "10": "Ch2Input",
+   "11": "Ch2Comp",
+   "12": "Ch2Warmth",
+   "13": "Ch2Bypass",
+   "14": "Ch2Output",
+   "15": "Ch2Thresh",
+   "16": "Ch2Filter",
+   "17": "Ch2Attack",
+   "18": "Ch2Release",
+   "19": "Ch2TrannyLvl",
+   "20": "CompLink",
+   "21": "CtrlLink",
+   "22": "Power",
+   "23": "Master Bypass",
+   "2104": "Bypass",
+   "2105": "Wet",
+   "2106": "Delta"
+  },
+  "options": {
+   "1": [
+    "Off",
+    "BUSS",
+    "G Purpose",
+    "Tracking",
+    "SPANK",
+    "BUSS+SPK",
+    "GP+SPK",
+    "Trkng+SPK"
+   ],
+   "2": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7"
+   ],
+   "3": [
+    "ENABLE",
+    "TRANNY",
+    "BYPASS"
+   ],
+   "6": [
+    "60 Hz",
+    "120 Hz",
+    "240 Hz",
+    "480 Hz",
+    "Off"
+   ],
+   "7": [
+    "0.9 ms",
+    "10 ms",
+    "30 ms",
+    "60 ms",
+    "Default"
+   ],
+   "8": [
+    "0.05 sec",
+    "0.1 sec",
+    "0.2 sec",
+    "0.5 sec",
+    "Default"
+   ],
+   "11": [
+    "Off",
+    "BUSS",
+    "G Purpose",
+    "Tracking",
+    "SPANK",
+    "BUSS+SPK",
+    "GP+SPK",
+    "Trkng+SPK"
+   ],
+   "12": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7"
+   ],
+   "13": [
+    "ENABLE",
+    "TRANNY",
+    "BYPASS"
+   ],
+   "16": [
+    "60 Hz",
+    "120 Hz",
+    "240 Hz",
+    "480 Hz",
+    "Off"
+   ],
+   "17": [
+    "0.9 ms",
+    "10 ms",
+    "30 ms",
+    "60 ms",
+    "Default"
+   ],
+   "18": [
+    "0.05 sec",
+    "0.1 sec",
+    "0.2 sec",
+    "0.5 sec",
+    "Default"
+   ],
+   "20": [
+    "UnLinked",
+    "Linked"
+   ],
+   "21": [
+    "UnLinked",
+    "Linked"
+   ],
+   "22": [
+    "Off",
+    "On"
+   ],
+   "23": [
+    "Off",
+    "On"
+   ],
+   "2104": [
+    "normal",
+    "bypassed"
+   ],
+   "2106": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.fairchild-660-compressor": {
+  "plugin": "VST3:UADx Fairchild 660 Compressor (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2095,
+  "fingerprint": "e713a385a09a",
+  "names": {
+   "0": "Meter",
+   "1": "Input",
+   "2": "Thresh",
+   "3": "Time Const",
+   "4": "SC Filt",
+   "5": "Bal",
+   "6": "DC Thr",
+   "7": "Output",
+   "8": "Mix",
+   "9": "Headroom",
+   "10": "Power",
+   "11": "Master Bypass",
+   "2092": "Bypass",
+   "2093": "Wet",
+   "2094": "Delta"
+  },
+  "options": {
+   "0": [
+    "In",
+    "GR",
+    "Out"
+   ],
+   "1": [
+    "-Inf",
+    "-48 dB",
+    "-44 dB",
+    "-36 dB",
+    "-32 dB",
+    "-30 dB",
+    "-28 dB",
+    "-26 dB",
+    "-24 dB",
+    "-22 dB",
+    "-20 dB",
+    "-18 dB",
+    "-16 dB",
+    "-14 dB",
+    "-12 dB",
+    "-10 dB",
+    "-8 dB",
+    "-6 dB",
+    "-4 dB",
+    "-2 dB",
+    "0 dB"
+   ],
+   "3": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6"
+   ],
+   "9": [
+    "4 dB",
+    "8 dB",
+    "12 dB",
+    "16 dB",
+    "20 dB",
+    "24 dB",
+    "28 dB"
+   ],
+   "10": [
+    "Off",
+    "On"
+   ],
+   "11": [
+    "Off",
+    "On"
+   ],
+   "2092": [
+    "normal",
+    "bypassed"
+   ],
+   "2094": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.fairchild-670-compressor": {
+  "plugin": "VST3:UADx Fairchild 670 Compressor (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2106,
+  "fingerprint": "4e0028e5e909",
+  "names": {
+   "0": "L Meter",
+   "1": "L Input",
+   "2": "L Thresh",
+   "3": "L TimeCnst",
+   "4": "L SC Filt",
+   "5": "L Bal",
+   "6": "L DC Thr",
+   "7": "L Output",
+   "8": "R Meter",
+   "9": "R Input",
+   "10": "R Thresh",
+   "11": "R TimeCnst",
+   "12": "R SC Filt",
+   "13": "R Bal",
+   "14": "R DC Thr",
+   "15": "R Output",
+   "16": "AGC Matrix",
+   "17": "SC Link",
+   "18": "Ctrl Link",
+   "19": "Mix",
+   "20": "Headroom",
+   "21": "Power",
+   "22": "Master Bypass",
+   "2103": "Bypass",
+   "2104": "Wet",
+   "2105": "Delta"
+  },
+  "options": {
+   "0": [
+    "In",
+    "GR",
+    "Out"
+   ],
+   "1": [
+    "-20 dB",
+    "-19 dB",
+    "-18 dB",
+    "-17 dB",
+    "-16 dB",
+    "-15 dB",
+    "-14 dB",
+    "-13 dB",
+    "-12 dB",
+    "-11 dB",
+    "-10 dB",
+    "-9 dB",
+    "-8 dB",
+    "-7 dB",
+    "-6 dB",
+    "-5 dB",
+    "-4 dB",
+    "-3 dB",
+    "-2 dB",
+    "-1 dB",
+    "0 dB"
+   ],
+   "3": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6"
+   ],
+   "8": [
+    "In",
+    "GR",
+    "Out"
+   ],
+   "9": [
+    "-20 dB",
+    "-19 dB",
+    "-18 dB",
+    "-17 dB",
+    "-16 dB",
+    "-15 dB",
+    "-14 dB",
+    "-13 dB",
+    "-12 dB",
+    "-11 dB",
+    "-10 dB",
+    "-9 dB",
+    "-8 dB",
+    "-7 dB",
+    "-6 dB",
+    "-5 dB",
+    "-4 dB",
+    "-3 dB",
+    "-2 dB",
+    "-1 dB",
+    "0 dB"
+   ],
+   "11": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6"
+   ],
+   "16": [
+    "L-R",
+    "L-V"
+   ],
+   "17": [
+    "Unlink",
+    "Link"
+   ],
+   "18": [
+    "Unlink",
+    "Link"
+   ],
+   "20": [
+    "4 dB",
+    "8 dB",
+    "12 dB",
+    "16 dB",
+    "20 dB",
+    "24 dB",
+    "28 dB"
+   ],
+   "21": [
+    "Off",
+    "On"
+   ],
+   "22": [
+    "Off",
+    "On"
+   ],
+   "2103": [
+    "normal",
+    "bypassed"
+   ],
+   "2105": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.la-2-compressor": {
+  "plugin": "VST3:UADx LA-2 Compressor (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2090,
+  "fingerprint": "181a826bc7c2",
+  "names": {
+   "0": "Peak Reduct",
+   "1": "Gain",
+   "2": "Emphasis",
+   "3": "Meter",
+   "4": "Mix",
+   "5": "Power",
+   "6": "Master Bypass",
+   "2087": "Bypass",
+   "2088": "Wet",
+   "2089": "Delta"
+  },
+  "options": {
+   "3": [
+    "+10dB",
+    "GR",
+    "+4dB"
+   ],
+   "5": [
+    "Off",
+    "On"
+   ],
+   "6": [
+    "Off",
+    "On"
+   ],
+   "2087": [
+    "normal",
+    "bypassed"
+   ],
+   "2089": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.la-2a-gray-compressor": {
+  "plugin": "VST3:UADx LA-2A Gray Compressor (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2091,
+  "fingerprint": "25eec40f6d17",
+  "names": {
+   "0": "Peak Reduct",
+   "1": "Gain",
+   "2": "Comp/Limit",
+   "3": "Emphasis",
+   "4": "Meter",
+   "5": "Mix",
+   "6": "Power",
+   "7": "Master Bypass",
+   "2088": "Bypass",
+   "2089": "Wet",
+   "2090": "Delta"
+  },
+  "options": {
+   "2": [
+    "Comp",
+    "Limit"
+   ],
+   "4": [
+    "+10dB",
+    "GR",
+    "+4dB"
+   ],
+   "6": [
+    "Off",
+    "On"
+   ],
+   "7": [
+    "Off",
+    "On"
+   ],
+   "2088": [
+    "normal",
+    "bypassed"
+   ],
+   "2090": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.la-2a-silver-compressor": {
+  "plugin": "VST3:UADx LA-2A Silver Compressor (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2091,
+  "fingerprint": "25eec40f6d17",
+  "names": {
+   "0": "Peak Reduct",
+   "1": "Gain",
+   "2": "Comp/Limit",
+   "3": "Emphasis",
+   "4": "Meter",
+   "5": "Mix",
+   "6": "Power",
+   "7": "Master Bypass",
+   "2088": "Bypass",
+   "2089": "Wet",
+   "2090": "Delta"
+  },
+  "options": {
+   "2": [
+    "Comp",
+    "Limit"
+   ],
+   "4": [
+    "+10dB",
+    "GR",
+    "+4dB"
+   ],
+   "6": [
+    "Off",
+    "On"
+   ],
+   "7": [
+    "Off",
+    "On"
+   ],
+   "2088": [
+    "normal",
+    "bypassed"
+   ],
+   "2090": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.la-2a-tube-compressor": {
+  "plugin": "VST3:UADx LA-2A Tube Compressor (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2089,
+  "fingerprint": "702d0064d196",
+  "names": {
+   "0": "Peak Reduct",
+   "1": "Gain",
+   "2": "Comp/Limit",
+   "3": "Meter",
+   "4": "Power",
+   "5": "Master Bypass",
+   "2086": "Bypass",
+   "2087": "Wet",
+   "2088": "Delta"
+  },
+  "options": {
+   "2": [
+    "Comp",
+    "Limit"
+   ],
+   "3": [
+    "+10dB",
+    "GR",
+    "+4dB"
+   ],
+   "4": [
+    "Off",
+    "On"
+   ],
+   "5": [
+    "Off",
+    "On"
+   ],
+   "2086": [
+    "normal",
+    "bypassed"
+   ],
+   "2088": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.la-3a-compressor": {
+  "plugin": "VST3:UADx LA-3A Compressor (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2091,
+  "fingerprint": "c3ffa3c67290",
+  "names": {
+   "0": "Peak Reduction",
+   "1": "Gain",
+   "2": "Comp/Limit",
+   "3": "Meter",
+   "4": "HF Emphasis",
+   "5": "Mix",
+   "6": "Power",
+   "7": "Master Bypass",
+   "2088": "Bypass",
+   "2089": "Wet",
+   "2090": "Delta"
+  },
+  "options": {
+   "2": [
+    "Comp",
+    "Limit"
+   ],
+   "3": [
+    "Off",
+    "GR",
+    "Output"
+   ],
+   "6": [
+    "Off",
+    "On"
+   ],
+   "7": [
+    "Off",
+    "On"
+   ],
+   "2088": [
+    "normal",
+    "bypassed"
+   ],
+   "2090": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.manley-variable-mu-compressor": {
+  "plugin": "VST3:UADx Manley Variable Mu Compressor (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2106,
+  "fingerprint": "b961b5e2ba67",
+  "names": {
+   "0": "Dual Input",
+   "1": "L Thresh",
+   "2": "L Attack",
+   "3": "L Recovery",
+   "4": "L Output",
+   "5": "L Comp/Lim",
+   "6": "L HP SC Filt",
+   "7": "L Bypass",
+   "8": "R Thresh",
+   "9": "R Attack",
+   "10": "R Recovery",
+   "11": "R Output",
+   "12": "R Comp/Lim",
+   "13": "R HP SC Filt",
+   "14": "R Bypass",
+   "15": "In Matrix",
+   "16": "Out Matrix",
+   "17": "SC Link",
+   "18": "Ctrl Link",
+   "19": "Mix",
+   "20": "Headroom",
+   "21": "Power",
+   "22": "Master Bypass",
+   "2103": "Bypass",
+   "2104": "Wet",
+   "2105": "Delta"
+  },
+  "options": {
+   "3": [
+    "Slo",
+    "Med Slo",
+    "Med",
+    "Med Fast",
+    "Fast"
+   ],
+   "5": [
+    "Comp",
+    "Limit"
+   ],
+   "6": [
+    "Flat",
+    "In"
+   ],
+   "7": [
+    "Bypass",
+    "In"
+   ],
+   "10": [
+    "Slo",
+    "Med Slo",
+    "Med",
+    "Med Fast",
+    "Fast"
+   ],
+   "12": [
+    "Comp",
+    "Limit"
+   ],
+   "13": [
+    "Flat",
+    "In"
+   ],
+   "14": [
+    "Bypass",
+    "In"
+   ],
+   "15": [
+    "M-S",
+    "L-R"
+   ],
+   "16": [
+    "M-S",
+    "L-R"
+   ],
+   "17": [
+    "Unlink",
+    "Link"
+   ],
+   "18": [
+    "Unlink",
+    "Link"
+   ],
+   "20": [
+    " 4 dB",
+    " 8 dB",
+    "12 dB",
+    "14 dB",
+    "16 dB",
+    "18 dB",
+    "20 dB",
+    "24 dB",
+    "28 dB"
+   ],
+   "21": [
+    "Off",
+    "On"
+   ],
+   "22": [
+    "Off",
+    "On"
+   ],
+   "2103": [
+    "normal",
+    "bypassed"
+   ],
+   "2105": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.ssl-g-bus-compressor": {
+  "plugin": "VST3:UADx SSL G Bus Compressor (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2095,
+  "fingerprint": "f90d0d42adba",
+  "names": {
+   "0": "Thresh",
+   "1": "Make Up",
+   "2": "Attack",
+   "3": "Release",
+   "4": "Ratio",
+   "5": "SC Filter",
+   "6": "Headroom",
+   "7": "Mix",
+   "8": "Fade Rate",
+   "9": "Fade",
+   "10": "Power",
+   "11": "Master Bypass",
+   "2092": "Bypass",
+   "2093": "Wet",
+   "2094": "Delta"
+  },
+  "options": {
+   "2": [
+    "0.1 ms",
+    "0.3 ms",
+    "1 ms",
+    "3 ms",
+    "10 ms",
+    "30 ms"
+   ],
+   "3": [
+    "0.1 s",
+    "0.3 s",
+    "0.6 s",
+    "1.2 s",
+    "Auto"
+   ],
+   "4": [
+    "2:1",
+    "4:1",
+    "10:1"
+   ],
+   "6": [
+    "4 dB",
+    "8 dB",
+    "12 dB",
+    "16 dB",
+    "20 dB",
+    "24 dB",
+    "28 dB"
+   ],
+   "9": [
+    "In",
+    "Out"
+   ],
+   "10": [
+    "Off",
+    "On"
+   ],
+   "11": [
+    "Off",
+    "On"
+   ],
+   "2092": [
+    "normal",
+    "bypassed"
+   ],
+   "2094": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.610-a-preamp-and-eq": {
+  "plugin": "VST3:UADx 610-A Preamp and EQ (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2093,
+  "fingerprint": "75f80f86af40",
+  "names": {
+   "0": "Input Select",
+   "1": "Input Pad",
+   "2": "Input Gain",
+   "3": "Polarity",
+   "4": "Low EQ Gain",
+   "5": "Hi EQ Gain",
+   "6": "Level",
+   "7": "Output",
+   "8": "Power",
+   "9": "Master Bypass",
+   "2090": "Bypass",
+   "2091": "Wet",
+   "2092": "Delta"
+  },
+  "options": {
+   "0": [
+    "Line",
+    "Mic"
+   ],
+   "1": [
+    "Off",
+    "-20 dB"
+   ],
+   "2": [
+    "Lo",
+    "Off",
+    "Hi"
+   ],
+   "3": [
+    "0",
+    "180"
+   ],
+   "4": [
+    "-6 dB",
+    "0 dB",
+    "+6 dB"
+   ],
+   "5": [
+    "-6 dB",
+    "0 dB",
+    "+3 dB",
+    "+6 dB"
+   ],
+   "8": [
+    "Off",
+    "On"
+   ],
+   "9": [
+    "Off",
+    "On"
+   ],
+   "2090": [
+    "normal",
+    "bypassed"
+   ],
+   "2092": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.610-b-preamp-and-eq": {
+  "plugin": "VST3:UADx 610-B Preamp and EQ (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2095,
+  "fingerprint": "c98a00de9054",
+  "names": {
+   "0": "Input Select",
+   "1": "Input Pad",
+   "2": "Input Gain",
+   "3": "Polarity",
+   "4": "Lo EQ Freq",
+   "5": "Lo EQ Gain",
+   "6": "Hi EQ Freq",
+   "7": "Hi EQ Gain",
+   "8": "Level",
+   "9": "Output",
+   "10": "Power",
+   "11": "Master Bypass",
+   "2092": "Bypass",
+   "2093": "Wet",
+   "2094": "Delta"
+  },
+  "options": {
+   "0": [
+    "Line",
+    "(Mic) 2.0k",
+    "(Mic) 500"
+   ],
+   "1": [
+    "Off",
+    "-15 dB"
+   ],
+   "2": [
+    "-10 dB",
+    "-5 dB",
+    "0 dB",
+    "+5 dB",
+    "+10 dB"
+   ],
+   "3": [
+    "In 0",
+    "Out 180"
+   ],
+   "4": [
+    "70 Hz",
+    "200 Hz",
+    "100 Hz"
+   ],
+   "5": [
+    "-9 dB",
+    "-6 dB",
+    "-4.5 dB",
+    "-3 dB",
+    "-1.5 dB",
+    "0 dB",
+    "+1.5 dB",
+    "+3 dB",
+    "+4.5 dB",
+    "+6 dB",
+    "+9 dB"
+   ],
+   "6": [
+    "4.5 kHz",
+    "10 kHz",
+    "7 kHz"
+   ],
+   "7": [
+    "-9 dB",
+    "-6 dB",
+    "-4.5 dB",
+    "-3 dB",
+    "-1.5 dB",
+    "0 dB",
+    "+1.5 dB",
+    "+3 dB",
+    "+4.5 dB",
+    "+6 dB",
+    "+9 dB"
+   ],
+   "10": [
+    "Off",
+    "On"
+   ],
+   "11": [
+    "Off",
+    "On"
+   ],
+   "2092": [
+    "normal",
+    "bypassed"
+   ],
+   "2094": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.helios-type-69-preamp-and-eq": {
+  "plugin": "VST3:UADx Helios Type 69 Preamp and EQ (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2097,
+  "fingerprint": "366bee8eacca",
+  "names": {
+   "0": "Input Select",
+   "1": "Gain",
+   "2": "Hi Shelf Gain",
+   "3": "Mid Freq",
+   "4": "Mid Gain",
+   "5": "Mid Type",
+   "6": "Bass",
+   "7": "Bass Gain",
+   "8": "EQ In",
+   "9": "Polarity",
+   "10": "Pad",
+   "11": "Level",
+   "12": "Power",
+   "13": "Master Bypass",
+   "2094": "Bypass",
+   "2095": "Wet",
+   "2096": "Delta"
+  },
+  "options": {
+   "0": [
+    "Line",
+    "Mic"
+   ],
+   "1": [
+    "20 dB",
+    "30 dB",
+    "40 dB",
+    "50 dB",
+    "60 dB",
+    "70 dB"
+   ],
+   "2": [
+    "-16 dB",
+    "-12 dB",
+    "-8 dB",
+    "-4 dB",
+    "0 dB",
+    "4 dB",
+    "8 dB",
+    "12 dB"
+   ],
+   "3": [
+    ".7 kHz",
+    "1 kHz",
+    "1.4 kHz",
+    "2 kHz",
+    "2.8 kHz",
+    "3.5 kHz",
+    "4.5 kHz",
+    "6 kHz"
+   ],
+   "5": [
+    "Trough",
+    "Peak"
+   ],
+   "6": [
+    "400 Hz",
+    "250 Hz",
+    "120 Hz",
+    "60 Hz",
+    "0",
+    "-3 dB",
+    "-6 dB",
+    "-9 dB",
+    "-12 dB",
+    "-15 dB"
+   ],
+   "7": [
+    "Off"
+   ],
+   "8": [
+    "Byp",
+    "In"
+   ],
+   "9": [
+    "Normal",
+    "Inverted"
+   ],
+   "10": [
+    "Off",
+    "-20 dB"
+   ],
+   "12": [
+    "Off",
+    "On"
+   ],
+   "13": [
+    "Off",
+    "On"
+   ],
+   "2094": [
+    "normal",
+    "bypassed"
+   ],
+   "2096": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.hitsville-eq": {
+  "plugin": "VST3:UADx Hitsville EQ (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2094,
+  "fingerprint": "ca4679210acd",
+  "names": {
+   "0": "1-50",
+   "1": "2-130",
+   "2": "3-320",
+   "3": "4-800",
+   "4": "5-2000",
+   "5": "6-5000",
+   "6": "7-12500",
+   "7": "Bypass",
+   "8": "Gain",
+   "9": "Power",
+   "10": "Master Bypass",
+   "2091": "Bypass",
+   "2092": "Wet",
+   "2093": "Delta"
+  },
+  "options": {
+   "0": [
+    "-8 dB",
+    "-7 dB",
+    "-6 dB",
+    "-5 dB",
+    "-4 dB",
+    "-3 dB",
+    "-2 dB",
+    "-1 dB",
+    "0 dB",
+    "1 dB",
+    "2 dB",
+    "3 dB",
+    "4 dB",
+    "5 dB",
+    "6 dB",
+    "7 dB",
+    "8 dB"
+   ],
+   "1": [
+    "-8 dB",
+    "-7 dB",
+    "-6 dB",
+    "-5 dB",
+    "-4 dB",
+    "-3 dB",
+    "-2 dB",
+    "-1 dB",
+    "0 dB",
+    "1 dB",
+    "2 dB",
+    "3 dB",
+    "4 dB",
+    "5 dB",
+    "6 dB",
+    "7 dB",
+    "8 dB"
+   ],
+   "2": [
+    "-8 dB",
+    "-7 dB",
+    "-6 dB",
+    "-5 dB",
+    "-4 dB",
+    "-3 dB",
+    "-2 dB",
+    "-1 dB",
+    "0 dB",
+    "1 dB",
+    "2 dB",
+    "3 dB",
+    "4 dB",
+    "5 dB",
+    "6 dB",
+    "7 dB",
+    "8 dB"
+   ],
+   "3": [
+    "-8 dB",
+    "-7 dB",
+    "-6 dB",
+    "-5 dB",
+    "-4 dB",
+    "-3 dB",
+    "-2 dB",
+    "-1 dB",
+    "0 dB",
+    "1 dB",
+    "2 dB",
+    "3 dB",
+    "4 dB",
+    "5 dB",
+    "6 dB",
+    "7 dB",
+    "8 dB"
+   ],
+   "4": [
+    "-8 dB",
+    "-7 dB",
+    "-6 dB",
+    "-5 dB",
+    "-4 dB",
+    "-3 dB",
+    "-2 dB",
+    "-1 dB",
+    "0 dB",
+    "1 dB",
+    "2 dB",
+    "3 dB",
+    "4 dB",
+    "5 dB",
+    "6 dB",
+    "7 dB",
+    "8 dB"
+   ],
+   "5": [
+    "-8 dB",
+    "-7 dB",
+    "-6 dB",
+    "-5 dB",
+    "-4 dB",
+    "-3 dB",
+    "-2 dB",
+    "-1 dB",
+    "0 dB",
+    "1 dB",
+    "2 dB",
+    "3 dB",
+    "4 dB",
+    "5 dB",
+    "6 dB",
+    "7 dB",
+    "8 dB"
+   ],
+   "6": [
+    "-8 dB",
+    "-7 dB",
+    "-6 dB",
+    "-5 dB",
+    "-4 dB",
+    "-3 dB",
+    "-2 dB",
+    "-1 dB",
+    "0 dB",
+    "1 dB",
+    "2 dB",
+    "3 dB",
+    "4 dB",
+    "5 dB",
+    "6 dB",
+    "7 dB",
+    "8 dB"
+   ],
+   "7": [
+    "Off",
+    "Out",
+    "In"
+   ],
+   "8": [
+    "-8 dB",
+    "-7 dB",
+    "-6 dB",
+    "-5 dB",
+    "-4 dB",
+    "-3 dB",
+    "-2 dB",
+    "-1 dB",
+    "0 dB",
+    "1 dB",
+    "2 dB",
+    "3 dB",
+    "4 dB",
+    "5 dB",
+    "6 dB",
+    "7 dB",
+    "8 dB"
+   ],
+   "9": [
+    "Off",
+    "On"
+   ],
+   "10": [
+    "Off",
+    "On"
+   ],
+   "2091": [
+    "normal",
+    "bypassed"
+   ],
+   "2093": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.hitsville-eq-mastering": {
+  "plugin": "VST3:UADx Hitsville EQ Mastering (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2136,
+  "fingerprint": "bc5cefbce50e",
+  "names": {
+   "0": "Ctrl Link",
+   "1": "Filter",
+   "2": "Left Byp",
+   "3": "Left Speed",
+   "4": "L1-Gain",
+   "5": "L1-Dip/Pk",
+   "6": "L1-Freq",
+   "7": "L2-Gain",
+   "8": "L2-Dip/Pk",
+   "9": "L2-Freq",
+   "10": "L3-Gain",
+   "11": "L3-Dip/Pk",
+   "12": "L3-Freq",
+   "13": "L4-Gain",
+   "14": "L4-Dip/Pk",
+   "15": "L4-Freq",
+   "16": "L5-Gain",
+   "17": "L5-Dip/Pk",
+   "18": "L5-Freq",
+   "19": "L6-Gain",
+   "20": "L6-Dip/Pk",
+   "21": "L6-Freq",
+   "22": "L7-Gain",
+   "23": "L7-Dip/Pk",
+   "24": "L7-Freq",
+   "25": "Left Gain",
+   "26": "Right Byp",
+   "27": "Right Speed",
+   "28": "R1-Gain",
+   "29": "R1-Dip/Pk",
+   "30": "R1-Freq",
+   "31": "R2-Gain",
+   "32": "R2-Dip/Pk",
+   "33": "R2-Freq",
+   "34": "R3-Gain",
+   "35": "R3-Dip/Pk",
+   "36": "R3-Freq",
+   "37": "R4-Gain",
+   "38": "R4-Dip/Pk",
+   "39": "R4-Freq",
+   "40": "R5-Gain",
+   "41": "R5-Dip/Pk",
+   "42": "R5-Freq",
+   "43": "R6-Gain",
+   "44": "R6-Dip/Pk",
+   "45": "R6-Freq",
+   "46": "R7-Gain",
+   "47": "R7-Dip/Pk",
+   "48": "R7-Freq",
+   "49": "Right Gain",
+   "50": "Mid Side",
+   "51": "Power",
+   "52": "Master Bypass",
+   "2133": "Bypass",
+   "2134": "Wet",
+   "2135": "Delta"
+  },
+  "options": {
+   "0": [
+    "Unlink",
+    "Link"
+   ],
+   "1": [
+    "Off",
+    "High Pass",
+    "Low Pass",
+    "Band Pass"
+   ],
+   "2": [
+    "Out",
+    "In"
+   ],
+   "3": [
+    "1/2",
+    "Normal"
+   ],
+   "4": [
+    "0 dB",
+    "1 dB",
+    "2 dB",
+    "3 dB",
+    "4 dB",
+    "5 dB",
+    "6 dB",
+    "7 dB",
+    "8 dB"
+   ],
+   "5": [
+    "Dip",
+    "Peak"
+   ],
+   "6": [
+    "25 Hz",
+    "50 Hz"
+   ],
+   "7": [
+    "0 dB",
+    "1 dB",
+    "2 dB",
+    "3 dB",
+    "4 dB",
+    "5 dB",
+    "6 dB",
+    "7 dB",
+    "8 dB"
+   ],
+   "8": [
+    "Dip",
+    "Peak"
+   ],
+   "9": [
+    "65 Hz",
+    "130 Hz"
+   ],
+   "10": [
+    "0 dB",
+    "1 dB",
+    "2 dB",
+    "3 dB",
+    "4 dB",
+    "5 dB",
+    "6 dB",
+    "7 dB",
+    "8 dB"
+   ],
+   "11": [
+    "Dip",
+    "Peak"
+   ],
+   "12": [
+    "160 Hz",
+    "320 Hz"
+   ],
+   "13": [
+    "0 dB",
+    "1 dB",
+    "2 dB",
+    "3 dB",
+    "4 dB",
+    "5 dB",
+    "6 dB",
+    "7 dB",
+    "8 dB"
+   ],
+   "14": [
+    "Dip",
+    "Peak"
+   ],
+   "15": [
+    "400 Hz",
+    "800 Hz"
+   ],
+   "16": [
+    "0 dB",
+    "1 dB",
+    "2 dB",
+    "3 dB",
+    "4 dB",
+    "5 dB",
+    "6 dB",
+    "7 dB",
+    "8 dB"
+   ],
+   "17": [
+    "Dip",
+    "Peak"
+   ],
+   "18": [
+    "1000 Hz",
+    "2000 Hz"
+   ],
+   "19": [
+    "0 dB",
+    "1 dB",
+    "2 dB",
+    "3 dB",
+    "4 dB",
+    "5 dB",
+    "6 dB",
+    "7 dB",
+    "8 dB"
+   ],
+   "20": [
+    "Dip",
+    "Peak"
+   ],
+   "21": [
+    "2500 Hz",
+    "5000 Hz"
+   ],
+   "22": [
+    "0 dB",
+    "1 dB",
+    "2 dB",
+    "3 dB",
+    "4 dB",
+    "5 dB",
+    "6 dB",
+    "7 dB",
+    "8 dB"
+   ],
+   "23": [
+    "Dip",
+    "Peak"
+   ],
+   "24": [
+    "6250 Hz",
+    "12500 Hz"
+   ],
+   "25": [
+    "-8 dB",
+    "-7 dB",
+    "-6 dB",
+    "-5 dB",
+    "-4 dB",
+    "-3 dB",
+    "-2 dB",
+    "-1 dB",
+    "0 dB",
+    "1 dB",
+    "2 dB",
+    "3 dB",
+    "4 dB",
+    "5 dB",
+    "6 dB",
+    "7 dB",
+    "8 dB"
+   ],
+   "26": [
+    "Out",
+    "In"
+   ],
+   "27": [
+    "1/2",
+    "Normal"
+   ],
+   "28": [
+    "0 dB",
+    "1 dB",
+    "2 dB",
+    "3 dB",
+    "4 dB",
+    "5 dB",
+    "6 dB",
+    "7 dB",
+    "8 dB"
+   ],
+   "29": [
+    "Dip",
+    "Peak"
+   ],
+   "30": [
+    "25 Hz",
+    "50 Hz"
+   ],
+   "31": [
+    "0 dB",
+    "1 dB",
+    "2 dB",
+    "3 dB",
+    "4 dB",
+    "5 dB",
+    "6 dB",
+    "7 dB",
+    "8 dB"
+   ],
+   "32": [
+    "Dip",
+    "Peak"
+   ],
+   "33": [
+    "65 Hz",
+    "130 Hz"
+   ],
+   "34": [
+    "0 dB",
+    "1 dB",
+    "2 dB",
+    "3 dB",
+    "4 dB",
+    "5 dB",
+    "6 dB",
+    "7 dB",
+    "8 dB"
+   ],
+   "35": [
+    "Dip",
+    "Peak"
+   ],
+   "36": [
+    "160 Hz",
+    "320 Hz"
+   ],
+   "37": [
+    "0 dB",
+    "1 dB",
+    "2 dB",
+    "3 dB",
+    "4 dB",
+    "5 dB",
+    "6 dB",
+    "7 dB",
+    "8 dB"
+   ],
+   "38": [
+    "Dip",
+    "Peak"
+   ],
+   "39": [
+    "400 Hz",
+    "800 Hz"
+   ],
+   "40": [
+    "0 dB",
+    "1 dB",
+    "2 dB",
+    "3 dB",
+    "4 dB",
+    "5 dB",
+    "6 dB",
+    "7 dB",
+    "8 dB"
+   ],
+   "41": [
+    "Dip",
+    "Peak"
+   ],
+   "42": [
+    "1000 Hz",
+    "2000 Hz"
+   ],
+   "43": [
+    "0 dB",
+    "1 dB",
+    "2 dB",
+    "3 dB",
+    "4 dB",
+    "5 dB",
+    "6 dB",
+    "7 dB",
+    "8 dB"
+   ],
+   "44": [
+    "Dip",
+    "Peak"
+   ],
+   "45": [
+    "2500 Hz",
+    "5000 Hz"
+   ],
+   "46": [
+    "0 dB",
+    "1 dB",
+    "2 dB",
+    "3 dB",
+    "4 dB",
+    "5 dB",
+    "6 dB",
+    "7 dB",
+    "8 dB"
+   ],
+   "47": [
+    "Dip",
+    "Peak"
+   ],
+   "48": [
+    "6250 Hz",
+    "12500 Hz"
+   ],
+   "49": [
+    "-8 dB",
+    "-7 dB",
+    "-6 dB",
+    "-5 dB",
+    "-4 dB",
+    "-3 dB",
+    "-2 dB",
+    "-1 dB",
+    "0 dB",
+    "1 dB",
+    "2 dB",
+    "3 dB",
+    "4 dB",
+    "5 dB",
+    "6 dB",
+    "7 dB",
+    "8 dB"
+   ],
+   "50": [
+    "L-R",
+    "M-S"
+   ],
+   "51": [
+    "Off",
+    "On"
+   ],
+   "52": [
+    "Off",
+    "On"
+   ],
+   "2133": [
+    "normal",
+    "bypassed"
+   ],
+   "2135": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.little-labs-vog": {
+  "plugin": "VST3:UADx Little Labs VOG (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2090,
+  "fingerprint": "5fb98a8b7a82",
+  "names": {
+   "0": "Amplitude",
+   "1": "Frequency",
+   "2": "40Hz Center",
+   "3": "100Hz Center",
+   "4": "Flat",
+   "5": "Power",
+   "6": "Master Bypass",
+   "2087": "Bypass",
+   "2088": "Wet",
+   "2089": "Delta"
+  },
+  "options": {
+   "2": [
+    "Out",
+    "In"
+   ],
+   "3": [
+    "Out",
+    "In"
+   ],
+   "4": [
+    "Out",
+    "In"
+   ],
+   "5": [
+    "Off",
+    "On"
+   ],
+   "6": [
+    "Off",
+    "On"
+   ],
+   "2087": [
+    "normal",
+    "bypassed"
+   ],
+   "2089": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.manley-massive-passive-eq": {
+  "plugin": "VST3:UADx Manley Massive Passive EQ (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2134,
+  "fingerprint": "a9c83ed12c9d",
+  "names": {
+   "0": "Ch1LoEnable",
+   "1": "Ch1LoShape",
+   "2": "Ch1LoGain",
+   "3": "Ch1LoBW",
+   "4": "Ch1LoFreq",
+   "5": "Ch1LoMidEnable",
+   "6": "Ch1LoMidShape",
+   "7": "Ch1LoMidGain",
+   "8": "Ch1LoMidBW",
+   "9": "Ch1LoMidFreq",
+   "10": "Ch1HiMidEnable",
+   "11": "Ch1HiMidShape",
+   "12": "Ch1HiMidGain",
+   "13": "Ch1HiMidBW",
+   "14": "Ch1HiMidFreq",
+   "15": "Ch1HiEnable",
+   "16": "Ch1HiShape",
+   "17": "Ch1HiGain",
+   "18": "Ch1HiBW",
+   "19": "Ch1HiFreq",
+   "20": "Ch1LoPass",
+   "21": "Ch1HiPass",
+   "22": "Ch1GAIN",
+   "23": "Ch1ENABLE",
+   "24": "Ch2LoEnable",
+   "25": "Ch2LoShape",
+   "26": "Ch2LoGain",
+   "27": "Ch2LoBW",
+   "28": "Ch2LoFreq",
+   "29": "Ch2LoMidEnable",
+   "30": "Ch2LoMidShape",
+   "31": "Ch2LoMidGain",
+   "32": "Ch2LoMidBW",
+   "33": "Ch2LoMidFreq",
+   "34": "Ch2HiMidEnable",
+   "35": "Ch2HiMidShape",
+   "36": "Ch2HiMidGain",
+   "37": "Ch2HiMidBW",
+   "38": "Ch2HiMidFreq",
+   "39": "Ch2HiEnable",
+   "40": "Ch2HiShape",
+   "41": "Ch2HiGain",
+   "42": "Ch2HiBW",
+   "43": "Ch2HiFreq",
+   "44": "Ch2LoPass",
+   "45": "Ch2HiPass",
+   "46": "Ch2GAIN",
+   "47": "Ch2ENABLE",
+   "48": "CtrlLink",
+   "49": "Power",
+   "50": "Master Bypass",
+   "2131": "Bypass",
+   "2132": "Wet",
+   "2133": "Delta"
+  },
+  "options": {
+   "0": [
+    "CUT",
+    "OUT",
+    "BOOST"
+   ],
+   "1": [
+    "BELL",
+    "SHELF"
+   ],
+   "4": [
+    "22 Hz",
+    "33 Hz",
+    "47 Hz",
+    "68 Hz",
+    "100 Hz",
+    "150 Hz",
+    "220 Hz",
+    "330 Hz",
+    "470 Hz",
+    "680 Hz",
+    "1 kHz"
+   ],
+   "5": [
+    "CUT",
+    "OUT",
+    "BOOST"
+   ],
+   "6": [
+    "BELL",
+    "SHELF"
+   ],
+   "9": [
+    "82 Hz",
+    "120 Hz",
+    "180 Hz",
+    "270 Hz",
+    "390 Hz",
+    "560 Hz",
+    "820 Hz",
+    "1.2 kHz",
+    "1.8 kHz",
+    "2.7 kHz",
+    "3.9 kHz"
+   ],
+   "10": [
+    "CUT",
+    "OUT",
+    "BOOST"
+   ],
+   "11": [
+    "BELL",
+    "SHELF"
+   ],
+   "14": [
+    "220 Hz",
+    "330 Hz",
+    "470 Hz",
+    "680 Hz",
+    "1 kHz",
+    "1.5 kHz",
+    "2.2 kHz",
+    "3.3 kHz",
+    "4.7 kHz",
+    "6.8 kHz",
+    "10 kHz"
+   ],
+   "15": [
+    "CUT",
+    "OUT",
+    "BOOST"
+   ],
+   "16": [
+    "BELL",
+    "SHELF"
+   ],
+   "19": [
+    "560 Hz",
+    "820 Hz",
+    "1.2 kHz",
+    "1.8 kHz",
+    "2.7 kHz",
+    "3.9 kHz",
+    "5.6 kHz",
+    "8.2 kHz",
+    "12 kHz",
+    "16 kHz",
+    "27 kHz"
+   ],
+   "20": [
+    "OFF",
+    "18 kHz",
+    "12 kHz",
+    "9 kHz",
+    "7.5 kHz",
+    "6 kHz"
+   ],
+   "21": [
+    "OFF",
+    "22 Hz",
+    "39 Hz",
+    "68 Hz",
+    "120 Hz",
+    "220 Hz"
+   ],
+   "23": [
+    "OUT",
+    "IN"
+   ],
+   "24": [
+    "CUT",
+    "OUT",
+    "BOOST"
+   ],
+   "25": [
+    "BELL",
+    "SHELF"
+   ],
+   "28": [
+    "22 Hz",
+    "33 Hz",
+    "47 Hz",
+    "68 Hz",
+    "100 Hz",
+    "150 Hz",
+    "220 Hz",
+    "330 Hz",
+    "470 Hz",
+    "680 Hz",
+    "1 kHz"
+   ],
+   "29": [
+    "CUT",
+    "OUT",
+    "BOOST"
+   ],
+   "30": [
+    "BELL",
+    "SHELF"
+   ],
+   "33": [
+    "82 Hz",
+    "120 Hz",
+    "180 Hz",
+    "270 Hz",
+    "390 Hz",
+    "560 Hz",
+    "820 Hz",
+    "1.2 kHz",
+    "1.8 kHz",
+    "2.7 kHz",
+    "3.9 kHz"
+   ],
+   "34": [
+    "CUT",
+    "OUT",
+    "BOOST"
+   ],
+   "35": [
+    "BELL",
+    "SHELF"
+   ],
+   "38": [
+    "220 Hz",
+    "330 Hz",
+    "470 Hz",
+    "680 Hz",
+    "1 kHz",
+    "1.5 kHz",
+    "2.2 kHz",
+    "3.3 kHz",
+    "4.7 kHz",
+    "6.8 kHz",
+    "10 kHz"
+   ],
+   "39": [
+    "CUT",
+    "OUT",
+    "BOOST"
+   ],
+   "40": [
+    "BELL",
+    "SHELF"
+   ],
+   "43": [
+    "560 Hz",
+    "820 Hz",
+    "1.2 kHz",
+    "1.8 kHz",
+    "2.7 kHz",
+    "3.9 kHz",
+    "5.6 kHz",
+    "8.2 kHz",
+    "12 kHz",
+    "16 kHz",
+    "27 kHz"
+   ],
+   "44": [
+    "OFF",
+    "18 kHz",
+    "12 kHz",
+    "9 kHz",
+    "7.5 kHz",
+    "6 kHz"
+   ],
+   "45": [
+    "OFF",
+    "22 Hz",
+    "39 Hz",
+    "68 Hz",
+    "120 Hz",
+    "220 Hz"
+   ],
+   "47": [
+    "OUT",
+    "IN"
+   ],
+   "48": [
+    "UNLINKED",
+    "LINKED"
+   ],
+   "49": [
+    "OFF",
+    "ON"
+   ],
+   "50": [
+    "Off",
+    "On"
+   ],
+   "2131": [
+    "normal",
+    "bypassed"
+   ],
+   "2133": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.manley-massive-passive-mst": {
+  "plugin": "VST3:UADx Manley Massive Passive MST (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2134,
+  "fingerprint": "a9c83ed12c9d",
+  "names": {
+   "0": "Ch1LoEnable",
+   "1": "Ch1LoShape",
+   "2": "Ch1LoGain",
+   "3": "Ch1LoBW",
+   "4": "Ch1LoFreq",
+   "5": "Ch1LoMidEnable",
+   "6": "Ch1LoMidShape",
+   "7": "Ch1LoMidGain",
+   "8": "Ch1LoMidBW",
+   "9": "Ch1LoMidFreq",
+   "10": "Ch1HiMidEnable",
+   "11": "Ch1HiMidShape",
+   "12": "Ch1HiMidGain",
+   "13": "Ch1HiMidBW",
+   "14": "Ch1HiMidFreq",
+   "15": "Ch1HiEnable",
+   "16": "Ch1HiShape",
+   "17": "Ch1HiGain",
+   "18": "Ch1HiBW",
+   "19": "Ch1HiFreq",
+   "20": "Ch1LoPass",
+   "21": "Ch1HiPass",
+   "22": "Ch1GAIN",
+   "23": "Ch1ENABLE",
+   "24": "Ch2LoEnable",
+   "25": "Ch2LoShape",
+   "26": "Ch2LoGain",
+   "27": "Ch2LoBW",
+   "28": "Ch2LoFreq",
+   "29": "Ch2LoMidEnable",
+   "30": "Ch2LoMidShape",
+   "31": "Ch2LoMidGain",
+   "32": "Ch2LoMidBW",
+   "33": "Ch2LoMidFreq",
+   "34": "Ch2HiMidEnable",
+   "35": "Ch2HiMidShape",
+   "36": "Ch2HiMidGain",
+   "37": "Ch2HiMidBW",
+   "38": "Ch2HiMidFreq",
+   "39": "Ch2HiEnable",
+   "40": "Ch2HiShape",
+   "41": "Ch2HiGain",
+   "42": "Ch2HiBW",
+   "43": "Ch2HiFreq",
+   "44": "Ch2LoPass",
+   "45": "Ch2HiPass",
+   "46": "Ch2GAIN",
+   "47": "Ch2ENABLE",
+   "48": "CtrlLink",
+   "49": "Power",
+   "50": "Master Bypass",
+   "2131": "Bypass",
+   "2132": "Wet",
+   "2133": "Delta"
+  },
+  "options": {
+   "0": [
+    "CUT",
+    "OUT",
+    "BOOST"
+   ],
+   "1": [
+    "BELL",
+    "SHELF"
+   ],
+   "2": [
+    "0.00 dB",
+    "0.73 dB",
+    "1.47 dB",
+    "2.20 dB",
+    "2.93 dB",
+    "3.67 dB",
+    "4.40 dB",
+    "5.13 dB",
+    "5.87 dB",
+    "6.60 dB",
+    "7.33 dB",
+    "8.07 dB",
+    "8.80 dB",
+    "9.53 dB",
+    "10.27 dB",
+    "11.00 dB"
+   ],
+   "3": [
+    "1.00",
+    "1.13",
+    "1.27",
+    "1.40",
+    "1.53",
+    "1.67",
+    "1.80",
+    "1.93",
+    "2.07",
+    "2.20",
+    "2.33",
+    "2.47",
+    "2.60",
+    "2.73",
+    "2.87",
+    "3.00"
+   ],
+   "4": [
+    "22 Hz",
+    "33 Hz",
+    "47 Hz",
+    "68 Hz",
+    "100 Hz",
+    "150 Hz",
+    "220 Hz",
+    "330 Hz",
+    "470 Hz",
+    "680 Hz",
+    "1 kHz"
+   ],
+   "5": [
+    "CUT",
+    "OUT",
+    "BOOST"
+   ],
+   "6": [
+    "BELL",
+    "SHELF"
+   ],
+   "7": [
+    "0.00 dB",
+    "0.73 dB",
+    "1.47 dB",
+    "2.20 dB",
+    "2.93 dB",
+    "3.67 dB",
+    "4.40 dB",
+    "5.13 dB",
+    "5.87 dB",
+    "6.60 dB",
+    "7.33 dB",
+    "8.07 dB",
+    "8.80 dB",
+    "9.53 dB",
+    "10.27 dB",
+    "11.00 dB"
+   ],
+   "8": [
+    "1.00",
+    "1.13",
+    "1.27",
+    "1.40",
+    "1.53",
+    "1.67",
+    "1.80",
+    "1.93",
+    "2.07",
+    "2.20",
+    "2.33",
+    "2.47",
+    "2.60",
+    "2.73",
+    "2.87",
+    "3.00"
+   ],
+   "9": [
+    "82 Hz",
+    "120 Hz",
+    "180 Hz",
+    "270 Hz",
+    "390 Hz",
+    "560 Hz",
+    "820 Hz",
+    "1.2 kHz",
+    "1.8 kHz",
+    "2.7 kHz",
+    "3.9 kHz"
+   ],
+   "10": [
+    "CUT",
+    "OUT",
+    "BOOST"
+   ],
+   "11": [
+    "BELL",
+    "SHELF"
+   ],
+   "12": [
+    "0.00 dB",
+    "0.73 dB",
+    "1.47 dB",
+    "2.20 dB",
+    "2.93 dB",
+    "3.67 dB",
+    "4.40 dB",
+    "5.13 dB",
+    "5.87 dB",
+    "6.60 dB",
+    "7.33 dB",
+    "8.07 dB",
+    "8.80 dB",
+    "9.53 dB",
+    "10.27 dB",
+    "11.00 dB"
+   ],
+   "13": [
+    "1.00",
+    "1.13",
+    "1.27",
+    "1.40",
+    "1.53",
+    "1.67",
+    "1.80",
+    "1.93",
+    "2.07",
+    "2.20",
+    "2.33",
+    "2.47",
+    "2.60",
+    "2.73",
+    "2.87",
+    "3.00"
+   ],
+   "14": [
+    "220 Hz",
+    "330 Hz",
+    "470 Hz",
+    "680 Hz",
+    "1 kHz",
+    "1.5 kHz",
+    "2.2 kHz",
+    "3.3 kHz",
+    "4.7 kHz",
+    "6.8 kHz",
+    "10 kHz"
+   ],
+   "15": [
+    "CUT",
+    "OUT",
+    "BOOST"
+   ],
+   "16": [
+    "BELL",
+    "SHELF"
+   ],
+   "17": [
+    "0.00 dB",
+    "0.73 dB",
+    "1.47 dB",
+    "2.20 dB",
+    "2.93 dB",
+    "3.67 dB",
+    "4.40 dB",
+    "5.13 dB",
+    "5.87 dB",
+    "6.60 dB",
+    "7.33 dB",
+    "8.07 dB",
+    "8.80 dB",
+    "9.53 dB",
+    "10.27 dB",
+    "11.00 dB"
+   ],
+   "18": [
+    "1.00",
+    "1.13",
+    "1.27",
+    "1.40",
+    "1.53",
+    "1.67",
+    "1.80",
+    "1.93",
+    "2.07",
+    "2.20",
+    "2.33",
+    "2.47",
+    "2.60",
+    "2.73",
+    "2.87",
+    "3.00"
+   ],
+   "19": [
+    "560 Hz",
+    "820 Hz",
+    "1.2 kHz",
+    "1.8 kHz",
+    "2.7 kHz",
+    "3.9 kHz",
+    "5.6 kHz",
+    "8.2 kHz",
+    "12 kHz",
+    "16 kHz",
+    "27 kHz"
+   ],
+   "20": [
+    "OFF",
+    "52 kHz",
+    "40 kHz",
+    "27 kHz",
+    "20 kHz",
+    "15 kHz"
+   ],
+   "21": [
+    "OFF",
+    "12 Hz",
+    "16 Hz",
+    "23 Hz",
+    "30 Hz",
+    "39 Hz"
+   ],
+   "22": [
+    "-2.50",
+    "-2.00",
+    "-1.50",
+    "-1.00",
+    "-0.50",
+    "0.00",
+    "0.50",
+    "1.00",
+    "1.50",
+    "2.00",
+    "2.50"
+   ],
+   "23": [
+    "OUT",
+    "IN"
+   ],
+   "24": [
+    "CUT",
+    "OUT",
+    "BOOST"
+   ],
+   "25": [
+    "BELL",
+    "SHELF"
+   ],
+   "26": [
+    "0.00 dB",
+    "0.73 dB",
+    "1.47 dB",
+    "2.20 dB",
+    "2.93 dB",
+    "3.67 dB",
+    "4.40 dB",
+    "5.13 dB",
+    "5.87 dB",
+    "6.60 dB",
+    "7.33 dB",
+    "8.07 dB",
+    "8.80 dB",
+    "9.53 dB",
+    "10.27 dB",
+    "11.00 dB"
+   ],
+   "27": [
+    "1.00",
+    "1.13",
+    "1.27",
+    "1.40",
+    "1.53",
+    "1.67",
+    "1.80",
+    "1.93",
+    "2.07",
+    "2.20",
+    "2.33",
+    "2.47",
+    "2.60",
+    "2.73",
+    "2.87",
+    "3.00"
+   ],
+   "28": [
+    "22 Hz",
+    "33 Hz",
+    "47 Hz",
+    "68 Hz",
+    "100 Hz",
+    "150 Hz",
+    "220 Hz",
+    "330 Hz",
+    "470 Hz",
+    "680 Hz",
+    "1 kHz"
+   ],
+   "29": [
+    "CUT",
+    "OUT",
+    "BOOST"
+   ],
+   "30": [
+    "BELL",
+    "SHELF"
+   ],
+   "31": [
+    "0.00 dB",
+    "0.73 dB",
+    "1.47 dB",
+    "2.20 dB",
+    "2.93 dB",
+    "3.67 dB",
+    "4.40 dB",
+    "5.13 dB",
+    "5.87 dB",
+    "6.60 dB",
+    "7.33 dB",
+    "8.07 dB",
+    "8.80 dB",
+    "9.53 dB",
+    "10.27 dB",
+    "11.00 dB"
+   ],
+   "32": [
+    "1.00",
+    "1.13",
+    "1.27",
+    "1.40",
+    "1.53",
+    "1.67",
+    "1.80",
+    "1.93",
+    "2.07",
+    "2.20",
+    "2.33",
+    "2.47",
+    "2.60",
+    "2.73",
+    "2.87",
+    "3.00"
+   ],
+   "33": [
+    "82 Hz",
+    "120 Hz",
+    "180 Hz",
+    "270 Hz",
+    "390 Hz",
+    "560 Hz",
+    "820 Hz",
+    "1.2 kHz",
+    "1.8 kHz",
+    "2.7 kHz",
+    "3.9 kHz"
+   ],
+   "34": [
+    "CUT",
+    "OUT",
+    "BOOST"
+   ],
+   "35": [
+    "BELL",
+    "SHELF"
+   ],
+   "36": [
+    "0.00 dB",
+    "0.73 dB",
+    "1.47 dB",
+    "2.20 dB",
+    "2.93 dB",
+    "3.67 dB",
+    "4.40 dB",
+    "5.13 dB",
+    "5.87 dB",
+    "6.60 dB",
+    "7.33 dB",
+    "8.07 dB",
+    "8.80 dB",
+    "9.53 dB",
+    "10.27 dB",
+    "11.00 dB"
+   ],
+   "37": [
+    "1.00",
+    "1.13",
+    "1.27",
+    "1.40",
+    "1.53",
+    "1.67",
+    "1.80",
+    "1.93",
+    "2.07",
+    "2.20",
+    "2.33",
+    "2.47",
+    "2.60",
+    "2.73",
+    "2.87",
+    "3.00"
+   ],
+   "38": [
+    "220 Hz",
+    "330 Hz",
+    "470 Hz",
+    "680 Hz",
+    "1 kHz",
+    "1.5 kHz",
+    "2.2 kHz",
+    "3.3 kHz",
+    "4.7 kHz",
+    "6.8 kHz",
+    "10 kHz"
+   ],
+   "39": [
+    "CUT",
+    "OUT",
+    "BOOST"
+   ],
+   "40": [
+    "BELL",
+    "SHELF"
+   ],
+   "41": [
+    "0.00 dB",
+    "0.73 dB",
+    "1.47 dB",
+    "2.20 dB",
+    "2.93 dB",
+    "3.67 dB",
+    "4.40 dB",
+    "5.13 dB",
+    "5.87 dB",
+    "6.60 dB",
+    "7.33 dB",
+    "8.07 dB",
+    "8.80 dB",
+    "9.53 dB",
+    "10.27 dB",
+    "11.00 dB"
+   ],
+   "42": [
+    "1.00",
+    "1.13",
+    "1.27",
+    "1.40",
+    "1.53",
+    "1.67",
+    "1.80",
+    "1.93",
+    "2.07",
+    "2.20",
+    "2.33",
+    "2.47",
+    "2.60",
+    "2.73",
+    "2.87",
+    "3.00"
+   ],
+   "43": [
+    "560 Hz",
+    "820 Hz",
+    "1.2 kHz",
+    "1.8 kHz",
+    "2.7 kHz",
+    "3.9 kHz",
+    "5.6 kHz",
+    "8.2 kHz",
+    "12 kHz",
+    "16 kHz",
+    "27 kHz"
+   ],
+   "44": [
+    "OFF",
+    "52 kHz",
+    "40 kHz",
+    "27 kHz",
+    "20 kHz",
+    "15 kHz"
+   ],
+   "45": [
+    "OFF",
+    "12 Hz",
+    "16 Hz",
+    "23 Hz",
+    "30 Hz",
+    "39 Hz"
+   ],
+   "46": [
+    "-2.50 dB",
+    "-2.00 dB",
+    "-1.50 dB",
+    "-1.00 dB",
+    "-0.50 dB",
+    "0.00 dB",
+    "0.50 dB",
+    "1.00 dB",
+    "1.50 dB",
+    "2.00 dB",
+    "2.50 dB"
+   ],
+   "47": [
+    "OUT",
+    "IN"
+   ],
+   "48": [
+    "UNLINKED",
+    "LINKED"
+   ],
+   "49": [
+    "OFF",
+    "ON"
+   ],
+   "50": [
+    "Off",
+    "On"
+   ],
+   "2131": [
+    "normal",
+    "bypassed"
+   ],
+   "2133": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.neve-1073-preamp-and-eq": {
+  "plugin": "VST3:UADx Neve 1073 Preamp and EQ (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2100,
+  "fingerprint": "ec363c92575e",
+  "names": {
+   "0": "Input Select",
+   "1": "Impedance",
+   "2": "Pad",
+   "3": "Line Gain",
+   "4": "Mic Gain",
+   "5": "HF Gain",
+   "6": "MF Freq",
+   "7": "MF Gain",
+   "8": "LF Freq",
+   "9": "LF Gain",
+   "10": "HP Filt",
+   "11": "EQL",
+   "12": "Phase",
+   "13": "Level",
+   "14": "Output",
+   "15": "Power",
+   "16": "Master Bypass",
+   "2097": "Bypass",
+   "2098": "Wet",
+   "2099": "Delta"
+  },
+  "options": {
+   "0": [
+    "Line",
+    "Mic"
+   ],
+   "1": [
+    "Lo",
+    "Hi"
+   ],
+   "2": [
+    "0 dB",
+    "-20 dB"
+   ],
+   "3": [
+    "L -20 dB",
+    "L -15 dB",
+    "L -10 dB",
+    "L  -5 dB",
+    "L   0 dB",
+    "L  +5 dB",
+    "L +10 dB",
+    "Off"
+   ],
+   "4": [
+    "M -20 dB",
+    "M -25 dB",
+    "M -30 dB",
+    "M -35 dB",
+    "M -40 dB",
+    "M -45 dB",
+    "M -50 dB",
+    "Off",
+    "M -55 dB",
+    "M -60 dB",
+    "M -65 dB",
+    "M -70 dB",
+    "M -75 dB",
+    "M -80 dB"
+   ],
+   "6": [
+    "Off",
+    "0.36 kHz",
+    "0.7 kHz",
+    "1.6 kHz",
+    "3.2 kHz",
+    "4.8 kHz",
+    "7.2 kHz"
+   ],
+   "8": [
+    "Off",
+    "35 Hz",
+    "60 Hz",
+    "110 Hz",
+    "220 Hz"
+   ],
+   "10": [
+    "Off",
+    "50 Hz",
+    "80 Hz",
+    "160 Hz",
+    "300 Hz"
+   ],
+   "11": [
+    "Out",
+    "In"
+   ],
+   "12": [
+    "Normal",
+    "Inverted"
+   ],
+   "15": [
+    "Off",
+    "On"
+   ],
+   "16": [
+    "Off",
+    "On"
+   ],
+   "2097": [
+    "normal",
+    "bypassed"
+   ],
+   "2099": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.pultec-eqp-1a-eq": {
+  "plugin": "VST3:UADx Pultec EQP-1A EQ (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2095,
+  "fingerprint": "801215d02d85",
+  "names": {
+   "0": "Low Freq",
+   "1": "LF Boost",
+   "2": "LF Atten",
+   "3": "High Freq",
+   "4": "HF Boost",
+   "5": "HF Q",
+   "6": "HF Atten Freq",
+   "7": "HF Atten",
+   "8": "Enable",
+   "9": "Output",
+   "10": "Power",
+   "11": "Master Bypass",
+   "2092": "Bypass",
+   "2093": "Wet",
+   "2094": "Delta"
+  },
+  "options": {
+   "0": [
+    "20 CPS",
+    "30 CPS",
+    "60 CPS",
+    "100 CPS"
+   ],
+   "3": [
+    "3 KCS",
+    "4 KCS",
+    "5 KCS",
+    "8 KCS",
+    "10 KCS",
+    "12 KCS",
+    "16 KCS"
+   ],
+   "6": [
+    "5 KCS",
+    "10 KCS",
+    "20 KCS"
+   ],
+   "8": [
+    "Out",
+    "In"
+   ],
+   "10": [
+    "Off",
+    "On"
+   ],
+   "11": [
+    "Off",
+    "On"
+   ],
+   "2092": [
+    "normal",
+    "bypassed"
+   ],
+   "2094": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.pultec-hlf-3c-eq": {
+  "plugin": "VST3:UADx Pultec HLF-3C EQ (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2087,
+  "fingerprint": "13ea9e222cce",
+  "names": {
+   "0": "Low Cut",
+   "1": "High Cut",
+   "2": "Enable",
+   "3": "Master Bypass",
+   "2084": "Bypass",
+   "2085": "Wet",
+   "2086": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "50 CPS",
+    "80 CPS",
+    "100 CPS",
+    "150 CPS",
+    "250 CPS",
+    "500 CPS",
+    "750 CPS",
+    "1000 CPS",
+    "1500 CPS",
+    "2000 CPS"
+   ],
+   "1": [
+    "1.5 KCS",
+    "2 KCS",
+    "3 KCS",
+    "4 KCS",
+    "5 KCS",
+    "6 KCS",
+    "8 KCS",
+    "10 KCS",
+    "12 KCS",
+    "15 KCS",
+    "Off"
+   ],
+   "2": [
+    "Out",
+    "In"
+   ],
+   "3": [
+    "Off",
+    "On"
+   ],
+   "2084": [
+    "normal",
+    "bypassed"
+   ],
+   "2086": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.pultec-meq-5-eq": {
+  "plugin": "VST3:UADx Pultec MEQ-5 EQ (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2093,
+  "fingerprint": "291afaa7fca5",
+  "names": {
+   "0": "LM Freq",
+   "1": "LM Peak",
+   "2": "Mid Freq",
+   "3": "Mid Dip",
+   "4": "HM Freq",
+   "5": "HM Peak",
+   "6": "Enable",
+   "7": "Output",
+   "8": "Power",
+   "9": "Master Bypass",
+   "2090": "Bypass",
+   "2091": "Wet",
+   "2092": "Delta"
+  },
+  "options": {
+   "0": [
+    "200 CPS",
+    "300 CPS",
+    "500 CPS",
+    "700 CPS",
+    "1000 CPS"
+   ],
+   "2": [
+    "200 CPS",
+    "300 CPS",
+    "500 CPS",
+    "700 CPS",
+    "1 KCS",
+    "1.5 KCS",
+    "2 KCS",
+    "3 KCS",
+    "4 KCS",
+    "5 KCS",
+    "7 KCS"
+   ],
+   "4": [
+    "1.5 KCS",
+    "2 KCS",
+    "3 KCS",
+    "4 KCS",
+    "5 KCS"
+   ],
+   "6": [
+    "Out",
+    "In"
+   ],
+   "8": [
+    "Off",
+    "On"
+   ],
+   "9": [
+    "Off",
+    "On"
+   ],
+   "2090": [
+    "normal",
+    "bypassed"
+   ],
+   "2092": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.dream-65-reverb-amp": {
+  "plugin": "VST3:UADx Dream 65 Reverb Amp (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2100,
+  "fingerprint": "47996b254eda",
+  "names": {
+   "0": "Input",
+   "1": "Volume",
+   "2": "Treble",
+   "3": "Bass",
+   "4": "Reverb Enable",
+   "5": "Reverb",
+   "6": "Vibrato Enable",
+   "7": "Speed",
+   "8": "Intensity",
+   "9": "Amp Mod",
+   "10": "Boost Enable",
+   "11": "Boost Amount",
+   "12": "Cab and Mic",
+   "13": "Bright",
+   "14": "Output",
+   "15": "Power",
+   "16": "Master Bypass",
+   "2097": "Bypass",
+   "2098": "Wet",
+   "2099": "Delta"
+  },
+  "options": {
+   "4": [
+    "Off",
+    "On"
+   ],
+   "6": [
+    "Off",
+    "On"
+   ],
+   "9": [
+    "Stock",
+    "Lead",
+    "D-Tex"
+   ],
+   "10": [
+    "Off",
+    "On"
+   ],
+   "12": [
+    "Direct",
+    "GB25",
+    "Oxford",
+    "EV12",
+    "Boutique D65",
+    "S-Verb",
+    "JBF120"
+   ],
+   "13": [
+    "Off",
+    "On"
+   ],
+   "15": [
+    "Off",
+    "On"
+   ],
+   "16": [
+    "Off",
+    "On"
+   ],
+   "2097": [
+    "normal",
+    "bypassed"
+   ],
+   "2099": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.enigmatic-82-amp": {
+  "plugin": "VST3:UADx Enigmatic 82 Amp (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2112,
+  "fingerprint": "3c0da2b56816",
+  "names": {
+   "0": "Input",
+   "1": "Amp Model",
+   "2": "Channel",
+   "3": "Volume",
+   "4": "Boost Enable",
+   "5": "Bright Enable",
+   "6": "Deep Mid",
+   "7": "Tone Stack EQ",
+   "8": "Treble",
+   "9": "Middle",
+   "10": "Bass",
+   "11": "Overdrive Enable",
+   "12": "Overdrive Level",
+   "13": "Overdrive Ratio",
+   "14": "Master Gain",
+   "15": "Presence",
+   "16": "FET Trim",
+   "17": "Bright Cap",
+   "18": "Tone Stack Type",
+   "19": "OD Trim",
+   "20": "HRM Overdrive EQ",
+   "21": "HRM EQ Treble",
+   "22": "HRM EQ Mid",
+   "23": "HRM EQ Bass",
+   "24": "Cab and Mic",
+   "25": "Room",
+   "26": "Output",
+   "27": "Power",
+   "28": "Master Bypass",
+   "2109": "Bypass",
+   "2110": "Wet",
+   "2111": "Delta"
+  },
+  "options": {
+   "1": [
+    "Suede",
+    "Silver",
+    "Cream",
+    "Black"
+   ],
+   "2": [
+    "FET",
+    "Norm"
+   ],
+   "4": [
+    "Off",
+    "On"
+   ],
+   "5": [
+    "Off",
+    "On"
+   ],
+   "6": [
+    "Off",
+    "On"
+   ],
+   "7": [
+    "Jazz",
+    "Rock"
+   ],
+   "11": [
+    "Off",
+    "On"
+   ],
+   "17": [
+    "150 pf",
+    "196 pf",
+    "300 pf"
+   ],
+   "18": [
+    "Skyline",
+    "Classic"
+   ],
+   "20": [
+    "Off",
+    "On"
+   ],
+   "24": [
+    "Direct",
+    "GB25",
+    "Boutique D65",
+    "Brute",
+    "V30",
+    "JBF120",
+    "EV12",
+    "Stripped",
+    "JBG125",
+    "D-EV12"
+   ],
+   "27": [
+    "Off",
+    "On"
+   ],
+   "28": [
+    "Off",
+    "On"
+   ],
+   "2109": [
+    "normal",
+    "bypassed"
+   ],
+   "2111": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.lion-68-super-lead-amp": {
+  "plugin": "VST3:UADx Lion 68 Super Lead Amp (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2107,
+  "fingerprint": "d7f91f9413d9",
+  "names": {
+   "0": "Input",
+   "1": "Model",
+   "2": "Presence",
+   "3": "Bass",
+   "4": "Middle",
+   "5": "Treble",
+   "6": "Volume 1",
+   "7": "Volume 2",
+   "8": "Input Routing",
+   "9": "Ghost Notes Mod",
+   "10": "Lead Amp Bright Cap",
+   "11": "Brown Amp Bright Cap",
+   "12": "Boost Enable",
+   "13": "Boost Amount",
+   "14": "Cab and Mic",
+   "15": "Gate Enable",
+   "16": "Gate Thresh",
+   "17": "Gate Release",
+   "18": "Gate Attenuation",
+   "19": "Gate Hold",
+   "20": "Room",
+   "21": "Output",
+   "22": "Power",
+   "23": "Master Bypass",
+   "2104": "Bypass",
+   "2105": "Wet",
+   "2106": "Delta"
+  },
+  "options": {
+   "1": [
+    "Lead",
+    "Bass",
+    "Brown"
+   ],
+   "8": [
+    "Low",
+    "High",
+    "Jump"
+   ],
+   "9": [
+    "Off",
+    "On"
+   ],
+   "10": [
+    "Normal",
+    "Bright"
+   ],
+   "11": [
+    "Normal",
+    "Bright"
+   ],
+   "12": [
+    "Off",
+    "On"
+   ],
+   "14": [
+    "Direct",
+    "Stripped On-Axis",
+    "Stripped Off-Axis",
+    "GB30",
+    "Brown JB",
+    "EV12",
+    "D65",
+    "V30"
+   ],
+   "15": [
+    "Off",
+    "On"
+   ],
+   "22": [
+    "Off",
+    "On"
+   ],
+   "23": [
+    "Off",
+    "On"
+   ],
+   "2104": [
+    "normal",
+    "bypassed"
+   ],
+   "2106": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.paradise-guitar-studio": {
+  "plugin": "VST3:UADx Paradise Guitar Studio (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2137,
+  "fingerprint": "8b37aca10bb9",
+  "names": {
+   "0": "Input Trim",
+   "1": "Output",
+   "2": "Tempo Manual",
+   "3": "Limiter Power",
+   "4": "Tuner Reference A",
+   "5": "PreFX 1 Power",
+   "6": "PreFX 2 Power",
+   "7": "PreFX 3 Power",
+   "8": "PreFX 4 Power",
+   "9": "PreFX 5 Power",
+   "10": "PreFX Power",
+   "11": "PreFX Output",
+   "12": "PostFX 1 Power",
+   "13": "PostFX 2 Power",
+   "14": "PostFX 3 Power",
+   "15": "PostFX 4 Power",
+   "16": "PostFX 5 Power",
+   "17": "PostFX Power",
+   "18": "Gate Enable",
+   "19": "Gate Threshold",
+   "20": "Gate Attack",
+   "21": "Gate Release",
+   "22": "Gate Attenuation",
+   "23": "Gate Hold",
+   "24": "Cab and Mic",
+   "25": "Amp Output",
+   "26": "Room",
+   "27": "Amp Power",
+   "28": "Power",
+   "29": "Control 01",
+   "30": "Control 02",
+   "31": "Control 03",
+   "32": "Control 04",
+   "33": "Control 05",
+   "34": "Control 06",
+   "35": "Control 07",
+   "36": "Control 08",
+   "37": "Control 09",
+   "38": "Control 10",
+   "39": "Control 11",
+   "40": "Control 12",
+   "41": "Control 13",
+   "42": "Control 14",
+   "43": "Control 15",
+   "44": "Control 16",
+   "45": "Control 17",
+   "46": "Control 18",
+   "47": "Control 19",
+   "48": "Control 20",
+   "49": "Control 21",
+   "50": "Control 22",
+   "51": "Control 23",
+   "52": "Control 24",
+   "53": "Master Bypass",
+   "2134": "Bypass",
+   "2135": "Wet",
+   "2136": "Delta"
+  },
+  "options": {
+   "3": [
+    "Off",
+    "On"
+   ],
+   "5": [
+    "Off",
+    "On"
+   ],
+   "6": [
+    "Off",
+    "On"
+   ],
+   "7": [
+    "Off",
+    "On"
+   ],
+   "8": [
+    "Off",
+    "On"
+   ],
+   "9": [
+    "Off",
+    "On"
+   ],
+   "10": [
+    "Off",
+    "On"
+   ],
+   "12": [
+    "Off",
+    "On"
+   ],
+   "13": [
+    "Off",
+    "On"
+   ],
+   "14": [
+    "Off",
+    "On"
+   ],
+   "15": [
+    "Off",
+    "On"
+   ],
+   "16": [
+    "Off",
+    "On"
+   ],
+   "17": [
+    "Off",
+    "On"
+   ],
+   "18": [
+    "Off",
+    "On"
+   ],
+   "24": [
+    "Direct",
+    "1x12 Oxford",
+    "2x12 Boutique D65",
+    "4x10 S-Verb",
+    "2x12 JBF120",
+    "2x12 Silver Ace",
+    "2x12 Blue Vintage",
+    "2x12 Green Ace",
+    "2x12 Blue Mod",
+    "2x12 Match",
+    "1x12 Gold TR",
+    "4x12 Stripped On-Axis",
+    "4x12 Stripped Off-Axis",
+    "4x12 UK GB30",
+    "4x12 UK Brown JB",
+    "1x12 EV12 Classic",
+    "2x12 D65",
+    "1x12 Tweed Blu15",
+    "1x12 Tweed JP12",
+    "1x12 Tweed GB25",
+    "4x12 UK V30",
+    "4x10 Tweed B-Man",
+    "1x12 Tweed JBF120",
+    "1x12 GB25",
+    "2x12 Boutique D65 Thick",
+    "2x12 Brute",
+    "4x12 UK V30 Modern",
+    "2x12 JBF120 Thick",
+    "1x12 EV12 Deluxe",
+    "4x12 Stripped GB",
+    "1x12 JBG125 Deluxe",
+    "2x12 Boutique D-EV12",
+    "2x12 Twin Classic",
+    "2x12 Twin Modern",
+    "2x12 Twin Vintage"
+   ],
+   "27": [
+    "Off",
+    "On"
+   ],
+   "28": [
+    "Off",
+    "On"
+   ],
+   "53": [
+    "Off",
+    "On"
+   ],
+   "2134": [
+    "normal",
+    "bypassed"
+   ],
+   "2136": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.paradise-guitar-studio-2": {
+  "plugin": "VST3:UADx Paradise Guitar Studio 2 (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2138,
+  "fingerprint": "19fc3d4c2dbb",
+  "names": {
+   "0": "Input Trim",
+   "1": "Output",
+   "2": "Tempo Manual",
+   "3": "Limiter Power",
+   "4": "Tuner Reference A",
+   "5": "Tuner Mode",
+   "6": "PreFX 1 Power",
+   "7": "PreFX 2 Power",
+   "8": "PreFX 3 Power",
+   "9": "PreFX 4 Power",
+   "10": "PreFX 5 Power",
+   "11": "PreFX Power",
+   "12": "PreFX Output",
+   "13": "PostFX 1 Power",
+   "14": "PostFX 2 Power",
+   "15": "PostFX 3 Power",
+   "16": "PostFX 4 Power",
+   "17": "PostFX 5 Power",
+   "18": "PostFX Power",
+   "19": "Gate Enable",
+   "20": "Gate Threshold",
+   "21": "Gate Attack",
+   "22": "Gate Release",
+   "23": "Gate Attenuation",
+   "24": "Gate Hold",
+   "25": "Cab and Mic",
+   "26": "Amp Output",
+   "27": "Room",
+   "28": "Amp Power",
+   "29": "Power",
+   "30": "Control 01",
+   "31": "Control 02",
+   "32": "Control 03",
+   "33": "Control 04",
+   "34": "Control 05",
+   "35": "Control 06",
+   "36": "Control 07",
+   "37": "Control 08",
+   "38": "Control 09",
+   "39": "Control 10",
+   "40": "Control 11",
+   "41": "Control 12",
+   "42": "Control 13",
+   "43": "Control 14",
+   "44": "Control 15",
+   "45": "Control 16",
+   "46": "Control 17",
+   "47": "Control 18",
+   "48": "Control 19",
+   "49": "Control 20",
+   "50": "Control 21",
+   "51": "Control 22",
+   "52": "Control 23",
+   "53": "Control 24",
+   "54": "Master Bypass",
+   "2135": "Bypass",
+   "2136": "Wet",
+   "2137": "Delta"
+  },
+  "options": {
+   "3": [
+    "Off",
+    "On"
+   ],
+   "5": [
+    "Quick",
+    "Precise"
+   ],
+   "6": [
+    "Off",
+    "On"
+   ],
+   "7": [
+    "Off",
+    "On"
+   ],
+   "8": [
+    "Off",
+    "On"
+   ],
+   "9": [
+    "Off",
+    "On"
+   ],
+   "10": [
+    "Off",
+    "On"
+   ],
+   "11": [
+    "Off",
+    "On"
+   ],
+   "13": [
+    "Off",
+    "On"
+   ],
+   "14": [
+    "Off",
+    "On"
+   ],
+   "15": [
+    "Off",
+    "On"
+   ],
+   "16": [
+    "Off",
+    "On"
+   ],
+   "17": [
+    "Off",
+    "On"
+   ],
+   "18": [
+    "Off",
+    "On"
+   ],
+   "19": [
+    "Off",
+    "On"
+   ],
+   "28": [
+    "Off",
+    "On"
+   ],
+   "29": [
+    "Off",
+    "On"
+   ],
+   "54": [
+    "Off",
+    "On"
+   ],
+   "2135": [
+    "normal",
+    "bypassed"
+   ],
+   "2137": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.ruby-63-top-boost-amp": {
+  "plugin": "VST3:UADx Ruby 63 Top Boost Amp (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2099,
+  "fingerprint": "be836ddb5338",
+  "names": {
+   "0": "Input",
+   "1": "Channel",
+   "2": "Volume",
+   "3": "Treble",
+   "4": "Bass",
+   "5": "Cut",
+   "6": "Vib-Trem Enable",
+   "7": "Speed",
+   "8": "Vib-Trem",
+   "9": "Boost Enable",
+   "10": "Boost Amount",
+   "11": "Cab and Mic",
+   "12": "Room",
+   "13": "Output",
+   "14": "Power",
+   "15": "Master Bypass",
+   "2096": "Bypass",
+   "2097": "Wet",
+   "2098": "Delta"
+  },
+  "options": {
+   "1": [
+    "Vib",
+    "Norm",
+    "Brill"
+   ],
+   "6": [
+    "Off",
+    "On"
+   ],
+   "9": [
+    "Off",
+    "On"
+   ],
+   "11": [
+    "Direct",
+    "Silver",
+    "Blue",
+    "Green",
+    "Blue Mod",
+    "Match",
+    "Gold"
+   ],
+   "14": [
+    "Off",
+    "On"
+   ],
+   "15": [
+    "Off",
+    "On"
+   ],
+   "2096": [
+    "normal",
+    "bypassed"
+   ],
+   "2098": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.showtime-64-tube-amp": {
+  "plugin": "VST3:UADx Showtime 64 Tube Amp (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2097,
+  "fingerprint": "bd62edf30746",
+  "names": {
+   "0": "Input",
+   "1": "Volume",
+   "2": "Treble",
+   "3": "Middle",
+   "4": "Bass",
+   "5": "Vibrato Enable",
+   "6": "Speed",
+   "7": "Intensity",
+   "8": "Bright",
+   "9": "Cab and Mic",
+   "10": "Room",
+   "11": "Output",
+   "12": "Power",
+   "13": "Master Bypass",
+   "2094": "Bypass",
+   "2095": "Wet",
+   "2096": "Delta"
+  },
+  "options": {
+   "5": [
+    "Off",
+    "On"
+   ],
+   "8": [
+    "Off",
+    "On"
+   ],
+   "9": [
+    "57 + Ribbon 121",
+    "Condenser 414",
+    "Ribbon 160"
+   ],
+   "12": [
+    "Off",
+    "On"
+   ],
+   "13": [
+    "Off",
+    "On"
+   ],
+   "2094": [
+    "normal",
+    "bypassed"
+   ],
+   "2096": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.woodrow-55-instrument-amp": {
+  "plugin": "VST3:UADx Woodrow 55 Instrument Amp (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2096,
+  "fingerprint": "c19f293204a2",
+  "names": {
+   "0": "Input",
+   "1": "Inst Volume",
+   "2": "Mic Volume",
+   "3": "Tone",
+   "4": "Input Routing",
+   "5": "Boost Enable",
+   "6": "Boost Type",
+   "7": "Boost Amount",
+   "8": "Cab and Mic",
+   "9": "Room",
+   "10": "Output",
+   "11": "Power",
+   "12": "Master Bypass",
+   "2093": "Bypass",
+   "2094": "Wet",
+   "2095": "Delta"
+  },
+  "options": {
+   "4": [
+    "Low",
+    "High"
+   ],
+   "5": [
+    "Off",
+    "On"
+   ],
+   "6": [
+    "Stock",
+    "KP-3K",
+    "EP-III"
+   ],
+   "8": [
+    "Direct",
+    "Blu15",
+    "JP12",
+    "GB25",
+    "V30",
+    "B-Man",
+    "JBF120"
+   ],
+   "11": [
+    "Off",
+    "On"
+   ],
+   "12": [
+    "Off",
+    "On"
+   ],
+   "2093": [
+    "normal",
+    "bypassed"
+   ],
+   "2095": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.hemisphere-mic-collection": {
+  "plugin": "VST3:UADx Hemisphere Mic Collection (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2092,
+  "fingerprint": "9a31003aae92",
+  "names": {
+   "0": "Mic Type",
+   "1": "Mic Filter",
+   "2": "Mic Axis Shift",
+   "3": "Proximity",
+   "4": "Output",
+   "5": "Phase",
+   "6": "Source Mic",
+   "7": "Power",
+   "8": "Master Bypass",
+   "2089": "Bypass",
+   "2090": "Wet",
+   "2091": "Delta"
+  },
+  "options": {
+   "0": [
+    "LD-47K",
+    "LD-67 NOS",
+    "LD-87 Vintage",
+    "LD-103",
+    "LD-12",
+    "LD-251",
+    "LD-414 US",
+    "LD-800",
+    "None"
+   ],
+   "1": [
+    "Off",
+    "Low",
+    "Med",
+    "High"
+   ],
+   "2": [
+    "0deg"
+   ],
+   "3": [
+    "0.0%"
+   ],
+   "4": [
+    "0.0dB"
+   ],
+   "5": [
+    "Normal",
+    "Invert"
+   ],
+   "6": [
+    "NONE",
+    "SC-1",
+    "SP-1",
+    "SD-1",
+    "SD-3",
+    "SD-5",
+    "SD-7"
+   ],
+   "7": [
+    "Off",
+    "On"
+   ],
+   "8": [
+    "Off",
+    "On"
+   ],
+   "2089": [
+    "normal",
+    "bypassed"
+   ],
+   "2091": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.brigade-chorus": {
+  "plugin": "VST3:UADx Brigade Chorus (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2092,
+  "fingerprint": "fbf29cb2802b",
+  "names": {
+   "0": "Level",
+   "1": "Chorus",
+   "2": "Vib Depth",
+   "3": "Vib Rate",
+   "4": "Mod Select",
+   "5": "Enable",
+   "6": "Mode",
+   "7": "Power",
+   "8": "Master Bypass",
+   "2089": "Bypass",
+   "2090": "Wet",
+   "2091": "Delta"
+  },
+  "options": {
+   "4": [
+    "Chorus",
+    "Vibrato"
+   ],
+   "5": [
+    "Effect",
+    "Normal"
+   ],
+   "6": [
+    "Classic",
+    "Dual"
+   ],
+   "7": [
+    "Off",
+    "On"
+   ],
+   "8": [
+    "Off",
+    "On"
+   ],
+   "2089": [
+    "normal",
+    "bypassed"
+   ],
+   "2091": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.studio-d-chorus": {
+  "plugin": "VST3:UADx Studio D Chorus (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2087,
+  "fingerprint": "392fe57c115f",
+  "names": {
+   "0": "Mod Mode",
+   "1": "Input Mode",
+   "2": "Power",
+   "3": "Master Bypass",
+   "2084": "Bypass",
+   "2085": "Wet",
+   "2086": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "1",
+    "2",
+    "1+2",
+    "3",
+    "1+3",
+    "2+3",
+    "1+2+3",
+    "4",
+    "1+4",
+    "2+4",
+    "1+2+4",
+    "3+4",
+    "1+3+4",
+    "2+3+4",
+    "All"
+   ],
+   "1": [
+    "Mono",
+    "Stereo"
+   ],
+   "2": [
+    "Off",
+    "On"
+   ],
+   "3": [
+    "Off",
+    "On"
+   ],
+   "2084": [
+    "normal",
+    "bypassed"
+   ],
+   "2086": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.waterfall-rotary-speaker": {
+  "plugin": "VST3:UADx Waterfall Rotary Speaker (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2102,
+  "fingerprint": "ed5e17fdb9b0",
+  "names": {
+   "0": "Speed",
+   "1": "Volume",
+   "2": "Drive",
+   "3": "Acceleration Horn",
+   "4": "Acceleration Drum",
+   "5": "Speed Trim Horn",
+   "6": "Speed Trim Drum",
+   "7": "Horn Angle",
+   "8": "Drum Angle",
+   "9": "Mic Balance",
+   "10": "Output",
+   "11": "Horn Mic",
+   "12": "Horn Position",
+   "13": "Drum Mic",
+   "14": "Drum Position",
+   "15": "Mechanical Noise",
+   "16": "Speed MIDI Assign",
+   "17": "Power",
+   "18": "Master Bypass",
+   "2099": "Bypass",
+   "2100": "Wet",
+   "2101": "Delta"
+  },
+  "options": {
+   "0": [
+    "SLOW",
+    "BRAKE",
+    "FAST"
+   ],
+   "11": [
+    "CON 414",
+    "CON 84",
+    "CON 87",
+    "DYN 421",
+    "DYN 57",
+    "RIB 4038",
+    "TUBE 67"
+   ],
+   "12": [
+    "Stereo Corners",
+    "Stereo Sides",
+    "Mono Center"
+   ],
+   "13": [
+    "CON 87",
+    "DYN 20",
+    "iFET 7",
+    "FET 47",
+    "TUBE 67"
+   ],
+   "14": [
+    "On Axis",
+    "Off Axis"
+   ],
+   "16": [
+    "None",
+    "Mod Wheel",
+    "Sustain (Hold)",
+    "Sustain (Toggle)"
+   ],
+   "17": [
+    "Off",
+    "On"
+   ],
+   "18": [
+    "Off",
+    "On"
+   ],
+   "2099": [
+    "normal",
+    "bypassed"
+   ],
+   "2101": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.capitol-chambers": {
+  "plugin": "VST3:UADx Capitol Chambers (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2097,
+  "fingerprint": "2c70c5f91d21",
+  "names": {
+   "0": "Chambers",
+   "1": "Microphones",
+   "2": "Position",
+   "3": "Predelay",
+   "4": "Decay",
+   "5": "Filter",
+   "6": "Bass",
+   "7": "Mid",
+   "8": "Treble",
+   "9": "Mix",
+   "10": "Wet Solo",
+   "11": "Width",
+   "12": "Power",
+   "13": "Master Bypass",
+   "2094": "Bypass",
+   "2095": "Wet",
+   "2096": "Delta"
+  },
+  "options": {
+   "0": [
+    "2",
+    "4",
+    "6",
+    "7"
+   ],
+   "1": [
+    "21D",
+    "44",
+    "SM80",
+    "C37A"
+   ],
+   "10": [
+    "Off",
+    "On"
+   ],
+   "12": [
+    "Off",
+    "On"
+   ],
+   "13": [
+    "Off",
+    "On"
+   ],
+   "2094": [
+    "normal",
+    "bypassed"
+   ],
+   "2096": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.capitol-studios": {
+  "plugin": "VST3:UADx Capitol Studios (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2153,
+  "fingerprint": "fba65636895a",
+  "names": {
+   "0": "Mode",
+   "1": "Studio",
+   "2": "Source",
+   "3": "Close Mics",
+   "4": "Close Dist",
+   "5": "Close Align",
+   "6": "Close Hi Cut",
+   "7": "Close Lo Cut",
+   "8": "Close Invert",
+   "9": "Close Mute",
+   "10": "Close Bal",
+   "11": "Close Gain",
+   "12": "Room Mics",
+   "13": "Room Dist",
+   "14": "Room Align",
+   "15": "Room Hi Cut",
+   "16": "Room Lo Cut",
+   "17": "Room Invert",
+   "18": "Room Mute",
+   "19": "Room Bal",
+   "20": "Room Gain",
+   "21": "Decca Mics",
+   "22": "Decca Dist",
+   "23": "Decca Align",
+   "24": "Decca Hi Cut",
+   "25": "Decca Lo Cut",
+   "26": "Decca Invert",
+   "27": "Decca Mute",
+   "28": "Decca Bal",
+   "29": "Decca Link",
+   "30": "Decca Gain",
+   "31": "Decca Gain C",
+   "32": "Reverb Predelay",
+   "33": "Reverb Mix",
+   "34": "Reverb Wet Solo",
+   "35": "L/R Swap",
+   "36": "Mono Sum",
+   "37": "Level",
+   "38": "Bypass",
+   "39": "Effects Order",
+   "40": "EQ In",
+   "41": "EQ Type",
+   "42": "EQ 88 Lo Freq",
+   "43": "EQ 88 Lo Gain",
+   "44": "EQ 88 Para Freq",
+   "45": "EQ 88 Para Range",
+   "46": "EQ 88 Para Q",
+   "47": "EQ 88 Para Gain",
+   "48": "EQ 88 Hi Freq",
+   "49": "EQ 88 Hi Gain",
+   "50": "EQ 80 Lo Freq",
+   "51": "EQ 80 Lo Gain",
+   "52": "EQ 80 Mid Freq",
+   "53": "EQ 80 Mid Gain",
+   "54": "EQ 80 Hi Freq",
+   "55": "EQ 80 Hi Gain",
+   "56": "Dyn In",
+   "57": "Dyn Mode",
+   "58": "Dyn Amount",
+   "59": "Dyn SC Link",
+   "60": "Dyn SC Filt",
+   "61": "Dyn Mix",
+   "62": "Chamber In",
+   "63": "Chamber Amount",
+   "64": "Chamber Select",
+   "65": "Chamber Decay",
+   "66": "Chamber PreDly",
+   "67": "Chamber Width",
+   "68": "Power",
+   "69": "Master Bypass",
+   "2150": "Bypass",
+   "2151": "Wet",
+   "2152": "Delta"
+  },
+  "options": {
+   "0": [
+    "Re-Mic",
+    "Reverb"
+   ],
+   "1": [
+    "A",
+    "B"
+   ],
+   "2": [
+    "Drums",
+    "Solo",
+    "Piano",
+    "Studio PA",
+    "1x12 Cab GB",
+    "1x12 Cab EV",
+    "Vocal Solo",
+    "Vocal Group Live",
+    "Vocal Group Tight",
+    "Horns Live",
+    "Horns Tight",
+    "Strings Live",
+    "Strings Tight"
+   ],
+   "3": [
+    "4038 8",
+    "C12 C"
+   ],
+   "5": [
+    "Off",
+    "Aligned"
+   ],
+   "6": [
+    "Out",
+    "In"
+   ],
+   "7": [
+    "Out",
+    "In"
+   ],
+   "8": [
+    "Normal",
+    "Invert"
+   ],
+   "9": [
+    "Unmute",
+    "Mute"
+   ],
+   "12": [
+    "U67 C",
+    "U67 O",
+    "44 8",
+    "C37A C"
+   ],
+   "14": [
+    "Off",
+    "Aligned"
+   ],
+   "15": [
+    "Out",
+    "In"
+   ],
+   "16": [
+    "Out",
+    "In"
+   ],
+   "17": [
+    "Normal",
+    "Invert"
+   ],
+   "18": [
+    "Unmute",
+    "Mute"
+   ],
+   "21": [
+    "M50 O",
+    "M149 C",
+    "M149 O"
+   ],
+   "23": [
+    "Off",
+    "Aligned"
+   ],
+   "24": [
+    "Out",
+    "In"
+   ],
+   "25": [
+    "Out",
+    "In"
+   ],
+   "26": [
+    "Normal",
+    "Invert"
+   ],
+   "27": [
+    "Unmute",
+    "Mute"
+   ],
+   "29": [
+    "Off",
+    "On"
+   ],
+   "34": [
+    "Out",
+    "In"
+   ],
+   "35": [
+    "Out",
+    "In"
+   ],
+   "36": [
+    "Out",
+    "In"
+   ],
+   "38": [
+    "Out",
+    "In"
+   ],
+   "39": [
+    "EQ-Dyn-Rvb",
+    "Dyn-EQ-Rvb",
+    "EQ-Rvb-Dyn",
+    "Dyn-Rvb-EQ",
+    "Rvb-EQ-Dyn",
+    "Rvb-Dyn-EQ"
+   ],
+   "40": [
+    "Out",
+    "In"
+   ],
+   "41": [
+    "88",
+    "80"
+   ],
+   "45": [
+    "LMF",
+    "HMF"
+   ],
+   "50": [
+    "35 Hz",
+    "60 Hz",
+    "110 Hz",
+    "220 Hz"
+   ],
+   "52": [
+    "0.35 kHz",
+    "0.7 kHz",
+    "1.6 kHz",
+    "3.2 kHz",
+    "4.8 kHz",
+    "7.2 kHz"
+   ],
+   "54": [
+    "10 kHz",
+    "12 kHz",
+    "16 kHz"
+   ],
+   "56": [
+    "Out",
+    "In"
+   ],
+   "57": [
+    "1176LN",
+    "Air",
+    "LA-2A",
+    "Ch-88",
+    "CMC",
+    "Bus-80"
+   ],
+   "59": [
+    "Off",
+    "On"
+   ],
+   "60": [
+    "Tilt On",
+    "Off",
+    "Cut On"
+   ],
+   "62": [
+    "Out",
+    "In"
+   ],
+   "64": [
+    "1",
+    "3",
+    "5",
+    "8"
+   ],
+   "65": [
+    "Short",
+    "Med Short",
+    "Med",
+    "Med Long",
+    "Long"
+   ],
+   "68": [
+    "Off",
+    "On"
+   ],
+   "69": [
+    "Off",
+    "On"
+   ],
+   "2150": [
+    "normal",
+    "bypassed"
+   ],
+   "2152": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.emt-140-plate-reverb": {
+  "plugin": "VST3:UADx EMT 140 Plate Reverb (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2102,
+  "fingerprint": "c124d3a7a0de",
+  "names": {
+   "0": "Plate",
+   "1": "DampA",
+   "2": "DampB",
+   "3": "DampC",
+   "4": "EQ",
+   "5": "LFreq",
+   "6": "LGain",
+   "7": "HFreq",
+   "8": "HGain",
+   "9": "PreDly",
+   "10": "ModRate",
+   "11": "ModDepth",
+   "12": "Width",
+   "13": "WetSolo",
+   "14": "Mix",
+   "15": "LowCut",
+   "16": "Bal",
+   "17": "Power",
+   "18": "Master Bypass",
+   "2099": "Bypass",
+   "2100": "Wet",
+   "2101": "Delta"
+  },
+  "options": {
+   "0": [
+    "A",
+    "B",
+    "C"
+   ],
+   "4": [
+    "Out",
+    "In"
+   ],
+   "13": [
+    "Off",
+    "Solo"
+   ],
+   "15": [
+    "Off",
+    "M 90Hz",
+    "M 125Hz",
+    "M 180Hz",
+    "M 250Hz",
+    "M 270Hz",
+    "M 360Hz",
+    "E -4dB",
+    "E -10dB",
+    "E -16dB"
+   ],
+   "17": [
+    "Off",
+    "On"
+   ],
+   "18": [
+    "Off",
+    "On"
+   ],
+   "2099": [
+    "normal",
+    "bypassed"
+   ],
+   "2101": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.emt-250-electronic-reverb": {
+  "plugin": "VST3:UADx EMT 250 Electronic Reverb (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2099,
+  "fingerprint": "cecd2da0221f",
+  "names": {
+   "0": "Program",
+   "1": "Time",
+   "2": "LFDecay",
+   "3": "HFDecay",
+   "4": "LDelayTime",
+   "5": "RDelayTime",
+   "6": "Phase",
+   "7": "ChorusMode",
+   "8": "Echo",
+   "9": "Predelay",
+   "10": "Outputs",
+   "11": "Mix",
+   "12": "WetSolo",
+   "13": "Noise",
+   "14": "Power",
+   "15": "Master Bypass",
+   "2096": "Bypass",
+   "2097": "Wet",
+   "2098": "Delta"
+  },
+  "options": {
+   "0": [
+    "Reverb",
+    "Delay",
+    "Phase",
+    "Chorus",
+    "Echo",
+    "Space"
+   ],
+   "1": [
+    "0.4 s",
+    "0.6 s",
+    "0.8 s",
+    "1.0 s",
+    "1.2 s",
+    "1.5 s",
+    "1.8 s",
+    "2.0 s",
+    "2.2 s",
+    "2.5 s",
+    "2.8 s",
+    "3.0 s",
+    "3.3 s",
+    "3.6 s",
+    "4.0 s",
+    "4.5 s"
+   ],
+   "2": [
+    "x 0.5",
+    "x 1.0",
+    "x 1.5",
+    "x 2.0"
+   ],
+   "3": [
+    "x 0.25",
+    "x 0.33",
+    "x 0.50",
+    "max"
+   ],
+   "6": [
+    "0.0 ms",
+    "0.1 ms",
+    "0.2 ms",
+    "0.4 ms",
+    "0.8 ms",
+    "1.6 ms",
+    "3.2 ms",
+    "6.0 ms",
+    "9.0 ms",
+    "11.8 ms",
+    "13.4 ms",
+    "14.2 ms",
+    "14.6 ms",
+    "14.8 ms",
+    "14.9 ms",
+    "15.0 ms"
+   ],
+   "7": [
+    "  I",
+    " II",
+    "III",
+    " IV"
+   ],
+   "9": [
+    "0 ms",
+    "20 ms",
+    "40 ms",
+    "60 ms"
+   ],
+   "10": [
+    "Rear",
+    "Front"
+   ],
+   "12": [
+    "Off",
+    "On"
+   ],
+   "13": [
+    "Off",
+    "On"
+   ],
+   "14": [
+    "Off",
+    "On"
+   ],
+   "15": [
+    "Off",
+    "On"
+   ],
+   "2096": [
+    "normal",
+    "bypassed"
+   ],
+   "2098": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.hitsville-reverb-chambers": {
+  "plugin": "VST3:UADx Hitsville Reverb Chambers (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2098,
+  "fingerprint": "b364663e2172",
+  "names": {
+   "0": "Chamber",
+   "1": "Dist 2648",
+   "2": "Dist 2644",
+   "3": "Speakers",
+   "4": "Microphones",
+   "5": "Width",
+   "6": "Mono",
+   "7": "Predelay",
+   "8": "Low",
+   "9": "High",
+   "10": "Decay",
+   "11": "Mix",
+   "12": "Wet Solo",
+   "13": "Power",
+   "14": "Master Bypass",
+   "2095": "Bypass",
+   "2096": "Wet",
+   "2097": "Delta"
+  },
+  "options": {
+   "0": [
+    "2648",
+    "2644"
+   ],
+   "3": [
+    "Set 1",
+    "Set 2"
+   ],
+   "4": [
+    "545",
+    "44",
+    "631",
+    "KM86"
+   ],
+   "6": [
+    "Off",
+    "On"
+   ],
+   "12": [
+    "Off",
+    "On"
+   ],
+   "13": [
+    "Off",
+    "On"
+   ],
+   "14": [
+    "Off",
+    "On"
+   ],
+   "2095": [
+    "normal",
+    "bypassed"
+   ],
+   "2097": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.lexicon-224-digital-reverb": {
+  "plugin": "VST3:UADx Lexicon 224 Digital Reverb (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2109,
+  "fingerprint": "b6c6f9c9edac",
+  "names": {
+   "0": "Program",
+   "1": "Bass",
+   "2": "Mid",
+   "3": "Crossover",
+   "4": "Treble Decay",
+   "5": "Depth",
+   "6": "Predelay",
+   "7": "Diffusion",
+   "8": "Immediate",
+   "9": "Sys Noise",
+   "10": "Rear Outs",
+   "11": "Mix",
+   "12": "Wet Solo",
+   "13": "Mode Enh",
+   "14": "Enh -/+",
+   "15": "Pitch -/+",
+   "16": "Decay Opt",
+   "17": "Opt -/+",
+   "18": "In Gain L",
+   "19": "In Gain R",
+   "20": "Out Lvl L",
+   "21": "Out Lvl R",
+   "22": "Bug Fixes",
+   "23": "Link",
+   "24": "Power",
+   "25": "Master Bypass",
+   "2106": "Bypass",
+   "2107": "Wet",
+   "2108": "Delta"
+  },
+  "options": {
+   "0": [
+    "SmHall B",
+    "VocPlate",
+    "LgHall B",
+    "Chamber",
+    "PercPlate",
+    "SmHall A",
+    "Room A",
+    "ConstPlate",
+    "Chorus"
+   ],
+   "1": [
+    " 0.6 s",
+    " 0.8 s",
+    " 0.9 s",
+    " 1.1 s",
+    " 1.2 s",
+    " 1.3 s",
+    " 1.4 s",
+    " 1.5 s",
+    " 1.7 s",
+    " 1.8 s",
+    " 2.0 s",
+    " 2.2 s",
+    " 2.4 s",
+    " 2.6 s",
+    " 2.8 s",
+    " 3.0 s",
+    " 3.4 s",
+    " 3.8 s",
+    " 4.2 s",
+    " 4.6 s",
+    " 5.2 s",
+    " 5.7 s",
+    " 6.5 s",
+    " 7.5 s",
+    " 8.5 s",
+    "10.0 s",
+    "12.0 s",
+    "16.0 s",
+    "22.0 s",
+    "35.0 s",
+    "70.0 s"
+   ],
+   "2": [
+    " 0.6 s",
+    " 0.8 s",
+    " 0.9 s",
+    " 1.1 s",
+    " 1.2 s",
+    " 1.3 s",
+    " 1.4 s",
+    " 1.5 s",
+    " 1.7 s",
+    " 1.8 s",
+    " 2.0 s",
+    " 2.2 s",
+    " 2.4 s",
+    " 2.6 s",
+    " 2.8 s",
+    " 3.0 s",
+    " 3.4 s",
+    " 3.8 s",
+    " 4.2 s",
+    " 4.6 s",
+    " 5.2 s",
+    " 5.7 s",
+    " 6.5 s",
+    " 7.5 s",
+    " 8.5 s",
+    "10.0 s",
+    "12.0 s",
+    "16.0 s",
+    "22.0 s",
+    "35.0 s",
+    "70.0 s"
+   ],
+   "3": [
+    " 100 Hz",
+    " 200 Hz",
+    " 300 Hz",
+    " 420 Hz",
+    " 540 Hz",
+    " 660 Hz",
+    " 780 Hz",
+    " 920 Hz",
+    "1.00 kHz",
+    "1.20 kHz",
+    "1.30 kHz",
+    "1.50 kHz",
+    "1.70 kHz",
+    "1.83 kHz",
+    "2.00 kHz",
+    "2.20 kHz",
+    "2.40 kHz",
+    "2.60 kHz",
+    "2.80 kHz",
+    "3.10 kHz",
+    "3.40 kHz",
+    "3.70 kHz",
+    "4.00 kHz",
+    "4.40 kHz",
+    "4.80 kHz",
+    "5.30 kHz",
+    "5.90 kHz",
+    "6.60 kHz",
+    "7.50 kHz",
+    "8.80 kHz",
+    "10.9 kHz"
+   ],
+   "4": [
+    " 100 Hz",
+    " 200 Hz",
+    " 300 Hz",
+    " 420 Hz",
+    " 540 Hz",
+    " 660 Hz",
+    " 780 Hz",
+    " 920 Hz",
+    "1.00 kHz",
+    "1.20 kHz",
+    "1.30 kHz",
+    "1.50 kHz",
+    "1.70 kHz",
+    "1.83 kHz",
+    "2.00 kHz",
+    "2.20 kHz",
+    "2.40 kHz",
+    "2.60 kHz",
+    "2.80 kHz",
+    "3.10 kHz",
+    "3.40 kHz",
+    "3.70 kHz",
+    "4.00 kHz",
+    "4.40 kHz",
+    "4.80 kHz",
+    "5.30 kHz",
+    "5.90 kHz",
+    "6.60 kHz",
+    "7.50 kHz",
+    "8.80 kHz",
+    "10.9 kHz"
+   ],
+   "8": [
+    "Off",
+    "On"
+   ],
+   "9": [
+    "Off",
+    "On"
+   ],
+   "10": [
+    "Off",
+    "On"
+   ],
+   "12": [
+    "Off",
+    "On"
+   ],
+   "13": [
+    "Off",
+    "On"
+   ],
+   "14": [
+    "  01",
+    "  02",
+    "  03",
+    "  04",
+    "  05",
+    "  06",
+    "  07",
+    "  08",
+    "  09",
+    "  10",
+    "  11",
+    "  12",
+    "  13",
+    "  14",
+    "  15",
+    "  16"
+   ],
+   "15": [
+    "  01",
+    "  02",
+    "  03",
+    "  04",
+    "  05",
+    "  06",
+    "  07",
+    "  08",
+    "  09",
+    "  10",
+    "  11",
+    "  12",
+    "  13",
+    "  14",
+    "  15",
+    "  16"
+   ],
+   "16": [
+    "Off",
+    "On"
+   ],
+   "17": [
+    "  01",
+    "  02",
+    "  03",
+    "  04",
+    "  05",
+    "  06",
+    "  07",
+    "  08",
+    "  09",
+    "  10",
+    "  11",
+    "  12",
+    "  13",
+    "  14",
+    "  15",
+    "  16"
+   ],
+   "22": [
+    "Off",
+    "On"
+   ],
+   "23": [
+    "Off",
+    "On"
+   ],
+   "24": [
+    "Off",
+    "On"
+   ],
+   "25": [
+    "Off",
+    "On"
+   ],
+   "2106": [
+    "normal",
+    "bypassed"
+   ],
+   "2108": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.ocean-way-studios-deluxe": {
+  "plugin": "VST3:UADx Ocean Way Studios Deluxe (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2153,
+  "fingerprint": "c49b8dc78a06",
+  "names": {
+   "0": "Mode",
+   "1": "Studio",
+   "2": "Source",
+   "3": "Close Mics",
+   "4": "Close Dist",
+   "5": "Close Align",
+   "6": "Close Hi Cut",
+   "7": "Close Lo Cut",
+   "8": "Close Invert",
+   "9": "Close Mute",
+   "10": "Close Bal",
+   "11": "Close Gain",
+   "12": "Rm 1 Mics",
+   "13": "Rm 1 Dist",
+   "14": "Rm 1 Align",
+   "15": "Rm 1 Hi Cut",
+   "16": "Rm 1 Lo Cut",
+   "17": "Rm 1 Invert",
+   "18": "Rm 1 Mute",
+   "19": "Rm 1 Bal",
+   "20": "Rm 1 Gain",
+   "21": "Rm 2 Mics",
+   "22": "Rm 2 Dist",
+   "23": "Rm 2 Align",
+   "24": "Rm 2 Hi Cut",
+   "25": "Rm 2 Lo Cut",
+   "26": "Rm 2 Invert",
+   "27": "Rm 2 Mute",
+   "28": "Rm 2 Bal",
+   "29": "Rm 2 Gain",
+   "30": "Reverb Predelay",
+   "31": "Reverb Mix",
+   "32": "Reverb Wet Solo",
+   "33": "L/R Swap",
+   "34": "Mono Sum",
+   "35": "Level",
+   "36": "Bypass",
+   "37": "Effects Order",
+   "38": "EQ In",
+   "39": "EQ Type",
+   "40": "EQ 110 Lo Freq",
+   "41": "EQ 110 Lo Gain",
+   "42": "EQ 110 Para Freq",
+   "43": "EQ 110 Para Range",
+   "44": "EQ 110 Para Q",
+   "45": "EQ 110 Para Gain",
+   "46": "EQ 110 Hi Freq",
+   "47": "EQ 110 Hi Gain",
+   "48": "EQ 550 Lo Freq",
+   "49": "EQ 550 Lo Gain",
+   "50": "EQ 550 Lo Shelf",
+   "51": "EQ 550 Mid Freq",
+   "52": "EQ 550 Mid Gain",
+   "53": "EQ 550 Hi Freq",
+   "54": "EQ 550 Hi Gain",
+   "55": "EQ 550 Hi Shelf",
+   "56": "Dyn In",
+   "57": "Dyn Mode",
+   "58": "Dyn Amount",
+   "59": "Dyn SC Link",
+   "60": "Dyn SC Filt",
+   "61": "Dyn Mix",
+   "62": "Chamber In",
+   "63": "Chamber Amount",
+   "64": "Chamber Select",
+   "65": "Chamber Decay",
+   "66": "Chamber PreDly",
+   "67": "Chamber Width",
+   "68": "Power",
+   "69": "Master Bypass",
+   "2150": "Bypass",
+   "2151": "Wet",
+   "2152": "Delta"
+  },
+  "options": {
+   "0": [
+    "Re-Mic",
+    "Reverb"
+   ],
+   "1": [
+    "OWR A",
+    "OWR B"
+   ],
+   "2": [
+    "Drums Wall",
+    "Drums Corner",
+    "Solo",
+    "Piano",
+    "Studio PA",
+    "Cab M",
+    "Cab V",
+    "Vocal Solo",
+    "Vocal Group",
+    "Horns",
+    "Strings"
+   ],
+   "3": [
+    "C12 C",
+    "C12 O",
+    "C12A C",
+    "C12A O"
+   ],
+   "5": [
+    "Off",
+    "Aligned"
+   ],
+   "6": [
+    "Out",
+    "In"
+   ],
+   "7": [
+    "Out",
+    "In"
+   ],
+   "8": [
+    "Normal",
+    "Invert"
+   ],
+   "9": [
+    "Unmute",
+    "Mute"
+   ],
+   "12": [
+    "C12 C",
+    "C12 O",
+    "KU3A C",
+    "KM54 C",
+    "MKH20 O"
+   ],
+   "14": [
+    "Off",
+    "Aligned"
+   ],
+   "15": [
+    "Out",
+    "In"
+   ],
+   "16": [
+    "Out",
+    "In"
+   ],
+   "17": [
+    "Normal",
+    "Invert"
+   ],
+   "18": [
+    "Unmute",
+    "Mute"
+   ],
+   "21": [
+    "C12 C",
+    "C12 O",
+    "U67 C",
+    "U67 O",
+    "KM54 C",
+    "M50 O",
+    "MKH20 O"
+   ],
+   "23": [
+    "Off",
+    "Aligned"
+   ],
+   "24": [
+    "Out",
+    "In"
+   ],
+   "25": [
+    "Out",
+    "In"
+   ],
+   "26": [
+    "Normal",
+    "Invert"
+   ],
+   "27": [
+    "Unmute",
+    "Mute"
+   ],
+   "32": [
+    "Out",
+    "In"
+   ],
+   "33": [
+    "Out",
+    "In"
+   ],
+   "34": [
+    "Out",
+    "In"
+   ],
+   "36": [
+    "Out",
+    "In"
+   ],
+   "37": [
+    "EQ-Dyn-Rvb",
+    "Dyn-EQ-Rvb",
+    "EQ-Rvb-Dyn",
+    "Dyn-Rvb-EQ",
+    "Rvb-EQ-Dyn",
+    "Rvb-Dyn-EQ"
+   ],
+   "38": [
+    "Out",
+    "In"
+   ],
+   "39": [
+    "110",
+    "550"
+   ],
+   "40": [
+    "33 Hz",
+    "56 Hz",
+    "95 Hz",
+    "160 Hz",
+    "270 Hz",
+    "330 Hz"
+   ],
+   "43": [
+    "LF",
+    "LMF",
+    "HMF",
+    "HF"
+   ],
+   "46": [
+    "3.3 kHz",
+    "4.7 kHz",
+    "6.8 kHz",
+    "10 kHz",
+    "15 kHz",
+    "18 kHz"
+   ],
+   "48": [
+    "50",
+    "100",
+    "200",
+    "300",
+    "400"
+   ],
+   "49": [
+    "-12",
+    "-9",
+    "-6",
+    "-4",
+    "-2",
+    "0",
+    "2",
+    "4",
+    "6",
+    "9",
+    "12"
+   ],
+   "50": [
+    "Peak",
+    "Shelf"
+   ],
+   "51": [
+    "0.4",
+    "0.8",
+    "1.5",
+    "3",
+    "5"
+   ],
+   "52": [
+    "-12",
+    "-9",
+    "-6",
+    "-4",
+    "-2",
+    "0",
+    "2",
+    "4",
+    "6",
+    "9",
+    "12"
+   ],
+   "53": [
+    "5",
+    "7",
+    "10",
+    "12.5",
+    "15"
+   ],
+   "54": [
+    "-12",
+    "-9",
+    "-6",
+    "-4",
+    "-2",
+    "0",
+    "2",
+    "4",
+    "6",
+    "9",
+    "12"
+   ],
+   "55": [
+    "Peak",
+    "Shelf"
+   ],
+   "56": [
+    "Out",
+    "In"
+   ],
+   "57": [
+    "VCA160",
+    "Air",
+    "Crush",
+    "LA-2A",
+    "670",
+    "1176LN"
+   ],
+   "59": [
+    "Off",
+    "On"
+   ],
+   "60": [
+    "Tilt On",
+    "Off",
+    "Cut On"
+   ],
+   "62": [
+    "Out",
+    "In"
+   ],
+   "64": [
+    "A",
+    "D",
+    "W"
+   ],
+   "65": [
+    "Short",
+    "Med Short",
+    "Med",
+    "Med Long",
+    "Long"
+   ],
+   "68": [
+    "Off",
+    "On"
+   ],
+   "69": [
+    "Off",
+    "On"
+   ],
+   "2150": [
+    "normal",
+    "bypassed"
+   ],
+   "2152": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.pure-plate-reverb": {
+  "plugin": "VST3:UADx Pure Plate Reverb (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2093,
+  "fingerprint": "d08aafe12711",
+  "names": {
+   "0": "Low Cut",
+   "1": "Predelay",
+   "2": "Decay",
+   "3": "Bass",
+   "4": "Treble",
+   "5": "Bal",
+   "6": "Mix",
+   "7": "Wet Solo",
+   "8": "Power",
+   "9": "Master Bypass",
+   "2090": "Bypass",
+   "2091": "Wet",
+   "2092": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "90 Hz",
+    "180 Hz"
+   ],
+   "7": [
+    "Off",
+    "On"
+   ],
+   "8": [
+    "Off",
+    "On"
+   ],
+   "9": [
+    "Off",
+    "On"
+   ],
+   "2090": [
+    "normal",
+    "bypassed"
+   ],
+   "2092": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.sound-city-studios": {
+  "plugin": "VST3:UADx Sound City Studios (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2141,
+  "fingerprint": "6cd9f7b37219",
+  "names": {
+   "0": "Mode",
+   "1": "Source",
+   "2": "Close Mics",
+   "3": "Close Dist",
+   "4": "Close Align",
+   "5": "Close Hi Cut",
+   "6": "Close Lo Cut",
+   "7": "Close Invert",
+   "8": "Close Mute",
+   "9": "Close Bal",
+   "10": "Close Gain",
+   "11": "Rm 1 Mics",
+   "12": "Rm 1 Dist",
+   "13": "Rm 1 Align",
+   "14": "Rm 1 Hi Cut",
+   "15": "Rm 1 Lo Cut",
+   "16": "Rm 1 Invert",
+   "17": "Rm 1 Mute",
+   "18": "Rm 1 Bal",
+   "19": "Rm 1 Gain",
+   "20": "Rm 2 Mics",
+   "21": "Rm 2 Dist",
+   "22": "Rm 2 Align",
+   "23": "Rm 2 Hi Cut",
+   "24": "Rm 2 Lo Cut",
+   "25": "Rm 2 Invert",
+   "26": "Rm 2 Mute",
+   "27": "Rm 2 Bal",
+   "28": "Rm 2 Gain",
+   "29": "Reverb Predelay",
+   "30": "Reverb Mix",
+   "31": "Reverb Wet Solo",
+   "32": "L/R Swap",
+   "33": "Mono Sum",
+   "34": "Level",
+   "35": "Bypass",
+   "36": "Effects Order",
+   "37": "EQ In",
+   "38": "EQ Lo Freq",
+   "39": "EQ Lo Gain",
+   "40": "EQ Mid Freq",
+   "41": "EQ Mid Gain",
+   "42": "EQ Hi Freq",
+   "43": "EQ Hi Gain",
+   "44": "Dyn In",
+   "45": "Dyn Mode",
+   "46": "Dyn Amount",
+   "47": "Dyn SC Link",
+   "48": "Dyn SC Filt",
+   "49": "Dyn Mix",
+   "50": "Chamber In",
+   "51": "Chamber Amount",
+   "52": "Chamber Mics",
+   "53": "Chamber Decay",
+   "54": "Chamber PreDly",
+   "55": "Chamber Width",
+   "56": "Power",
+   "57": "Master Bypass",
+   "2138": "Bypass",
+   "2139": "Wet",
+   "2140": "Delta"
+  },
+  "options": {
+   "0": [
+    "Re-Mic",
+    "Reverb"
+   ],
+   "1": [
+    "Drums Live",
+    "Drums Tight",
+    "Drums Corner",
+    "Acoust Live",
+    "Acoust Tight",
+    "Piano",
+    "PA Live",
+    "PA Tight",
+    "4x12 Live",
+    "4x12 Tight",
+    "2x12 Live",
+    "2x12 Tight",
+    "Vocal Solo",
+    "Vocal Group",
+    "Horns",
+    "Strings"
+   ],
+   "2": [
+    "C12 C",
+    "C24 O",
+    "C414 C",
+    "77DX 8"
+   ],
+   "4": [
+    "Off",
+    "Aligned"
+   ],
+   "5": [
+    "Out",
+    "In"
+   ],
+   "6": [
+    "Out",
+    "In"
+   ],
+   "7": [
+    "Normal",
+    "Invert"
+   ],
+   "8": [
+    "Unmute",
+    "Mute"
+   ],
+   "11": [
+    "C12 C",
+    "C24 O",
+    "U67 C",
+    "U67 O",
+    "KM54 C"
+   ],
+   "13": [
+    "Off",
+    "Aligned"
+   ],
+   "14": [
+    "Out",
+    "In"
+   ],
+   "15": [
+    "Out",
+    "In"
+   ],
+   "16": [
+    "Normal",
+    "Invert"
+   ],
+   "17": [
+    "Unmute",
+    "Mute"
+   ],
+   "20": [
+    "U67 C",
+    "U67 O",
+    "KM54 C",
+    "KM84 C"
+   ],
+   "22": [
+    "Off",
+    "Aligned"
+   ],
+   "23": [
+    "Out",
+    "In"
+   ],
+   "24": [
+    "Out",
+    "In"
+   ],
+   "25": [
+    "Normal",
+    "Invert"
+   ],
+   "26": [
+    "Unmute",
+    "Mute"
+   ],
+   "31": [
+    "Out",
+    "In"
+   ],
+   "32": [
+    "Out",
+    "In"
+   ],
+   "33": [
+    "Out",
+    "In"
+   ],
+   "35": [
+    "Out",
+    "In"
+   ],
+   "36": [
+    "EQ-Dyn-Rvb",
+    "Dyn-EQ-Rvb",
+    "EQ-Rvb-Dyn",
+    "Dyn-Rvb-EQ",
+    "Rvb-EQ-Dyn",
+    "Rvb-Dyn-EQ"
+   ],
+   "37": [
+    "Out",
+    "In"
+   ],
+   "38": [
+    "35 Hz",
+    "60 Hz",
+    "110 Hz",
+    "220 Hz"
+   ],
+   "40": [
+    "0.35 kHz",
+    "0.7 kHz",
+    "1.6 kHz",
+    "3.2 kHz",
+    "4.8 kHz",
+    "7.2 kHz"
+   ],
+   "42": [
+    "10 kHz",
+    "12 kHz",
+    "16 kHz"
+   ],
+   "44": [
+    "Out",
+    "In"
+   ],
+   "45": [
+    "Excite",
+    "Air",
+    "Crush",
+    "Gated",
+    "Bus",
+    "1176LN"
+   ],
+   "47": [
+    "Off",
+    "On"
+   ],
+   "48": [
+    "Tilt On",
+    "Off",
+    "Cut On"
+   ],
+   "50": [
+    "Out",
+    "In"
+   ],
+   "52": [
+    "RE50",
+    "R121",
+    "KM84"
+   ],
+   "53": [
+    "Short",
+    "Med Short",
+    "Med",
+    "Med Long",
+    "Long"
+   ],
+   "56": [
+    "Off",
+    "On"
+   ],
+   "57": [
+    "Off",
+    "On"
+   ],
+   "2138": [
+    "normal",
+    "bypassed"
+   ],
+   "2140": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.topline-key-finder": {
+  "plugin": "VST3:UADx Topline Key Finder (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2087,
+  "fingerprint": "a96db4ae3281",
+  "names": {
+   "0": "Power",
+   "1": "Key",
+   "2": "Scale",
+   "3": "Master Bypass",
+   "2084": "Bypass",
+   "2085": "Wet",
+   "2086": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "1": [
+    "C",
+    "C#/Db",
+    "D",
+    "D#/Eb",
+    "E",
+    "F",
+    "F#/Gb",
+    "G",
+    "G#/Ab",
+    "A",
+    "A#/Bb",
+    "B"
+   ],
+   "2": [
+    "Chromatic",
+    "Major",
+    "Minor",
+    "Harmonic minor",
+    "Melodic minor",
+    "Dorian",
+    "Phrygian",
+    "Lydian",
+    "Mixolydian",
+    "Locrian"
+   ],
+   "3": [
+    "Off",
+    "On"
+   ],
+   "2084": [
+    "normal",
+    "bypassed"
+   ],
+   "2086": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.topline-vocal-suite": {
+  "plugin": "VST3:UADx Topline Vocal Suite (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2159,
+  "fingerprint": "43fd68f21507",
+  "names": {
+   "0": "Tune Power",
+   "1": "Tune Key",
+   "2": "Tune Scale",
+   "3": "Tune Speed",
+   "4": "Tune Depth",
+   "5": "Tune Reference",
+   "6": "Shift Mode",
+   "7": "Shift Power",
+   "8": "Shift Pitch",
+   "9": "Shift Formant",
+   "10": "Shift Link",
+   "11": "Shift Mix",
+   "12": "Gate Power",
+   "13": "Gate Threshold",
+   "14": "De-Esser Power",
+   "15": "De-Esser Amount",
+   "16": "De-Esser Solo",
+   "17": "Analog Power",
+   "18": "Color Power",
+   "19": "Analog Circuit",
+   "20": "Color",
+   "21": "Analog Tone",
+   "22": "Saturate Power",
+   "23": "Saturate",
+   "24": "Dynamics Power",
+   "25": "Compression Power",
+   "26": "Compression Amount",
+   "27": "Compression Style",
+   "28": "EQ Power",
+   "29": "EQ Scale",
+   "30": "EQ Curve",
+   "31": "EQ Lows",
+   "32": "EQ Highs",
+   "33": "EQ Low Filter",
+   "34": "EQ High Filter",
+   "35": "EQ Low Boost",
+   "36": "EQ Low Cut",
+   "37": "EQ Low-Mid Boost",
+   "38": "EQ Low-Mid Cut",
+   "39": "EQ High-Mid Boost",
+   "40": "EQ High-Mid Cut",
+   "41": "EQ High Boost",
+   "42": "EQ High Cut",
+   "43": "EQ Air",
+   "44": "EQ Air Power",
+   "45": "EQ Output Gain",
+   "46": "EQ-Dyn Swap",
+   "47": "Modulation Power",
+   "48": "Modulation Style",
+   "49": "Modulation Intensity",
+   "50": "Modulation Blend",
+   "51": "Delay Power",
+   "52": "Delay Style",
+   "53": "Delay Width",
+   "54": "Delay Mix",
+   "55": "Delay Modulation",
+   "56": "Delay Time",
+   "57": "Delay Feedback",
+   "58": "Delay HPF",
+   "59": "Delay LPF",
+   "60": "Delay To Reverb",
+   "61": "Reverb Power",
+   "62": "Reverb Mix",
+   "63": "Reverb Type",
+   "64": "Reverb Length",
+   "65": "Reverb Predelay",
+   "66": "Reverb HPF",
+   "67": "Reverb LPF",
+   "68": "Reverb Modulation",
+   "69": "FX Duck Power",
+   "70": "FX Duck Amount",
+   "71": "Input Trim",
+   "72": "Output Trim",
+   "73": "Tool Tips",
+   "74": "Power",
+   "75": "Master Bypass",
+   "2156": "Bypass",
+   "2157": "Wet",
+   "2158": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "1": [
+    "C",
+    "C#/Db",
+    "D",
+    "D#/Eb",
+    "E",
+    "F",
+    "F#/Gb",
+    "G",
+    "G#/Ab",
+    "A",
+    "A#/Bb",
+    "B"
+   ],
+   "2": [
+    "Chromatic",
+    "Major",
+    "Minor",
+    "Harmonic Minor",
+    "Melodic Minor",
+    "Dorian",
+    "Phrygian",
+    "Lydian",
+    "Mixolydian",
+    "Locrian"
+   ],
+   "6": [
+    "Mixing",
+    "Live"
+   ],
+   "7": [
+    "Off",
+    "On"
+   ],
+   "10": [
+    "Off",
+    "On"
+   ],
+   "12": [
+    "Off",
+    "On"
+   ],
+   "14": [
+    "Off",
+    "On"
+   ],
+   "16": [
+    "Off",
+    "On"
+   ],
+   "17": [
+    "Off",
+    "On"
+   ],
+   "18": [
+    "Off",
+    "On"
+   ],
+   "19": [
+    "Solid State",
+    "Tube"
+   ],
+   "21": [
+    "Bright",
+    "Flat",
+    "Hyped",
+    "Present",
+    "Vintage"
+   ],
+   "22": [
+    "Off",
+    "On"
+   ],
+   "24": [
+    "Off",
+    "On"
+   ],
+   "25": [
+    "Off",
+    "On"
+   ],
+   "27": [
+    "Warm",
+    "Transparent",
+    "Focused",
+    "Tight",
+    "Aggressive"
+   ],
+   "28": [
+    "Off",
+    "On"
+   ],
+   "30": [
+    "Brilliant",
+    "Full Range",
+    "Mid-Range Focus"
+   ],
+   "44": [
+    "Off",
+    "On"
+   ],
+   "46": [
+    "Off",
+    "On"
+   ],
+   "47": [
+    "Off",
+    "On"
+   ],
+   "48": [
+    "Chorus",
+    "Doubler",
+    "Flanger",
+    "Widener",
+    "Wow & Flutter"
+   ],
+   "51": [
+    "Off",
+    "On"
+   ],
+   "52": [
+    "Digital",
+    "Studio Tape",
+    "Cassette"
+   ],
+   "53": [
+    "Mono",
+    "Stereo",
+    "Wide",
+    "Ping-Pong"
+   ],
+   "56": [
+    "1/32T",
+    "1/32",
+    "1/16T",
+    "1/32D",
+    "1/16",
+    "1/8T",
+    "1/16D",
+    "1/8",
+    "1/4T",
+    "1/8D",
+    "1/4",
+    "1/2T",
+    "1/4D",
+    "1/2",
+    "1/1T",
+    "1/2D",
+    "1/1",
+    "1/1D"
+   ],
+   "61": [
+    "Off",
+    "On"
+   ],
+   "63": [
+    "Ambience",
+    "Chamber",
+    "Hall",
+    "Plate",
+    "Room"
+   ],
+   "69": [
+    "Off",
+    "On"
+   ],
+   "73": [
+    "Off",
+    "On"
+   ],
+   "74": [
+    "Off",
+    "On"
+   ],
+   "75": [
+    "Off",
+    "On"
+   ],
+   "2156": [
+    "normal",
+    "bypassed"
+   ],
+   "2158": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "universal-audio-uadx.topline-vocal-tune": {
+  "plugin": "VST3:UADx Topline Vocal Tune (Universal Audio (UADx))",
+  "format": "VST3",
+  "count": 2100,
+  "fingerprint": "8e043e17ef71",
+  "names": {
+   "0": "Key",
+   "1": "Scale",
+   "2": "Speed",
+   "3": "Sustain",
+   "4": "Natural Mode",
+   "5": "Natural",
+   "6": "Shift Enable",
+   "7": "Shift Mix",
+   "8": "Pitch Shift",
+   "9": "Formant Shift",
+   "10": "Formant Link",
+   "11": "MIDI Input",
+   "12": "MIDI Latch",
+   "13": "Pitch Wheel Depth",
+   "14": "Octaves",
+   "15": "Power",
+   "16": "Master Bypass",
+   "2097": "Bypass",
+   "2098": "Wet",
+   "2099": "Delta"
+  },
+  "options": {
+   "0": [
+    "C",
+    "C#/Db",
+    "D",
+    "D#/Eb",
+    "E",
+    "F",
+    "F#/Gb",
+    "G",
+    "G#/Ab",
+    "A",
+    "A#/Bb",
+    "B"
+   ],
+   "1": [
+    "Chromatic",
+    "Major",
+    "Minor",
+    "Harmonic Minor",
+    "Melodic Minor",
+    "Dorian",
+    "Phrygian",
+    "Lydian",
+    "Mixolydian",
+    "Locrian"
+   ],
+   "4": [
+    "Expressive",
+    "Elastic"
+   ],
+   "6": [
+    "Off",
+    "On"
+   ],
+   "10": [
+    "Off",
+    "On"
+   ],
+   "11": [
+    "Off",
+    "Repitch",
+    "Define Scale"
+   ],
+   "12": [
+    "Off",
+    "On"
+   ],
+   "13": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12"
+   ],
+   "14": [
+    "Off",
+    "On"
+   ],
+   "15": [
+    "Off",
+    "On"
+   ],
+   "16": [
+    "Off",
+    "On"
+   ],
+   "2097": [
+    "normal",
+    "bypassed"
+   ],
+   "2099": [
+    "normal",
+    "enabled"
+   ]
+  }
+ }
+}

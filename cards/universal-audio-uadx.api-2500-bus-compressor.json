@@ -1,0 +1,138 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.api-2500-bus-compressor",
+  "plugin": "VST3:UADx API 2500 Bus Compressor (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2102, "fingerprint": "7b27f70cacb0", "date": "2026-12-04"},
+  "roles": ["comp.glue", "comp.drums", "comp.parallel"],
+  "type": ["vca"],
+  "color": "colored",
+  "tone": ["punchy", "tight"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": ["API 2500"],
+  "practical": ["auto-gain", "sidechain", "gui-only-controls"],
+  "sound": "A punchy solid-state VCA bus compressor with API transformer colour: New (feed-forward) is firm and clear, Old (feedback) smoother and more vintage, and Thrust keeps the low end from driving it. Reach for it on the mix bus, drum bus or crushed parallel drums.",
+  "params": [
+    {
+      "name": "Threshold",
+      "does": "+10 dB down to -20 dB; the lower the value, the more compression. The default +10 dB barely touches a mix"
+    },
+    {
+      "name": "Ratio",
+      "does": "1.5:1 to oo:1 (limiting); 2:1–3:1 for a bus, 4:1–6:1 for drums",
+      "options": ["1.5:1", "2:1", "3:1", "4:1", "6:1", "10:1", "oo:1"]
+    },
+    {
+      "name": "Attack",
+      "does": "0.03 ms shaves transients off; 10–30 ms lets the drum hit through before it clamps",
+      "options": ["0.03 ms", "0.1 ms", "0.3 ms", "1 ms", "3 ms", "10 ms", "30 ms"]
+    },
+    {
+      "name": "Release",
+      "does": "fixed release from .05 s to 2 s; Vari hands it to Release Vari (continuous 0.05–3 s)",
+      "options": [".05 s", "0.1 s", "0.2 s", "0.5 s", "1 s", "2 s", "Vari"]
+    },
+    {
+      "name": "Knee",
+      "does": "onset of compression: Soft is least obvious, Hard (default) the most",
+      "options": ["Soft", "Medium", "Hard"]
+    },
+    {
+      "name": "Thrust",
+      "does": "filter in the detector: Norm is flat; Med and Loud tilt it (Loud: -15 dB at 20 Hz, +15 dB at 20 kHz) so bass drives it less and the low end keeps its punch. Default Loud",
+      "options": ["Norm", "Med", "Loud"]
+    },
+    {
+      "name": "Type",
+      "does": "New (FF) feed-forward: harder and more transparent; Old (FB) feedback: smoother, more character",
+      "options": ["Old (FB)", "New (FF)"]
+    },
+    {
+      "name": "L/R Link",
+      "does": "how much the channels share gain reduction: 100% fully linked (stable image), Ind independent, 50–90% in between",
+      "options": ["Ind", "50%", "60%", "70%", "80%", "90%", "100%"]
+    },
+    {
+      "name": "Link Shape",
+      "does": "filters the linking signal (LP, HP or both as BP) so only part of the spectrum links the channels; Byp is full band",
+      "options": ["Byp", "LP", "HP", "BP"]
+    },
+    {
+      "name": "Comp In",
+      "does": "Out switches compression off but keeps the amplifier and transformer sound",
+      "options": ["Out", "In"]
+    },
+    {
+      "name": "Gain Enable",
+      "does": "make-up mode: On uses the Gain knob (manual), Off is automatic make-up that follows the compression",
+      "options": ["Off", "On"]
+    },
+    {"name": "Gain", "does": "manual make-up gain, 0 to +24 dB; works only with Gain Enable On"},
+    {"name": "Mix", "does": "dry/wet blend, 0–100 %: built-in parallel compression"},
+    {
+      "name": "Headroom",
+      "does": "internal operating level, a plug-in-only control: a higher dB value means LESS headroom, so the same input compresses harder and with more colour; a lower value is cleaner. Default 16 dB; not for automation (level jumps)",
+      "options": [" 4 dB", " 8 dB", "12 dB", "16 dB", "20 dB", "24 dB", "28 dB"]
+    },
+    {
+      "name": "VU Meter",
+      "does": "only chooses what the window's VU meters show (In, Out, GR); the host cannot read the gain reduction",
+      "options": ["In", "Out", "GR"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Gain", "auto_gain": "Gain Enable"},
+  "start": [
+    {
+      "for": "comp.glue",
+      "set": {"Ratio": "2:1", "Attack": "10 ms", "Release": "0.2 s", "Knee": "Soft", "Thrust": "Med"},
+      "aim": "lower Threshold from +10 dB until the loud parts get 1–3 dB of reduction; check it with reamix gain"
+    },
+    {
+      "for": "comp.drums",
+      "set": {
+        "Ratio": "4:1",
+        "Attack": "3 ms",
+        "Release": "0.1 s",
+        "Knee": "Hard",
+        "Thrust": "Loud",
+        "Type": "New (FF)"
+      },
+      "aim": "3–6 dB of reduction on the hits; a slower Attack (10 ms) if the transients go dull"
+    },
+    {
+      "for": "comp.parallel",
+      "set": {"Ratio": "10:1", "Attack": "0.03 ms", "Release": "0.1 s", "Mix": "30"},
+      "aim": "Threshold low enough for 10+ dB of reduction, then Mix 20–40 % under the dry drums"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Threshold",
+      "text": "The scale runs from +10 dB (minimum) to -20 dB (maximum): the default +10 dB does almost nothing and a lower value compresses more. The panel's printed numbers may differ from the real values; set the dB the host shows",
+      "source": "manual"
+    },
+    {
+      "param": "Type",
+      "text": "With Type on Old (FB) the make-up gain sits inside the detector loop: changing Gain, or the automatic make-up, changes how much it compresses",
+      "source": "manual"
+    },
+    {
+      "param": "Gain Enable",
+      "text": "Default On means manual make-up with Gain at 0 dB, so a compressed signal comes out quieter; Off gives automatic make-up and Gain stops working. The On/Off meaning is read from the manual's description of the MAN switch: confirm with reamix gain",
+      "source": "manual"
+    },
+    {
+      "param": 11,
+      "text": "Two parameters are named Bypass: 11 is the plug-in's hardware bypass (Off/Byp), 2099 REAPER's. Power Off or Master Bypass On also stop all processing; Comp In Out still colours the sound",
+      "source": "reamix"
+    },
+    {
+      "text": "External sidechain is supported, but its switch sits on the plug-in window's control bar and is not a host parameter: route the key with rx.sidechain, then the user turns Sidechain on in the window (not verified live in REAPER)",
+      "source": "manual"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

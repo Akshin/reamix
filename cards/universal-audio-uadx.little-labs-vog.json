@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.little-labs-vog",
+  "plugin": "VST3:UADx Little Labs VOG (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2090, "fingerprint": "5fb98a8b7a82", "date": "2026-12-04"},
+  "roles": ["eq.tone", "eq.filter"],
+  "type": ["filter"],
+  "color": "colored",
+  "tone": ["punchy", "tight"],
+  "era": "modern",
+  "speed": null,
+  "emulates": ["Little Labs VOG (Voice Of God)"],
+  "practical": [],
+  "sound": "A bass resonance tool: a sharp peak at a chosen low frequency with a steep roll-off below it, adding weight and clearing the sub at once. Reach for it to make kicks, 808s, bass and toms bigger, or to add chest to a thin vocal.",
+  "params": [
+    {
+      "name": "Amplitude",
+      "does": "amount of the resonant boost on an arbitrary 0-10 scale (not dB); more boost also cuts harder below the peak; default 5.0"
+    },
+    {
+      "name": "Frequency",
+      "does": "where the peak sits inside the range set by the Center switches, arbitrary 0-10; higher numbers move the peak lower"
+    },
+    {
+      "name": "40Hz Center",
+      "does": "with 100Hz Center picks the range: both Out 18-60 Hz, 40Hz alone In 20-62 Hz, 100Hz alone In 50-180 Hz, both In 100-305 Hz",
+      "options": ["Out", "In"]
+    },
+    {
+      "name": "100Hz Center",
+      "does": "see 40Hz Center: 100Hz alone In suits bass punch and toms, both In snare body and vocal chest",
+      "options": ["Out", "In"]
+    },
+    {
+      "name": "Flat",
+      "does": "In flattens the curve but keeps the modeled circuit, to hear how much low end was added",
+      "options": ["Out", "In"]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "eq.tone",
+      "set": {"40Hz Center": "Out", "100Hz Center": "Out", "Amplitude": "4.0"},
+      "aim": "kick or 808 sub: sweep Frequency until the low end locks to the song's key, then set Amplitude by ear (3-6 is typical)"
+    },
+    {
+      "for": "eq.tone",
+      "set": {"40Hz Center": "Out", "100Hz Center": "In", "Amplitude": "4.0"},
+      "aim": "chest and punch on a thin DI bass; watch single notes blooming"
+    },
+    {
+      "for": "eq.tone",
+      "set": {"40Hz Center": "In", "100Hz Center": "In", "Amplitude": "3.0"},
+      "aim": "weight on a thin vocal without mud"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Amplitude",
+      "text": "Amplitude defaults to 5.0 with the 42 Hz range: the plugin boosts the sub and cuts below it as soon as it is inserted",
+      "source": "reamix"
+    },
+    {
+      "param": "Frequency",
+      "text": "The scale is reversed and arbitrary: a higher Frequency puts the peak lower, and there is no Hz readout; find the spot by ear or with a spectrum",
+      "source": "manual"
+    },
+    {
+      "param": "40Hz Center",
+      "text": "The switch names mislead: 40Hz Center In on its own gives the 42 Hz range, both Out give the 40 Hz range, and both In give 200 Hz",
+      "source": "manual"
+    },
+    {
+      "text": "No output control: the boost raises the level, so match it with the track volume or a trim after it",
+      "source": "reamix"
+    },
+    {
+      "param": "Flat",
+      "text": "Flat still runs the modeled circuit; Power Off is the true bypass. The steep filter shifts phase, so check a processed kick against its other mics",
+      "source": "manual"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

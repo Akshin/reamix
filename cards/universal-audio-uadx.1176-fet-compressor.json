@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "id": "universal-audio-uadx.1176-fet-compressor",
+  "plugin": "VST3:UADx 1176 FET Compressor (Universal Audio (UADx))",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 2091, "fingerprint": "f0f78d2f37e5", "date": "2026-12-04"},
+  "roles": ["comp.vocal", "comp.drums", "comp.bass", "comp.parallel"],
+  "type": ["fet"],
+  "color": "colored",
+  "tone": ["punchy", "aggressive"],
+  "era": "vintage",
+  "speed": "adjustable",
+  "emulates": ["1176LN"],
+  "practical": [],
+  "sound": "The classic FET peak compressor in its LN form: very fast, forward and punchy, with grit that grows as Input goes up. Reach for it to pin vocals, bass and drums in place or for an aggressive All-button sound.",
+  "params": [
+    {
+      "name": "Input",
+      "does": "input attenuator in front of a fixed threshold, -inf to 0 dB (-24 dB at mid-travel); toward 0 dB gives more gain reduction, more level and more distortion at once. The dB figure is not a threshold"
+    },
+    {
+      "name": "Output",
+      "does": "output attenuator, -inf to 0 dB; sets the level after compression without changing it, but higher settings add distortion"
+    },
+    {
+      "name": "Attack",
+      "does": "attack 1.00–7.00, where 7 is the fastest (about 20 µs) and 1 the slowest (about 800 µs); all settings grab transients"
+    },
+    {
+      "name": "Release",
+      "does": "release 1.00–7.00, where 7 is the fastest (about 50 ms) and 1 the slowest (about 1.1 s); program-dependent: it slows down after sustained compression. 5–7 lively, 1–3 smooth"
+    },
+    {
+      "name": "Ratio",
+      "does": "4:1 and 8:1 compress, 12:1 and 20:1 limit; ALL is the all-buttons mode: somewhere between 12:1 and 20:1, with shifting timing and much more distortion",
+      "options": ["4:1", "8:1", "12:1", "20:1", "ALL"]
+    },
+    {
+      "name": "Meter",
+      "does": "only picks what the window's VU shows: GR, +4 or +8 output; OFF switches the whole plugin off",
+      "options": ["OFF", "+4", "+8", "GR"]
+    },
+    {
+      "name": "Wet",
+      "does": "REAPER's dry/wet mix; this model has no Mix of its own, so use it for parallel compression"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "comp.vocal",
+      "set": {"Ratio": "4:1", "Attack": "3.00", "Release": "5.00"},
+      "aim": "raise Input until loud phrases get 3–7 dB of reduction, then match the level with Output"
+    },
+    {
+      "for": "comp.bass",
+      "set": {"Ratio": "4:1", "Attack": "2.00", "Release": "3.00"},
+      "aim": "3–6 dB of reduction on the loud notes; the slower release keeps low notes from distorting"
+    },
+    {
+      "for": "comp.parallel",
+      "set": {"Ratio": "ALL", "Attack": "3.00", "Release": "7.00", "Wet": "30"},
+      "aim": "drive Input for 10+ dB of reduction, then bring Wet down to 20–40 so the crushed sound sits under the dry"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Meter",
+      "text": "Meter = OFF does not just dim the meter: it switches processing off and the audio passes untouched. Keep GR, +4 or +8; Power = Off does the same",
+      "source": "manual"
+    },
+    {
+      "param": "Input",
+      "text": "Input drives compression, level and distortion together, and its dB figure is an attenuator, not a threshold; the same setting gives different amounts on each 1176 model. No gain-reduction readout reaches the host: judge it with reamix gain or by ear, then match the level with Output",
+      "source": "manual"
+    },
+    {
+      "param": "Release",
+      "text": "Higher numbers are faster on both Attack and Release: Release 7 is about 50 ms, 1 about 1.1 s. Fast release on bass or a full mix distorts and pumps",
+      "source": "manual"
+    },
+    {
+      "param": "Wet",
+      "text": "No Mix, Headroom or sidechain filter on this model (the 1176 Rev A, AE and LN Rev E plugins have them): for parallel use REAPER's Wet",
+      "source": "reamix"
+    }
+  ],
+  "source": "UA manual + live parameter list"
+}

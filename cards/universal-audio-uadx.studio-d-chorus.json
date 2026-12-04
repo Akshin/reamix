@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": null,
   "emulates": ["Roland SDD-320 Dimension D"],
-  "practical": ["mono-to-stereo"],
+  "practical": ["mono-to-stereo", "latency"],
   "sound": "A studio chorus that widens and thickens without an obvious wobble: the source just sounds bigger and more spread. Reach for it on pads, background vocals, strings, clean guitars and keys, or a bus that needs to open up without EQ or reverb.",
   "params": [
     {

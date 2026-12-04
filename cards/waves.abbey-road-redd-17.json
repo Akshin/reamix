@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "id": "waves.abbey-road-redd-17",
+  "plugin": "VST3:Abbey Road REDD.17 Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 150, "fingerprint": "3b8453417cda", "date": "2026-12-04"},
+  "roles": ["saturation", "eq.tone", "preamp"],
+  "type": ["console", "tube"],
+  "color": "colored",
+  "tone": ["warm", "gritty"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["EMI REDD.17 valve console"],
+  "practical": ["mid-side", "zero-latency"],
+  "sound": "The late-50s Abbey Road valve desk as an insert: tube preamp drive, simple bass and treble tone controls and optional console noise. Edgier and grittier than the later TG desk; use it on vocals, guitars, drums or a bus for valve colour, from a light sheen to obvious break-up.",
+  "params": [
+    {"name": "Input Gain Left", "does": "-24 to +12 dB into the console model; a hotter input saturates more"},
+    {
+      "name": "Drive",
+      "does": "-24 to +24 (dB, shown without a unit), default -6: how hard the valve stages are pushed; the main colour control"
+    },
+    {"name": "Tone Low Left", "does": "bass tone control, -6 to +6 dB"},
+    {"name": "Tone High Left", "does": "treble tone control, -6 to +6 dB"},
+    {
+      "name": "Bass Lift Left",
+      "does": "three-position low-end switch: Lift adds low end, Pad takes it down, Off is flat",
+      "options": ["Pad ", "Off ", "Lift "]
+    },
+    {"name": "Output Left", "does": "-24 to +12 (dB, shown without a unit): output level after the console"},
+    {"name": "Analog", "does": "Off up to 24: level of the modelled console hum and noise; Off by default"},
+    {
+      "name": "Spread",
+      "does": "stereo processing mode, not a width control: Stereo, Duo (L and R set separately) or MS (Left = Mid, Right = Side)",
+      "options": ["Stereo ", "Duo ", "MS "]
+    },
+    {
+      "name": "Channel 1",
+      "does": "which of two modelled console channels (I or II) processes the first side; Channel 2 does the same for the second",
+      "options": ["I ", "II "]
+    },
+    {
+      "name": "Monitor",
+      "does": "listen to Left, Right, Mono or Stereo; leave on Stereo",
+      "options": ["Left ", "Mono ", "Stereo ", "Right "]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Left", "auto_gain": null},
+  "start": [
+    {
+      "for": "saturation",
+      "set": {"Drive": "0.0", "Tone High Left": "1.0", "Tone High Right": "1.0"},
+      "aim": "light valve colour; raise Drive toward +6…+12 for audible break-up and match the level with Output Left/Right"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Input Gain Right",
+      "text": "Gain, tone and output controls exist per side (Left / Right) with no link parameter: set both, or the two sides differ",
+      "source": "reamix"
+    },
+    {
+      "param": "Drive",
+      "text": "Drive and Input Gain both change the saturation and the level: compare at matched loudness with reamix gain, and keep Monitor on Stereo",
+      "source": "knowledge"
+    },
+    {
+      "param": "Analog",
+      "text": "Raising Analog adds console hum and noise to the whole track, audible in quiet passages; keep it Off unless the noise is wanted",
+      "source": "knowledge"
+    },
+    {
+      "param": "Spread",
+      "text": "Named Spread but it is the stereo mode: MS turns the Left controls into Mid and the Right controls into Side",
+      "source": "reamix"
+    },
+    {
+      "param": 0,
+      "text": "Parameter 0 is the plugin's own Bypass, apart from REAPER's Bypass (147)",
+      "source": "reamix"
+    }
+  ],
+  "source": "knowledge + live parameter list"
+}

@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": "program-dependent",
   "emulates": [],
-  "practical": ["auto-gain"],
+  "practical": ["auto-gain", "latency"],
   "sound": "A simple tube channel: preamp with Low/Hi gain, three-band EQ (10 kHz and 110 Hz shelves, sweepable mid) and a one-knob opto leveler. Warm, forgiving colour; reach for it for quick, safe tone and levelling on vocals, guitars, bass and keys.",
   "params": [
     {

@@ -11,7 +11,7 @@
   "era": null,
   "speed": null,
   "emulates": ["Neumann U47, U67, U87, TLM 103, AKG C12, C414, Sony C800G and other classic mics"],
-  "practical": ["gui-only-controls"],
+  "practical": ["gui-only-controls", "zero-latency"],
   "sound": "Mic modeling for tracks recorded with a UA Standard Series mic (SC-1, SP-1, SD-1/3/5/7): swaps the recorded mic's character for a classic condenser, dynamic or ribbon, with proximity and axis control. Reach for it when a vocal or instrument needs a different mic's tone after tracking.",
   "params": [
     {

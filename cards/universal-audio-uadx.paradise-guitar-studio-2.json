@@ -22,7 +22,7 @@
     "Mesa/Boogie Dual Rectifier",
     "Alembic F-2B"
   ],
-  "practical": ["gui-only-controls", "presets-matter", "mono-to-stereo"],
+  "practical": ["gui-only-controls", "presets-matter", "mono-to-stereo", "latency"],
   "sound": "A whole guitar rig in one plug-in: ten UA amp models from vintage cleans to modern high gain, 50+ miked cabs, four room types, 30+ pedals and studio effects before and after the amp, gate and limiter. Reach for it on a DI guitar, or a DI bass through the cleaner amps, for a complete chain.",
   "params": [
     {

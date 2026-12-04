@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "id": "waves.rbass",
+  "plugin": "VST3:RBass Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 138, "fingerprint": "f1c7253986f6", "date": "2026-12-04"},
+  "roles": ["exciter"],
+  "type": ["digital"],
+  "color": "colored",
+  "tone": ["warm"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["zero-latency"],
+  "sound": "A simple psychoacoustic bass enhancer (the MaxxBass idea with three controls): it adds harmonics of the lowest notes, or replaces them, so the bass is heard on small speakers. Reach for it to bring a bass or kick forward without boosting the sub or losing headroom.",
+  "params": [
+    {
+      "name": "Frequency",
+      "does": "32–256 Hz: harmonics are generated from the content below it; set near the source's fundamental, about 100 Hz for bass guitar. Too high and the effect is weak, too low and the bass blurs"
+    },
+    {
+      "name": "Intensity",
+      "does": "-24 to +24 dB level of the generated harmonics; default 0 dB is already strong, start around -10 dB in a mix"
+    },
+    {
+      "name": "Orig. In-Out",
+      "does": "In (default) keeps the original lows below Frequency; Out removes them and leaves only the harmonics",
+      "options": ["In ", "Out "]
+    },
+    {"name": "Out Gain", "does": "output level, -30 to 0 dB: can only cut"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Out Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "exciter",
+      "set": {"Frequency": "100", "Intensity": "-10.0", "Orig. In-Out": "In "},
+      "aim": "raise Intensity until the bass line reads on small speakers without turning fuzzy, then lower Out Gain to match bypass"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Intensity",
+      "text": "Intensity defaults to 0 dB, which already adds plenty: inserting RBass makes the low end louder and grittier at once; start lower and raise it slowly",
+      "source": "manual"
+    },
+    {
+      "param": "Out Gain",
+      "text": "The process raises level and peaks while Out Gain can only cut: lower it to match bypass before judging, and keep headroom after it",
+      "source": "manual"
+    },
+    {
+      "param": "Orig. In-Out",
+      "text": "Out removes all original lows below Frequency: right for one known small speaker, thin on full-range playback",
+      "source": "manual"
+    },
+    {"param": 0, "text": "Index 0 is the plugin's own Bypass (Off/On); 135 is REAPER's", "source": "reamix"}
+  ],
+  "source": "Waves manual + live parameter list"
+}

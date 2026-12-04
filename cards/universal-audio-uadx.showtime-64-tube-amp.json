@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": null,
   "emulates": ["Fender Showman (early '60s piggyback head with 2x12 cab)"],
-  "practical": ["presets-matter"],
+  "practical": ["presets-matter", "latency"],
   "sound": "A high-headroom American piggyback amp: huge, loud cleans with deep lows and twangy highs that barely break up, plus a lush harmonic vibrato. Reach for it on a DI guitar for surf, twang and big clean parts, as a clean base for drive, or on detuned guitar and bass.",
   "params": [
     {

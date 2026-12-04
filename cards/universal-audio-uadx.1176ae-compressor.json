@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": "adjustable",
   "emulates": ["1176AE"],
-  "practical": [],
+  "practical": ["latency"],
   "sound": "The 40th Anniversary 1176: the LN-style FET sound with a gentle 2:1 ratio and a fixed 10 ms slow attack. Reach for it when a 1176 should be softer: smooth vocal leveling or bass that keeps its attack.",
   "params": [
     {

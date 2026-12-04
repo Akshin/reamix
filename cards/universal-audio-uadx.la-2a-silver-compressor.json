@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": "program-dependent",
   "emulates": ["LA-2A Silver"],
-  "practical": [],
+  "practical": ["latency"],
   "sound": "The late-60s Silver LA-2A: smooth tube optical compression with the fastest time constant of the collection, so it also handles drums and percussion. The most versatile choice for vocals, bass and transient-rich sources.",
   "params": [
     {

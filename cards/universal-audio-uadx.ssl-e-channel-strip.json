@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": "adjustable",
   "emulates": ["SSL 4000 E (82E10)", "SSL 02 Brown EQ", "SSL 242 Black EQ"],
-  "practical": ["auto-gain", "sidechain", "gui-only-controls"],
+  "practical": ["auto-gain", "sidechain", "gui-only-controls", "latency"],
   "sound": "SSL 4000 E console channel: preamp with Jensen transformer, VCA compressor with auto make-up, expander/gate, Brown or Black four-band EQ and high/low-pass filters. Punchy, tight and present; reach for it on drums, vocals and anything that must cut.",
   "params": [
     {"name": "COMP Ratio", "does": "1:1 to Inf, continuous; 2–4 for vocals, 4–10 for drums, Inf to limit"},

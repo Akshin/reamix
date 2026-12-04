@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "waves.abbey-road-the-king-s-microphones",
+  "plugin": "VST3:Abbey Road The King's Microphones Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 136, "fingerprint": "ac6a62d1a16e", "date": "2026-12-04"},
+  "roles": ["mic", "eq.tone", "lofi"],
+  "type": ["mic-model"],
+  "color": "heavy",
+  "tone": [],
+  "era": "vintage",
+  "speed": null,
+  "emulates": [
+    "Marconi-Reisz carbon microphone of King George V (c. 1925)",
+    "EMI CPM201 moving-coil microphones of King George VI and Queen Elizabeth (1936)"
+  ],
+  "practical": ["gui-only-controls", "latency"],
+  "sound": "Three 1920s–30s royal broadcast microphones at three distances, used as a strongly coloured, band-limited filter: the carbon King George V gives an old-radio sound, the two moving-coil mics are fuller. Reach for it for vintage or lo-fi effects on vocals, drums, guitars or synths.",
+  "params": [
+    {
+      "name": "Mic and Position",
+      "does": "microphone and distance: King George V (carbon, narrowest, old-radio), King George VI (moving coil), Queen Elizabeth (moving coil, a little more low end); Close is about 5 cm with proximity bass, Ambient about 40 cm, Natural the plain response",
+      "options": [
+        "King George V - Position 1 Close ",
+        "King George V - Position 2 Ambient ",
+        "King George V - Position 3 Natural ",
+        "King George VI - Position 1 Close ",
+        "King George VI - Position 2 Ambient ",
+        "King George VI - Position 3 Natural ",
+        "Queen Elizabeth - Position 1 Close ",
+        "Queen Elizabeth - Position 2 Ambient ",
+        "Queen Elizabeth - Position 3 Natural "
+      ]
+    },
+    {"name": "Gain", "does": "input level, -48 to +12 dB: set it to keep the level up and avoid clipping"},
+    {"name": "Bypass", "p": 0, "does": "the plugin's own bypass"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "mic",
+      "set": {"Mic and Position": "King George V - Position 3 Natural "},
+      "aim": "an old-radio, band-limited voice or instrument; blend with REAPER's Wet (134) for a subtler colour"
+    },
+    {
+      "for": "eq.tone",
+      "set": {"Mic and Position": "Queen Elizabeth - Position 1 Close "},
+      "aim": "a fuller vintage colour with proximity bass; match the level with Gain"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Gain",
+      "text": "The mic responses cut a lot of the spectrum, so the level drops and differs between choices: match it with Gain after every change before judging",
+      "source": "manual"
+    },
+    {
+      "param": "Gain",
+      "text": "Gain's scale is not linear: the middle of its range shows -18 dB; set it by its displayed dB value",
+      "source": "reamix"
+    },
+    {
+      "text": "The Trim button (suggests and applies the gain for the loudest clean level) and the peak meter are window-only",
+      "source": "manual"
+    },
+    {
+      "param": 0,
+      "text": "Bypass (0) is the plugin's own bypass, separate from REAPER's Bypass (133); address them by index",
+      "source": "reamix"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

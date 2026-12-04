@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": null,
   "emulates": ["Fender Deluxe Reverb (1965, blackface)"],
-  "practical": ["presets-matter"],
+  "practical": ["presets-matter", "latency"],
   "sound": "The American blackface combo: big, glassy cleans that break up sweetly when pushed, with tube spring reverb and tremolo built in. Reach for it on a DI guitar for clean to bluesy parts; the Lead and D-Tex mods take it into overdrive.",
   "params": [
     {

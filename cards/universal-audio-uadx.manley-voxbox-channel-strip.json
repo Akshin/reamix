@@ -11,7 +11,7 @@
   "era": "modern",
   "speed": "adjustable",
   "emulates": ["Manley VOXBOX"],
-  "practical": [],
+  "practical": ["latency"],
   "sound": "Manley's vocal channel: tube preamp, opto compressor placed before it, passive Pultec MEQ-5-style three-band EQ and an opto de-esser/limiter. Smooth, rich and polished; reach for it on lead vocals, also bass and acoustic sources.",
   "params": [
     {

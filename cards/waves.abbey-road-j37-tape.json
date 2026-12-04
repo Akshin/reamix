@@ -1,0 +1,134 @@
+{
+  "schema": 1,
+  "id": "waves.abbey-road-j37-tape",
+  "plugin": "VST3:Abbey Road J37 Tape Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 161, "fingerprint": "410a1d5e98a6", "date": "2026-12-04"},
+  "roles": ["tape", "saturation", "delay"],
+  "type": ["tape", "tape-delay"],
+  "color": "colored",
+  "tone": ["warm", "smooth", "gritty"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Studer J37 4-track at Abbey Road, EMI tape 888, 811 and 815"],
+  "practical": ["auto-gain", "presets-matter", "latency"],
+  "sound": "The Studer J37 4-track machine of the mid-60s Abbey Road records, with three EMI tape formulas, plus a tape slap/feedback delay. Tape compression without pumping, softened transients and harmonic warmth: from a light polish (815, 15 ips) to grainy lo-fi (888, 7.5 ips).",
+  "params": [
+    {
+      "name": "Input Level",
+      "does": "-18 to +18 dB into the tape, default -9: higher means more saturation, distortion and tape compression"
+    },
+    {"name": "Output Level", "does": "-18 to +18 dB after the tape, default +9"},
+    {
+      "name": "Level Link",
+      "does": "On (default): Input and Output move in opposite directions, so the drive changes but the level stays about the same",
+      "options": ["Off ", "On "]
+    },
+    {
+      "name": "Formula",
+      "does": "tape: 815 (default) flattest and cleanest, 811 brighter than 888 with less distortion, 888 grainiest with extra distortion between 1 and 8 kHz",
+      "options": ["888 ", "811 ", "815 "]
+    },
+    {
+      "name": "Speed",
+      "does": "ips: 15 keeps the highs (vocals, acoustic, strings); 7.5 tighter lows and fewer highs (kick, bass, electric guitars)",
+      "options": ["7.5 ", "15 "]
+    },
+    {
+      "name": "Bias",
+      "does": "record bias: nominal or 3 / 5 dB over; changes the high end and distortion",
+      "options": ["Nom ", "+ 3 ", "+ 5 "]
+    },
+    {
+      "name": "Modeled Tracks",
+      "does": "which modelled tape track processes each side: 2+3 (default) uses different tracks on L and R, wider; 2 or 3 the same on both",
+      "options": ["2 ", "2+3 ", "3 "]
+    },
+    {
+      "name": "Saturation",
+      "does": "0–30: an extra saturation stage, different from driving Input Level; both can be used together"
+    },
+    {
+      "name": "WOW Depth",
+      "does": "pitch wobble amount relative to the measured machine: Off up to +50 (shown with a dB unit); 0 is the machine's own wow. Flutter Depth works the same way"
+    },
+    {"name": "Noise Level", "does": "Off up to +24: modelled tape noise; Off by default"},
+    {
+      "name": "Delay Mode",
+      "does": "Insert adds the delay to the direct sound; Send/Return outputs the delay only, for a send track",
+      "options": ["Insert ", "Send/Return "]
+    },
+    {
+      "name": "Delay Type",
+      "does": "Slap (single echo), Feedback (repeats) or Ping Pong (stereo repeats)",
+      "options": ["Slap ", "Feedback ", "Ping Pong "]
+    },
+    {
+      "name": "Delay Slap Level L",
+      "does": "slap echo level, Off (default) to 0 dB; used when Delay Type is Slap"
+    },
+    {
+      "name": "Delay Feedback Level L",
+      "does": "repeat level, Off (default) to 100 %; used by Feedback and Ping Pong; 50 % and above can run away"
+    },
+    {
+      "name": "Delay Time L",
+      "does": "1–2000 ms, default 184 ms (the 7.5 ips head gap); Delay Sync switches to note values"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Level", "auto_gain": "Level Link"},
+  "start": [
+    {
+      "for": "tape",
+      "set": {"Formula": "811 ", "Speed": "15 ", "Bias": "Nom ", "Input Level": "-3.0", "Output Level": "3.0"},
+      "aim": "peaks around +1…+2 VU in the window; more Input Level for more tape compression, 815 for less colour"
+    },
+    {
+      "for": "saturation",
+      "set": {"Formula": "888 ", "Speed": "7.5 ", "Saturation": "10.0"},
+      "aim": "dirty 60s character on guitars, drums or a dubbed vocal; raise Saturation and Input Level until it crunches"
+    },
+    {
+      "for": "delay",
+      "set": {
+        "Delay Mode": "Send/Return ",
+        "Delay Type": "Slap ",
+        "Delay Slap Level L": "0.0",
+        "Delay Slap Level R": "0.0",
+        "Delay Time L": "120",
+        "Delay Time R": "120"
+      },
+      "aim": "classic tape slap on a send track, 80–150 ms; darken it with Delay LP"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Level Link",
+      "text": "Level Link is On and the defaults are Input -9 / Output +9: raising Input lowers Output in the window. To set the output level on its own, turn Level Link Off; 0 / 0 is the closest to the original calibration",
+      "source": "manual"
+    },
+    {
+      "param": "WOW Depth",
+      "text": "Wow and flutter are on at the defaults: 0.0 is the machine's measured amount, not none. Set WOW Depth and Flutter Depth to Off (their minimum) for steady pitch",
+      "source": "manual"
+    },
+    {
+      "param": "Delay Mode",
+      "text": "Send/Return removes the direct sound: only for a send track. The delay has separate L/R parameters and separate Slap and Feedback levels; Delay Link joins L and R in the window, but whether it moves the R parameter when the host sets L is not verified: set both",
+      "source": "manual"
+    },
+    {
+      "param": "Modeled Tracks",
+      "text": "On the stereo plugin the default 2+3 processes L and R with different tape tracks, widening and slightly unbalancing the image; choose 2 or 3 to keep the sides identical",
+      "source": "manual"
+    },
+    {
+      "param": 0,
+      "text": "Parameter 0 is the plugin's own Bypass, apart from REAPER's Bypass (158); Noise Level adds hiss once it leaves Off",
+      "source": "reamix"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

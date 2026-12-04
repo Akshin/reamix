@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "id": "waves.center",
+  "plugin": "VST3:Center Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 140, "fingerprint": "38d0f1bc78bc", "date": "2026-12-04"},
+  "roles": ["width"],
+  "type": ["utility"],
+  "color": "subtle",
+  "tone": ["wide"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["mid-side", "latency"],
+  "sound": "Splits a stereo signal into the phantom centre and the sides with a dynamic detector rather than plain M/S, then rebalances them: pull a vocal up or down in a finished mix, widen or narrow a stereo source, re-image overheads.",
+  "params": [
+    {
+      "name": "Center",
+      "does": "level of the detected phantom centre, Off to +6 dB; the fader is not linear (its midpoint is about -12 dB)"
+    },
+    {
+      "name": "Sides",
+      "does": "level of everything that differs between left and right, Off to +6 dB; same scale as Center"
+    },
+    {
+      "name": "Low",
+      "does": "where the low end goes, 0–100: toward 0 it is treated as centre, toward 100 as sides; 50 neutral. Raise it to keep kick and bass when Center is lowered"
+    },
+    {
+      "name": "High",
+      "does": "where the high end goes, 0–100 (0 centre, 100 sides); 50 neutral. Raising it moves cymbals and air out of the centre"
+    },
+    {
+      "name": "Punch",
+      "does": "where transients go, 0–100 (0 centre, 100 sides); 50 neutral. It also changes what the detector counts as centre"
+    },
+    {"name": "Master Gain", "does": "overall output, -24 to +6 dB"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Master Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "width",
+      "set": {"Center": "-2.0", "Low": "70.0", "Punch": "70.0"},
+      "aim": "lead vocal 1–2 dB lower in a finished stereo mix while kick, bass and drum hits stay put"
+    },
+    {
+      "for": "width",
+      "set": {"Sides": "2.0", "Master Gain": "-1.0"},
+      "aim": "a slightly wider stereo source at the same loudness; check it in mono"
+    }
+  ],
+  "traps": [
+    {
+      "text": "Detection is dynamic, not fixed M/S math: large Center or Sides moves can make sources wobble between the centre and the sides or sound processed. Keep moves to a few dB and check by ear",
+      "source": "knowledge"
+    },
+    {
+      "param": "Master Gain",
+      "text": "Raising Center or Sides makes the track louder; match the level with Master Gain before comparing",
+      "source": "knowledge"
+    },
+    {
+      "param": "Center",
+      "text": "A mono or near-mono source is all centre: Sides then does almost nothing and Center acts as a plain gain",
+      "source": "manual"
+    },
+    {
+      "param": 0,
+      "text": "Two parameters are named Bypass: 0 is the plugin's own switch (Off/On), 137 is REAPER's; address them by index",
+      "source": "reamix"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

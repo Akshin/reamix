@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "waves.vu-meter",
+  "plugin": "VST3:VU Meter Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 134, "fingerprint": "1cf669e78bed", "date": "2026-12-04"},
+  "roles": ["meter.loudness", "meter.level"],
+  "type": ["meter"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["analog VU meter"],
+  "practical": ["gui-only-controls", "zero-latency"],
+  "sound": "A classic VU meter with slow, averaging ballistics (about 300 ms) calibrated to a digital reference; the audio passes untouched. Reach for it to judge average level and headroom of tracks and buses the way analog gear was gain-staged.",
+  "params": [
+    {
+      "name": "Bypass",
+      "p": 0,
+      "does": "the plugin's own bypass, the only host parameter; headroom calibration, graphic delay and display size are set in the window"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [],
+  "traps": [
+    {
+      "text": "The needle position is not a host parameter: the assistant cannot read it; measure levels with reamix's own analysis and leave the meter for the user's eyes",
+      "source": "reamix"
+    },
+    {
+      "text": "Headroom (4–26 dB, default 18: 0 VU = -18 dBFS) is set only in the window: a reading of 0 VU means different levels at different calibrations",
+      "source": "manual"
+    },
+    {
+      "text": "A VU meter averages and misses short peaks: it says nothing about clipping beyond its clip LED; check peaks separately",
+      "source": "manual"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

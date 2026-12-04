@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": null,
   "emulates": ["Marshall 1959 Super Lead (1968 plexi)", "Marshall Super Bass", "Variac'd 'brown sound' plexi"],
-  "practical": ["presets-matter"],
+  "practical": ["presets-matter", "latency"],
   "sound": "The 100-watt British plexi head: open, crunchy rock rhythm, thick leads, and a hot-rodded high-gain Brown model. Reach for it on a DI guitar for classic and hard rock; the Bass model is the cleanest and darkest, a good base for pedals or a fat clean.",
   "params": [
     {

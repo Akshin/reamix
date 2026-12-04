@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "id": "waves.api-560",
+  "plugin": "VST3:API-560 Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 148, "fingerprint": "24fc7478ca02", "date": "2026-12-04"},
+  "roles": ["eq.tone"],
+  "type": ["graphic"],
+  "color": "subtle",
+  "tone": ["punchy"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["API 560 10-band graphic EQ"],
+  "practical": ["latency"],
+  "sound": "API's 10-band octave graphic EQ with proportional Q: broad and gentle at small settings, focused at big ones. Reach for it for fast broad tone moves on drums, bass and guitars, or for punchy lows and mids on a bus.",
+  "params": [
+    {"name": "Band 31Hz", "does": "octave band at 31 Hz, ±12 dB: sub weight"},
+    {"name": "Band 63Hz", "does": "63 Hz, ±12 dB: kick and bass body"},
+    {"name": "Band 125Hz", "does": "125 Hz, ±12 dB: warmth, or boom when boosted"},
+    {"name": "Band 250Hz", "does": "250 Hz, ±12 dB: thickness, or mud"},
+    {"name": "Band 500Hz", "does": "500 Hz, ±12 dB: boxiness"},
+    {"name": "Band 1kHz", "does": "1 kHz, ±12 dB: nasal, honk"},
+    {"name": "Band 2kHz", "does": "2 kHz, ±12 dB: presence, attack of guitars and snare"},
+    {"name": "Band 4kHz", "does": "4 kHz, ±12 dB: bite, edge; harsh when overdone"},
+    {"name": "Band 8kHz", "does": "8 kHz, ±12 dB: definition, sibilance"},
+    {"name": "Band 16kHz", "does": "16 kHz, ±12 dB: air"},
+    {"name": "Analog", "does": "analog modelling of the unit; Off by default", "options": ["Off ", "On "]},
+    {"name": "Output", "does": "output level, -18 to +18 dB"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [],
+  "traps": [
+    {
+      "param": "Band 250Hz",
+      "text": "Proportional Q: a band narrows as its gain grows, and neighbouring octave bands overlap, so boosting two adjacent bands adds up to more than either value",
+      "source": "manual"
+    },
+    {
+      "param": "Polarity",
+      "text": "Polarity In flips the polarity (the name reads like a bypass); keep it Out unless a phase fix is wanted",
+      "source": "reamix"
+    },
+    {
+      "param": "In",
+      "text": "In Out switches the EQ off but keeps the Analog modelling; Bypass (0) is the plugin's own, 145 is REAPER's",
+      "source": "manual"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

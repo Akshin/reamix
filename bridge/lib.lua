@@ -42,11 +42,14 @@ local function contains(haystack, needle)
   return haystack:lower():find(needle:lower(), 1, true) ~= nil
 end
 
--- One candidate from a list by a string reference: exact name first, then substring.
+local function trim(s) return (s:gsub('^%s+', ''):gsub('%s+$', '')) end
+
+-- One candidate from a list by a string reference: exact name first, then substring. Spaces at the
+-- edges do not count: Waves writes its switch texts with a trailing one ("Off ").
 local function pick(items, ref, what)
   local exact, partial = {}, {}
   for _, it in ipairs(items) do
-    if it.name == ref then exact[#exact + 1] = it
+    if it.name == ref or trim(it.name) == trim(ref) then exact[#exact + 1] = it
     elseif contains(it.name, ref) then partial[#partial + 1] = it end
   end
   local found = #exact > 0 and exact or partial

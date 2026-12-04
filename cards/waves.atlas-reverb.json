@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "id": "waves.atlas-reverb",
+  "plugin": "VST3:Atlas Reverb Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 155, "fingerprint": "4d3597eb29ba", "date": "2026-12-04"},
+  "roles": ["reverb"],
+  "type": ["algorithmic", "hall", "room", "plate"],
+  "color": "subtle",
+  "tone": ["lush", "smooth", "wide"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["gui-only-controls", "presets-matter", "zero-latency"],
+  "sound": "A modern algorithmic reverb built on tuned programs (halls, rooms, plates, chambers, springs, modulated and cinematic spaces) with decay damping, modulation and a built-in ducker. Reach for it on a send for vocals, drums or pads when a mix-ready space is wanted quickly.",
+  "params": [
+    {
+      "name": "Pre Delay",
+      "does": "gap before the reverb, 0–500 ms: low for natural ambience, 20–60 ms keeps vocals and drums clear"
+    },
+    {
+      "name": "Decay",
+      "does": "tail length, 0.10–40 s (shown in Sec); in some short, tap-based or chorus-like programs it does little"
+    },
+    {
+      "name": "Reverb Mix",
+      "does": "dry/wet, 0–100 %, default 100: 100 on a send, lower on an insert; kept when the program changes"
+    },
+    {
+      "name": "Damping Low Ratio",
+      "does": "how long the lows last against the main decay, 0.10–2.00: below 1 tighter, above 1 more bloom"
+    },
+    {"name": "Damping Low Freq", "does": "where the low damping acts, 16–1600 Hz"},
+    {
+      "name": "Damping High Ratio",
+      "does": "how long the highs last, 0.10–2.00: below 1 the tail darkens as it fades"
+    },
+    {"name": "Damping High Freq", "does": "where the high damping acts, 1000–21000 Hz"},
+    {
+      "name": "EQ Low-F Gain",
+      "does": "low band of the output EQ on the reverb, -24 to +12 dB; cut to clear mud. Frequency with EQ Low-F Freq (16–1600 Hz)"
+    },
+    {
+      "name": "EQ Hi-F Gain",
+      "does": "high band of the output EQ, -24 to +12 dB; frequency with EQ Hi-F Freq (1–21 kHz)"
+    },
+    {"name": "Size", "does": "perceived size, 1–100; its exact effect depends on the program"},
+    {"name": "Density", "does": "reflection density, 0.00–0.71: low is sparse and grainy, high smooth"},
+    {
+      "name": "Depth",
+      "does": "modulation amount, 0.00–1.00: more motion, width and shimmer; keep low for a stable space"
+    },
+    {
+      "name": "Ducker On",
+      "does": "turns the ducker on: the reverb dips while the input is loud and blooms in the gaps",
+      "options": ["Off ", "On "]
+    },
+    {
+      "name": "Ducker Range",
+      "does": "how far the reverb ducks, 0 to -100 dB; 0 means no ducking. Ducker Threshold (-60–0 dB) sets when it starts, Ducker Release (1–1000 ms) how fast it returns"
+    },
+    {
+      "name": "Width",
+      "does": "stereo width of the reverb, 0.00–1.40, default 1.00 (not described in the manual; 0 is presumably mono)"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "reverb",
+      "set": {
+        "Reverb Mix": "100",
+        "Pre Delay": "30",
+        "Decay": "1.8",
+        "Damping Low Ratio": "0.80",
+        "EQ Low-F Gain": "-6.0"
+      },
+      "aim": "a vocal or instrument reverb on a send, after choosing a hall or plate program in the window"
+    },
+    {
+      "for": "reverb",
+      "set": {"Reverb Mix": "20", "Pre Delay": "10", "Decay": "1.0"},
+      "aim": "a room or plate program on a single insert, felt more than heard"
+    }
+  ],
+  "traps": [
+    {
+      "text": "The category and program are chosen only in the plugin window (not host parameters), and changing the program reloads every control except Reverb Mix, Output and the ducker: pick the program first, then set parameters",
+      "source": "manual"
+    },
+    {
+      "param": "Reverb Mix",
+      "text": "Reverb Mix is 100 % by default: on an insert the dry track is gone. Keep 100 on a send, 10–30 % on an insert; REAPER's own Wet (153) is a second mix",
+      "source": "reamix"
+    },
+    {
+      "param": "Ducker On",
+      "text": "Two ducker switches reach the host, Ducker On and Ducker On 2, both Off by default; which one the window's indicators map to is not verified, so check that ducking is heard. Ducker Range at 0 dB also means no ducking",
+      "source": "reamix"
+    },
+    {
+      "param": "Ducker Threshold",
+      "text": "The ducker listens to the plugin's own input: on a send it reacts to everything sent to the return, not to one lead source",
+      "source": "knowledge"
+    },
+    {
+      "param": "Decay",
+      "text": "Decay may barely change the sound in short rooms, ensemble/chorus-like and tap-based programs; shorten those with Size or another program",
+      "source": "manual"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

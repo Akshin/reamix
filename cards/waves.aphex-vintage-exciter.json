@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "id": "waves.aphex-vintage-exciter",
+  "plugin": "VST3:Aphex Vintage Exciter Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 141, "fingerprint": "b5e1a5c3332c", "date": "2026-12-04"},
+  "roles": ["exciter"],
+  "type": ["tube"],
+  "color": "colored",
+  "tone": ["bright", "airy"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Aphex 402 Aural Exciter (tube)"],
+  "practical": ["zero-latency"],
+  "sound": "The tube Aphex Aural Exciter of late-70s records: adds generated upper harmonics for presence, brightness and detail that EQ alone does not give. Reach for it on vocals that need to cut through, or sparingly on a mix or bus.",
+  "params": [
+    {
+      "name": "Mode",
+      "does": "Mix1: insert use with the unit's classic aux-return sound (default); Mix2: the unit's own insert mix, stronger; AX: effect signal only, for an aux return; BP: the unit's bypass path, still coloured",
+      "options": ["BP ", "Mix1 ", "Mix2 ", "AX "]
+    },
+    {
+      "name": "AX Mix",
+      "does": "amount of excitement added to the dry signal, 0–10, default 7.87; works in Mix1 and Mix2 only"
+    },
+    {"name": "Input", "does": "input gain, -18 to +18 dB; the level going in changes the sound noticeably"},
+    {"name": "Output", "does": "output gain, -18 to +18 dB, default -2.5 dB"},
+    {
+      "name": "Noise",
+      "does": "modelled analog noise, from Off (default) up to the original unit's level (Orig.)"
+    },
+    {"name": "Mains", "does": "modelled power-supply hum", "options": ["Off ", "50Hz ", "60Hz "]},
+    {
+      "name": "Meter",
+      "does": "what the window's VU meter shows; does not change the sound",
+      "options": ["In ", "Out ", "AX "]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "exciter",
+      "set": {"Mode": "Mix1 ", "AX Mix": "4.00", "Output": "0.0"},
+      "aim": "more presence and detail on a vocal without harshness; raise AX Mix until it cuts through, then match the bypassed level with Output"
+    },
+    {
+      "for": "exciter",
+      "set": {"Mode": "AX ", "Output": "0.0"},
+      "aim": "on an aux return fed by sends: blend the excitement in with the send levels"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Mode",
+      "text": "BP is not a true bypass: it models the hardware's bypass path and still colours the sound; use Bypass (0) or REAPER's Bypass (138) to compare",
+      "source": "manual"
+    },
+    {
+      "param": "AX Mix",
+      "text": "In Mix2 the result depends on AX Mix in a non-linear way: up to about 4.5 subtle, about 4.5–7.2 a dip in the response, above 7.2 a strong, obvious sound",
+      "source": "manual"
+    },
+    {
+      "param": "Mode",
+      "text": "AX passes only the effect, so on a track insert the dry sound disappears; AX Mix does nothing in AX and BP",
+      "source": "manual"
+    },
+    {
+      "param": "Mains",
+      "text": "Mains adds 50 or 60 Hz hum and Noise adds hiss: both are off by default; keep them off unless the noise is wanted",
+      "source": "manual"
+    },
+    {
+      "param": "Output",
+      "text": "Output defaults to -2.5 dB and Input drives the tube stage: the level differs from bypass even before AX Mix; match it with Output before judging",
+      "source": "reamix"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

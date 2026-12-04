@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "id": "waves.s1-ms-matrix",
+  "plugin": "VST3:S1 MS Matrix Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 134, "fingerprint": "1cf669e78bed", "date": "2026-12-04"},
+  "roles": ["width"],
+  "type": ["mid-side", "utility"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["mid-side", "zero-latency"],
+  "sound": "A bare mid/side matrix with no controls: left/right in, mid on the left channel and side on the right out, and the same matrix turns M/S back into left/right. Reach for a pair of them around an EQ or other processor to treat the centre and the sides separately.",
+  "params": [{"name": "Bypass", "p": 0, "does": "the plugin's own bypass, its only control"}],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [],
+  "traps": [
+    {
+      "text": "Each matrix lowers the level by 3 dB to avoid clipping: an encode-decode pair is 6 dB down; make it up after the second one",
+      "source": "manual"
+    },
+    {
+      "text": "Between the two matrices the left channel carries M and the right carries S: a processor there must work on its channels separately (unlinked), or it treats mid and side alike",
+      "source": "manual"
+    },
+    {
+      "text": "To decode, a second MS Matrix works, or an S1 Imager/Shuffler with MS/LR Input set to M-input-S, which also gives width and gain controls",
+      "source": "manual"
+    },
+    {
+      "param": 0,
+      "text": "Bypass (0) is the plugin's own bypass, separate from REAPER's Bypass (131); bypassing only one matrix of a pair leaves the track in M/S",
+      "source": "reamix"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

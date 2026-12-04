@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": null,
   "emulates": ["UA 610-A"],
-  "practical": [],
+  "practical": ["latency"],
   "sound": "A vintage 1960s tube console preamp with two fixed, broad shelves (100 Hz, 10 kHz): it thickens and warms whatever passes, from clean to clipped as its two gain stages are pushed. Reach for it for tube body on vocals, bass, horns and strings.",
   "params": [
     {

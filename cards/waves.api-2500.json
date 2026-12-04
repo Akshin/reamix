@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "id": "waves.api-2500",
+  "plugin": "VST3:API-2500 Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 150, "fingerprint": "bfb399caa1e3", "date": "2026-12-04"},
+  "roles": ["comp.glue", "comp.drums", "comp.bass", "comp.parallel"],
+  "type": ["vca"],
+  "color": "subtle",
+  "tone": ["punchy", "aggressive", "tight"],
+  "era": null,
+  "speed": "adjustable",
+  "emulates": ["API 2500 stereo bus compressor"],
+  "practical": ["auto-gain", "sidechain", "zero-latency"],
+  "sound": "API's stereo bus compressor: punchy and forward, with knee, detector tilt (Thrust) and feed-forward or feed-back modes that take it from clean modern control to vintage-style grab. Reach for it on drum buses, the mix bus, bass, or hard for parallel drums.",
+  "params": [
+    {
+      "name": "Thresh",
+      "does": "+10 dB (default) down to -20 dB, in dBu: +10 is about -12 dBFS, so hot material already compresses"
+    },
+    {
+      "name": "Ratio",
+      "does": "1.5:1 to Inf (limiting); 2:1 glue, 4:1 (default) control, 6:1 and up for squashing",
+      "options": ["1.5:1 ", "2:1 ", "3:1 ", "4:1 ", "6:1 ", "10:1 ", "Inf "]
+    },
+    {
+      "name": "Attack",
+      "does": "0.03–30 ms; 10–30 ms keeps the punch, 0.03–0.3 ms flattens transients. Default 1 ms",
+      "options": ["0.03 ms", "0.1 ms", "0.3 ms", "1 ms", "3 ms", "10 ms", "30 ms"]
+    },
+    {
+      "name": "Release",
+      "does": "0.05–2 s, or Var (default): then Release Variable sets it",
+      "options": ["0.05 s", "0.1 s", "0.2 s", "0.5 s", "1 s", "2 s", "Var s"]
+    },
+    {
+      "name": "Release Variable",
+      "does": "continuous release 0.05–3.00 s (shown without a unit), only when Release is Var; default 0.50"
+    },
+    {
+      "name": "Knee",
+      "does": "Hard (default) clamps right at the threshold, Med and Soft ease in: smoother on a bus",
+      "options": ["Hard ", "Med ", "Soft "]
+    },
+    {
+      "name": "Thrust",
+      "does": "detector tilt: Norm flat (default); Med and Loud make the lows push it less and the highs more: less bass pumping, more control of bright peaks",
+      "options": ["Loud ", "Med ", "Norm "]
+    },
+    {
+      "name": "Type",
+      "does": "New (default) feed-forward, modern and precise; Old feed-back, softer, vintage-style grab",
+      "options": ["New ", "Old "]
+    },
+    {
+      "name": "L/R Link",
+      "does": "stereo link IND (independent) or 50–100 % (default 100); Link Shape filters what is shared (Off, LP, HP, BP)",
+      "options": ["IND ", "50% ", "60% ", "70% ", "80% ", "90% ", "100% "]
+    },
+    {
+      "name": "Makeup",
+      "does": "Auto (default) compensates for Thresh and Ratio; Manual leaves the level to Output",
+      "options": ["Auto ", "Manual "]
+    },
+    {"name": "Output", "does": "make-up gain, -24 to +24 dB"},
+    {"name": "Mix", "does": "dry/compressed blend 0–100 %: built-in parallel compression"},
+    {"name": "Trim", "does": "final output level, -18 to +18 dB"},
+    {
+      "name": "Analog",
+      "does": "analog modelling on/off; Off by default in this list (the manual lists On)",
+      "options": ["Off ", "On "]
+    },
+    {"name": "In", "does": "the compressor's own in/out: Out bypasses it", "options": ["Out ", "In "]}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Trim", "auto_gain": "Makeup"},
+  "start": [
+    {
+      "for": "comp.glue",
+      "set": {
+        "Ratio": "2:1 ",
+        "Attack": "30 ms",
+        "Release": "Var s",
+        "Release Variable": "0.30",
+        "Knee": "Soft ",
+        "Thrust": "Med "
+      },
+      "aim": "lower Thresh until the bus loses 1–3 dB"
+    },
+    {
+      "for": "comp.drums",
+      "set": {"Ratio": "4:1 ", "Attack": "10 ms", "Release": "0.1 s", "Knee": "Hard ", "Thrust": "Loud "},
+      "aim": "4–6 dB off the hits; the kick keeps its weight while the cymbals are held in"
+    },
+    {
+      "for": "comp.parallel",
+      "set": {"Ratio": "Inf ", "Attack": "0.3 ms", "Release": "0.1 s", "Mix": "30.0"},
+      "aim": "Thresh low enough for 10+ dB of reduction, then Mix 20–40 %"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Makeup",
+      "text": "Makeup Auto (default) raises the gain as Thresh drops or Ratio rises, so heavier compression does not get quieter and an A/B against bypass favours it; judge at matched level, or set Manual and use Output",
+      "source": "manual"
+    },
+    {
+      "param": "Thresh",
+      "text": "The default Thresh +10 dB is only about -12 dBFS: at 4:1 the plugin compresses loud material as soon as it is inserted",
+      "source": "manual"
+    },
+    {
+      "param": "Release Variable",
+      "text": "Release Variable acts only while Release is Var; any fixed Release step ignores it",
+      "source": "manual"
+    },
+    {
+      "param": "Type",
+      "text": "The manual gives the external sidechain only to the Mono component and only in Type New (keying it switches Old to New); no host parameter enables it, so route with rx.sidechain and check in the window (not verified live)",
+      "source": "manual"
+    },
+    {
+      "param": 0,
+      "text": "Bypass (0) is the plugin's own, 147 is REAPER's, and In Out also bypasses. No gain-reduction readout reaches the host: judge the amount with reamix gain or by ear",
+      "source": "reamix"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "id": "waves.vitamin",
+  "plugin": "VST3:Vitamin Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 162, "fingerprint": "0b2bf26eecd0", "date": "2026-12-04"},
+  "roles": ["exciter", "saturation", "width"],
+  "type": ["multiband"],
+  "color": "colored",
+  "tone": ["bright", "punchy", "wide"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["zero-latency"],
+  "sound": "A five-band harmonic enhancer that blends an enriched copy of each band with the dry signal, with per-band stereo width and a punch control. Reach for it to add presence, sparkle or weight to a dull track or bus, or to narrow the lows and widen the highs.",
+  "params": [
+    {
+      "name": "Band A Gain",
+      "does": "level of the enhanced low band, Off to 48.0 (no unit shown; dB); Band B–E Gain are the low-mid, mid, high-mid and high bands. All are Off by default"
+    },
+    {
+      "name": "Band C Gain",
+      "does": "enhanced mid band, Off to 48.0; body and presence of vocals and instruments"
+    },
+    {"name": "Band E Gain", "does": "enhanced high band, Off to 48.0; air and sparkle"},
+    {
+      "name": "Low Crossover",
+      "does": "split between bands A and B, default 90 Hz; each crossover can only move up to its neighbours"
+    },
+    {"name": "LoMid Crossover", "does": "split between bands B and C, default 500 Hz"},
+    {"name": "HiMid Crossover", "does": "split between bands C and D, default 2594 Hz"},
+    {"name": "High Crossover", "does": "split between bands D and E, default 9310 Hz"},
+    {
+      "name": "Direct Gain",
+      "does": "level of the dry signal, Off to 0.0 (default); lower it to hear more of the enhanced part"
+    },
+    {
+      "name": "Punch",
+      "does": "0–5, default 3: higher brings transients forward (crisper), lower softens them (warmer)"
+    },
+    {
+      "name": "Band A Width",
+      "does": "stereo width of the low band, 0.00 mono, 1.00 unchanged (default), up to 3.00 wider; Band B–E Width likewise; acts on dry and enhanced parts"
+    },
+    {"name": "Band E Width", "does": "stereo width of the high band, 0.00–3.00, 1.00 unchanged"},
+    {
+      "name": "Input Level",
+      "does": "±18 dB into the process; the enhancement is non-linear, so this changes how much it adds, not only the level"
+    },
+    {"name": "Output Level", "does": "±18 dB after the process, for level matching"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Level", "auto_gain": null},
+  "start": [
+    {
+      "for": "exciter",
+      "set": {"Band D Gain": "12.0", "Band E Gain": "12.0"},
+      "aim": "raise the band where the track sounds weak or distant until it comes forward, back off a little, then match bypass with Output Level"
+    },
+    {
+      "for": "width",
+      "set": {"Band A Width": "0.00", "Band E Width": "1.50"},
+      "aim": "lows in mono, highs a little wider; check the track in mono afterwards"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Band A Gain",
+      "text": "All band Gains default to Off, so inserting it adds nothing; raising a band adds level as well as tone, so compare at matched level with Output Level",
+      "source": "reamix"
+    },
+    {
+      "param": "Output Level",
+      "text": "The output is not clipped at 0 dBFS (32-bit float): boosts can run over full scale unnoticed until a later limiter or the converter; keep the peaks under 0 with Output Level",
+      "source": "manual"
+    },
+    {
+      "param": "Band A Width",
+      "text": "Width works only in the Stereo component; on Vitamin Mono the Width parameters do nothing. Width above 1 lowers the centre image, so check mono compatibility",
+      "source": "manual"
+    },
+    {
+      "param": "Band A Solo",
+      "text": "A band's Solo left On plays only that band (dry and enhanced); its Bypass mutes only its enhanced part. Both are Off/On switches, Off by default",
+      "source": "manual"
+    },
+    {"param": 0, "text": "Index 0 is the plugin's own Bypass (Off/On); 159 is REAPER's", "source": "reamix"}
+  ],
+  "source": "Waves manual + live parameter list"
+}

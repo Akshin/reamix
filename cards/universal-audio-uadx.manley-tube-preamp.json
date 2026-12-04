@@ -11,7 +11,7 @@
   "era": "modern",
   "speed": null,
   "emulates": ["Manley Mic Preamp"],
-  "practical": [],
+  "practical": ["latency"],
   "sound": "An all-tube Class-A Manley mic preamp with an output transformer: no EQ or dynamics, just gain, colour and a low cut. Adds clear, rich tube weight to vocals, bass, acoustic guitar and keys, without obvious distortion unless pushed.",
   "params": [
     {

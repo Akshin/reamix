@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": "adjustable",
   "emulates": ["UA 6176", "UA 610-B", "1176LN", "LA-2A"],
-  "practical": [],
+  "practical": ["latency"],
   "sound": "UA 610-B tube preamp with low and high shelves, then a switchable 1176 FET or LA-2A opto compressor. Warm tube colour plus either fast, punchy grab (1176: drums, bass, edgy vocals) or smooth levelling (LA-2A: vocals).",
   "params": [
     {

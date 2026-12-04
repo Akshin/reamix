@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "id": "waves.c6",
+  "plugin": "VST3:C6 Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 188, "fingerprint": "662dc468e964", "date": "2026-12-04"},
+  "roles": ["comp.multiband", "eq.dynamic", "deess", "expander"],
+  "type": ["multiband", "digital"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["gui-only-controls", "latency"],
+  "sound": "A clean six-band dynamics processor: four crossover bands plus two floating parametric bands, each able to compress, expand or act as a plain EQ band. Reach for it to tame a boomy or harsh range only when it flares up, to de-ess or de-pop a vocal, or to control a bus's low end.",
+  "params": [
+    {
+      "name": "Band 3 Threshold",
+      "does": "level where the band starts working, 0 to -80 dB (the same for Band 1–6 Threshold); at the default 0 dB a band does nothing dynamic"
+    },
+    {
+      "name": "Band 3 Range",
+      "does": "the most gain change the band can make, -24 to +18 dB: negative compresses, positive expands, 0 makes it a static EQ band. Bands 2–5 default to -8 dB, the floating bands 1 and 6 to 0 (inactive)"
+    },
+    {
+      "name": "Band 3 Gain",
+      "does": "static gain of the band, ±18 dB, like an EQ boost or cut on top of the dynamics"
+    },
+    {
+      "name": "Band 3 Attack",
+      "does": "0.5–500 ms per band; defaults run from 35 ms in Band 2 down to 2 ms in Band 5"
+    },
+    {
+      "name": "Band 3 Release",
+      "does": "5–5000 ms per band; used as set in Manual, as the base of the automatic release in ARC"
+    },
+    {
+      "name": "Release",
+      "does": "global release type: ARC adapts the release to the material (most transparent, more level), Manual uses each band's Release as is (default)",
+      "options": ["ARC ", "Manual "]
+    },
+    {
+      "name": "Behavior",
+      "does": "Opto (default) lets go fast at deep reduction and slowly near zero, for heavier compression; Electro does the opposite, for moderate, denser compression",
+      "options": ["Electro ", "Opto "]
+    },
+    {
+      "name": "Knee",
+      "does": "global knee: Soft at the bottom of the range, Hard at the top, numbers in between (default 0.50)"
+    },
+    {"name": "Low Crossover", "does": "split between Band 2 and Band 3, default 92 Hz"},
+    {"name": "Mid Crossover", "does": "split between Band 3 and Band 4, default 4000 Hz"},
+    {"name": "High Crossover", "does": "split between Band 4 and Band 5, default 11071 Hz"},
+    {
+      "name": "Crossover Q",
+      "does": "steepness of the crossovers of bands 2–5, 0.10–0.75; higher separates the bands more sharply"
+    },
+    {
+      "name": "Band 1 Frequency",
+      "does": "centre of floating band 1 (default 1000 Hz; Band 6 Frequency defaults to 5003 Hz): a parametric band outside the crossover split, for a resonance, sibilance or plosives"
+    },
+    {
+      "name": "Band 1 Q",
+      "does": "width of floating band 1, 0.35–60 (Band 6 Q likewise); high values make a narrow notch"
+    },
+    {"name": "Output Gain", "does": "output level, ±18 dB"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "comp.multiband",
+      "set": {
+        "Release": "ARC ",
+        "Band 2 Range": "-6.0",
+        "Band 3 Range": "-6.0",
+        "Band 4 Range": "-6.0",
+        "Band 5 Range": "-6.0"
+      },
+      "aim": "lower each band's Threshold until it takes 2–3 dB off the loud passages of that range only; leave bands that need no control at 0 dB"
+    },
+    {
+      "for": "deess",
+      "set": {
+        "Band 6 Frequency": "6500",
+        "Band 6 Q": "4.00",
+        "Band 6 Range": "-8.0",
+        "Band 6 Attack": "1.00",
+        "Band 6 Release": "60.00"
+      },
+      "aim": "move Band 6 Frequency onto the sibilance (5–9 kHz), then lower Band 6 Threshold until only the s sounds lose 4–6 dB"
+    },
+    {
+      "for": "eq.dynamic",
+      "set": {"Band 1 Frequency": "250", "Band 1 Q": "2.00", "Band 1 Range": "-6.0"},
+      "aim": "put Band 1 Frequency on the mud or boom (150–400 Hz), then lower Band 1 Threshold until it dips only when that range builds up"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Band 1 Range",
+      "text": "Every band's Threshold defaults to 0 dB, so at first only the band Gains act; and the floating bands 1 and 6 default to Range 0, so lowering their Threshold does nothing until Range is set below 0",
+      "source": "reamix"
+    },
+    {
+      "param": "Band 3 Range",
+      "text": "Range sets the direction: a positive Range expands (lifts the band when it passes the threshold) instead of compressing; set it negative to compress",
+      "source": "manual"
+    },
+    {
+      "param": "Band 6 Frequency",
+      "text": "Band numbers do not run low to high: bands 1 and 6 are the floating parametric bands (they alone have Frequency and Q), bands 2–5 are the crossover bands from low to high",
+      "source": "reamix"
+    },
+    {
+      "text": "The Global Threshold, Gain, Range, Attack and Release controls and the gain-reduction display exist only in the plugin window: move the bands one by one through their own parameters and judge the reduction with reamix gain or by ear",
+      "source": "reamix"
+    },
+    {
+      "param": 0,
+      "text": "Index 0 is the plugin's own Bypass (Off/On); 185 is REAPER's. A band's Bypass switch removes both its dynamics and its Gain; to keep the Gain without dynamics set its Range to 0",
+      "source": "manual"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

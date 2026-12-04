@@ -16,9 +16,15 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - `reamix plugins find` also matches card roles, type, color, tone and emulated hardware
   (`reamix plugins find comp.vocal clean`) and shows a card's roles, color and tone on the plugin's line.
 - `reamix plugins card <id or words>` shows one card whole.
+- `reamix plugins find` shows a plugin once: its channel layouts and formats (Waves' VST3 Mono and Stereo,
+  AU (m) and (s)) collapse into one line, the VST3 Stereo one, with the other layouts named.
 - Plugin cards for 72 Universal Audio UADx effects (UAD Spark): compressors, EQs, channel strips, tape,
   reverbs, delays, modulation, amps, mic models and the Topline vocal tools, written from UA's manuals and
   checked against the live plugins.
+- Plugin cards for 79 Waves plugins (SSL, API, Abbey Road, Renaissance, C6, L4, de-essers, Clarity Vx,
+  restoration, reverbs, doublers, saturation, stereo and meters), written from Waves' manuals and checked
+  against the live plugins. Mono, Stereo and Mono/Stereo versions of a plugin share one card. Latency in
+  the cards of Waves and UA plugins is measured on live instances.
 - The `reamix` skill chooses a plugin by the user's preferences and the cards' roles and tones instead of
   falling back to stock plugins, and reads a plugin's card before setting it.
 
@@ -26,6 +32,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 - `rx.fx_set` with `fmt` on a scale that ends in words (Attack "OFF" then 1–7 on a 1176, "Min" … "Max" on
   an LA-2A): the value is now searched between the words instead of failing.
+- A switch text is matched exactly even with a space at its edge (Waves writes "Off ").
 
 ## [0.3.0] - 2026-12-03
 

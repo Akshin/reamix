@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": "adjustable",
   "emulates": ["Fairchild 660"],
-  "practical": [],
+  "practical": ["latency"],
   "sound": "The single-channel Fairchild tube limiter: thick, warm vari-mu compression that adds harmonics and weight. Reach for it on vocals, bass, piano, guitars and drums when you want character as well as control.",
   "params": [
     {

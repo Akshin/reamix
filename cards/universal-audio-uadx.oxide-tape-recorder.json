@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": null,
   "emulates": [],
-  "practical": [],
+  "practical": ["latency"],
   "sound": "A simplified tape recorder: 7.5 or 15 IPS, NAB or CCIR emphasis, tape or electronics-only path. Warm, punchy tape compression and head bump; reach for it first on individual tracks or groups, or on the mix bus, driving Input for more saturation.",
   "params": [
     {

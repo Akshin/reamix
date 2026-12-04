@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": null,
   "emulates": ["Ampex ATR-102"],
-  "practical": ["auto-gain", "presets-matter"],
+  "practical": ["auto-gain", "presets-matter", "latency"],
   "sound": "Ampex ATR-102 two-track mastering tape machine with selectable speed, tape formula, head width and calibration. Gentle glue, low-end head bump and soft saturation; put it last on the mix bus (before a limiter) or on groups for analog cohesion.",
   "params": [
     {

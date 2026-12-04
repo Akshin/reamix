@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": "adjustable",
   "emulates": ["UA 176"],
-  "practical": [],
+  "practical": ["latency"],
   "sound": "The 176 tube compressor: the 175-B's fast, rich tube sound with selectable ratios, so it can be gentle and smooth at 2:1 or limit at 12:1. Reach for it to thicken vocals, bass, guitars or a drum bus with vintage warmth.",
   "params": [
     {

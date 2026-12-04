@@ -43,6 +43,12 @@ FIELDS = {
         ("CLAPi:Surge XT (Surge Synth Team)", "surge-synth-team.surge-xt"),
         ("VST: ReaComp (Cockos)", "cockos.reacomp"),
         ("VST3:UADx 1176 FET Compressor (Universal Audio (UADx))", "universal-audio-uadx.1176-fet-compressor"),
+        # Channel layouts of one plugin share its card.
+        ("VST3:C6 Stereo (Waves)", "waves.c6"),
+        ("VST3:C6 Mono (Waves)", "waves.c6"),
+        ("VST3:Doubler2 Mono/Stereo (Waves)", "waves.doubler2"),
+        ("AU:Waves: C6 Stereo", "waves.c6"),
+        ("VST:C6 (m->s) (Waves)", "waves.c6"),
         ("AU:Universal Audio (UADx): UADx 1176 FET Compressor", "universal-audio-uadx.1176-fet-compressor"),
     ],
 )
@@ -80,7 +86,9 @@ def test_card_format(path):
     assert set(card) == FIELDS
     assert card["schema"] == 1
     assert card["id"] == path.stem == card_id(card["plugin"])
-    assert set(card["checked"]) == {"format", "params", "fingerprint", "date"}
+    # null: written without the plugin at hand, its names not checked against it
+    assert card["checked"] is None or set(card["checked"]) == {"format", "params", "fingerprint", "date"}
+    assert (card["checked"] is None) == ("live" not in card["source"])
     for axis in ("roles", "type", "tone", "practical"):
         assert set(card[axis]) <= set(VOCAB[axis]), axis
     assert card["roles"]
@@ -320,3 +328,30 @@ def test_plugins_card_takes_the_first_catalog_match_with_a_card(capsys):
     assert capsys.readouterr().out.startswith("js.sstillwell-1175 · JS:sstillwell/1175\n")
     assert cli.main(["plugins", "card", "cardless"]) == 1
     assert capsys.readouterr().out.strip() == "no card for Cardless Compressor"
+
+
+def test_find_shows_one_row_per_plugin_layouts_aside():
+    rows = [
+        {"category": "", "name": n, "vendor": "Waves", "kind": "fx", "formats": f, "add": a, "recent": r}
+        for n, f, a, r in [
+            ("C6 (m)", "AU", "AU:Waves: C6 (m)", ""),
+            ("C6 Mono", "VST3", "VST3:C6 Mono (Waves)", "3"),
+            ("C6 Stereo", "VST3", "VST3:C6 Stereo (Waves)", ""),
+            ("C6 (s)", "AU", "AU:Waves: C6 (s)", ""),
+            ("DeEsser Stereo", "VST3", "VST3:DeEsser Stereo (Waves)", ""),
+        ]
+    ]
+    found = plugins.find(rows, ["c6"])
+    assert len(found) == 1
+    assert found[0]["add"] == "VST3:C6 Stereo (Waves)" and found[0]["recent"] == "3"
+    assert plugins.line(found[0]).endswith("| VST3:C6 Stereo (Waves) (also Mono)")
+
+
+def test_unchecked_card_names_are_checked_against_the_live_plugin():
+    card = dict(cards.load("cockos.reacomp"), checked=None)
+    names = LIVE["cockos.reacomp"]["params"]
+    assert cards.brief(card, names)[1] == "card written without this plugin at hand: its parameter names are not checked; all of them are on this plugin"
+    renamed = [("Attack Time" if n == "Attack" else n) for n in names]
+    assert cards.brief(card, renamed)[1].endswith("not on this plugin: Attack")
+    assert "names not checked against the plugin" in cards.full(card)
+

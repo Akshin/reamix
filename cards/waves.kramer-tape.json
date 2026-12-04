@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "id": "waves.kramer-tape",
+  "plugin": "VST3:Kramer Tape Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 149, "fingerprint": "9811e088217b", "date": "2026-12-04"},
+  "roles": ["tape", "saturation", "delay"],
+  "type": ["tape", "tube", "tape-delay"],
+  "color": "colored",
+  "tone": ["warm", "punchy", "gritty"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["1/4-inch valve tape machine used by Eddie Kramer at Olympic Studios (late 60s)"],
+  "practical": ["auto-gain", "latency"],
+  "sound": "A late-60s valve 1/4-inch tape machine from Olympic Studios, with speed, bias, flux, wow and flutter, noise and a slap/feedback delay. Warm tape saturation and rock-era grit on drums, bass, guitars, groups or the mix bus.",
+  "params": [
+    {
+      "name": "Record Level",
+      "does": "-18 to +18 (dB, shown without a unit) into the tape: the main drive; aim for -5…0 VU on the loudest passage"
+    },
+    {"name": "Playback Level", "does": "-18 to +18 (dB, shown without a unit): output level off the tape"},
+    {
+      "name": "Link I/O",
+      "does": "Linked (default): Record and Playback move in opposite directions, so the drive changes but the level stays about the same",
+      "options": ["Unlinked ", "Linked "]
+    },
+    {
+      "name": "Speed",
+      "does": "15 ips (default) fuller highs; 7.5 ips more low end, fewer highs",
+      "options": ["7.5ips ", "15ips "]
+    },
+    {
+      "name": "Bias",
+      "does": "Over Bias (default, 3 dB over) or Nominal Bias: changes high-end response, noise and distortion",
+      "options": ["Nominal Bias ", "Over Bias "]
+    },
+    {
+      "name": "Flux",
+      "does": "150–1020 nWb/m (default 185, the reference level): tape operating level; higher drives more distortion"
+    },
+    {
+      "name": "Wow and Flutter",
+      "does": "0–100, default 50 = the modelled machine's own amount; 0 for steady pitch"
+    },
+    {
+      "name": "Noise",
+      "does": "Off (default) or -40 to 0 dB of modelled tape hiss and valve noise; 0 is the original machine's level"
+    },
+    {
+      "name": "Monitor",
+      "does": "Repro (default): the full tape path; Input: only the input valve stage, no tape",
+      "options": ["Input ", "Repro "]
+    },
+    {"name": "Delay Level", "does": "Off (default) to 100: level of the tape echo mixed in"},
+    {
+      "name": "Delay Type",
+      "does": "FeedBack (default, repeats) or Slap (single echo)",
+      "options": ["FeedBack ", "Slap "]
+    },
+    {"name": "Delay Time", "does": "1–500 ms (no unit shown); 133 matches 15 ips, 266 matches 7.5 ips"},
+    {
+      "name": "Low Pass",
+      "does": "low-pass on the delay only, 200–16000 Hz (no unit shown), default about 3.5 kHz"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Playback Level", "auto_gain": "Link I/O"},
+  "start": [
+    {
+      "for": "tape",
+      "set": {"Speed": "15ips ", "Bias": "Over Bias ", "Monitor": "Repro ", "Wow and Flutter": "20.0"},
+      "aim": "gentle tape warmth on a bus or the mix; set Record Level so the loudest part reads -5…0 VU in the window"
+    },
+    {
+      "for": "saturation",
+      "set": {"Speed": "7.5ips ", "Flux": "400.0", "Record Level": "4.0"},
+      "aim": "thick, gritty low end on drums or bass; more Flux for more distortion, then level-match with Playback Level"
+    },
+    {
+      "for": "delay",
+      "set": {"Delay Type": "Slap ", "Delay Time": "133", "Delay Level": "35.0", "Low Pass": "3500"},
+      "aim": "a dark tape slap behind a vocal or guitar; 266 for the 7.5 ips spacing"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Wow and Flutter",
+      "text": "Wow and flutter are on at the default 50 (the modelled machine): sustained notes and the mix bus wobble slightly. Set 0 for steady pitch",
+      "source": "manual"
+    },
+    {
+      "param": "Link I/O",
+      "text": "Linked by default: raising Record Level lowers Playback Level in the window. To set the output on its own, choose Unlinked first",
+      "source": "manual"
+    },
+    {
+      "param": "Record Level",
+      "text": "The sound depends on the level reaching it (meter calibrated -18 dBFS = 0 VU): a hot mix peaking near 0 dBFS needs Record Level lowered for the intended tape sound. Record Level and Flux both add distortion",
+      "source": "manual"
+    },
+    {
+      "param": "Monitor",
+      "text": "Input monitors only the input valve stage: no tape colour, wow, noise or speed effect",
+      "source": "manual"
+    },
+    {
+      "param": 0,
+      "text": "Parameter 0 is the plugin's own Bypass, apart from REAPER's (146). The delay has no wet-only mode: dry and echo always come out together, so on a send track it adds the dry signal too",
+      "source": "reamix"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

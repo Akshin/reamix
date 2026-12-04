@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": null,
   "emulates": ["Leslie 147"],
-  "practical": ["mono-to-stereo", "presets-matter"],
+  "practical": ["mono-to-stereo", "presets-matter", "latency"],
   "sound": "A rotary speaker cabinet with its tube amp, spinning horn and drum and miked in stereo: swirling, three-dimensional movement from a slow churn to a fast warble, with warmth or growl from the amp. Reach for it on organ, electric piano, guitar, or a vocal for a psychedelic swirl.",
   "params": [
     {

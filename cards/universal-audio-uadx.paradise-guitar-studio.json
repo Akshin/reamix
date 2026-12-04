@@ -19,7 +19,7 @@
     "Fender Tweed Deluxe",
     "1176"
   ],
-  "practical": ["gui-only-controls", "presets-matter", "mono-to-stereo"],
+  "practical": ["gui-only-controls", "presets-matter", "mono-to-stereo", "latency"],
   "sound": "A whole guitar rig in one plug-in: UA's six amp models (Dream, Enigmatic, Lion, Ruby, Showtime, Woodrow), 35 miked cabs, room mics, up to five pedals or studio effects before and after the amp, gate and limiter. Reach for it on a DI guitar when the part needs a complete, preset-driven chain.",
   "params": [
     {

@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": "program-dependent",
   "emulates": ["dbx 160"],
-  "practical": [],
+  "practical": ["latency"],
   "sound": "Grabby, punchy vintage VCA compression with program-dependent timing and only threshold, ratio and gain to set. Reach for it to fatten bass, give snares and acoustic guitars thwack, or crush a parallel drum bus.",
   "params": [
     {

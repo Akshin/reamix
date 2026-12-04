@@ -11,7 +11,7 @@
   "era": "modern",
   "speed": "adjustable",
   "emulates": ["Empirical Labs EL8 Distressor"],
-  "practical": [],
+  "practical": ["latency"],
   "sound": "A versatile, colourful modern compressor: gentle long-knee ratios, opto-style 10:1, brick-wall NUKE, and Dist 2/Dist 3 harmonics. Reach for it on vocals, bass and drums, or to crush room mics.",
   "params": [
     {

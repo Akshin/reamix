@@ -127,17 +127,34 @@ def _jobs(card: dict, names: list[str] | None) -> str:
     return " · ".join(parts)
 
 
+def referenced(card: dict) -> list[str]:
+    """Every parameter the card names (references by index left out), in order, each once."""
+    refs = [p["name"] for p in card.get("params", []) if "p" not in p]
+    refs += [m for m in card.get("meters", []) if isinstance(m, str)]
+    refs += [t["param"] for t in card.get("traps", []) if isinstance(t.get("param"), str)]
+    refs += [k for s in card.get("start", []) for k in s.get("set", {}) if not k.isdigit()]
+    for job in (card.get("sidechain"), card.get("output")):
+        if job:
+            refs += [v for k, v in job.items() if k in ("param", "auto_gain") and isinstance(v, str)]
+    return list(dict.fromkeys(refs))
+
+
 def brief(card: dict, names: list[str] | None = None) -> list[str]:
     """The card above a plugin's parameters (reamix fx): header, every trap, the starting points,
     the parameters for sidechain, output and meters. names — the live plugin's parameter names: when
     given, they are checked against the card's fingerprint."""
     lines = [header(card)]
-    checked = card.get("checked") or {}
-    if names is not None and checked.get("fingerprint") and fingerprint(names) != checked["fingerprint"]:
-        lines.append(
-            f"card checked against another version (card {checked.get('params', '?')} params, plugin {len(names)}): "
-            "names may differ — check with --all"
-        )
+    checked = card.get("checked")
+    if names is not None:
+        missing = [n for n in referenced(card) if n not in names]
+        if not checked:
+            lines.append("card written without this plugin at hand: its parameter names are not checked"
+                         + (f"; not on this plugin: {', '.join(missing)}" if missing else "; all of them are on this plugin"))
+        elif fingerprint(names) != checked.get("fingerprint"):
+            lines.append(
+                f"card checked against another version (card {checked.get('params', '?')} params, plugin {len(names)}): "
+                + (f"not on this plugin: {', '.join(missing)}" if missing else "names may differ") + " — check with --all"
+            )
     lines += [_trap(card, t, names) for t in card.get("traps", [])]
     lines += [_start(card, s, names) for s in card.get("start", [])]
     jobs = _jobs(card, names)
@@ -172,10 +189,11 @@ def full(card: dict) -> str:
         lines.append(jobs)
     lines += [_start(card, s, None) for s in card.get("start", [])]
     lines += [_trap(card, t, None) + (f" ({t['source']})" if t.get("source") else "") for t in card.get("traps", [])]
-    checked = card.get("checked") or {}
+    checked = card.get("checked")
     lines.append(
-        f"source: {card.get('source', '?')} · checked {checked.get('format', '?')}, {checked.get('params', '?')} params, "
-        f"{checked.get('fingerprint', '?')}, {checked.get('date', '?')}"
+        f"source: {card.get('source', '?')} · "
+        + (f"checked {checked.get('format', '?')}, {checked.get('params', '?')} params, "
+           f"{checked.get('fingerprint', '?')}, {checked.get('date', '?')}" if checked else "names not checked against the plugin")
     )
     return "\n".join(lines)
 

@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": null,
   "emulates": ["Studer A800"],
-  "practical": ["presets-matter"],
+  "practical": ["presets-matter", "latency"],
   "sound": "Studer A800 2-inch multitrack tape machine with selectable speed, tape formula and calibration. Warm, solid low end and tape compression; use it as the first insert on tracks for a multitrack-tape feel, or on buses, driving Input for more colour.",
   "params": [
     {

@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "id": "waves.sibilance-live",
+  "plugin": "VST3:Sibilance-Live Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 139, "fingerprint": "217acf0ce068", "date": "2026-12-04"},
+  "roles": ["deess"],
+  "type": ["digital"],
+  "color": "clean",
+  "tone": ["transparent", "smooth"],
+  "era": "modern",
+  "speed": "fast",
+  "emulates": [],
+  "practical": ["zero-latency"],
+  "sound": "The zero-latency version of Waves Sibilance: the same formant-based sibilant detection and controls, without Lookahead. Reach for it live or while tracking; for mixing the Sibilance component with Lookahead On detects better.",
+  "params": [
+    {
+      "name": "Threshold",
+      "does": "level where processing of detected sibilants starts, 0 to -80 dB (default -12.5)"
+    },
+    {
+      "name": "Range",
+      "does": "maximum cut of the detected sibilants, 0 to -48 dB (default -12); 0 does nothing"
+    },
+    {
+      "name": "Detection",
+      "does": "detection width 0–100 (narrow to wide), not sensitivity: narrow for 's', wider for 'sh'; too wide catches non-sibilant sounds"
+    },
+    {
+      "name": "Mode",
+      "does": "0–100 blend: 0 (Wide) cuts the whole spectrum of the detected sound, 100 (Split) only above 4 kHz; low suits 'sh', high suits 's'"
+    },
+    {
+      "name": "Monitor",
+      "does": "On plays only the detected sibilants, to check what will be removed; Off is the processed output",
+      "options": ["Off ", "On "]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "deess",
+      "set": {"Detection": "35", "Mode": "80", "Range": "-6.0"},
+      "aim": "lower Threshold until each s drops 3–6 dB; check with Monitor On that only sibilants are caught"
+    },
+    {
+      "for": "deess",
+      "set": {"Detection": "65", "Mode": "30", "Range": "-6.0"},
+      "aim": "for 'sh' and 'ch' sounds; set Threshold by ear"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Monitor",
+      "text": "On plays only the detected sibilants; turn it Off after checking",
+      "source": "manual"
+    },
+    {
+      "param": "Range",
+      "text": "Processing starts on insert: the defaults (Threshold -12.5 dB, Range -12 dB) already cut; set Range 0 for no processing",
+      "source": "reamix"
+    },
+    {
+      "text": "No Lookahead here, so detection is a little less precise than in Sibilance; in a mix where latency does not matter, Sibilance with Lookahead On is the better choice",
+      "source": "manual"
+    },
+    {
+      "text": "Made for single voices or instruments; on a full mix or bus the detection is less reliable",
+      "source": "manual"
+    },
+    {
+      "param": 0,
+      "text": "Two parameters are named Bypass: 0 is Waves' own bypass (Off/On), 136 is REAPER's; refer to them by index",
+      "source": "reamix"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

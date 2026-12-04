@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "id": "waves.s1-imager",
+  "plugin": "VST3:S1 Imager Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 142, "fingerprint": "64035aab4d7a", "date": "2026-12-04"},
+  "roles": ["width", "pan"],
+  "type": ["mid-side", "utility"],
+  "color": "clean",
+  "tone": ["wide"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["mid-side", "zero-latency"],
+  "sound": "A clean stereo image tool: Width narrows or widens, Rotation pans a whole stereo source without narrowing it, Asymmetry rebalances the sides while the centre stays put. Reach for it to place stereo tracks and submixes, or to fix a lopsided or narrow mix; no tonal colour.",
+  "params": [
+    {
+      "name": "Width",
+      "does": "stereo width as a factor, 0–3: 1.00 unchanged, 0 mono, 1.2 a moderate widening; above 1 the edges move past the speakers"
+    },
+    {
+      "name": "Rotation",
+      "does": "turns the whole stereo image, -45 to +45 degrees, without changing its width or internal balance: a true stereo pan"
+    },
+    {
+      "name": "Asymmetry",
+      "does": "-90 to +90 degrees: changes the level of left versus right sounds while centred sounds stay in the centre"
+    },
+    {"name": "Gain", "does": "output gain, -24 to 0 dB (cut only), applied last"},
+    {"name": "INV L", "does": "polarity of the left input (in M/S input mode: of M)", "options": ["+ ", "- "]},
+    {
+      "name": "INV R",
+      "does": "polarity of the right input (in M/S input mode: of S)",
+      "options": ["+ ", "- "]
+    },
+    {
+      "name": "Swap",
+      "does": "swaps the left and right inputs (in M/S input mode: swaps M and S)",
+      "options": ["Off ", "On "]
+    },
+    {
+      "name": "MS/LR Input",
+      "does": "input format: normal left/right, or M on the left channel and S on the right; the output is always left/right",
+      "options": ["L-input-R ", "M-input-S "]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "width",
+      "set": {"Width": "1.20", "Gain": "-2.0"},
+      "aim": "a moderately wider image with headroom for the new peaks; check the mix in mono"
+    },
+    {
+      "for": "pan",
+      "set": {"Rotation": "-15.0"},
+      "aim": "move a stereo source (overheads, stereo keys, a submix) to the left while it keeps its full width"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Width",
+      "text": "Width, Rotation and Asymmetry all display \"Deg\", but Width is a plain factor: 1.00 is unchanged, 0 mono, 3 the maximum; write \"1.20\", not an angle",
+      "source": "reamix"
+    },
+    {
+      "param": "Gain",
+      "text": "The phase compensation changes peak levels even at the default settings: on loud or limited material lower Gain by 2–3 dB to avoid clipping and put any limiter after the S1",
+      "source": "manual"
+    },
+    {
+      "param": "Width",
+      "text": "Width above 1 makes side sounds louder than the centre only in stereo: a mono listener does not hear that rebalance, and strong widening weakens mono compatibility",
+      "source": "manual"
+    },
+    {
+      "param": "MS/LR Input",
+      "text": "In M/S input mode Swap swaps M and S (one channel comes out polarity-inverted) and one polarity button swaps left and right: to swap sides there, invert M instead",
+      "source": "manual"
+    },
+    {
+      "text": "On a mono source (or a mono track feeding the Mono/Stereo variant) Width does nothing; only Rotation acts, as a pan",
+      "source": "manual"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

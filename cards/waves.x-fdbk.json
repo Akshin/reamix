@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "waves.x-fdbk",
+  "plugin": "VST3:X-FDBK Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 136, "fingerprint": "d6916ca77144", "date": "2026-12-04"},
+  "roles": ["eq.surgical"],
+  "type": ["digital", "filter"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["gui-only-controls", "zero-latency"],
+  "sound": "A live-sound feedback eliminator: while a PA or monitor is being rung out it finds ringing frequencies and drops narrow notch filters on them. Not a mixing tool; in a mix, prefer an ordinary EQ for resonances.",
+  "params": [
+    {
+      "name": "Setup",
+      "does": "the detection engine: while armed it adds a notch at each frequency it hears feeding back, then disarms itself after about a minute (shows Out/In; the manual calls it Off/On)",
+      "options": ["Out ", "In "]
+    },
+    {
+      "name": "Gain Out",
+      "does": "output gain, -24 to +24 dB; while ringing out it is raised slowly to provoke feedback, then returned to 0"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Gain Out", "auto_gain": null},
+  "start": [],
+  "traps": [
+    {
+      "text": "Only Setup and Gain Out reach the host: the notches themselves (up to 20, cut, frequency, Q), the global Q and AMP, Link, Sense, Add, Reset are in the plugin window only and cannot be read or set by reamix",
+      "source": "reamix"
+    },
+    {
+      "param": "Setup",
+      "text": "With the engine armed during music it cannot tell wanted sounds (guitar feedback, sustained notes) from feedback and will notch them; arm it only while ringing out",
+      "source": "manual"
+    },
+    {
+      "param": "Gain Out",
+      "text": "Gain Out raised for ringing out leaves the output that much louder; bring it back to 0.0 dB afterwards",
+      "source": "manual"
+    },
+    {
+      "param": 0,
+      "text": "Two parameters are named Bypass: 0 is the plugin's own switch (Off/On), 133 is REAPER's; address them by index",
+      "source": "reamix"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": null,
   "emulates": ["Fender Tweed Deluxe 5E3 (mid-'50s)"],
-  "practical": ["presets-matter"],
+  "practical": ["presets-matter", "latency"],
   "sound": "The mid-'50s tweed combo: a rich, mid-heavy, very touch-sensitive amp that goes from sweet clean to raw, grungy overdrive. Reach for it on a DI guitar for roots, Americana and garage rock crunch; it breaks up early, so cleans need low settings.",
   "params": [
     {

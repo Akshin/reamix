@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": null,
   "emulates": ["Ocean Way Studios A and B", "Putnam echo chambers"],
-  "practical": ["latency", "cpu-heavy"],
+  "practical": ["cpu-heavy", "latency"],
   "sound": "Ocean Way's Studio A and B (Bill Putnam's rooms) modeled with movable mic pairs, console EQs, dynamics and three echo chambers. Reach for it to give dry tracks a rich, smooth real-room sound: as a room reverb on a send, or re-miked whole on a bus.",
   "params": [
     {

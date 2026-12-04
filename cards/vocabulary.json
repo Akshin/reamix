@@ -35,7 +35,10 @@
     "double",
     "key.detect",
     "preamp",
-    "tape"
+    "tape",
+    "lofi",
+    "meter.level",
+    "dereverb"
   ],
   "type": [
     "vca",
@@ -79,7 +82,10 @@
     "chorus",
     "bbd",
     "echo",
-    "passive"
+    "passive",
+    "all-pass",
+    "neural",
+    "diode"
   ],
   "color": ["clean", "subtle", "colored", "heavy"],
   "tone": [

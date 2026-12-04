@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "waves.inphase-lt-live",
+  "plugin": "VST3:InPhase LT Live Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 140, "fingerprint": "9835eded6ae1", "date": "2026-12-04"},
+  "roles": ["phase"],
+  "type": ["utility", "all-pass"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["zero-latency"],
+  "sound": "The light InPhase Live, with zero latency: one section with polarity, a delay and one all-pass filter for the whole track, to line it up against another by ear or to shift phase creatively. No sidechain or display.",
+  "params": [
+    {"name": "Alpha Phase Flip", "does": "polarity flip of the track", "options": ["Off ", "On "]},
+    {
+      "name": "Alpha Delay",
+      "does": "moves the track in time, 0 to +20 ms, forward only; set it before the all-pass"
+    },
+    {
+      "name": "Alpha Type 1",
+      "does": "all-pass filter: Shelf (1st order, 90° at Freq) or Bell (2nd order, 180° at Freq, width by Q); changes phase only, not level",
+      "options": ["Off ", "Shelf ", "Bell "]
+    },
+    {
+      "name": "Alpha Freq 1",
+      "does": "all-pass frequency, 20 Hz–20 kHz (default 1000 Hz): sweep it while listening to the sum with the other track"
+    },
+    {
+      "name": "Alpha Q 1",
+      "does": "width of a Bell all-pass, 0.3–10: higher turns the phase faster around Freq and leaves more of the spectrum alone"
+    },
+    {"name": "Alpha Gain", "does": "level of the track, -18 to +18 dB"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Alpha Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "phase",
+      "set": {"Alpha Type 1": "Bell ", "Alpha Freq 1": "100", "Alpha Q 1": "1.00"},
+      "aim": "on one of two tracks that thin out together (kick and bass, DI and amp): sweep Alpha Freq 1 for the fullest sum, try Alpha Phase Flip first"
+    }
+  ],
+  "traps": [
+    {
+      "text": "No sidechain, monitor or correlation display: it only shifts this track, so judge the alignment by listening to it together with the other track (or in mono)",
+      "source": "manual"
+    },
+    {
+      "text": "Zero latency, so Alpha Delay only goes forward (0–20 ms): to pull this track earlier, delay the other one instead",
+      "source": "manual"
+    },
+    {
+      "param": "Alpha Type 1",
+      "text": "On a stereo track both channels get the same shift; to align left against right use the full InPhase",
+      "source": "knowledge"
+    },
+    {
+      "param": 0,
+      "text": "Two parameters are named Bypass: 0 is the plugin's own switch (Off/On), 137 is REAPER's; address them by index",
+      "source": "reamix"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

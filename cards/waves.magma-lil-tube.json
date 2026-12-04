@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "waves.magma-lil-tube",
+  "plugin": "VST3:Magma Lil Tube Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 137, "fingerprint": "6bfaa5ff8823", "date": "2026-12-04"},
+  "roles": ["saturation"],
+  "type": ["tube"],
+  "color": "colored",
+  "tone": ["warm", "gritty"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": [],
+  "practical": ["latency"],
+  "sound": "A one-knob tube saturator: from a little harmonic warmth that helps a track sit, to a ragged overdriven amp sound at full Drive. Reach for it when a part needs life or thickness without fiddling.",
+  "params": [
+    {
+      "name": "Drive",
+      "does": "amount of tube saturation, 0–100: 10–30 adds subtle warmth, past 70 it breaks up into distortion"
+    },
+    {
+      "name": "Sensitivity",
+      "does": "input gain into the tube, three steps; compensated after the tube, so it changes how hard Drive saturates, not the level",
+      "options": ["Soft ", "Normal ", "High "]
+    },
+    {"name": "Out", "does": "output gain, -18 to +18 dB: match the bypassed level after setting Drive"},
+    {
+      "name": "Bypass",
+      "p": 0,
+      "does": "the plugin's own bypass: the only way to remove its colour completely"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Out", "auto_gain": null},
+  "start": [
+    {
+      "for": "saturation",
+      "set": {"Drive": "25", "Sensitivity": "Normal "},
+      "aim": "a little density and warmth; match the bypassed level with Out"
+    },
+    {
+      "for": "saturation",
+      "set": {"Drive": "80", "Sensitivity": "High "},
+      "aim": "obvious tube grit; blend it in with REAPER's Wet (135) if it is too much"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Drive",
+      "text": "Drive changes the level and is not compensated: set the level after it with Out before comparing with bypass",
+      "source": "manual"
+    },
+    {
+      "param": "Drive",
+      "text": "Even at Drive 0 the tube adds some distortion and saturation: bypass the plugin if none is wanted",
+      "source": "manual"
+    },
+    {
+      "param": 135,
+      "text": "No mix control of its own: for parallel saturation use REAPER's Wet (135)",
+      "source": "reamix"
+    },
+    {
+      "param": 0,
+      "text": "Bypass (0) is the plugin's own bypass, separate from REAPER's Bypass (134); address them by index",
+      "source": "reamix"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

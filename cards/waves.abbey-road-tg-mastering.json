@@ -1,0 +1,145 @@
+{
+  "schema": 1,
+  "id": "waves.abbey-road-tg-mastering",
+  "plugin": "VST3:Abbey Road TG Mastering Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 238, "fingerprint": "e051b00b27e2", "date": "2026-12-04"},
+  "roles": ["comp.glue", "eq.tone", "eq.filter", "width"],
+  "type": ["console", "vca", "shelving"],
+  "color": "colored",
+  "tone": ["punchy", "warm"],
+  "era": "vintage",
+  "speed": "adjustable",
+  "emulates": [
+    "EMI TG12410 transfer console (TG12411 input, TG12412 tone, TG12413 limiter, TG12414 filter, TG12416 output)"
+  ],
+  "practical": ["oversampling", "auto-gain", "mid-side", "gui-only-controls", "latency"],
+  "sound": "Abbey Road's mastering console as a modular chain: input stage, a musical 4-band EQ, a Zener or modern compressor/limiter, filters with a presence bell and a stereo spreader. Made for the mix bus and mastering, also fine on groups for that console colour and glue.",
+  "params": [
+    {
+      "name": "Inp:Input",
+      "does": "input gain, -24 to +24 dB, in the Input module: the level into the chain, and with no threshold it sets how hard the limiter works"
+    },
+    {
+      "name": "Tone:On/Off",
+      "does": "switches the Tone module (4-band EQ) in; Off by default",
+      "options": ["Off ", "On "]
+    },
+    {
+      "name": "Tone:Band 1 Gain",
+      "does": "band 1, -10 to +10 dB; Tone:Band 1 Frequency 32–128 Hz, shape LOW shelf by default. Shapes on every band: LOW shelf, BL very wide bell, MED wide bell, SH narrow bell, HIGH shelf"
+    },
+    {
+      "name": "Tone:Band 2 Gain",
+      "does": "band 2, ±10 dB; Tone:Band 2 Frequency 181–724 Hz, MED bell by default"
+    },
+    {
+      "name": "Tone:Band 3 Gain",
+      "does": "band 3, ±10 dB; Tone:Band 3 Frequency 1.02–3.25 kHz, BL bell by default"
+    },
+    {
+      "name": "Tone:Band 4 Gain",
+      "does": "band 4, ±10 dB; Tone:Band 4 Frequency 4.1–16 kHz, HIGH shelf by default"
+    },
+    {
+      "name": "Limit:On/Off",
+      "does": "switches the Limiter module in; Off by default",
+      "options": ["Off ", "On "]
+    },
+    {
+      "name": "Limit:Mode",
+      "does": "Original: the console's Zener diode compressor, aggressive and dirty; Modern (default): clean VCA design for low-level mastering compression; Limiter: the Zener limiter, hard knee but not brickwall",
+      "options": ["Original ", "Modern ", "Limiter "]
+    },
+    {
+      "name": "Limit:Recovery",
+      "does": "time constants 1–6: higher is slower attack and release; 3 suits upbeat songs, 5 slower ones",
+      "options": ["1 ", "2 ", "3 ", "4 ", "5 ", "6 "]
+    },
+    {
+      "name": "Limit:Ratio",
+      "does": "1–100 (default 50): how far the curve is applied, the depth of compression; 30–40 is a usual mastering range"
+    },
+    {
+      "name": "Limit:Mix",
+      "does": "compressed against direct signal, 0–100, default 50: the module is parallel by default; 40–50 usual"
+    },
+    {
+      "name": "Limit:SC HP Frequency",
+      "does": "detector high-pass, 25–1000 Hz, 48 dB/oct; 120–200 Hz keeps the sub from choking the compression. Needs Limit:SC HP On/Off and Limit:SC Filter On"
+    },
+    {
+      "name": "Fltr:On/Off",
+      "does": "switches the Filter module in (HP 40–110 Hz, presence bell 0.5–10 kHz, LP 8–20 kHz); Off by default",
+      "options": ["Off ", "On "]
+    },
+    {"name": "Spreader", "does": "-5 to +5 dB: mid/side balance of the output, narrower or wider"},
+    {"name": "Output Gain", "does": "final output level, -24 to +12 dB"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "comp.glue",
+      "set": {
+        "Limit:On/Off": "On ",
+        "Limit:Mode": "Modern ",
+        "Limit:Recovery": "3 ",
+        "Limit:Recovery R": "3 ",
+        "Limit:Ratio": "35.0",
+        "Limit:Ratio R": "35.0",
+        "Limit:Mix": "45.0",
+        "Limit:Mix R": "45.0",
+        "Limit:SC Filter": "On ",
+        "Limit:SC HP On/Off": "On ",
+        "Limit:SC HP On/Off R": "On ",
+        "Limit:SC HP Frequency": "150.0",
+        "Limit:SC HP Frequency R": "150.0"
+      },
+      "aim": "mix-bus or master glue: Recovery 5 for slower songs; set the amount with Inp:Input (Inp:On/Off On) and match the level with Output Gain"
+    },
+    {
+      "for": "eq.tone",
+      "set": {
+        "Tone:On/Off": "On ",
+        "Tone:Band 1 Frequency": "45 Hz",
+        "Tone:Band 1 Frequency R": "45 Hz",
+        "Tone:Band 1 Gain": "1.00",
+        "Tone:Band 1 Gain R": "1.00",
+        "Tone:Band 4 Frequency": "11.0 kHz",
+        "Tone:Band 4 Frequency R": "11.0 kHz",
+        "Tone:Band 4 Gain": "1.50",
+        "Tone:Band 4 Gain R": "1.50"
+      },
+      "aim": "gentle low weight and air on the mix; small moves, A/B at matched level"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Inp:On/Off",
+      "text": "All four modules (Inp, Tone, Limit, Fltr) are Off by default: inserted as is the plugin barely does anything. Switch each module on; Inp:Input sits in the Input module and needs Inp:On/Off On",
+      "source": "manual"
+    },
+    {
+      "param": "Tone:Link",
+      "text": "Each module's controls have an R twin (Tone:Band 1 Gain R, Limit:Ratio R, …) with Link On by default in the window; whether the host setting one moves the other is not verified: set both. Limit:Mode is always shared",
+      "source": "reamix"
+    },
+    {
+      "param": "Limit:Mode",
+      "text": "No threshold: compression depends on the level arriving at the limiter (Inp:Input, EQ before it) and Ratio. Limiter mode is not brickwall and lets transients through: keep a true peak limiter after it",
+      "source": "manual"
+    },
+    {
+      "param": "Limit:Make Up Gain",
+      "text": "Makeup is automatic; Limit:Make Up Gain only trims it and acts on the compressed path, so with Mix below 100 it shifts the parallel balance. Gain reduction shows only in the window or the TG Meter Bridge, never to the host",
+      "source": "manual"
+    },
+    {
+      "text": "This component up-samples and uses linear-phase sidechain filters: it adds latency. The Live component avoids both for tracking and live use. Module order (Tone, Limit, Fltr) is set only by dragging in the window",
+      "source": "manual"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

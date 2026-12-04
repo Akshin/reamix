@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": null,
   "emulates": ["UA 610-B (2-610)"],
-  "practical": [],
+  "practical": ["latency"],
   "sound": "The modern UA 610 tube preamp (as in the 2-610 and LA-610) with stepped low and high shelves at selectable corners: tube warmth and body, fairly clean at low gain and saturating as it is pushed. Reach for it on vocals, bass and guitars.",
   "params": [
     {

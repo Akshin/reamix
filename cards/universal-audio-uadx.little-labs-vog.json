@@ -11,7 +11,7 @@
   "era": "modern",
   "speed": null,
   "emulates": ["Little Labs VOG (Voice Of God)"],
-  "practical": [],
+  "practical": ["latency"],
   "sound": "A bass resonance tool: a sharp peak at a chosen low frequency with a steep roll-off below it, adding weight and clearing the sub at once. Reach for it to make kicks, 808s, bass and toms bigger, or to add chest to a thin vocal.",
   "params": [
     {

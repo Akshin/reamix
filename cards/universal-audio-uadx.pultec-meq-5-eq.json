@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": null,
   "emulates": ["Pultec MEQ-5"],
-  "practical": [],
+  "practical": ["latency"],
   "sound": "The Pultec midrange companion to the EQP-1A: two broad tube-colored mid boosts around a mid dip, with overlapping, interacting bands. Reach for it to shape the body and presence of vocals, guitars, snare and keys.",
   "params": [
     {

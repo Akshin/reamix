@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": null,
   "emulates": [],
-  "practical": [],
+  "practical": ["latency"],
   "sound": "UA's modeled steel plate in a pared-down set of controls: a dense, smooth, shimmering tail that flatters vocals, guitars, strings and synths. Reach for it when you want a classic plate quickly, without choosing between plates or filter types.",
   "params": [
     {

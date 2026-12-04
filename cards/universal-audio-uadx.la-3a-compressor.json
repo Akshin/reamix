@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": "program-dependent",
   "emulates": ["Teletronix LA-3A"],
-  "practical": [],
+  "practical": ["latency"],
   "sound": "The solid-state LA-3A: optical leveling like the LA-2A but quicker, with a forward, punchy midrange and some grit. Reach for it to push vocals, acoustic or electric guitars, snare or bass to the front of the mix.",
   "params": [
     {

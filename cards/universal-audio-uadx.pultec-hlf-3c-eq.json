@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": null,
   "emulates": ["Pultec HLF-3C"],
-  "practical": [],
+  "practical": ["latency"],
   "sound": "A passive Pultec high- and low-cut filter with gentle 12 dB/oct slopes and no level loss on insert. Reach for it for broad, musical clean-up of instruments and groups, or for band-limited retro and telephone effects.",
   "params": [
     {

@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": null,
   "emulates": [],
-  "practical": [],
+  "practical": ["latency"],
   "sound": "Ten one-knob analog colour machines: six tape models (Sweeten to Fire) with warble and four solid-state ones (Edge, Glow, Distort, Sputter) with tone. From gentle warmth to lo-fi wobble and heavy distortion; for beats, keys, drums and creative textures.",
   "params": [
     {

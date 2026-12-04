@@ -11,7 +11,7 @@
   "era": "modern",
   "speed": "adjustable",
   "emulates": ["API 2500"],
-  "practical": ["auto-gain", "sidechain", "gui-only-controls"],
+  "practical": ["auto-gain", "sidechain", "gui-only-controls", "latency"],
   "sound": "A punchy solid-state VCA bus compressor with API transformer colour: New (feed-forward) is firm and clear, Old (feedback) smoother and more vintage, and Thrust keeps the low end from driving it. Reach for it on the mix bus, drum bus or crushed parallel drums.",
   "params": [
     {

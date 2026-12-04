@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "waves.irlive",
+  "plugin": "VST3:IRLive Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 136, "fingerprint": "e129903325f5", "date": "2026-12-04"},
+  "roles": ["reverb"],
+  "type": ["convolution"],
+  "color": "clean",
+  "tone": [],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["gui-only-controls", "presets-matter", "zero-latency"],
+  "sound": "Waves' convolution reverb built for live consoles: halls, chambers, rooms, plates and springs from impulse responses, picked by preset. Reach for it on a send when a sampled real space is wanted and its few settings can be made in the window.",
+  "params": [
+    {"name": "Wet-Dry", "does": "dry/wet, 0–100 %, default 100: 100 on a send, 10–30 % on an insert"},
+    {"name": "Gain", "does": "output gain, 0 down to -50 dB; it only cuts"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "reverb",
+      "set": {"Wet-Dry": "100", "Gain": "0.0"},
+      "aim": "on a send; the user picks the space (preset) and sets Pre Delay, Rev Time and damping in the window"
+    }
+  ],
+  "traps": [
+    {
+      "text": "Only Wet-Dry and Gain reach the host: the impulse response (preset), Pre Delay, Rev Time (0.25–4 times the IR) and the low/high damping are set in the plugin window only",
+      "source": "reamix"
+    },
+    {
+      "param": "Wet-Dry",
+      "text": "Wet-Dry is 100 % by default: on an insert the dry track is gone. REAPER's own Wet (134) is a second mix",
+      "source": "reamix"
+    },
+    {
+      "text": "Changing Pre Delay, Rev Time or damping recalculates the response with a short fade: set them once, do not automate them",
+      "source": "manual"
+    },
+    {"param": "Gain", "text": "Gain only cuts (0 to -50 dB): it cannot make up level", "source": "reamix"},
+    {
+      "text": "A custom imported IR is not stored in Waves presets: moving the project to another machine needs the IR file too",
+      "source": "manual"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

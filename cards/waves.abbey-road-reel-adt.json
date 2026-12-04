@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "id": "waves.abbey-road-reel-adt",
+  "plugin": "VST3:Abbey Road Reel ADT Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 155, "fingerprint": "16bf8dcac4c2", "date": "2026-12-04"},
+  "roles": ["double", "modulation"],
+  "type": ["tape"],
+  "color": "colored",
+  "tone": ["wide", "warm"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Abbey Road ADT (two valve tape machines with varispeed)"],
+  "practical": ["mono-to-stereo", "latency"],
+  "sound": "Abbey Road's Artificial Double Tracking: a varispeed tape copy of the track that drifts a few ms around the original, with tape saturation. Reach for it to double a vocal or guitar, widen a part, or near 0 ms for tape flanging and phasing.",
+  "params": [
+    {
+      "name": "ADT Position",
+      "does": "where the copy sits against the original, -20 to +20 ms (no unit shown): negative plays it ahead, positive behind; ±10–15 ms is the classic double, 0–5 ms flanging"
+    },
+    {
+      "name": "VariSpeed",
+      "does": "manual speed ride: moves the copy within ±VariSpeed Range ms around ADT Position; the default is -5.04, not 0"
+    },
+    {"name": "VariSpeed Range", "does": "span of VariSpeed, ±1 to ±20 ms (default 20)"},
+    {
+      "name": "LFO On/Off",
+      "does": "automatic speed wobble of the copy, default On",
+      "options": ["Off ", "On "]
+    },
+    {
+      "name": "LFO Range",
+      "does": "how far the LFO swings, ±1 to ±20 ms; 3–8 ms sounds like a second take, more gets seasick"
+    },
+    {
+      "name": "LFO Rate",
+      "does": "LFO speed in Hz, 0.005–3 (no unit shown); default 0.080. LFO Sync + LFO Rate Sync set it in bars instead"
+    },
+    {
+      "name": "LFO Shape",
+      "does": "Random (default) is the most natural; sine and triangle give a regular sweep",
+      "options": ["Sine Up ", "Sine Down ", "Triangle Up ", "Triangle Down ", "Random "]
+    },
+    {"name": "Source Pan", "does": "pan of the original, -100 (left) to +100 (right); default -50"},
+    {
+      "name": "ADT Pan",
+      "does": "pan of the copy; default +50. Wide pans make a convincing stereo double, close pans a thicker, more phasey one"
+    },
+    {"name": "Source Level", "does": "level of the original, -144 to +12 dB"},
+    {
+      "name": "ADT Level",
+      "does": "level of the copy, -144 to +12 dB; the double works best when both sound equally loud"
+    },
+    {
+      "name": "ADT Drive",
+      "does": "tape saturation on the copy, 0–30 (default 3); Source Drive does the same to the original"
+    },
+    {
+      "name": "ADT Phase",
+      "does": "inverts the copy: with ADT Position near 0 it turns flanging into deeper phasing",
+      "options": ["Off ", "On "]
+    },
+    {
+      "name": "Source Mute",
+      "does": "Enable mutes the original: for use on a send",
+      "options": ["Disable ", "Enable "]
+    },
+    {
+      "name": "In Source",
+      "does": "which input feeds the copy on a stereo track (Left, Right or L+R in the window)",
+      "options": ["0 ", "1 ", "2 "]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "double",
+      "set": {
+        "ADT Position": "-12.00",
+        "VariSpeed": "0.00",
+        "LFO On/Off": "On ",
+        "LFO Range": "4",
+        "LFO Shape": "Random ",
+        "Source Pan": "-60.0",
+        "ADT Pan": "60.0"
+      },
+      "aim": "a natural double-tracked vocal or guitar on an insert; match the loudness of Source and ADT Level"
+    },
+    {
+      "for": "modulation",
+      "set": {
+        "ADT Position": "2.00",
+        "VariSpeed": "0.00",
+        "LFO Range": "2",
+        "LFO Shape": "Sine Up ",
+        "LFO Rate": "0.200",
+        "Source Pan": "0.0",
+        "ADT Pan": "0.0"
+      },
+      "aim": "tape flanging with both signals centred; ADT Phase On for the deeper phasing sweep"
+    }
+  ],
+  "traps": [
+    {
+      "text": "This (non-Live) version uses plugin latency to play the copy ahead of the original (negative ADT Position): REAPER compensates on playback, but it delays live monitoring. ADT Live avoids that but can only delay the copy",
+      "source": "manual"
+    },
+    {
+      "param": "Source Mute",
+      "text": "It outputs the original itself (Source Level/Pan): on an insert leave REAPER's Wet at 100 % and balance Source against ADT Level; on a send set Source Mute to Enable so only the double returns",
+      "source": "reamix"
+    },
+    {
+      "text": "Copies close to the original comb-filter when the two sit near the same pan or the track is summed to mono; the window's mono Monitor is not a host parameter: check with REAPER's mono",
+      "source": "manual"
+    },
+    {
+      "param": "In Source",
+      "text": "In Source shows only 0/1/2: the manual's choices are Left, Right and L+R (summed, halved), but the host does not say which number is which (default 1); check in the window",
+      "source": "reamix"
+    },
+    {
+      "text": "The Mono variant has one output: Source and ADT sum, the pans do nothing and the result is flanging-like; use the Mono/Stereo variant on a mono track for a stereo double",
+      "source": "knowledge"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": "program-dependent",
   "emulates": ["LA-2A Silver"],
-  "practical": [],
+  "practical": ["latency"],
   "sound": "A simplified LA-2A Silver: smooth, program-dependent tube optical compression with just the essential controls. Reach for it to level vocals, bass, strings or horns gently and add a little tube warmth.",
   "params": [
     {

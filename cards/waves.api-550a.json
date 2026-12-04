@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "id": "waves.api-550a",
+  "plugin": "VST3:API-550A Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 147, "fingerprint": "13f534f3bfb9", "date": "2026-12-04"},
+  "roles": ["eq.tone", "eq.filter"],
+  "type": ["parametric"],
+  "color": "subtle",
+  "tone": ["punchy", "bright"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["API 550A"],
+  "practical": ["zero-latency"],
+  "sound": "The late-60s API three-band EQ: stepped frequencies and gains with proportional Q, so small moves are broad and musical and big boosts get focused. Punchy and forward; reach for it for quick, bold tone moves on drums, bass, guitars and vocals.",
+  "params": [
+    {"name": "Low Gain", "does": "low band, steps -12, -9, -6, -4, -2, 0, +2, +4, +6, +9, +12 dB"},
+    {
+      "name": "Low Freq",
+      "does": "low band frequency",
+      "options": ["50.0Hz ", "100.0Hz ", "200.0Hz ", "300.0Hz ", "400.0Hz "]
+    },
+    {"name": "LF-Type", "does": "low band shape: Shelf (default) or Bell", "options": ["Shelf ", "Bell "]},
+    {"name": "Mid Gain", "does": "mid bell, the same -12 to +12 dB steps"},
+    {
+      "name": "Mid Freq",
+      "does": "mid bell frequency",
+      "options": ["0.4kHz ", "0.8kHz ", "1.5kHz ", "3.0kHz ", "5.0kHz "]
+    },
+    {"name": "High Gain", "does": "high band, the same -12 to +12 dB steps"},
+    {
+      "name": "High Freq",
+      "does": "high band frequency",
+      "options": ["5.0kHz ", "7.0kHz ", "10.0kHz ", "12.5kHz ", "15.0kHz "]
+    },
+    {"name": "HF-Type", "does": "high band shape: Shelf (default) or Bell", "options": ["Shelf ", "Bell "]},
+    {
+      "name": "Filter",
+      "does": "On inserts a 50 Hz–15 kHz band-pass on the whole signal",
+      "options": ["Off ", "On "]
+    },
+    {"name": "Analog", "does": "analog modelling of the unit; Off by default", "options": ["Off ", "On "]},
+    {"name": "Output", "does": "output level, -18 to +18 dB"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [],
+  "traps": [
+    {
+      "param": "Mid Gain",
+      "text": "Gains are stepped (2–3 dB apart) and the frequencies are five fixed points per band: a value between steps snaps to one; write a step (\"+4\" or the exact text \"+4 dB \")",
+      "source": "reamix"
+    },
+    {
+      "param": "Mid Gain",
+      "text": "Proportional Q: the band narrows as the gain grows, so +9 dB is far more focused than +2 dB; going back to a small step widens it again",
+      "source": "manual"
+    },
+    {
+      "param": "Filter",
+      "text": "Filter is not a per-band switch: On band-limits the whole track to 50 Hz–15 kHz",
+      "source": "manual"
+    },
+    {
+      "param": "Polarity",
+      "text": "Polarity In flips the polarity (the name reads like a bypass); keep it Out unless a phase fix is wanted",
+      "source": "reamix"
+    },
+    {
+      "param": "In",
+      "text": "In Out switches the EQ off but keeps the Analog modelling; Bypass (0) is the plugin's own, 144 is REAPER's",
+      "source": "manual"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "waves.doppler",
+  "plugin": "VST3:Doppler Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 158, "fingerprint": "870190d0509f", "date": "2026-12-04"},
+  "roles": ["pitch.shift", "pan", "modulation"],
+  "type": ["digital"],
+  "color": "heavy",
+  "tone": [],
+  "era": null,
+  "speed": null,
+  "emulates": [],
+  "practical": ["presets-matter", "zero-latency"],
+  "sound": "A Doppler simulator: the sound travels a path past the listener with the matching pitch bend, level change, panning, air loss of highs and distance reverb. Reach for it for fly-bys, whooshes and sound-design moves, not for ordinary mixing.",
+  "params": [
+    {
+      "name": "Track Time",
+      "does": "length of the pass, 0.5–60 s; usually the length of the sound. Shorter means faster and a stronger pitch bend"
+    },
+    {
+      "name": "Center Time",
+      "does": "when the source is closest (the pitch peak), 0.5–60 s; below half of Track Time it rushes in and leaves slowly, above half the reverse"
+    },
+    {"name": "Start X", "does": "start of the path left/right, -100 (left) to +100 (right)"},
+    {"name": "Start Y", "does": "start of the path in distance, 0 (the listener's line) to 100 (far)"},
+    {"name": "End X", "does": "end of the path left/right, -100 to +100"},
+    {"name": "End Y", "does": "end of the path in distance, 0 to 100"},
+    {
+      "name": "Bend",
+      "does": "curve of the path, -1.00 to 2.00: a path passing closer to the listener gives a stronger effect (check the direction in the window)"
+    },
+    {
+      "name": "Direction",
+      "does": "which way the source travels along the path",
+      "options": ["Right to Left ", "Left to Right "]
+    },
+    {
+      "name": "Trigger Mode",
+      "does": "Continuous repeats the pass over and over; Trigger (default) runs it once per trigger",
+      "options": ["Continuous ", "Trigger "]
+    },
+    {
+      "name": "Energy Trig",
+      "does": "On (default): a pass starts when audio arrives; Off: only Manual Pad starts it",
+      "options": ["Off ", "On "]
+    },
+    {
+      "name": "Manual Pad",
+      "does": "manual trigger: switching it to 1 starts a pass (automatable)",
+      "options": ["0 ", "1 "]
+    },
+    {
+      "name": "Master Pitch",
+      "does": "amount of Doppler pitch bend, 0–200 %: 100 realistic, 0 none; default 140"
+    },
+    {"name": "Master Gain", "does": "level drop with distance, 0–200 %: 0 none, 100 realistic; default 100"},
+    {
+      "name": "Master Pan",
+      "does": "panning along the path, 0–200 %: 0 gives a mono output, 100 realistic; default 200"
+    },
+    {
+      "name": "Master Reverb",
+      "does": "level of the distance reverb, 0–200 % (louder as the source moves away); Reverb time 0.1–10 s and Reverb Bright 0–1 shape it"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Out Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "pan",
+      "set": {
+        "Master Pitch": "100",
+        "Master Gain": "100",
+        "Master Pan": "100",
+        "Master Air Damp": "100",
+        "Master Reverb": "20"
+      },
+      "aim": "a realistic pass-by; set Track Time to the length of the sound and shape the path with Start, End and Bend"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Trigger Mode",
+      "text": "By default a pass runs once (Trigger) and starts when audio arrives (Energy Trig On): the motion follows the first onset after silence, not the song position. Use Continuous or automate Manual Pad for exact timing",
+      "source": "manual"
+    },
+    {
+      "param": "Master Pan",
+      "text": "The defaults are exaggerated (Master Pan 200 %, Master Air Damp 200 %, Master Pitch 140 %): set them to 100 for a realistic pass",
+      "source": "reamix"
+    },
+    {
+      "text": "No dry/wet of its own: it processes the whole track. REAPER's Wet (156) blends the dry back, but a pitch-bent copy against the dry sounds like chorus; use it on its own track or item",
+      "source": "knowledge"
+    },
+    {
+      "param": "Track Time",
+      "text": "Track Time and distance interact: shortening Track Time makes the pass faster and the pitch bend stronger; move the path further away to keep the same bend",
+      "source": "manual"
+    },
+    {
+      "param": 0,
+      "text": "Each Master control has a Bypass switch (Bypass Gain, Bypass Pan, Bypass Pitch, Bypass Air Damp, Bypass Reverb) where On removes that part of the effect; Bypass at index 0 bypasses the whole plugin",
+      "source": "reamix"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": "adjustable",
   "emulates": ["1176LN"],
-  "practical": [],
+  "practical": ["latency"],
   "sound": "The classic FET peak compressor in its LN form: very fast, forward and punchy, with grit that grows as Input goes up. Reach for it to pin vocals, bass and drums in place or for an aggressive All-button sound.",
   "params": [
     {

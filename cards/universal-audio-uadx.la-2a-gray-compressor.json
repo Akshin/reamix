@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": "program-dependent",
   "emulates": ["LA-2A Gray"],
-  "practical": [],
+  "practical": ["latency"],
   "sound": "Jim Lawrence's mid-60s Gray LA-2A: smooth tube optical leveling with a medium time constant, between the slow LA-2 and the quicker Silver. Reach for it to even out vocals, bass, strings or horns without audible grab.",
   "params": [
     {

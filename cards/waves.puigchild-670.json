@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "id": "waves.puigchild-670",
+  "plugin": "VST3:PuigChild 670 Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 145, "fingerprint": "c2843d2341d7", "date": "2026-12-04"},
+  "roles": ["comp.glue", "comp.drums", "comp.vocal"],
+  "type": ["vari-mu", "tube"],
+  "color": "colored",
+  "tone": ["warm", "smooth"],
+  "era": "vintage",
+  "speed": "adjustable",
+  "emulates": ["Fairchild 670"],
+  "practical": ["mid-side", "zero-latency"],
+  "sound": "A model of the stereo Fairchild 670 tube limiter: smooth, thick variable-mu compression with tube and transformer colour, gentle even when pushed. Reach for it to glue a mix or drum bus, to thicken stereo vocals or keys, or in Lat/Ver mode to compress mid and sides apart.",
+  "params": [
+    {
+      "name": "Link",
+      "does": "Linked (default): the Left controls set both channels and one detector sees both, keeping the image; Left/Right: two independent compressors; Lat/Ver: Left compresses the sum (mid), Right the difference (sides)",
+      "options": ["Left/Right ", "Linked ", "Lat/Ver "]
+    },
+    {
+      "name": "Left Input",
+      "does": "level into the left (or linked, or mid) compressor in 1-step positions shown without sign, 20 (least) to 0 (most); more input means more compression and colour; live default 12"
+    },
+    {
+      "name": "Left Threshold",
+      "does": "0.0–10.0, not dB: higher compresses more, non-linear like the hardware; live default 2.2"
+    },
+    {
+      "name": "Left Time Constant",
+      "does": "fixed attack/release pairs: 1 ≈ 0.2 ms/0.3 s (default), 2 ≈ 0.2 ms/0.8 s, 3 ≈ 0.4 ms/2 s, 4 ≈ 0.4 ms/5 s; 5 and 6 release by program, from about a second on single peaks to 10–25 s on sustained level",
+      "options": ["1 ", "2 ", "3 ", "4 ", "5 ", "6 "]
+    },
+    {"name": "Left Output", "does": "make-up gain, -18 to +18 dB; live default 0.3 dB"},
+    {
+      "name": "Right Input",
+      "does": "as Left Input, for the right or sides channel; ignored while Link is Linked"
+    },
+    {
+      "name": "Right Threshold",
+      "does": "as Left Threshold, for the right or sides channel; ignored while Linked"
+    },
+    {
+      "name": "Right Time Constant",
+      "does": "as Left Time Constant, for the right or sides channel; ignored while Linked"
+    },
+    {"name": "Right Output", "does": "as Left Output, for the right or sides channel; ignored while Linked"},
+    {
+      "name": "OnOff",
+      "does": "Off stops the compression but keeps the tube and transformer modeling",
+      "options": ["Off ", "On "]
+    },
+    {
+      "name": "Mains",
+      "does": "modeled power-supply hum and noise floor: Off (live default), 50Hz or 60Hz",
+      "options": ["60Hz ", "Off ", "50Hz "]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Left Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "comp.glue",
+      "set": {"Link": "Linked ", "Left Time Constant": "5", "Mains": "Off "},
+      "aim": "raise Left Threshold until the bus averages 1–3 dB of reduction, then match bypass with Left Output"
+    },
+    {
+      "for": "comp.drums",
+      "set": {"Link": "Linked ", "Left Time Constant": "1", "Mains": "Off "},
+      "aim": "raise Left Threshold (or lower the Left Input number) for 4–8 dB on the hits; try Time Constant 2 if it pumps too fast"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Link",
+      "text": "In Linked (default) only the Left controls count: Right Input, Threshold, Time Constant and Output do nothing until Link is Left/Right or Lat/Ver (then Left is the Mid and Right the Sides). Left/Right can shift a stereo image",
+      "source": "manual"
+    },
+    {
+      "param": "Left Input",
+      "text": "Input shows 20 to 0 without a sign and runs backwards: 0 is the hottest setting. The manual puts unity at -14 while the live default is 12, so check the level against bypass after any change",
+      "source": "reamix"
+    },
+    {
+      "param": "Left Threshold",
+      "text": "Threshold is a 0–10 knob, not dB, and a higher number means MORE compression; the live default 2.2 (the manual says 0) can already compress a hot input",
+      "source": "reamix"
+    },
+    {
+      "param": "Mains",
+      "text": "50Hz and 60Hz add modeled hum and noise; Off by default here (the manual says 60Hz). OnOff Off removes only the compression, the tube colour stays: compare with the plugin's own Bypass (index 0) or REAPER's (142)",
+      "source": "manual"
+    },
+    {
+      "param": "Left Time Constant",
+      "text": "Positions 3–6 release over seconds (5 and 6 up to tens of seconds): reduction carries across phrases and a looped section sounds different on each pass",
+      "source": "manual"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

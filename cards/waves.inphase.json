@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "id": "waves.inphase",
+  "plugin": "VST3:InPhase Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 155, "fingerprint": "05253f6da7a4", "date": "2026-12-04"},
+  "roles": ["phase"],
+  "type": ["utility", "all-pass"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["sidechain", "gui-only-controls", "latency"],
+  "sound": "Phase and time alignment between two signals: polarity, a ±20 ms delay and two all-pass filters per side, to fix thin or hollow sums of multi-mic sources (kick in/out, bass DI and amp, snare and overheads).",
+  "params": [
+    {
+      "name": "Alpha Process",
+      "does": "CH1: Alpha takes the left channel and Beta the right (two mics on one stereo track). CH1/2: Alpha takes the whole track and Beta the sidechain input",
+      "options": ["CH1 ", "CH1/2 "]
+    },
+    {"name": "Alpha Phase Flip", "does": "polarity flip of the Alpha signal", "options": ["Off ", "On "]},
+    {"name": "Alpha Delay", "does": "moves Alpha in time, -20 to +20 ms; set it before any all-pass filter"},
+    {
+      "name": "Alpha Type 1",
+      "does": "first all-pass filter: Shelf (1st order, 90° at Freq) or Bell (2nd order, 180° at Freq, width by Q); changes phase only, not level",
+      "options": ["Off ", "Shelf ", "Bell "]
+    },
+    {
+      "name": "Alpha Freq 1",
+      "does": "frequency of the first all-pass, 20 Hz–20 kHz: sweep it while listening to the sum until the lost low end or body returns"
+    },
+    {
+      "name": "Alpha Q 1",
+      "does": "width of a Bell all-pass, 0.3–10: higher makes a quicker phase turn around Freq and leaves more of the spectrum alone"
+    },
+    {
+      "name": "Alpha Type 2",
+      "does": "second all-pass on Alpha, for another frequency range",
+      "options": ["Off ", "Shelf ", "Bell "]
+    },
+    {"name": "Alpha Freq 2", "does": "frequency of the second all-pass on Alpha"},
+    {"name": "Alpha Gain", "does": "level of the Alpha signal, -18 to +18 dB"},
+    {"name": "Beta Phase Flip", "does": "polarity flip of the Beta signal", "options": ["Off ", "On "]},
+    {"name": "Beta Delay", "does": "moves Beta in time, -20 to +20 ms"},
+    {"name": "Beta Type 1", "does": "first all-pass on Beta", "options": ["Off ", "Shelf ", "Bell "]},
+    {"name": "Beta Freq 1", "does": "frequency of the first all-pass on Beta"},
+    {"name": "Beta Gain", "does": "level of the Beta signal, -18 to +18 dB"},
+    {
+      "name": "Monitor",
+      "does": "Stereo mix: both sections as stereo; Mono mix: both summed to mono, 6 dB down, to judge the alignment; Src A / Src B: one section alone",
+      "options": ["Stereo mix ", "Mono mix ", "Src A ", "Src B "]
+    }
+  ],
+  "meters": [],
+  "sidechain": {"param": "Alpha Process", "value": "CH1/2 "},
+  "output": null,
+  "start": [
+    {
+      "for": "phase",
+      "set": {"Alpha Process": "CH1 ", "Monitor": "Mono mix "},
+      "aim": "two mics on one stereo track: flip and delay Beta for the fullest mono sum, add an all-pass if one range is still thin, then Monitor back to Stereo mix"
+    },
+    {
+      "for": "phase",
+      "set": {"Alpha Process": "CH1/2 ", "Monitor": "Mono mix "},
+      "aim": "reference track on the sidechain (channels 3/4): flip and delay Alpha until the sum is fullest, then Monitor Src A so only this track plays"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Monitor",
+      "text": "Monitor changes the track's output, not just what you hear in the window: Mono mix sums to mono 6 dB down, Src A/B drop a section, and with CH1/2 the mix modes blend the sidechain into the output (6 dB down). Leave it on Stereo mix (CH1) or Src A (CH1/2) when done",
+      "source": "manual"
+    },
+    {
+      "text": "The waveform capture, marker and correlation meter that show the alignment are in the plugin window only (Capture just arms it): no readout reaches the host, so judge the result by ear in Mono mix or by comparing renders",
+      "source": "reamix"
+    },
+    {
+      "text": "20 ms of latency on every non-Live component (it is what lets Delay go negative); REAPER compensates on playback, but live input monitoring through the track is late",
+      "source": "manual"
+    },
+    {
+      "param": "Alpha Process",
+      "text": "The sidechain arrives on the plugin's VST3 side input (track channels 3/4 in REAPER): route the reference with rx.sidechain, then set Alpha Process to CH1/2 (not verified live)",
+      "source": "knowledge"
+    },
+    {
+      "param": 0,
+      "text": "Two parameters are named Bypass: 0 is the plugin's own switch (Off/On), 152 is REAPER's; address them by index",
+      "source": "reamix"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

@@ -578,6 +578,8 @@ reamix do "low cut and compression on the vocal" '
      `eq.tone`, `deess`), type (`opto`, `plate`), color and tone (`clean`, `warm`). Pick by the song's
      vision (texture, color from stage 1), the user's recently used plugins (`*`) before others, a plugin
      with a card before one without. Stock REAPER plugins only when nothing installed fits better.
+     A line ending "(also Mono)" is one plugin in several channel layouts: on a mono track add the Mono
+     one (the same name with Mono for Stereo); they share one card.
   Say in one line which plugin and why ("Pro-C 2: clean, you used it on the last song").
 - **Before setting a plugin — its card.** `reamix fx <track> <plugin>` prints the card above the
   parameters: `!` lines are traps — read them every time, they are where a value goes wrong (reversed

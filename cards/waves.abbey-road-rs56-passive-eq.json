@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "id": "waves.abbey-road-rs56-passive-eq",
+  "plugin": "VST3:Abbey Road RS56 Passive EQ Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 161, "fingerprint": "446d8c8fd7f5", "date": "2026-12-04"},
+  "roles": ["eq.tone"],
+  "type": ["passive", "shelving"],
+  "color": "colored",
+  "tone": ["warm", "smooth"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["EMI RS56 Universal Tone Control"],
+  "practical": ["mid-side", "latency"],
+  "sound": "Abbey Road's 1950s passive mastering EQ, the 'Curve Bender': three bands with four musically spaced frequencies each and six shapes from shelf to narrow bell. Broad, musical tone shaping on vocals, instruments, buses or the mix, including big moves that still sound natural.",
+  "params": [
+    {
+      "name": "Bass Decibels Left",
+      "does": "bass band gain, -20 to +20 dB in 0.1 dB steps (the hardware had ±10 in 2 dB steps)"
+    },
+    {
+      "name": "Bass Frequency Left",
+      "does": "32, 64, 128 or 256 Hz",
+      "options": ["32 Hz", "64 Hz", "128 Hz", "256 Hz"]
+    },
+    {
+      "name": "Bass Width Left",
+      "does": "band shape: Low End = low shelf, Blunt very wide bell, Med Blunt, Med Sharp, Sharp very narrow bell, High End = high shelf; the same six shapes on every band. Default Low End",
+      "options": ["Low End ", "Blunt ", "Med Blunt ", "Med Sharp ", "Sharp ", "High End "]
+    },
+    {"name": "Treble Decibels Left", "does": "mid band gain, -20 to +20 dB"},
+    {
+      "name": "Treble Frequency Left",
+      "does": "512, 1024, 2048 or 4096 Hz",
+      "options": ["512 Hz", "1024 Hz", "2048 Hz", "4096 Hz"]
+    },
+    {
+      "name": "Treble Width Left",
+      "does": "mid band shape; default Med Blunt",
+      "options": ["Low End ", "Blunt ", "Med Blunt ", "Med Sharp ", "Sharp ", "High End "]
+    },
+    {"name": "Top Decibels Left", "does": "top band gain, -20 to +20 dB"},
+    {
+      "name": "Top Frequency Left",
+      "does": "5800, 8192, 11600 or 16400 Hz",
+      "options": ["5800 Hz", "8192 Hz", "11600 Hz", "16400 Hz"]
+    },
+    {
+      "name": "Top Width Left",
+      "does": "top band shape; default High End (high shelf)",
+      "options": ["Low End ", "Blunt ", "Med Blunt ", "Med Sharp ", "Sharp ", "High End "]
+    },
+    {
+      "name": "Bass On/Off",
+      "does": "switches the bass band in or out for both sides; Treble On/Off and Top On/Off do the same",
+      "options": ["Off ", "On "]
+    },
+    {
+      "name": "Gain Left",
+      "does": "output level, -24 to +12 (dB, shown without a unit); in MS mode the Mid level"
+    },
+    {
+      "name": "EQ Mode",
+      "does": "Stereo: same EQ on both sides; Duo: Left and Right set separately; MS: Left controls the Mid, Right the Side",
+      "options": ["Stereo ", "Duo ", "MS "]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Gain Left", "auto_gain": null},
+  "start": [
+    {
+      "for": "eq.tone",
+      "set": {
+        "Top Frequency Left": "11600 Hz",
+        "Top Frequency Right": "11600 Hz",
+        "Top Decibels Left": "3.0",
+        "Top Decibels Right": "3.0",
+        "Bass Frequency Left": "64 Hz",
+        "Bass Frequency Right": "64 Hz",
+        "Bass Decibels Left": "2.0",
+        "Bass Decibels Right": "2.0"
+      },
+      "aim": "open air and a warm floor on a vocal, bus or mix; for a bell instead of a shelf pick Blunt or Med Blunt in Width"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Bass Decibels Right",
+      "text": "Every band and the output have Left and Right parameters; EQ Mode Stereo links them in the window, but whether the host setting a Left one moves its Right twin is not verified: set both",
+      "source": "reamix"
+    },
+    {
+      "param": "Bass Width Left",
+      "text": "Width decides the shape, not the bandwidth of one bell: Bass starts as a low shelf and Top as a high shelf, so a boost there lifts everything beyond the frequency. Pick a bell shape for a local boost",
+      "source": "manual"
+    },
+    {
+      "param": "Phase Invert Left",
+      "text": "Phase Invert reads In when the polarity IS flipped and Out when it is normal (default Out)",
+      "source": "reamix"
+    },
+    {
+      "param": "EQ Mode",
+      "text": "In MS mode the Left controls work on the Mid and the Right controls on the Side, and Gain Left/Right become Mid and Side levels",
+      "source": "manual"
+    },
+    {
+      "param": 0,
+      "text": "Parameter 0 is the plugin's own Bypass, apart from REAPER's Bypass (158). Gains of ±20 dB change the loudness a lot: compare at matched level with Gain Left/Right",
+      "source": "reamix"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

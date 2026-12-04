@@ -11,7 +11,7 @@
   "era": "modern",
   "speed": null,
   "emulates": ["Manley Massive Passive"],
-  "practical": [],
+  "practical": ["latency"],
   "sound": "A two-channel, four-band passive tube EQ where every band can be shelf or bell; broad, sweet curves let large boosts sound natural. Reach for it for musical tone shaping of vocals, drums, buses and mixes; for narrow notches use another EQ.",
   "params": [
     {

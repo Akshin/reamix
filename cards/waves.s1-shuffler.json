@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "id": "waves.s1-shuffler",
+  "plugin": "VST3:S1 Shuffler Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 145, "fingerprint": "3275275c4f74", "date": "2026-12-04"},
+  "roles": ["width", "pan"],
+  "type": ["mid-side", "utility"],
+  "color": "clean",
+  "tone": ["wide"],
+  "era": "modern",
+  "speed": null,
+  "emulates": ["Blumlein shuffler"],
+  "practical": ["mid-side", "zero-latency"],
+  "sound": "The full S1: width, rotation and asymmetry plus a phase-compensated shuffler that widens the stereo image below a set frequency, making it more spacious without phasiness. Reach for it on a mix, bus or stereo-miked source that feels narrow, especially in the low mids.",
+  "params": [
+    {
+      "name": "Width",
+      "does": "stereo width as a factor, 0–3: 1.00 unchanged, 0 mono, 1.2 a moderate widening"
+    },
+    {
+      "name": "Shuffle",
+      "does": "extra width below Frequency, 1.0 (none) to 3.0: about 1.6 for the sharpest image, 2.0–2.5 for more spaciousness"
+    },
+    {
+      "name": "Frequency",
+      "does": "upper limit of the shuffled range, 350–1400 Hz: 600–700 Hz for normal speakers, higher for small one-box speakers, lower for spaced-mic recordings"
+    },
+    {
+      "name": "Bass Trim",
+      "does": "bass level correction for shuffling, -3 to +3 dB; strong Shuffle may want +1 to +2 dB"
+    },
+    {
+      "name": "Rotation",
+      "does": "turns the whole image, -45 to +45 degrees, without narrowing it: a true stereo pan"
+    },
+    {
+      "name": "Asymmetry",
+      "does": "-90 to +90 degrees: rebalances left versus right sounds while the centre stays put"
+    },
+    {"name": "Gain", "does": "output gain, -24 to 0 dB (cut only), applied last"},
+    {"name": "INV L", "does": "polarity of the left input (in M/S input mode: of M)", "options": ["+ ", "- "]},
+    {
+      "name": "INV R",
+      "does": "polarity of the right input (in M/S input mode: of S)",
+      "options": ["+ ", "- "]
+    },
+    {
+      "name": "Swap",
+      "does": "swaps the left and right inputs (in M/S input mode: swaps M and S)",
+      "options": ["Off ", "On "]
+    },
+    {
+      "name": "MS/LR Input",
+      "does": "input format: normal left/right, or M on the left channel and S on the right; the output is always left/right",
+      "options": ["L-input-R ", "M-input-S "]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "width",
+      "set": {"Width": "1.20", "Shuffle": "1.6", "Frequency": "650", "Gain": "-2.0"},
+      "aim": "a slightly wider, sharper image with matched low and high width; check in mono"
+    },
+    {
+      "for": "width",
+      "set": {"Width": "1.00", "Shuffle": "2.2", "Frequency": "650", "Bass Trim": "1.0", "Gain": "-2.0"},
+      "aim": "more spaciousness on a narrow stereo mix or reverb without changing the centre"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Width",
+      "text": "Width, Rotation and Asymmetry all display \"Deg\", but Width is a plain factor: 1.00 is unchanged, 0 mono, 3 the maximum; write \"1.20\", not an angle",
+      "source": "reamix"
+    },
+    {
+      "param": "Gain",
+      "text": "The phase compensation changes peak levels even at the default settings: on loud or limited material lower Gain by 2–3 dB to avoid clipping and put any limiter after the S1",
+      "source": "manual"
+    },
+    {
+      "param": "Shuffle",
+      "text": "Shuffling acts only on content panned away from the centre: it does nothing to mono or centred sounds, so on a mono source only Rotation works",
+      "source": "manual"
+    },
+    {
+      "param": "Shuffle",
+      "text": "Strong shuffling can shift the perceived bass level: correct it with Bass Trim rather than an EQ",
+      "source": "manual"
+    },
+    {
+      "param": "MS/LR Input",
+      "text": "In M/S input mode Swap swaps M and S (one channel comes out polarity-inverted) and one polarity button swaps left and right: to swap sides there, invert M instead",
+      "source": "manual"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

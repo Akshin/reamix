@@ -11,7 +11,7 @@
   "era": "modern",
   "speed": "adjustable",
   "emulates": ["Avalon VT-737sp"],
-  "practical": [],
+  "practical": ["latency"],
   "sound": "Tube preamp, LED-opto compressor and four-band EQ with a 32 kHz air shelf. Glossy, forward and smooth: reach for it on vocals, bass and voice-over for polish and air with gentle compression that does not squash.",
   "params": [
     {

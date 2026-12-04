@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": null,
   "emulates": ["Hitsville U.S.A. (Motown) reverb chambers"],
-  "practical": ["latency", "presets-matter"],
+  "practical": ["presets-matter", "latency"],
   "sound": "The two attic chambers behind the Motown sound: 2648 bright and present with a hint of flutter echo, 2644 smooth, full-range and wide; tails of 3–4 s at full Decay. Reach for it for vintage soul vocal, handclap and tambourine reverb, or lush strings, horns and piano.",
   "params": [
     {

@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": null,
   "emulates": ["Capitol Studios echo chambers"],
-  "practical": ["latency", "presets-matter"],
+  "practical": ["presets-matter", "latency"],
   "sound": "Four real echo chambers under the Capitol Tower, with their speakers, mics and preamps: dense, natural, hi-fi reverb with long tails (5–9.5 s at full Decay). Reach for it for classic vocal, drum and string reverb that sounds like a real room rather than a plate or algorithm.",
   "params": [
     {

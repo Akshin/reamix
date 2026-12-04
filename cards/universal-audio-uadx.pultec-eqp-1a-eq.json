@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": null,
   "emulates": ["Pultec EQP-1A"],
-  "practical": [],
+  "practical": ["latency"],
   "sound": "The classic passive tube program EQ: broad, smooth low and high shelves and a peaking top boost that tolerate big moves, with tube and transformer warmth just passing through. Reach for it for weight on kick and bass, air on vocals and mixes.",
   "params": [
     {

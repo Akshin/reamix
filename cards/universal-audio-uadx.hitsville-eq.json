@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": null,
   "emulates": ["Hitsville (Motown) studio graphic EQ"],
-  "practical": [],
+  "practical": ["latency"],
   "sound": "The seven-band stepped graphic EQ of the Motown studio, with transformers and amps that color the sound even when flat. Broad, overlapping bands make quick, musical tone moves; reach for it on vocals, drums, bass and guitars.",
   "params": [
     {"name": "1-50", "does": "sub-bass band at 50 Hz, -8 to +8 dB in 1 dB steps"},

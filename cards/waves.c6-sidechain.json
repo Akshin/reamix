@@ -1,0 +1,137 @@
+{
+  "schema": 1,
+  "id": "waves.c6-sidechain",
+  "plugin": "VST3:C6-SideChain Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 195, "fingerprint": "b55457784777", "date": "2026-12-04"},
+  "roles": ["comp.multiband", "eq.dynamic", "deess"],
+  "type": ["multiband", "digital"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["sidechain", "gui-only-controls", "latency"],
+  "sound": "The C6 six-band dynamics processor with an external key per band: any band can duck or expand from another track. Reach for it to carve room for one part in another only in a chosen range and only while it plays, such as bass lows under the kick or vocal presence in a guitar bus.",
+  "params": [
+    {
+      "name": "Band 2 SC",
+      "does": "detector source of Band 2: Internal (the track, default) or External (the key on the side-chain input); every band has its own Band N SC switch",
+      "options": ["Internal ", "External "]
+    },
+    {
+      "name": "SC Mode",
+      "does": "Split (default) feeds each band the key filtered to that band's own range; Wide feeds every band the full-range key",
+      "options": ["Split ", "Wide "]
+    },
+    {
+      "name": "Band 3 Threshold",
+      "does": "level where the band starts working, 0 to -80 dB (the same for Band 1–6 Threshold); at the default 0 dB a band does nothing dynamic"
+    },
+    {
+      "name": "Band 3 Range",
+      "does": "the most gain change the band can make, -24 to +18 dB: negative compresses or ducks, positive expands, 0 makes it a static EQ band. Bands 2–5 default to -8 dB, the floating bands 1 and 6 to 0 (inactive)"
+    },
+    {
+      "name": "Band 3 Gain",
+      "does": "static gain of the band, ±18 dB, like an EQ boost or cut on top of the dynamics"
+    },
+    {
+      "name": "Band 3 Attack",
+      "does": "0.5–500 ms per band; defaults run from 35 ms in Band 2 down to 2 ms in Band 5"
+    },
+    {
+      "name": "Band 3 Release",
+      "does": "5–5000 ms per band; used as set in Manual, as the base of the automatic release in ARC"
+    },
+    {
+      "name": "Release",
+      "does": "global release type: ARC adapts the release to the material, Manual uses each band's Release as is (default)",
+      "options": ["ARC ", "Manual "]
+    },
+    {
+      "name": "Behavior",
+      "does": "Opto (default) lets go fast at deep reduction and slowly near zero; Electro does the opposite, for moderate, denser compression",
+      "options": ["Electro ", "Opto "]
+    },
+    {"name": "Low Crossover", "does": "split between Band 2 and Band 3, default 92 Hz"},
+    {"name": "Mid Crossover", "does": "split between Band 3 and Band 4, default 4000 Hz"},
+    {"name": "High Crossover", "does": "split between Band 4 and Band 5, default 11071 Hz"},
+    {
+      "name": "Band 1 Frequency",
+      "does": "centre of floating band 1 (default 1000 Hz; Band 6 Frequency defaults to 5003 Hz): a parametric band outside the crossover split"
+    },
+    {
+      "name": "Band 1 Q",
+      "does": "width of floating band 1, 0.35–60 (Band 6 Q likewise); high values make a narrow notch"
+    },
+    {"name": "Output Gain", "does": "output level, ±18 dB"}
+  ],
+  "meters": [],
+  "sidechain": {"param": "Band 2 SC", "value": "External "},
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "eq.dynamic",
+      "set": {
+        "Band 2 SC": "External ",
+        "SC Mode": "Split ",
+        "Low Crossover": "120",
+        "Band 2 Range": "-6.0",
+        "Band 2 Attack": "5.00",
+        "Band 2 Release": "80.00"
+      },
+      "aim": "with the kick as the key, lower Band 2 Threshold until the bass's lows dip 3–6 dB on each hit and come back before the next"
+    },
+    {
+      "for": "comp.multiband",
+      "set": {
+        "Release": "ARC ",
+        "Band 2 Range": "-6.0",
+        "Band 3 Range": "-6.0",
+        "Band 4 Range": "-6.0",
+        "Band 5 Range": "-6.0"
+      },
+      "aim": "all bands Internal: lower each band's Threshold until it takes 2–3 dB off the loud passages of that range only"
+    },
+    {
+      "for": "deess",
+      "set": {
+        "Band 6 Frequency": "6500",
+        "Band 6 Q": "4.00",
+        "Band 6 Range": "-8.0",
+        "Band 6 Attack": "1.00",
+        "Band 6 Release": "60.00"
+      },
+      "aim": "move Band 6 Frequency onto the sibilance (5–9 kHz), then lower Band 6 Threshold until only the s sounds lose 4–6 dB"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Band 2 SC",
+      "text": "Each band has its own SC switch: only the bands set to External follow the key, the rest keep reacting to the track. The key comes in on the plugin's side-chain input, channels 3/4 of the track (route it with rx.sidechain; not verified live)",
+      "source": "manual"
+    },
+    {
+      "param": "SC Mode",
+      "text": "In Split (default) a band hears only its own range of the key: a key with little energy there (a hi-hat keying Band 2) barely triggers it; switch to Wide for full-range triggering",
+      "source": "manual"
+    },
+    {
+      "param": "Band 1 Range",
+      "text": "Every band's Threshold defaults to 0 dB, and the floating bands 1 and 6 default to Range 0: nothing is compressed or ducked until a band has both a lower Threshold and a negative Range",
+      "source": "reamix"
+    },
+    {
+      "param": "Band 6 Frequency",
+      "text": "Band numbers do not run low to high: bands 1 and 6 are the floating parametric bands (they alone have Frequency and Q), bands 2–5 are the crossover bands from low to high",
+      "source": "reamix"
+    },
+    {
+      "param": 0,
+      "text": "Index 0 is the plugin's own Bypass; 192 is REAPER's. The side-chain Listen, the Global controls and the gain-reduction display exist only in the plugin window",
+      "source": "reamix"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

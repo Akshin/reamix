@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "id": "waves.scheps-73",
+  "plugin": "VST3:Scheps 73 Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 165, "fingerprint": "9e5a4f11beaa", "date": "2026-12-04"},
+  "roles": ["eq.tone", "eq.filter", "saturation", "preamp"],
+  "type": ["shelving", "transformer"],
+  "color": "colored",
+  "tone": ["warm", "smooth", "punchy"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Neve 1073"],
+  "practical": ["mid-side", "latency"],
+  "sound": "A Neve 1073 model with its preamp: thick, warm low end, rich mids and a soft 12 kHz top, plus harmonic colour that ranges from mild to full drive. Reach for it to warm and fatten vocals, bass, drums and guitars, or in M/S on a bus.",
+  "params": [
+    {
+      "name": "PreAmp L/M",
+      "does": "preamp colour: Line steps -20L to 10L (default 0L, mild colour, no gain change), Mic steps -20M to -80M add more; PreAmp On/Off (default On) switches the stage"
+    },
+    {
+      "name": "PreAmp Drive",
+      "does": "On switches the preamp to a heavy-distortion mode with a gain jump",
+      "options": ["Off ", "On "]
+    },
+    {"name": "High Gain L/M", "does": "high shelf at 12 kHz, ±15 dB: soft, airy top"},
+    {"name": "Mid Gain L/M", "does": "mid bell ±15 dB at Mid Frequency L/M"},
+    {
+      "name": "Mid Frequency L/M",
+      "does": "mid bell frequency, in kHz although shown as Hz: 0.36 (360 Hz), 0.7, 1.6 (default), 3.2, 4.8, 7.2, 10",
+      "options": ["0.36 Hz", "0.7 Hz", "1.6 Hz", "3.2 Hz", "4.8 Hz", "7.2 Hz", "10 Hz"]
+    },
+    {"name": "Low Gain L/M", "does": "low shelf ±15 dB at Low Frequency L/M"},
+    {
+      "name": "Low Frequency L/M",
+      "does": "low shelf frequency; 60 and 110 Hz are the classic weight points",
+      "options": ["35 Hz", "60 Hz", "110 Hz", "220 Hz"]
+    },
+    {
+      "name": "High Pass L/M",
+      "does": "high-pass 18 dB/oct frequency",
+      "options": ["50 Hz", "80 Hz", "160 Hz", "300 Hz"]
+    },
+    {
+      "name": "High Pass L/M On/Off",
+      "does": "switches the high-pass in (default Off); the high-pass has no flat position, so this is its only off",
+      "options": ["Off ", "On "]
+    },
+    {
+      "name": "EQ Mode",
+      "does": "Stereo: both sides linked; Duo: left and right set separately; MS: L/M controls work on the mid, R/S on the sides",
+      "options": ["Stereo ", "Duo ", "MS "]
+    },
+    {"name": "Input L/M", "does": "input level, -24 to +12 dB: drives the preamp harder"},
+    {"name": "Output L/M", "does": "output level, -24 to +12 dB: the level after the plugin"},
+    {
+      "name": "Link I/O",
+      "does": "Linked: raising Input lowers Output by the same amount, to change drive at a steady level",
+      "options": ["Unlinked ", "Linked "]
+    },
+    {"name": "EQ", "does": "Out takes the EQ bands out and leaves the preamp", "options": ["Out ", "In "]},
+    {
+      "name": "Monitor",
+      "does": "what is heard: Stereo (default), Mono, or one side only",
+      "options": ["Left ", "Mono ", "Stereo ", "Right "]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output L/M", "auto_gain": null},
+  "start": [
+    {
+      "for": "saturation",
+      "set": {"PreAmp L/M": "-50M ", "PreAmp R/S": "-50M ", "Link I/O": "Linked "},
+      "aim": "step further down the M scale for more colour, then match the level with Output L/M and Output R/S"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Mid Frequency L/M",
+      "text": "Mid Frequency displays Hz but the steps are kHz: \"1.6 Hz\" is 1.6 kHz, \"0.36 Hz\" is 360 Hz",
+      "source": "reamix"
+    },
+    {
+      "param": "EQ Mode",
+      "text": "Every control comes in pairs, L/M and R/S. The window links them in Stereo mode, but a host write to one may not move the other: set both to the same value (not verified live). In MS mode L/M is the mid and R/S the sides",
+      "source": "manual"
+    },
+    {
+      "param": "PreAmp Drive",
+      "text": "PreAmp Drive On jumps to heavy distortion with a large gain increase and moves the preamp to -20M; turn the output down before switching it",
+      "source": "manual"
+    },
+    {
+      "param": "PreAmp On/Off",
+      "text": "The preamp is On by default: even with the EQ flat the plugin adds mild harmonic colour. On the Mic scale a more negative number (toward -80M) means more drive",
+      "source": "manual"
+    },
+    {
+      "param": "Monitor",
+      "text": "Monitor Left, Right or Mono changes what the track outputs, not just a listening aid; keep it Stereo. Bypass (0) is the plugin's own, 162 is REAPER's",
+      "source": "manual"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

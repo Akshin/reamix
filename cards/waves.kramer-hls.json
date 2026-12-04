@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "id": "waves.kramer-hls",
+  "plugin": "VST3:Kramer HLS Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 150, "fingerprint": "1ec914edea84", "date": "2026-12-04"},
+  "roles": ["eq.tone", "saturation", "preamp"],
+  "type": ["shelving", "transformer", "console"],
+  "color": "colored",
+  "tone": ["warm", "punchy", "gritty"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Helios console channel (Olympic-style EQ)"],
+  "practical": ["latency"],
+  "sound": "A Helios console channel from the late-60s British rock desks: preamp colour and a broad three-band EQ with a 10 kHz shelf and a fat low boost, plus a gentle transformer roll-off above 10 kHz. Reach for it to thicken drums, bass, guitars and vocals with classic rock colour.",
+  "params": [
+    {
+      "name": "Source",
+      "does": "LINE (default) or MIC preamp model; MIC colours more",
+      "options": ["LINE ", "MIC "]
+    },
+    {
+      "name": "Preamp",
+      "does": "amount of preamp colour, 20–70 in 10 dB steps: more harmonic distortion (and noise and hum with Analog on); the level stays about the same",
+      "options": ["20 ", "30 ", "40 ", "50 ", "60 ", "70 "]
+    },
+    {"name": "Input Gain", "does": "input level, -18 to +18 dB"},
+    {
+      "name": "HF Gain",
+      "does": "10 kHz high shelf in 4 dB steps, -16 to +12",
+      "options": ["-16 ", "-12 ", "-8 ", "-4 ", "0 ", "4 ", "8 ", "12 "]
+    },
+    {"name": "Mid Gain", "does": "mid bell amount, 0–15 dB with no sign: MID Mode decides boost or cut"},
+    {"name": "MID Mode", "does": "PK boosts (default), TR cuts by Mid Gain", "options": ["TR ", "PK "]},
+    {
+      "name": "Mid Frequency",
+      "does": "mid bell frequency, 0.7–6 kHz; default 2.8 KHz",
+      "options": ["0.7 KHz", "1 KHz", "1.4 KHz", "2 KHz", "2.8 KHz", "3.5 KHz", "4.5 KHz", "6 KHz"]
+    },
+    {
+      "name": "Lo Freq/Cut",
+      "does": "one knob, two jobs: 60–400 Hz picks the boost frequency for Lo Boost; 0 is off; -3 to -15 is a 50 Hz low cut in dB",
+      "options": ["400Hz ", "250Hz ", "120Hz ", "60Hz ", "0 ", "-3 ", "-6 ", "-9 ", "-12 ", "-15 "]
+    },
+    {"name": "Lo Boost", "does": "low boost 0–15 dB at the Lo Freq/Cut frequency"},
+    {
+      "name": "EQ Cut",
+      "does": "IN (default) = EQ active; OUT takes the EQ out and keeps the preamp colour",
+      "options": ["OUT ", "IN "]
+    },
+    {
+      "name": "Analog",
+      "does": "modelled noise and hum, with 60 Hz or 50 Hz hum; Off keeps only the harmonic distortion. Off by default in this list",
+      "options": ["Off ", "60Hz ", "50Hz "]
+    },
+    {"name": "Noise", "does": "LO lowers the modelled noise and hum by 20 dB", "options": ["ORIG ", "LO "]},
+    {"name": "Output Gain", "does": "output level, -18 to +18 dB: the level after the plugin"},
+    {"name": "Phase", "does": "polarity flip", "options": ["in phase ", "out phase "]}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "saturation",
+      "set": {"Source": "MIC ", "Preamp": "50 ", "Analog": "Off "},
+      "aim": "step Preamp up for more grit, down when it fuzzes; the level barely moves, judge the colour"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Analog",
+      "text": "Analog 60Hz/50Hz adds modelled mains hum and noise (the manual's default is 60Hz; this list reads Off). Across many tracks it builds up: keep it Off, or Noise LO, unless the hum is wanted",
+      "source": "manual"
+    },
+    {
+      "param": "Lo Freq/Cut",
+      "text": "Lo Freq/Cut at -3 to -15 turns the knob into a 50 Hz cut and Lo Boost stops working; at 0 the low band is off whatever Lo Boost says",
+      "source": "manual"
+    },
+    {
+      "param": "Mid Gain",
+      "text": "Mid Gain has no sign: a cut needs MID Mode TR, else the same value boosts",
+      "source": "manual"
+    },
+    {
+      "text": "The plugin adds 161 samples of latency (native); REAPER compensates on playback, but it matters on live input and parallel paths",
+      "source": "manual"
+    },
+    {
+      "param": "EQ Cut",
+      "text": "EQ Cut IN means the EQ is working, OUT removes it (the name reads the other way); Bypass (0) is the plugin's own, 147 is REAPER's",
+      "source": "reamix"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "id": "waves.abbey-road-saturator",
+  "plugin": "VST3:Abbey Road Saturator Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 160, "fingerprint": "ede9e93b86a4", "date": "2026-12-04"},
+  "roles": ["saturation", "exciter"],
+  "type": ["console", "soft-clip"],
+  "color": "colored",
+  "tone": ["warm", "airy", "aggressive"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["EMI TG12321 compander (encode side)", "EMI REDD.17 and TG12345 console saturation"],
+  "practical": ["mid-side", "latency"],
+  "sound": "An EMI noise-reduction compander used encode-only for top-end excitement, feeding REDD (edgy, valve) or TG (rounder, transistor) console saturation, with EQ before and after. From subtle harmonics and air on vocals and drums to full crunch on bass, synths and guitars.",
+  "params": [
+    {
+      "name": "Input Gain",
+      "does": "-24 to +24 dB into the processing: how hard the compander and saturator are hit; not the same as changing the track level"
+    },
+    {
+      "name": "ST Mode",
+      "does": "Stereo processes everything; Mid distorts only the middle, Sides only the sides",
+      "options": ["Stereo ", "Mid ", "Sides "]
+    },
+    {
+      "name": "Ratio Compander",
+      "does": "1.0–4.0 (default 2.0): which frequencies the compander squeezes and soft-clips; low values work on the lows, high values on the highs, up to crunch"
+    },
+    {
+      "name": "Compander PhaseFlip",
+      "does": "flips the compander's polarity: changes the effect from pulling to pushing, sometimes a big change",
+      "options": ["Off ", "On "]
+    },
+    {
+      "name": "LP Cutoff",
+      "does": "despite the name, the LOW edge of the compander band (a high-pass): 80 Hz (default), 160 or 380 Hz, or Off",
+      "options": ["LP 80Hz ", "LP 160Hz ", "LP 380Hz ", "Off "]
+    },
+    {
+      "name": "HP Cutoff",
+      "does": "despite the name, the HIGH edge of the compander band (a low-pass): 3000 Hz (default), 1500 or 750 Hz, or Off",
+      "options": ["HP 3000Hz ", "HP 1500Hz ", "HP 750Hz ", "Off "]
+    },
+    {"name": "Blend", "does": "compander output against its input, 0–100 (default 100)"},
+    {
+      "name": "Saturator Type",
+      "does": "console saturation: TG (default) rounder and warmer, REDD edgier and more aggressive, OFF for the compander alone",
+      "options": ["TG ", "REDD ", "OFF "]
+    },
+    {
+      "name": "Gain",
+      "does": "0–100 (default 50): up to about 50 harmonics with clean headroom, above that gentle clipping rising to full crunch"
+    },
+    {"name": "Mix", "does": "dry against processed signal, 0–100 (default 100)"},
+    {
+      "name": "PreDistLoShelvGain",
+      "does": "low shelf at 200 Hz before the distortion, ±36 dB; cut here to keep the lows out of the distortion"
+    },
+    {"name": "PreDistHiShelvGain", "does": "high shelf at 2550 Hz before the distortion, ±36 dB"},
+    {
+      "name": "PostDistLoShelvGain",
+      "does": "low shelf at 200 Hz after the distortion, ±36 dB; boost by the same amount to bring back lows cut before"
+    },
+    {
+      "name": "PostDistHiShelvGain",
+      "does": "high shelf at 2550 Hz after the distortion, ±36 dB: tames or adds fizz"
+    },
+    {"name": "Output", "does": "-24 to +24 dB, followed by a fixed output limiter at -0.9 dB"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "saturation",
+      "set": {"Saturator Type": "TG ", "Gain": "35.0", "Blend": "50.0", "Mix": "100.0"},
+      "aim": "warm harmonics without obvious distortion; REDD and Gain above 50 for grit; match the level with Output"
+    },
+    {
+      "for": "exciter",
+      "set": {"Saturator Type": "OFF ", "Ratio Compander": "3.0 ", "Blend": "40.0", "Mix": "100.0"},
+      "aim": "top-end lift and air on vocals or overheads from the compander alone; raise Blend for more"
+    },
+    {
+      "for": "saturation",
+      "set": {
+        "Saturator Type": "REDD ",
+        "Gain": "70.0",
+        "PreDistLoShelvGain": "-12.00",
+        "PostDistLoShelvGain": "12.00"
+      },
+      "aim": "crunch on bass or synth with the lows kept clean: the low shelf cut before and boosted after keeps them out of the distortion"
+    }
+  ],
+  "traps": [
+    {
+      "param": "LP Cutoff",
+      "text": "The two compander filters are named backwards: LP Cutoff holds the high-pass values (80–380 Hz) and HP Cutoff the low-pass values (750–3000 Hz). Set them by option text; the defaults give the widest band",
+      "source": "reamix"
+    },
+    {
+      "param": "Output",
+      "text": "A limiter at -0.9 dB sits after Output: pushing Output or a hot input gets limited and changes the sound; keep the limiter idle and level-match with reamix gain",
+      "source": "manual"
+    },
+    {
+      "param": "Input Gain",
+      "text": "The effect depends on the level coming in: a quiet track barely drives the compander, a hot one clips the input. Retune Input Gain when the source level changes",
+      "source": "manual"
+    },
+    {
+      "param": "PreDist State",
+      "text": "Pre and post EQ are switched by PreDist State and PostDist State (both On by default); at default settings the plugin already saturates (TG, Gain 50), so it is never a neutral insert",
+      "source": "reamix"
+    },
+    {
+      "param": "Pre MS In Gain",
+      "text": "With ST Mode Mid or Sides only that part is processed and Pre MS In Gain sets its drive; in Stereo it does nothing. Parameter 0 is the plugin's own Bypass, apart from REAPER's (157)",
+      "source": "manual"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

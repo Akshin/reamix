@@ -578,6 +578,15 @@ Plugin cards ([features/plugin-cards.md](features/plugin-cards.md), DECISIONS 20
    kept) and checked against the live plugins. Open in them: a few scales whose direction the manuals do
    not give (Avalon attack/release, Manley attack, A-Type knee), Hemisphere's controls with Source Mic
    NONE, hardware names some cards infer (Showtime '64, Paradise 2 amps, Hemisphere models).
+   Waves: 79 cards (every Waves effect installed here but B360; WaveShell 17.1), written from Waves'
+   manuals (waves.com's manuals sitemap, PDFs on assets.wavescdn.com; not kept); REDD.17 and REDD.37.51
+   have no published manual and are written from knowledge. Mono and Stereo versions share a card (same
+   parameters, checked). Open in them: which L/R controls follow each other through the host when the
+   window links them (cards say to set both), EV2's Bypass naming, Reel ADT In Source numbers, external
+   sidechains that are switched in the window only.
+   Latency of every Waves and UA plugin measured on fresh instances (REAPER 7.84): UADx 31–714 samples
+   (most 86), Waves 0–35248 (DeBreath 35248, Z-Noise 34702, TG Mastering 8305, X-Noise 5120); tagged in
+   the cards.
 2. Read by commands (src/reamix/cards.py): `reamix fx` prints the card above the parameters with the
    fingerprint check against the live names, `plugins find` matches card tags, `plugins card` shows one.
    The skill's plugin choice: preferences, then cards' roles and tones, stock plugins last; the card is

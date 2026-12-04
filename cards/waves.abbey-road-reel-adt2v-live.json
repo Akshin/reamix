@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "id": "waves.abbey-road-reel-adt2v-live",
+  "plugin": "VST3:Abbey Road Reel ADT2V Live Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 170, "fingerprint": "8e8884732d30", "date": "2026-12-04"},
+  "roles": ["double", "width", "modulation"],
+  "type": ["tape"],
+  "color": "colored",
+  "tone": ["wide", "warm", "lush"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Abbey Road ADT (valve tape machines with varispeed)"],
+  "practical": ["mono-to-stereo", "latency"],
+  "sound": "Abbey Road ADT with two varispeed tape copies trailing the original, in a low-latency form: a wide, thick double from a single take. Reach for it on vocals or guitars when latency matters.",
+  "params": [
+    {
+      "name": "ADT1 Position",
+      "does": "delay of copy 1 behind the original, shown -20 to +20 ms; the Live version only plays it late (a negative value is used as its positive); default 17"
+    },
+    {
+      "name": "ADT2 Position",
+      "does": "the same for copy 2; default also 17, so both copies start at the same delay"
+    },
+    {
+      "name": "VariSpeed1",
+      "does": "manual speed ride of copy 1 within ±VariSpeed1 Range ms (default ±10); default -5.00. VariSpeed2 does the same for copy 2 (default +5.00)"
+    },
+    {
+      "name": "LFO1 On/Off",
+      "does": "automatic speed wobble of copy 1, default On; LFO2 On/Off for copy 2",
+      "options": ["Off ", "On "]
+    },
+    {
+      "name": "LFO1 Range",
+      "does": "LFO swing of copy 1, ±1 to ±20 ms (default 2); 3–8 ms sounds like another take"
+    },
+    {
+      "name": "LFO2 Range",
+      "does": "LFO swing of copy 2 (default 3); keeping it different from LFO1 keeps the copies apart"
+    },
+    {
+      "name": "LFO1 Rate",
+      "does": "LFO speed of copy 1 in Hz, 0.005–3 (default 0.080); LFO2 Rate for copy 2 (0.050)"
+    },
+    {
+      "name": "LFO1 Shape",
+      "does": "Random (default) the most natural; LFO2 Shape for copy 2",
+      "options": ["Sine Up ", "Sine Down ", "Triangle Up ", "Triangle Down ", "Random "]
+    },
+    {"name": "Source Pan", "does": "pan of the original, -100 to +100; default 0 (centre)"},
+    {"name": "ADT1 Pan", "does": "pan of copy 1; default -70"},
+    {"name": "ADT2 Pan", "does": "pan of copy 2; default +70"},
+    {"name": "Source Level", "does": "level of the original, -144 to +12 dB (default +1.0)"},
+    {
+      "name": "ADT1 Level",
+      "does": "level of copy 1 (default -2.0 dB); ADT2 Level for copy 2 (default +1.0 dB)"
+    },
+    {"name": "ADT1 Drive", "does": "tape saturation on copy 1, 0–30; ADT2 Drive and Source Drive likewise"},
+    {
+      "name": "Source Mute",
+      "does": "Enable mutes the original: for use on a send",
+      "options": ["Disable ", "Enable "]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "double",
+      "set": {
+        "ADT1 Position": "10.00",
+        "ADT2 Position": "18.00",
+        "LFO1 Range": "4",
+        "LFO2 Range": "5",
+        "ADT1 Pan": "-80.0",
+        "ADT2 Pan": "80.0",
+        "Source Pan": "0.0"
+      },
+      "aim": "the original in the centre with a double on each side, on an insert; balance ADT1/ADT2 Level against Source Level"
+    },
+    {
+      "for": "width",
+      "set": {"Source Mute": "Enable ", "ADT1 Pan": "-100.0", "ADT2 Pan": "100.0"},
+      "aim": "on a send: only the two copies return, wide; the send level sets how much"
+    }
+  ],
+  "traps": [
+    {
+      "param": "ADT1 Position",
+      "text": "The Live version can only delay the copies: ADT1/ADT2 Position show -20 to +20, but negative values play as positive; both default to 17, so move one away from the other or they stack",
+      "source": "manual"
+    },
+    {
+      "param": "Source Mute",
+      "text": "It outputs the original itself (Source Level/Pan): on an insert leave REAPER's Wet at 100 % and balance the levels; on a send set Source Mute to Enable so only the doubles return",
+      "source": "reamix"
+    },
+    {
+      "text": "Copies panned opposite each other cancel partly in mono and comb against the original; the window's mono Monitor is not a host parameter: check with REAPER's mono",
+      "source": "manual"
+    },
+    {
+      "param": "In Source",
+      "text": "In Source shows only 0/1/2: the manual's choices are Left, Right and L+R (summed, halved), but the host does not say which number is which (default 1); check in the window",
+      "source": "reamix"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": null,
   "emulates": ["Hitsville (Motown) disk mastering EQ"],
-  "practical": ["mid-side"],
+  "practical": ["mid-side", "latency"],
   "sound": "The Motown disk-mastering cousin of the Hitsville graphic EQ: seven stepped bands per channel in L/R or mid-side, half-frequency options and steep vintage cut filters. Reach for it on a mix bus or master for a fat, vintage hi-fi tone or to treat center and sides apart.",
   "params": [
     {

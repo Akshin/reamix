@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "id": "waves.magma-channel-strip",
+  "plugin": "VST3:Magma Channel Strip Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 147, "fingerprint": "ca57930f822a", "date": "2026-12-04"},
+  "roles": ["eq.tone", "comp.vocal", "comp.drums", "gate", "saturation"],
+  "type": ["channel-strip", "tube"],
+  "color": "colored",
+  "tone": ["warm", "punchy"],
+  "era": "vintage",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["gui-only-controls", "latency"],
+  "sound": "A simple tube channel strip: drive, a broad three-band EQ, an expander/gate and a one-knob compressor, all with warm tube colour. Reach for it to shape a track quickly with a few broad moves rather than surgical detail.",
+  "params": [
+    {
+      "name": "Drive",
+      "does": "input gain into the tube stage, 0–100 %: more harmonics and rounder peaks as it rises"
+    },
+    {
+      "name": "Sensitivity",
+      "does": "headroom of the drive stage, -12 to +12 (dB; the display shows no unit); compensated at the output, so it changes how hard Drive saturates, not the level"
+    },
+    {
+      "name": "HPF",
+      "does": "input high-pass against rumble and low mud",
+      "options": ["Off ", "60Hz ", "110Hz "]
+    },
+    {"name": "Phase Invert", "does": "flips the polarity of the input", "options": ["Off ", "On "]},
+    {"name": "Bass", "does": "low shelf, -14 to +14 dB"},
+    {"name": "Mid", "does": "wide bell, -14 to +14 dB; a boost is broader than a cut of the same size"},
+    {"name": "Mid freq", "does": "centre of the Mid bell, 100–5000 Hz, default 1600 Hz"},
+    {"name": "High", "does": "wide high shelf starting around 2.5 kHz, -14 to +14 dB"},
+    {
+      "name": "Comp",
+      "does": "one-knob compressor, 0–100 %: lowers the threshold (0 to -35 dB) and adds make-up gain (0 to +15 dB) together"
+    },
+    {
+      "name": "Smash",
+      "does": "compressor character: On is a higher ratio with fast attack and release, Off a gentler ratio with slower timing",
+      "options": ["Off ", "On "]
+    },
+    {
+      "name": "Expander",
+      "does": "downward expander/gate amount, 0–100 %: higher pushes quiet parts and spill further down; 0 is off"
+    },
+    {
+      "name": "Expand/Gate",
+      "does": "what Expander does: Exp is a gentle expander, Gate closes harder",
+      "options": ["Exp ", "Gate "]
+    },
+    {"name": "Output", "does": "output fader, -48 to +12 dB"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "comp.vocal",
+      "set": {"HPF": "110Hz ", "Comp": "30", "Smash": "Off "},
+      "aim": "gentle levelling of the louder phrases; set Comp by ear, then match the bypassed level with Output"
+    },
+    {
+      "for": "comp.drums",
+      "set": {"Drive": "30", "Comp": "50", "Smash": "On "},
+      "aim": "snappy, driven drum compression; back off Comp if the hits lose their attack"
+    },
+    {
+      "for": "gate",
+      "set": {"Expand/Gate": "Exp ", "Expander": "30"},
+      "aim": "spill between hits pushed down a few dB without chopping the tails; Gate for a harder cut"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Comp",
+      "text": "Comp raises make-up gain together with the compression: more Comp is also louder, which biases an A/B; match the level with Output",
+      "source": "manual"
+    },
+    {
+      "param": "Drive",
+      "text": "Drive is input gain into the tubes; the manual calls only Sensitivity level-compensated: recheck the level with reamix gain after changing Drive",
+      "source": "manual"
+    },
+    {
+      "text": "The expander and compressor gain-reduction LEDs and the VU meter are window-only: no reading reaches the host; judge with reamix gain or by ear",
+      "source": "reamix"
+    },
+    {
+      "param": "Sensitivity",
+      "text": "The window has two screws with a ±12 dB range (drive Sensitivity and VU calibration) and only one Sensitivity is exposed, shown without a unit: it was taken to be the drive stage's, not verified by ear",
+      "source": "reamix"
+    },
+    {
+      "param": 0,
+      "text": "Bypass (0) is the plugin's own bypass, separate from REAPER's Bypass (144); address them by index",
+      "source": "reamix"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "id": "waves.puigchild-660",
+  "plugin": "VST3:PuigChild 660 Mono (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 140, "fingerprint": "cc28dd629385", "date": "2026-12-04"},
+  "roles": ["comp.vocal", "comp.bass"],
+  "type": ["vari-mu", "tube"],
+  "color": "colored",
+  "tone": ["warm", "smooth"],
+  "era": "vintage",
+  "speed": "adjustable",
+  "emulates": ["Fairchild 660"],
+  "practical": ["zero-latency"],
+  "sound": "A model of the Fairchild 660 mono tube limiter: smooth, thick variable-mu compression with tube and transformer colour that stays musical when it works hard. Reach for it on a vocal, bass or any single source that needs gentle levelling and warmth.",
+  "params": [
+    {
+      "name": "Input",
+      "does": "level into the compressor in 1-step positions shown without sign, 20 (least) to 0 (most); more input means more compression and more tube colour; live default 12"
+    },
+    {
+      "name": "Threshold",
+      "does": "0.0–10.0, not dB: higher compresses more, with a non-linear scale like the hardware's; live default 2.2"
+    },
+    {
+      "name": "Time Constant",
+      "does": "fixed attack/release pairs: 1 ≈ 0.2 ms/0.3 s (default), 2 ≈ 0.2 ms/0.8 s, 3 ≈ 0.4 ms/2 s, 4 ≈ 0.4 ms/5 s; 5 and 6 release by program, from about a second on single peaks to 10–25 s on sustained level",
+      "options": ["1 ", "2 ", "3 ", "4 ", "5 ", "6 "]
+    },
+    {"name": "Output", "does": "make-up gain, -18 to +18 dB; live default 0.3 dB"},
+    {
+      "name": "OnOff",
+      "does": "Off stops the compression but keeps the tube and transformer modeling",
+      "options": ["Off ", "On "]
+    },
+    {
+      "name": "Mains",
+      "does": "modeled power-supply hum and noise floor: Off (live default), 50Hz or 60Hz",
+      "options": ["60Hz ", "Off ", "50Hz "]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "comp.vocal",
+      "set": {"Time Constant": "2", "Mains": "Off "},
+      "aim": "raise Threshold until the loud phrases lose 3–6 dB, then make up with Output; a lower Input number adds colour and compression"
+    },
+    {
+      "for": "comp.bass",
+      "set": {"Time Constant": "1", "Mains": "Off "},
+      "aim": "raise Threshold for 3–6 dB of reduction on the loudest notes so the line sits even; make up with Output"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Input",
+      "text": "Input shows 20 to 0 without a sign and runs backwards: 0 is the hottest setting. The manual puts unity at -14 while the live default is 12, so check the level against bypass after any change",
+      "source": "reamix"
+    },
+    {
+      "param": "Threshold",
+      "text": "Threshold is a 0–10 knob, not dB, and a higher number means MORE compression; the live default 2.2 (the manual says 0) can already compress a hot input",
+      "source": "reamix"
+    },
+    {
+      "param": "Mains",
+      "text": "50Hz and 60Hz add modeled hum and noise to the output; it is Off by default here (the manual says 60Hz), keep it Off unless the noise is wanted",
+      "source": "manual"
+    },
+    {
+      "param": "OnOff",
+      "text": "OnOff Off removes only the compression: the tube colour stays. For a true comparison use the plugin's own Bypass (index 0) or REAPER's (137)",
+      "source": "manual"
+    },
+    {
+      "param": "Time Constant",
+      "text": "Positions 3–6 release over seconds (5 and 6 up to tens of seconds): reduction carries across phrases and a looped section sounds different on each pass",
+      "source": "manual"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "id": "waves.maxxbass",
+  "plugin": "VST3:MaxxBass Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 143, "fingerprint": "7291fa777906", "date": "2026-12-04"},
+  "roles": ["exciter"],
+  "type": ["digital"],
+  "color": "colored",
+  "tone": ["warm", "tight"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["zero-latency"],
+  "sound": "A psychoacoustic bass enhancer: it adds harmonics of the low notes so the bass is heard on small speakers without more sub energy, and can sharpen a dull bass line. Reach for it when bass or kick vanish on phones and laptops; a little goes a long way.",
+  "params": [
+    {
+      "name": "Harmonics gain",
+      "does": "level of the generated harmonics, -inf to +12 dB; default -inf, so nothing is added until it is raised; -18 to -8 dB is a usual range in a mix"
+    },
+    {
+      "name": "Orig Bass gain",
+      "does": "level of the original lows below Frequency, -inf to +12 dB; lower it a few dB as the harmonics take over, -inf to keep harmonics only"
+    },
+    {
+      "name": "Frequency",
+      "does": "32–256 Hz crossover: below it the bass gets harmonics (and Orig Bass gain applies), above it passes untouched; 50–90 Hz usual, higher for more presence"
+    },
+    {
+      "name": "Input gain",
+      "does": "-inf to +12 dB into the process; the harmonics raise peaks, so take 3–6 dB off a hot signal"
+    },
+    {
+      "name": "Harmonics Decay",
+      "does": "-24 to -9 dB: how fast each higher harmonic falls off; toward -9 is richer but can blur, toward -24 more natural on full-range systems; default -15"
+    },
+    {
+      "name": "Highpass",
+      "does": "filter on the harmonics: 6dB/Octave is only a DC filter at 16 Hz (extreme sub extension), 12dB/Octave at Frequency (default, for mixing and mastering), 24dB/Octave for small speakers",
+      "options": ["6dB/Octave ", "12dB/Octave ", "24dB/Octave "]
+    },
+    {
+      "name": "Ratio",
+      "does": "1.00:1–4.00:1 upward compression of the harmonics only: higher makes them louder and steadier; lower Harmonics gain when raising it"
+    },
+    {
+      "name": "Response",
+      "does": "10–30 ms attack and release of that compressor: fast for kick and punchy bass, slow for long, slow notes"
+    },
+    {
+      "name": "Monitor",
+      "does": "Audio is the normal output; MaxxBass solos the harmonics, OrigBass the original lows, for setting up",
+      "options": ["Audio ", "MaxxBass ", "OrigBass "]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Input gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "exciter",
+      "set": {"Harmonics gain": "-12.0", "Frequency": "70", "Highpass": "12dB/Octave ", "Monitor": "Audio "},
+      "aim": "raise Harmonics gain until the bass reads on small speakers, then back off a little; lower Orig Bass gain 1–3 dB if the low end grows"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Harmonics gain",
+      "text": "Harmonics gain defaults to -inf dB: inserting MaxxBass changes nothing until it is raised",
+      "source": "reamix"
+    },
+    {
+      "param": "Input gain",
+      "text": "The harmonics raise level and peaks and there is no output fader: keep headroom with Input gain and compare against bypass at matched level, or the louder bass wins by level alone",
+      "source": "manual"
+    },
+    {
+      "param": "Monitor",
+      "text": "Monitor left on MaxxBass or OrigBass plays only one part of the signal; keep it on Audio",
+      "source": "manual"
+    },
+    {
+      "param": "Highpass",
+      "text": "6dB/Octave is not a gentle version of the filter: it lets the harmonics run down to DC, for extreme sub effects only",
+      "source": "manual"
+    },
+    {"param": 0, "text": "Index 0 is the plugin's own Bypass (Off/On); 140 is REAPER's", "source": "reamix"}
+  ],
+  "source": "Waves manual + live parameter list"
+}

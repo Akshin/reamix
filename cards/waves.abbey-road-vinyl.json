@@ -1,0 +1,134 @@
+{
+  "schema": 1,
+  "id": "waves.abbey-road-vinyl",
+  "plugin": "VST3:Abbey Road Vinyl Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 162, "fingerprint": "035dbc730c16", "date": "2026-12-04"},
+  "roles": ["saturation", "modulation", "pitch.shift", "lofi"],
+  "type": ["console"],
+  "color": "colored",
+  "tone": ["warm", "gritty"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": [
+    "Abbey Road vinyl cutting and playback: EMI TG12410 transfer desk, Neumann VMS-80 lathe, lacquer and pressed records, turntables and cartridges"
+  ],
+  "practical": ["cpu-heavy", "latency"],
+  "sound": "The whole vinyl chain from the Abbey Road mastering desk and lathe to record playback: tone, harmonic distortion, wow and flutter, surface noise, crackle and clicks, plus a turntable-stop effect. Reach for it for a subtle vinyl feel on a mix or bus, or an obvious lo-fi record sound.",
+  "params": [
+    {
+      "name": "TG Desk",
+      "does": "the TG12410 mastering desk's response, distortion and noise; on by default",
+      "options": ["Off ", "On "]
+    },
+    {
+      "name": "Generation",
+      "does": "Lacquer: the freshly cut master disc; Print: a pressed record",
+      "options": ["Lacquer ", "Print "]
+    },
+    {
+      "name": "Turntable",
+      "does": "playback on the lathe's high-end turntable or a DJ direct-drive deck",
+      "options": ["Abbey Road ", "DJ "]
+    },
+    {
+      "name": "Cartridge",
+      "does": "MM: classic 1980s moving magnet; MC: modern audiophile moving coil; DJ: everyday DJ cartridge",
+      "options": ["MM ", "MC ", "DJ "]
+    },
+    {
+      "name": "Input Drive",
+      "does": "0–100: more harmonic distortion at equal loudness (input up, output down)"
+    },
+    {
+      "name": "Noise Level",
+      "does": "surface noise, -INF to +48 dB relative to the chosen setup's own level; 0 dB (default) is that level, not silence"
+    },
+    {
+      "name": "Crackle Level",
+      "does": "constant granular crackle, -INF to +48 dB relative to the setup; 0 dB (default) is on"
+    },
+    {
+      "name": "Clicks Gain",
+      "does": "level of random clicks, Off (default) to 100; Clicks Density sets how often (about one per 5–10 s up to two per second)"
+    },
+    {
+      "name": "Wow Depth",
+      "does": "pitch wobble relative to the setup's own amount: 0.0 (default, centre) is the modelled amount, the minimum shows Off, up to 50 exaggerates"
+    },
+    {
+      "name": "Flutter Depth",
+      "does": "fast amplitude wobble relative to the setup: 0.0 is the modelled amount, minimum Off, up to 50"
+    },
+    {
+      "name": "Tone Arm Position",
+      "does": "0 outer groove to 100 end of the record: inward the highs drop and distortion rises; can be automated over a song"
+    },
+    {
+      "name": "Phase Distortion On/Off",
+      "does": "the phasey smear of the playback modulation; on by default (Level, HP and LP shape it)",
+      "options": ["Off ", "On "]
+    },
+    {
+      "name": "Stop/Play",
+      "does": "Stop slows the record down to a halt over Length, then silence until Play (or Auto Resume On)",
+      "options": ["Play ", "Stop "]
+    },
+    {"name": "Length", "does": "duration of the slow-down, 0.001–30 s, or in bars with Time Format Bars"},
+    {"name": "Output", "does": "output level, -18 to +18 dB"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "saturation",
+      "set": {"Generation": "Lacquer ", "Turntable": "Abbey Road ", "Cartridge": "MC ", "Input Drive": "20.0"},
+      "aim": "a subtle vinyl tone on a mix or bus; take Noise Level and Crackle Level to their minimum (-INF) if no surface noise is wanted"
+    },
+    {
+      "for": "modulation",
+      "set": {
+        "Generation": "Print ",
+        "Turntable": "DJ ",
+        "Cartridge": "DJ ",
+        "Wow Depth": "20.0",
+        "Clicks Gain": "40.0"
+      },
+      "aim": "an obvious worn-record sound with wobble, crackle and clicks"
+    },
+    {
+      "for": "pitch.shift",
+      "set": {"Time Format": "Time ", "Length": "2.000", "Auto Resume": "Off "},
+      "aim": "a turntable stop: automate Stop/Play to Stop two seconds before the cut and back to Play after it"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Noise Level",
+      "text": "Noise Level and Crackle Level default to 0 dB, which is the setup's own noise, not silence: inserting the plugin adds surface noise; their minimum (-INF) removes it",
+      "source": "manual"
+    },
+    {
+      "param": "Stop/Play",
+      "text": "Stop slows to a halt and then passes no sound until Play is set again (unless Auto Resume is On); keep Play except where a stop is automated",
+      "source": "manual"
+    },
+    {
+      "param": "Monitor",
+      "text": "Monitor LEFT, RIGHT or MONO changes the plugin's output, not just a listening view: keep STEREO",
+      "source": "manual"
+    },
+    {
+      "param": "Generation",
+      "text": "Noise, crackle, clicks, wow, flutter and phase-distortion values are relative to the Generation/Turntable/Cartridge setup and change with it: re-listen after switching the setup",
+      "source": "manual"
+    },
+    {
+      "param": "Phase Distortion LP",
+      "text": "Phase Distortion LP runs backwards: its minimum shows 100.0 and its maximum 0.0",
+      "source": "reamix"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "id": "waves.ssl-ev2-channel",
+  "plugin": "VST3:SSL EV2 Channel Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 177, "fingerprint": "3668e0d13556", "date": "2026-12-04"},
+  "roles": [
+    "eq.tone",
+    "eq.filter",
+    "comp.drums",
+    "comp.vocal",
+    "comp.bass",
+    "gate",
+    "expander",
+    "saturation",
+    "preamp",
+    "width"
+  ],
+  "type": ["channel-strip", "console", "parametric", "vca"],
+  "color": "colored",
+  "tone": ["punchy", "aggressive", "gritty", "bright"],
+  "era": "vintage",
+  "speed": "adjustable",
+  "emulates": ["SSL SL4000 E channel strip (Brown Knob 02 and Black Knob 242 EQ)"],
+  "practical": ["sidechain", "auto-gain", "gui-only-controls", "latency"],
+  "sound": "A newer model of the SSL 4000 E channel with input drive: Brown Knob EQ is wide and gritty for drums and bass, Black Knob cleaner and narrower for vocals and acoustics, plus compressor, gate and a width control. Reach for it when the channel should add console bite.",
+  "params": [
+    {
+      "name": "Line",
+      "does": "input gain -20 to +20 dB; with Analog On more gain means more harmonic distortion. Mic adds 0–50 dB more for heavy drive, 20db Pad takes 20 dB off"
+    },
+    {
+      "name": "Analog",
+      "does": "input and output harmonic distortion of the console (On by default); Off makes Line and Mic pure gain and saves CPU",
+      "options": ["Off ", "On "]
+    },
+    {
+      "name": "EQ Type",
+      "does": "Black (default): cleaner, narrower bands, 18 dB/oct high-pass; Brown: wider, more pronounced, 12 dB/oct high-pass. Changes the whole EQ",
+      "options": ["Black ", "Brown "]
+    },
+    {
+      "name": "EQ Bypass",
+      "does": "takes the EQ section out; reads On at the default",
+      "options": ["Off ", "On "]
+    },
+    {
+      "name": "HP",
+      "does": "high-pass, Out (off) or 16–350 Hz; it has its own HP On/Off switch. LP is the 12 dB/oct low-pass from about 22 kHz down to 3.0 kHz, with LP On/Off"
+    },
+    {
+      "name": "LF Gain",
+      "does": "low band ±15 dB at LF Freq 30–450 Hz; a shelf, or a bell with LF Bell On (Black bells reach ±18 dB)"
+    },
+    {
+      "name": "LMF Gain",
+      "does": "low-mid bell ±15 dB at LMF Freq 0.20–2.50 kHz, width LMF Q (3.50 narrow to 0.25 wide); HMF Gain/HMF Freq/HMF Q do the same at 0.60–7.00 kHz"
+    },
+    {
+      "name": "HF Gain",
+      "does": "high band ±15 dB at HF Freq 1.50–16.00 kHz; a shelf, or a bell with HF Bell On"
+    },
+    {
+      "name": "Dynamics Bypass",
+      "does": "takes the compressor and gate out; reads On at the default. CH Out On puts the dynamics after the EQ",
+      "options": ["Off ", "On "]
+    },
+    {"name": "Comp Threshold", "does": "+10 dB (default, no compression) down to -20 dB"},
+    {"name": "Comp Ratio", "does": "1.0 (off, default) to +Inf (limiter), soft knee; 2–4 for control"},
+    {
+      "name": "Comp Attack",
+      "does": "Slow (default) = program-dependent auto attack; Fast = 1 ms, flattens transients",
+      "options": ["Fast ", "Slow "]
+    },
+    {"name": "Comp Release", "does": "0.10–4.00 s; 0.1–0.3 for drums, longer for smooth levelling"},
+    {"name": "Output", "does": "output fader, -48 to +12 dB: the level after the plugin"},
+    {
+      "name": "Width",
+      "does": "stereo width, 0–100; the knob runs from normal stereo through mono to reversed. Extra Width spreads beyond the speakers, Width Filter keeps the lows below about 200 Hz centred"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "comp.vocal",
+      "set": {"Dynamics Bypass": "Off ", "Comp Ratio": "3.0", "Comp Attack": "Slow ", "Comp Release": "0.30"},
+      "aim": "lower Comp Threshold until the loud phrases lose 3–6 dB; judge by ear, there is no readout"
+    },
+    {
+      "for": "comp.drums",
+      "set": {"Dynamics Bypass": "Off ", "Comp Ratio": "4.0", "Comp Attack": "Slow ", "Comp Release": "0.10"},
+      "aim": "4–6 dB off the hits; Comp Attack Fast only to flatten them"
+    },
+    {
+      "for": "gate",
+      "set": {
+        "Dynamics Bypass": "Off ",
+        "Gate/Exp": "Gate ",
+        "Gate Attack": "Fast ",
+        "Gate Range": "20.00",
+        "Gate Release": "0.20"
+      },
+      "aim": "raise Gate Threshold until the bleed between hits closes and the hits still open fully"
+    }
+  ],
+  "traps": [
+    {
+      "param": "EQ Bypass",
+      "text": "EQ Bypass and Dynamics Bypass both read On at the plugin's default: set the section you use to Off, or the EQ and compressor settings do nothing (default read from the parameter list, not checked by ear)",
+      "source": "reamix"
+    },
+    {
+      "param": "Line",
+      "text": "Line and Mic are real gain: they raise the level and, with Analog On, the distortion; Mic can add 50 dB. Bring the level back with Output before judging",
+      "source": "manual"
+    },
+    {
+      "param": "Comp Threshold",
+      "text": "The compressor applies automatic make-up from Threshold and Ratio, so compressing harder keeps or raises the level; compare with bypass at matched level (Output)",
+      "source": "manual"
+    },
+    {
+      "param": "Extra Width",
+      "text": "Extra Width alters the phase and thins the centre: check the track in mono. The exact Width value for unchanged stereo is not established (default 0); leave Width alone unless asked",
+      "source": "manual"
+    },
+    {
+      "param": "SideChain",
+      "text": "External sidechain is switched on with SC in the window's toolbar; the SideChain parameter shows a blank text in every state. Route the key with rx.sidechain to channels 3/4 (not verified live). Bypass (0) is the plugin's own, 174 is REAPER's",
+      "source": "manual"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

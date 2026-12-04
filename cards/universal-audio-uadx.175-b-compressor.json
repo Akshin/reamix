@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": "adjustable",
   "emulates": ["UA 175-B"],
-  "practical": [],
+  "practical": ["latency"],
   "sound": "A 1960s tube limiter with a fixed 12:1 ratio and a sharp knee: fast, thick and harmonically rich, closer to limiting than gentle compression. Reach for it to clamp and fatten vocals, drums, room mics or bass, or as a tube tone box.",
   "params": [
     {

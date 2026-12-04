@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "id": "waves.clarity-vx-pro",
+  "plugin": "VST3:Clarity Vx Pro Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 186, "fingerprint": "2c426900f7e4", "date": "2026-12-04"},
+  "roles": ["noise.reduction"],
+  "type": ["digital", "multiband", "neural"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["cpu-heavy", "gui-only-controls", "latency"],
+  "sound": "The full version of Clarity Vx: neural-network separation of voice from ambience with six bands of process amount and gain, an ambience gate for the gaps, reflections control and an output limiter. Reach for it when one knob is not precise enough, or to keep the ambience and drop the voice.",
+  "params": [
+    {
+      "name": "Ambience / Voice",
+      "does": "-100 to +100: 0 is the unprocessed input, positive removes ambience (+100 voice only), negative removes the voice (-100 ambience only)"
+    },
+    {
+      "name": "Band 1 Process",
+      "does": "share of the main knob's processing in band 1, 0–100 %; lowering it brings that band's ambience back. Bands 2–6 have the same (Band 5/6 Process sit at 44/50); the Process Amount master that moves all six is window-only"
+    },
+    {
+      "name": "Band 1 Gain",
+      "does": "level of band 1 after processing, -Inf to +24 dB, brick-wall band edges; same for bands 2–6"
+    },
+    {
+      "name": "Crossover Low",
+      "does": "border between bands 1 and 2 (default 80 Hz); then Crossover Mid 300 Hz, High 1 kHz, High 2 3.5 kHz, High 3 8 kHz"
+    },
+    {
+      "name": "Reflections",
+      "does": "release of the processing, 0–1000 ms: brings back the voice's natural tail; 30–200 ms is typical, above 150 ms it can smear like a plate"
+    },
+    {
+      "name": "Ambience Gate Mix",
+      "does": "how much ambience is removed in the gaps between words, 0–100 %; works only when processing is partial (see traps)"
+    },
+    {"name": "Threshold Open dB", "does": "level where the ambience gate opens, -90 to 0 dB (default -32)"},
+    {"name": "Threshold Close dB", "does": "level where the ambience gate closes, -90 to 0 dB (default -37)"},
+    {
+      "name": "Analysis",
+      "does": "Single analyses the L+R sum; Double each side separately, at much higher CPU. Affects detection only",
+      "options": ["Double ", "Single "]
+    },
+    {
+      "name": "Sensitivity",
+      "does": "High helps the analysis when the noise is very loud, especially high-frequency hiss; detection only",
+      "options": ["Normal ", "High "]
+    },
+    {
+      "name": "Auto Reset",
+      "does": "On resets the network after 200 ms of silence (below -144 dB): for one instance treating several voices or noise beds",
+      "options": ["Off ", "On "]
+    },
+    {"name": "Output Volume Left", "does": "output level, -Inf to +24 dB"},
+    {
+      "name": "Output Volume Right",
+      "does": "output level of the right channel; Link L/R Output (On) ties the two in the window"
+    },
+    {"name": "Output Width", "does": "stereo width of the output, 100 = original, 0 = mono"},
+    {
+      "name": "Limiter Enable",
+      "does": "brick-wall limiter at the very end, against clipping after band gains",
+      "options": ["Off ", "On "]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Volume Left", "auto_gain": null},
+  "start": [
+    {
+      "for": "noise.reduction",
+      "set": {"Ambience / Voice": "100.0", "Reflections": "60.0", "Analysis": "Single "},
+      "aim": "voice free of noise; then pull single Band Process values down where the voice sounds processed"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Ambience / Voice",
+      "text": "0 (the default) is no processing, and negative values remove the voice instead of the noise; for noise reduction keep it positive. The band Process values can only reduce what this knob sets",
+      "source": "manual"
+    },
+    {
+      "param": "Ambience Gate Mix",
+      "text": "The ambience gate acts only when processing is partial (main knob between 0.1 and 99.9, or a band Process below 100 %), never with negative main-knob values",
+      "source": "manual"
+    },
+    {
+      "param": "Output Volume Right",
+      "text": "Left and right output are separate parameters; the Link button works in the window, so from outside set both to the same value",
+      "source": "reamix"
+    },
+    {
+      "text": "The neural network choice (Broad 1, Broad 2, Broad ECO) is in the plugin window only, not a parameter; Broad ECO is for speech, not singing, and misbehaves when the input goes over 0 dBFS",
+      "source": "manual"
+    },
+    {
+      "param": 0,
+      "text": "Two parameters are named Bypass: 0 is Waves' own (Off/On), 183 is REAPER's. Put Clarity first in the chain: the networks expect unprocessed voice",
+      "source": "manual"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

@@ -1,0 +1,133 @@
+{
+  "schema": 1,
+  "id": "waves.abbey-road-emi-tg12345-ch",
+  "plugin": "VST3:Abbey Road EMI TG12345 Ch Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 169, "fingerprint": "8e8e493f75e3", "date": "2026-12-04"},
+  "roles": ["comp.drums", "comp.vocal", "eq.tone", "saturation", "width"],
+  "type": ["channel-strip", "console", "vca"],
+  "color": "colored",
+  "tone": ["bright", "punchy"],
+  "era": "vintage",
+  "speed": "fast",
+  "emulates": ["EMI TG12345 MK I console channel"],
+  "practical": ["mid-side", "gui-only-controls", "latency"],
+  "sound": "The late-60s Abbey Road solid-state desk channel: a punchy feedback compressor/limiter with a fast fixed attack, broad fixed tone controls, a sweepable presence bell and optional drive. Brighter and cleaner than the valve REDD desks; reach for it on drums, vocals and guitars for a vintage EMI sound.",
+  "params": [
+    {
+      "name": "Input L",
+      "does": "-24 to +24 dB into the strip; with no threshold this is what drives the compressor, and it raises the level too"
+    },
+    {
+      "name": "Dynamic Mode L",
+      "does": "Comp is 2:1, Limiter 7:1, both with a fixed 1 ms attack; Out (default) bypasses the dynamics",
+      "options": ["Limiter ", "Comp ", "Out "]
+    },
+    {
+      "name": "Hold L",
+      "does": "0–100: a fixed bias in the detector that sets a constant floor of gain reduction; louder signal compresses further. Higher Hold means more overall reduction and a narrower range of gain change; make it up with Output Level"
+    },
+    {
+      "name": "Recovery L",
+      "does": "release: 1 = 100 ms, 2 = 250 ms, 3 = 500 ms, 4 = 1 s, 5 = 2 s, 6 = 5 s",
+      "options": ["1 ", "2 ", "3 ", "4 ", "5 ", "6 "]
+    },
+    {"name": "Mix L", "does": "compressed against dry signal, 0–100 %: built-in parallel compression"},
+    {
+      "name": "SC HP L",
+      "does": "high-pass at about 90 Hz in the detector only: less compression from the low end, keeps bass and kick weight",
+      "options": ["Off ", "On "]
+    },
+    {
+      "name": "Routing",
+      "does": "order of the sections: EQ then presence then dynamics (default), dynamics first, or EQ, dynamics, presence",
+      "options": ["EQ>Presence>Dyn ", "Dyn>EQ>Presence ", "EQ->Dyn->Presence "]
+    },
+    {
+      "name": "Treble L",
+      "does": "-10 to +10 dB; boosting is a bell at 5 kHz, cutting is a shelf at 10 kHz, so a cut and a boost are different curves"
+    },
+    {"name": "Presence Khz L", "does": "centre of the presence bell, 0.5–10 kHz continuous; default 1.8 kHz"},
+    {"name": "Presence dB L", "does": "presence bell gain, -10 to +10 dB"},
+    {"name": "Bass L", "does": "low shelf fixed at 50 Hz, -10 to +10 dB"},
+    {"name": "Drive L", "does": "Off to 100: added console saturation (a Waves addition)"},
+    {
+      "name": "Spread",
+      "does": "-12 to +6 dB on the side signal only, mid untouched: narrows or widens a stereo source, with a slightly imperfect analog matrix"
+    },
+    {
+      "name": "Output Level L",
+      "does": "output fader after processing, -48 to +24 dB; makes up the level lost to compression"
+    },
+    {"name": "Phase L", "does": "polarity flip of the channel", "options": ["Off ", "On "]}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Level L", "auto_gain": null},
+  "start": [
+    {
+      "for": "comp.drums",
+      "set": {
+        "Dynamic Mode L": "Limiter ",
+        "Dynamic Mode R": "Limiter ",
+        "Recovery L": "2 ",
+        "Recovery R": "2 ",
+        "Mix L": "50.0",
+        "Mix R": "50.0"
+      },
+      "aim": "raise Input L/R until the kit clearly flattens and pumps, blend with Mix, then match the level with Output Level L/R"
+    },
+    {
+      "for": "comp.vocal",
+      "set": {
+        "Dynamic Mode L": "Comp ",
+        "Dynamic Mode R": "Comp ",
+        "Recovery L": "3 ",
+        "Recovery R": "3 ",
+        "SC HP L": "On ",
+        "SC HP R": "On "
+      },
+      "aim": "3–6 dB of audible levelling on the loud phrases, set with Input and Hold; then match the level with Output Level"
+    },
+    {
+      "for": "eq.tone",
+      "set": {
+        "Presence Khz L": "3.50",
+        "Presence Khz R": "3.50",
+        "Presence dB L": "3.0",
+        "Presence dB R": "3.0",
+        "Treble L": "2.0",
+        "Treble R": "2.0"
+      },
+      "aim": "forward, bright EMI top on a vocal or guitar; move Presence Khz by ear"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Input R",
+      "text": "Every control exists twice, L and R (Input L / Input R, Dynamic Mode L / R, …), and there is no link parameter: set both, or only one side changes",
+      "source": "reamix"
+    },
+    {
+      "param": "Hold L",
+      "text": "No threshold: the amount of compression comes from Input and Hold, so raising Input adds compression and level together; below the knee the VCA even lifts quiet signals. Dynamic Mode is Out by default. Gain reduction shows only in the plugin window: judge with reamix gain",
+      "source": "manual"
+    },
+    {
+      "param": "Channel Selector R",
+      "text": "Two console channels were modelled and L defaults to CH1, R to CH2: they differ slightly, which can shift the stereo image; set both to the same channel for a matched pair",
+      "source": "manual"
+    },
+    {
+      "param": "Cassette Mode",
+      "text": "MS turns the L controls into Mid and the R controls into Side; Duo treats L and R independently. Spread works on the sides in every mode",
+      "source": "manual"
+    },
+    {
+      "param": 0,
+      "text": "Parameter 0 is the plugin's own Bypass, apart from REAPER's (166); EQ Bypass L/R switch the EQ off and Noise adds hum and hiss: check them when the plugin sounds off",
+      "source": "reamix"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

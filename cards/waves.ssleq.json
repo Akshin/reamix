@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "id": "waves.ssleq",
+  "plugin": "VST3:SSLEQ Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 152, "fingerprint": "ce75091b6c78", "date": "2026-12-04"},
+  "roles": ["eq.tone", "eq.filter"],
+  "type": ["parametric", "console"],
+  "color": "subtle",
+  "tone": ["punchy", "bright"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["SSL G 292 EQ (SL4000 G series)"],
+  "practical": ["zero-latency"],
+  "sound": "The SSL G-series console EQ on its own: four bands with more gain and broader curves than the E-channel EQ, made for bold tone shaping. Reach for it to give a track character and push it forward; for fine narrow cuts the E-channel EQ is the usual pick.",
+  "params": [
+    {
+      "name": "HP On/Off",
+      "does": "switches the high-pass in; HP Frq does nothing while it is Out",
+      "options": ["Out ", "In "]
+    },
+    {"name": "HP Frq", "does": "high-pass 18 dB/oct, 16–350 Hz"},
+    {"name": "LF Gain", "does": "low shelf ±17 dB"},
+    {"name": "LF Frq", "does": "low shelf frequency, 30–450 Hz"},
+    {"name": "LMF Gain", "does": "low-mid bell ±20 dB (less available at wide Q)"},
+    {"name": "LMF Frq", "does": "low-mid frequency, 0.20–2.50 KHz"},
+    {"name": "LMF Q", "does": "low-mid width, 3.50 narrowest to 0.10 widest"},
+    {
+      "name": "LMF Div3",
+      "does": "In divides the low-mid frequency by 3 (down to about 67 Hz)",
+      "options": ["Out ", "In "]
+    },
+    {"name": "HMF Gain", "does": "high-mid bell ±20 dB (less available at wide Q)"},
+    {"name": "HMF Frq", "does": "high-mid frequency, 0.60–7.00 KHz"},
+    {"name": "HMF Q", "does": "high-mid width, 3.50 narrowest to 0.10 widest"},
+    {
+      "name": "HMF Mul3",
+      "does": "In multiplies the high-mid frequency by 3 (up to 21 kHz)",
+      "options": ["Out ", "In "]
+    },
+    {"name": "HF Gain", "does": "high shelf ±17 dB"},
+    {"name": "HF Frq", "does": "high shelf frequency, 1.50–16.00 KHz"},
+    {"name": "Gain", "does": "output fader, -24 to +12 dB: the level after the plugin"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "eq.filter",
+      "set": {"HP On/Off": "In ", "HP Frq": "80"},
+      "aim": "raise HP Frq until the low end thins audibly, then back it off a little"
+    }
+  ],
+  "traps": [
+    {
+      "param": "LMF Div3",
+      "text": "LMF Div3 and HMF Mul3 change the band's real frequency, but LMF Frq / HMF Frq keep showing the knob value: 0.60 KHz with Div3 In is 200 Hz",
+      "source": "manual"
+    },
+    {
+      "param": "HP On/Off",
+      "text": "The high-pass has a separate in switch (Out by default): setting HP Frq alone changes nothing",
+      "source": "manual"
+    },
+    {
+      "param": "EQ IN",
+      "text": "EQ IN Out bypasses the four bands but leaves the high-pass in if it is engaged; Bypass (0) is the plugin's own, 149 is REAPER's",
+      "source": "manual"
+    },
+    {
+      "param": "Analog",
+      "text": "Analog In adds the modelled console noise and harmonic distortion; it reads Out by default here although the manual calls emulation the default",
+      "source": "manual"
+    },
+    {
+      "param": "LMF Q",
+      "text": "The Q values run backwards on the knob (3.50 at its minimum, 0.10 at its maximum); a higher number is a narrower band",
+      "source": "reamix"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

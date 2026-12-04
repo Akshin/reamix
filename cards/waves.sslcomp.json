@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "id": "waves.sslcomp",
+  "plugin": "VST3:SSLComp Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 146, "fingerprint": "9aa36912c4bc", "date": "2026-12-04"},
+  "roles": ["comp.glue", "comp.drums", "comp.parallel"],
+  "type": ["vca", "console"],
+  "color": "subtle",
+  "tone": ["punchy", "tight"],
+  "era": "vintage",
+  "speed": "adjustable",
+  "emulates": ["SSL 4000 G bus compressor"],
+  "practical": ["sidechain", "gui-only-controls", "zero-latency"],
+  "sound": "The SSL G-series console bus compressor: tight, punchy VCA glue that pulls a mix or a drum bus together with a few dB of reduction. Reach for it on the mix bus, drum and instrument buses, or squashed hard for parallel drums.",
+  "params": [
+    {"name": "Thresh", "does": "-15 to +15 dB; lower compresses more. Default +9 dB"},
+    {
+      "name": "Ratio",
+      "does": "2:1 gentle glue, 4:1 (default) firmer, 10:1 hard and audible",
+      "options": ["2:1 ", "4:1 ", "10:1 "]
+    },
+    {
+      "name": "Attack",
+      "does": "0.1–30 ms; 10–30 ms keeps the punch on a bus, 0.1–1 ms flattens transients. Default 1 ms",
+      "options": [".1ms ", ".3ms ", "1ms ", "3ms ", "10ms ", "30ms "]
+    },
+    {
+      "name": "Release",
+      "does": "0.1–1.2 s, or Auto: release follows the length of the peaks, the most transparent. Default 1.2 s",
+      "options": [".1s ms", ".3s ms", ".6s ms", "1.2s ms", "Auto ms"]
+    },
+    {"name": "Makeup", "does": "gain after compression, -5 to +15 dB; default +3 dB"},
+    {
+      "name": "SC Filter",
+      "does": "high-pass in the detector, Off or about 20–500 Hz: stops the bass from pumping the mix"
+    },
+    {"name": "Mix", "does": "dry/compressed blend, 0–100 (percent): built-in parallel compression"},
+    {"name": "Trim", "does": "final output level, -18 to +18 dB"},
+    {
+      "name": "ANLG",
+      "does": "analog emulation, the console's noise and harmonic distortion: In adds it, Out (default here) is clean",
+      "options": ["Out ", "In "]
+    },
+    {
+      "name": "IN",
+      "does": "the compressor's own in/out: Out bypasses the compression",
+      "options": ["Out ", "In "]
+    },
+    {
+      "name": "AutoFade",
+      "does": "Out fades the output to silence over Rate-S, In fades back up; Off (default) does nothing",
+      "options": ["Off ", "Out ", "In "]
+    },
+    {"name": "Rate-S", "does": "AutoFade duration, 1–60 s"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Trim", "auto_gain": null},
+  "start": [
+    {
+      "for": "comp.glue",
+      "set": {"Ratio": "2:1 ", "Attack": "30ms ", "Release": "Auto ms", "Makeup": "0.0"},
+      "aim": "lower Thresh until the mix loses 1–2 dB on average (more on peaks), then match bypass with Makeup"
+    },
+    {
+      "for": "comp.drums",
+      "set": {"Ratio": "4:1 ", "Attack": "3ms ", "Release": ".1s ms", "Makeup": "0.0"},
+      "aim": "3–6 dB of reduction on the drum bus; a slower Attack if the hits lose their snap"
+    },
+    {
+      "for": "comp.parallel",
+      "set": {"Ratio": "10:1 ", "Attack": ".1ms ", "Release": ".1s ms", "Mix": "30.0"},
+      "aim": "Thresh low enough for 10+ dB of reduction, then Mix 20–40"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Makeup",
+      "text": "Defaults are Thresh +9 dB, Ratio 4:1, Makeup +3 dB: inserted on a hot bus it already compresses and plays 3 dB louder, which biases any A/B. Set Makeup to 0 and Thresh on purpose first",
+      "source": "reamix"
+    },
+    {
+      "param": "Release",
+      "text": "The Release options carry a stray unit (\".1s ms\" … \"Auto ms\"): the values are seconds; write the option text exactly",
+      "source": "reamix"
+    },
+    {
+      "param": "AutoFade",
+      "text": "AutoFade Out starts a fade to silence over Rate-S seconds; keep it Off unless a fade is wanted",
+      "source": "manual"
+    },
+    {
+      "text": "The manual offers an external sidechain where the host supports it, but no host parameter switches it: route the key with rx.sidechain to channels 3/4, then the user enables it in the window (not verified live)",
+      "source": "manual"
+    },
+    {
+      "param": 0,
+      "text": "Bypass (0) is the plugin's own, 143 is REAPER's, and IN Out also bypasses. No gain-reduction readout reaches the host: judge the amount with reamix gain or by ear",
+      "source": "reamix"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

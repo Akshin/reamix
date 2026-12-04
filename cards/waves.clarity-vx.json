@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "waves.clarity-vx",
+  "plugin": "VST3:Clarity Vx Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 138, "fingerprint": "0bdc3a0dbcdf", "date": "2026-12-04"},
+  "roles": ["noise.reduction"],
+  "type": ["digital", "neural"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["cpu-heavy", "gui-only-controls", "latency"],
+  "sound": "One-knob neural-network noise remover for voice: separates a voice from background noise and room ambience with little damage to the voice. Reach for it on noisy vocal, dialogue or field recordings, first in the chain.",
+  "params": [
+    {
+      "name": "Ambience / Voice",
+      "does": "amount of noise removed, 0–100 (shown without a unit): 0 leaves the input untouched, 100 keeps only the voice; start at 100 and back off if the voice loses its edges"
+    },
+    {
+      "name": "Analysis",
+      "does": "Single analyses the L+R sum (lighter on CPU); Double analyses each side on its own for very different channels, at much higher CPU",
+      "options": ["Double ", "Single "]
+    },
+    {"name": "Output Width", "does": "stereo width of the output, 100 = original, 0 = mono"},
+    {
+      "name": "Reset Neural Network",
+      "does": "a trigger that clears the network's history after a sudden change of voice or noise; the network adapts while playing and resets on every stop; looped playback keeps improving",
+      "options": ["Reset "]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "noise.reduction",
+      "set": {"Ambience / Voice": "100.0", "Analysis": "Single "},
+      "aim": "noise gone; then lower toward 70–90 if the voice sounds processed or too dry"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Ambience / Voice",
+      "text": "Defaults to 0, which does nothing: the knob has to be turned up",
+      "source": "reamix"
+    },
+    {
+      "text": "The neural network choice (Broad 1, Broad 2, Broad ECO) is in the plugin window only, not a parameter; Broad ECO is for speech, not singing, and misbehaves when the input goes over 0 dBFS",
+      "source": "manual"
+    },
+    {
+      "text": "Put it at the start of the chain: the networks are trained on unprocessed voice, so compression, EQ or tuning before it make separation worse",
+      "source": "manual"
+    },
+    {
+      "text": "Results change over time: the network adapts while playing and resets on every stop; looped playback keeps improving; judge after a second or so of playback, not the very first moment",
+      "source": "manual"
+    },
+    {
+      "param": 0,
+      "text": "Two parameters are named Bypass: 0 is Waves' own bypass (Off/On), 135 is REAPER's; refer to them by index",
+      "source": "reamix"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": null,
   "emulates": ["Dumble Overdrive Special"],
-  "practical": ["presets-matter"],
+  "practical": ["presets-matter", "latency"],
   "sound": "Boutique 'D-style' Overdrive Special amps: touch-sensitive cleans and a smooth, vocal, liquid overdrive channel that sits forward in a mix. Reach for it on a DI guitar for blues, fusion and session-style clean to lead tones.",
   "params": [
     {

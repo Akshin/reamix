@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "id": "waves.vocal-bender",
+  "plugin": "VST3:Vocal Bender Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 163, "fingerprint": "ca615ce883a5", "date": "2026-12-04"},
+  "roles": ["pitch.shift", "modulation"],
+  "type": ["digital"],
+  "color": "heavy",
+  "tone": [],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["gui-only-controls", "presets-matter", "zero-latency"],
+  "sound": "A real-time pitch and formant shifter for monophonic voices, with LFO/step-sequencer and voice-following modulators. Reach for it for creative vocal effects: octave layers, deeper or childlike voices, robot monotone, rhythmic pitch and formant movement.",
+  "params": [
+    {
+      "name": "Pitch",
+      "does": "moves the notes, -12 to +12 semitones in whole steps, without changing the timing"
+    },
+    {
+      "name": "Formant",
+      "does": "changes the voice's character without moving the notes, -12 to +12 semitones: negative deeper and looser, slightly positive tighter, far positive childlike or chipmunk"
+    },
+    {
+      "name": "Mix",
+      "does": "dry/wet, 0–100 (no unit; default 100): lower to layer the shifted voice with the original"
+    },
+    {
+      "name": "Flatten On/Off",
+      "does": "On forces every note to Flatten Note: a robotic monotone",
+      "options": ["Off ", "On "]
+    },
+    {"name": "Flatten Note", "does": "the note Flatten holds, C2 to B3"},
+    {
+      "name": "Mod1 Type",
+      "does": "LFO cycles; Seq steps through 2–16 values (Mod1 Steps); Mod2 has the same controls",
+      "options": ["LFO ", "Seq "]
+    },
+    {
+      "name": "Mod1 Sync On/Off",
+      "does": "Note follows the project tempo through Mod1 Rate Synced; ms uses the free Mod1 Rate in Hz",
+      "options": ["Note ", "ms "]
+    },
+    {
+      "name": "Mod1 Rate Synced",
+      "does": "tempo-synced rate, 32 bars to 1/64T: one full cycle (LFO) or one step (Seq)"
+    },
+    {"name": "Mod1 Rate", "does": "free rate, 0.06–30 Hz, used when Mod1 Sync On/Off is ms"},
+    {"name": "Mod1 Level", "does": "overall depth of modulator 1, 0–1; 0 stops it"},
+    {
+      "name": "AM Level",
+      "does": "depth of the amplitude follower (driven by the voice's loudness, AM Attack/AM Release), 0–2"
+    },
+    {
+      "name": "PT Level",
+      "does": "depth of the pitch follower (driven by the sung pitch, PT Smooth/PT Offset), 0–2"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "pitch.shift",
+      "set": {"Pitch": "-12", "Formant": "0", "Mix": "50.0"},
+      "aim": "an octave-down layer under the lead; lower Formant a few semitones for a darker, bigger voice"
+    },
+    {
+      "for": "pitch.shift",
+      "set": {"Flatten On/Off": "On ", "Flatten Note": "C3 ", "Mix": "100.0"},
+      "aim": "robot monotone; set Flatten Note to a note of the song's key"
+    }
+  ],
+  "traps": [
+    {
+      "text": "Which control a modulator moves, and by how much, is set only in the plugin window by dragging; the Mod/AM/PT parameters do nothing until a modulator is assigned there",
+      "source": "manual"
+    },
+    {
+      "param": "Pitch",
+      "text": "Only whole semitones reach the host; the window's Fine view in cents is not a parameter",
+      "source": "reamix"
+    },
+    {
+      "text": "Built for one voice at a time: chords, choirs, doubled takes or a voice inside a mix give artifacts",
+      "source": "manual"
+    },
+    {
+      "param": "Mix",
+      "text": "Mix is the plugin's own dry/wet (no unit, 0–100); REAPER's Wet (161) is a second one on top",
+      "source": "reamix"
+    },
+    {
+      "param": 0,
+      "text": "Two parameters are named Bypass: 0 is Waves' own bypass (Off/On), 160 is REAPER's; refer to them by index",
+      "source": "reamix"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

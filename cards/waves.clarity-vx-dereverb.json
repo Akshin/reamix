@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "id": "waves.clarity-vx-dereverb",
+  "plugin": "VST3:Clarity Vx - DeReverb Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 138, "fingerprint": "f89157cd576a", "date": "2026-12-04"},
+  "roles": ["noise.reduction", "dereverb"],
+  "type": ["digital", "neural"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["cpu-heavy", "gui-only-controls", "latency"],
+  "sound": "One-knob neural-network reverb remover for voice: dries out vocals and dialogue recorded in untreated rooms or with baked-in reverb. Reach for it first in the chain, before Clarity Vx and any other processing.",
+  "params": [
+    {
+      "name": "Main Knob",
+      "does": "amount of reverb removed, 0–100 (no unit): 0 is the input only, 100 the network's output only"
+    },
+    {
+      "name": "Presence",
+      "does": "0–100 % (default 50, the original colour): above 50 adds closeness and some top end, and also level"
+    },
+    {
+      "name": "Analysis/Width",
+      "does": "Single analyses the L+R sum, Double each side separately (for stereo reverbs or several voices, more CPU); Mono outputs a centred mono signal, which Waves recommend for a single voice and is the most stable",
+      "options": ["Single Stereo ", "Double Mono ", "Double Stereo ", "Single Mono "]
+    },
+    {
+      "name": "Reset Neural Network",
+      "does": "a trigger that clears the network's history when the reverb character changes; the network adapts while playing and resets on every stop; looped playback keeps improving",
+      "options": ["Reset "]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "noise.reduction",
+      "set": {"Main Knob": "100.0", "Presence": "50", "Analysis/Width": "Single Mono "},
+      "aim": "mono vocal on a stereo track: reverb gone; back off Main Knob if the voice sounds too dry or tight"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Main Knob",
+      "text": "Defaults to 0, which does nothing: the knob has to be turned up",
+      "source": "reamix"
+    },
+    {
+      "text": "Insert it first: before Clarity Vx and before any compression, EQ or tuning, which make the reverb harder to identify",
+      "source": "manual"
+    },
+    {
+      "param": "Presence",
+      "text": "Above 50 it adds level as well as presence, which biases a before/after comparison; match the level after it",
+      "source": "manual"
+    },
+    {
+      "text": "The neural network choice is in the window only, not a parameter; the network adapts while playing and resets on every stop; looped playback keeps improving, so judge after a second of playback",
+      "source": "manual"
+    },
+    {
+      "param": 0,
+      "text": "Two parameters are named Bypass: 0 is Waves' own bypass (Off/On), 135 is REAPER's; refer to them by index",
+      "source": "reamix"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

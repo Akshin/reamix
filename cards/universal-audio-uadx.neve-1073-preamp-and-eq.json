@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": null,
   "emulates": ["Neve 1073"],
-  "practical": [],
+  "practical": ["latency"],
   "sound": "The classic class-A Neve channel: transformer preamp and a three-band EQ with a silky 12 kHz shelf, broad mids and a solid low shelf, clipping richly when pushed. Reach for it for sheen and bite on vocals, guitars and drums, or weight on bass.",
   "params": [
     {

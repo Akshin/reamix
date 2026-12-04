@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "id": "waves.magma-bb-tubes",
+  "plugin": "VST3:Magma BB Tubes Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 144, "fingerprint": "8e2fbaf5b304", "date": "2026-12-04"},
+  "roles": ["saturation"],
+  "type": ["tube", "transformer"],
+  "color": "colored",
+  "tone": ["warm", "aggressive", "gritty"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": [],
+  "practical": ["oversampling", "gui-only-controls", "latency"],
+  "sound": "A two-stage tube saturator: Beauty adds soft even-harmonic warmth and size, Beast adds odd-harmonic bite up to raw distortion. Reach for it to give a track life, from a touch of thickness on bass or vocals to aggressive grit on drums and guitars.",
+  "params": [
+    {
+      "name": "Beauty",
+      "does": "first stage, mostly even harmonics: warmer and bigger; 0–100 (the manual's 0–10 times ten), 10–30 subtle, above 60 obvious"
+    },
+    {
+      "name": "Beast",
+      "does": "second stage after Beauty, mostly odd harmonics: edge and attitude, at high settings aggressive distortion; 0–100"
+    },
+    {
+      "name": "BeastType",
+      "does": "tube model of the Beast stage: two different harmonic structures",
+      "options": ["Type A ", "Type B "]
+    },
+    {
+      "name": "Sensitivity",
+      "does": "drive into the tubes, -12 to +12 dB; compensated after the tubes, so it changes the amount of saturation, not the output level. Set it on the loudest part"
+    },
+    {
+      "name": "BassRelief",
+      "does": "0–100: keeps lows (shelf at 350 Hz) out of the tube stages and adds them back after, so the bass stays tight and clear under drive"
+    },
+    {
+      "name": "TonePre",
+      "does": "10 kHz shelf before the tubes, ±9 dB in 0.5 dB steps: a boost pushes more highs into the distortion (edgier), a cut makes it smoother"
+    },
+    {"name": "TonePost", "does": "10 kHz shelf after the tubes, ±9 dB: tames fizz or adds air to the result"},
+    {
+      "name": "Transformer On/Off",
+      "does": "output transformer colour, on by default; Off is cleaner and less coloured",
+      "options": ["Off ", "On "]
+    },
+    {"name": "Mix", "does": "dry/wet, 0–100 %: below 100 is parallel saturation"},
+    {"name": "Out", "does": "output gain, -18 to +18 dB"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Out", "auto_gain": null},
+  "start": [
+    {
+      "for": "saturation",
+      "set": {"Beauty": "25", "Beast": "0", "BassRelief": "30", "Mix": "100"},
+      "aim": "gentle warmth and density; raise Beauty until the track thickens, then match the bypassed level with Out"
+    },
+    {
+      "for": "saturation",
+      "set": {"Beauty": "30", "Beast": "60", "TonePost": "-2.0", "Mix": "40"},
+      "aim": "parallel grit on drums or guitars: aggressive saturation blended under the dry signal"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Beauty",
+      "text": "Beauty and Beast display 0–100 while the manual and the window speak of 0–10: multiply the manual's numbers by ten",
+      "source": "reamix"
+    },
+    {
+      "param": "Transformer On/Off",
+      "text": "Even with Beauty and Beast at 0 the plugin adds some tube compression and distortion; switch the Transformer off for the cleanest sound, bypass it for none",
+      "source": "manual"
+    },
+    {
+      "param": "Out",
+      "text": "Sensitivity is level-compensated, Beauty and Beast are not: saturation makes the track sound louder, so match the bypassed level with Out before judging",
+      "source": "knowledge"
+    },
+    {
+      "param": 0,
+      "text": "Bypass (0) is the plugin's own bypass, separate from REAPER's Bypass (141); address them by index",
+      "source": "reamix"
+    },
+    {
+      "text": "Upsampling (up to 8x, more latency and CPU) is chosen on the window's toolbar and the THD meter is window-only: neither is a host parameter",
+      "source": "manual"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

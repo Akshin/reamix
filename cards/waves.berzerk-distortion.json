@@ -1,0 +1,126 @@
+{
+  "schema": 1,
+  "id": "waves.berzerk-distortion",
+  "plugin": "VST3:Berzerk Distortion Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 177, "fingerprint": "5d52568166d5", "date": "2026-12-04"},
+  "roles": ["saturation"],
+  "type": ["waveshaper"],
+  "color": "heavy",
+  "tone": ["aggressive", "gritty"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["mid-side", "sidechain", "oversampling", "gui-only-controls", "presets-matter", "zero-latency"],
+  "sound": "A creative waveshaping distortion with ten shaper characters, a pitch-tracking feedback oscillator, dynamics that steer what gets distorted, EQ and M/S input. Reach for it to give drums, bass, synths or vocals a new, aggressive personality rather than gentle warmth.",
+  "params": [
+    {
+      "name": "Input",
+      "does": "input level, -24 to +24 dB; changes the behaviour of the whole plugin, too low and the dynamics section stops working"
+    },
+    {
+      "name": "Stereo Mode",
+      "does": "which part is distorted: the whole image, the mid only (kick, snare, vocal) or the sides only; M/S Input then trims that part's level",
+      "options": ["Stereo ", "Mid ", "Sides "]
+    },
+    {
+      "name": "Character",
+      "does": "basic shape of the distortion curve; the biggest change in sound, choose it first",
+      "options": [
+        "Buzzed ",
+        "Trippy ",
+        "Dizzy ",
+        "Frenzy ",
+        "Squashed ",
+        "Freaky ",
+        "Clipped ",
+        "Loony ",
+        "Fuzzed ",
+        "Crushed "
+      ]
+    },
+    {"name": "Drive", "does": "amount of shaper gain, -24 to +16 dB"},
+    {
+      "name": "Density",
+      "does": "0–100: randomness added to the curve, more jagged and edgy; only active after Go! has been clicked in the window"
+    },
+    {
+      "name": "HD",
+      "does": "8x upsampling of the shaper (the manual's HQ): smoother highs and lows; Off is grittier",
+      "options": ["Off ", "On "]
+    },
+    {
+      "name": "Blend",
+      "does": "how much the Dynamics section shapes the signal fed to the shaper, 0–100; 0 (default) leaves it out"
+    },
+    {"name": "DYN Threshold", "does": "threshold of the Dynamics section, 0–100"},
+    {
+      "name": "Dyn/Rider",
+      "does": "with Up/Down picks what gets distorted: Down+Rider compresses the loud parts so they distort less (less brick-wall), Up+Dyn distorts what crosses the threshold and pumps",
+      "options": ["Dyn ", "Rider "]
+    },
+    {
+      "name": "Up/Down",
+      "does": "whether the Dynamics section raises or lowers the signal past the threshold",
+      "options": ["Down ", "Up "]
+    },
+    {
+      "name": "FDBK Blend",
+      "does": "mix of the feedback oscillator into the shaper, 0–100; 0 (default) leaves the feedback out; the oscillator itself is never heard directly"
+    },
+    {
+      "name": "EQ Mode",
+      "does": "switches the three-band output EQ (EQ Low/Mid/High Gain, Freq, Q) in or out",
+      "options": ["Off ", "On "]
+    },
+    {
+      "name": "Temperature",
+      "does": "output colour, 0–100: higher is roomier, darker and smoother, lower more present and articulate"
+    },
+    {"name": "Mix", "does": "dry/wet, 0–100 (no % in the display): below 100 is parallel distortion"},
+    {"name": "Output", "does": "output level after a fixed limiter at -0.9 dB, -24 to +24 dB"}
+  ],
+  "meters": [],
+  "sidechain": {"param": "SideChain", "value": "Ext "},
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "saturation",
+      "set": {"Character": "Buzzed ", "Drive": "-6.0", "HD": "On ", "Mix": "30"},
+      "aim": "parallel grit under the dry track; raise Drive or Mix until it bites, then check the level with reamix gain"
+    },
+    {
+      "for": "saturation",
+      "set": {"Stereo Mode": "Mid ", "Character": "Crushed ", "Drive": "6.0", "Mix": "100"},
+      "aim": "distort the centre of a stereo drum loop (kick, snare) while the cymbals on the sides stay clean"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Output",
+      "text": "A limiter at -0.9 dB sits before Output: a hot signal is limited all the time (coloured), and raising Output above 0 dB can clip the track",
+      "source": "manual"
+    },
+    {
+      "param": "Drive",
+      "text": "Gain controls do not behave monotonically: lowering Drive or changing Character can make it louder; recheck the level with reamix gain after each change",
+      "source": "manual"
+    },
+    {
+      "param": "Density",
+      "text": "Density does nothing until Go! is clicked in the window, and Go! (a random new curve each time) is not a host parameter: a sound made with it lives only in a saved preset or the project",
+      "source": "manual"
+    },
+    {
+      "param": "SideChain",
+      "text": "Ext feeds an external signal to the feedback oscillator's pitch tracking, not to a compressor; in REAPER the key goes to channels 3/4 (not verified live)",
+      "source": "manual"
+    },
+    {
+      "param": "FDBK Level",
+      "text": "The Feedback and Dynamics sections only shape what feeds the shaper, and both are out at their defaults (FDBK Blend 0, Blend 0): turning their other knobs alone changes nothing",
+      "source": "manual"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

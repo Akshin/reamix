@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": "adjustable",
   "emulates": ["API Vision console", "API 212L", "API 215L", "API 235L", "API 225L", "API 550L", "API 560L"],
-  "practical": ["sidechain", "gui-only-controls"],
+  "practical": ["sidechain", "gui-only-controls", "latency"],
   "sound": "API console channel: 212L preamp, 215L filters, 235L gate/expander, 225L compressor and a 550L parametric or 560L graphic EQ. Punchy, forward and a bit aggressive; reach for it on drums, bass, guitars and vocals that must push through a dense mix.",
   "params": [
     {

@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": null,
   "emulates": ["Helios Type 69"],
-  "practical": [],
+  "practical": ["latency"],
   "sound": "A late-60s British console channel: transformer preamp with a growling, forward midrange and an inductor EQ that stays musical at extreme settings. Reach for it to give guitars, drums and vocals rock attitude, or to fatten or clean up the low end.",
   "params": [
     {

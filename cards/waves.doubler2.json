@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "id": "waves.doubler2",
+  "plugin": "VST3:Doubler2 Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 168, "fingerprint": "a8392b79a52a", "date": "2026-12-04"},
+  "roles": ["double", "width", "modulation"],
+  "type": ["digital"],
+  "color": "colored",
+  "tone": ["wide", "lush"],
+  "era": null,
+  "speed": null,
+  "emulates": [],
+  "practical": ["mono-to-stereo", "zero-latency"],
+  "sound": "A pitch-shift doubler in the style of 80s digital harmonizers: two detuned, delayed, panned voices around the dry signal that sound like a second take rather than chorus. Reach for it to widen vocals or guitars, or as a shared stereo-spread send.",
+  "params": [
+    {
+      "name": "Direct OnOff",
+      "does": "the dry signal on/off, default On: Off on a send",
+      "options": ["Off ", "On "]
+    },
+    {"name": "Direct Gain", "does": "dry level, -48 to 0 dB; Direct Pan places it (±45 Deg)"},
+    {
+      "name": "Voice1 Gain",
+      "does": "level of voice 1, -48 to 0 dB: about -12 dB opens a part up, -6 dB makes it wide; the other voices have the same controls"
+    },
+    {"name": "Voice1 Pan", "does": "pan of voice 1, -45 to +45 Deg (default -45, hard left)"},
+    {
+      "name": "Voice1 Delay",
+      "does": "delay of voice 1 behind the dry, 0–100 ms; 10–30 ms for a double. Its true minimum depends on Range and AlignDirect"
+    },
+    {
+      "name": "Voice1 Detune",
+      "does": "pitch offset of voice 1, -100 to +100 Cents: 2–12 cents still sounds in tune, more sounds off; detune voices in opposite directions"
+    },
+    {
+      "name": "Voice1 Depth",
+      "does": "pitch modulation around the detune, -200 to +200 Cents; 0 (default) is static"
+    },
+    {"name": "Voice1 Rate", "does": "pitch modulation speed in Hz, 0.1–400 (no unit shown); default 1.0"},
+    {"name": "Voice1 Feedback", "does": "voice output fed back to the input, 0–100 %; default 0"},
+    {"name": "Voice1 Octaver", "does": "drops voice 1 an octave", "options": ["Off ", "On "]},
+    {
+      "name": "Range",
+      "does": "lowest frequency the voices detune cleanly: 80Hz (default) has less latency (about 7 ms) for vocals and guitars; 20Hz (about 24 ms) for bass and full mixes",
+      "options": ["80Hz ", "20Hz "]
+    },
+    {
+      "name": "AlignDirect",
+      "does": "Yes delays the dry to line up with the voices' built-in delay so Delay can reach 0 ms; No (default) keeps the dry on time",
+      "options": ["No ", "Yes "]
+    },
+    {
+      "name": "EQHighGain",
+      "does": "high shelf on the voices only (not the dry), +12 to -88 dB at EQHighFrq; default +4.1 dB at 1306 Hz"
+    },
+    {"name": "Master Gain", "does": "output of the whole plugin including the dry, -24 to 0 dB"},
+    {
+      "name": "EQLowGain",
+      "does": "low shelf on the voices only, +12 to -88 dB at EQLowFrq (default 101 Hz, 0 dB): cut to keep the doubles out of the low end"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Master Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "double",
+      "set": {
+        "Voice1 Detune": "-8",
+        "Voice2 Detune": "8",
+        "Voice1 Delay": "12.0",
+        "Voice2 Delay": "20.0",
+        "Voice1 Gain": "-12.0",
+        "Voice2 Gain": "-12.0"
+      },
+      "aim": "a subtle double on an insert; raise the voice gains toward -6 dB for more width"
+    },
+    {
+      "for": "width",
+      "set": {"Direct OnOff": "Off ", "EQHighGain": "0.0"},
+      "aim": "on a send: only the voices return; the send level of each track sets how much"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Direct OnOff",
+      "text": "Direct OnOff is On by default: on a send the dry comes back with the voices and simply adds level. Turn it Off on a send (leave REAPER's Wet at 100 %); on an insert keep it On",
+      "source": "reamix"
+    },
+    {
+      "param": "EQHighGain",
+      "text": "The voices' high shelf is On at +4.1 dB above 1306 Hz by default (EQHighOnOff, EQHighGain): the doubles come out brighter than the dry; set EQHighGain to 0.0 for a neutral start",
+      "source": "reamix"
+    },
+    {
+      "param": "AlignDirect",
+      "text": "The voices carry a built-in delay set by Range (about 7 ms at 80Hz, 24 ms at 20Hz); AlignDirect Yes delays the dry by the same amount, so the whole track moves late unless REAPER compensates (not verified)",
+      "source": "manual"
+    },
+    {
+      "param": "Voice1 Feedback",
+      "text": "Voice feedback above about 25 % can run away into loud self-oscillation",
+      "source": "manual"
+    },
+    {
+      "param": "Source1",
+      "text": "In the Stereo variant Source1/Source2 feed the voices from L and R by default; the L-R / R-L choices feed the side signal only, which is silent for a centred mono source",
+      "source": "knowledge"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

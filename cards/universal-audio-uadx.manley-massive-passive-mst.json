@@ -11,7 +11,7 @@
   "era": "modern",
   "speed": null,
   "emulates": ["Manley Massive Passive Mastering"],
-  "practical": [],
+  "practical": ["latency"],
   "sound": "The mastering version of the Massive Passive: the same passive tube four-band EQ with stepped, repeatable gain and bandwidth, finer ranges and filters tuned for program material. Reach for it for gentle, musical tone moves on a mix bus or master.",
   "params": [
     {

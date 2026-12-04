@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "id": "waves.smack-attack",
+  "plugin": "VST3:Smack Attack Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 145, "fingerprint": "5e4b7e95cf60", "date": "2026-12-04"},
+  "roles": ["transient"],
+  "type": ["digital"],
+  "color": "clean",
+  "tone": ["punchy", "tight"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["zero-latency"],
+  "sound": "A transient shaper that sharpens or softens attacks and lengthens or shortens the sustain after them, finding transients by how fast they rise rather than by level. Reach for it to add snap to drums, tighten a roomy kit or pull back a spiky pick or slap; zero latency.",
+  "params": [
+    {
+      "name": "Attack",
+      "does": "-100 to +100: boosts (positive) or softens (negative) the detected attacks; 0 (default) leaves them alone"
+    },
+    {
+      "name": "AttackSensitivity",
+      "does": "0–100: which transients get the attack processing; low values only the strongest hits, high values smaller ones too; default 60"
+    },
+    {
+      "name": "AttackDuration",
+      "does": "0.5–500 ms: how long the attack processing lasts; short is spiky, long is fuller and warmer; default 8 ms"
+    },
+    {
+      "name": "AttackShape",
+      "does": "Needle is the tightest (hard, crisp drums); Nail (default) is sharp with a slower fall; Blunt rises more gently and falls slowly, for any instrument",
+      "options": ["Needle ", "Nail ", "Blunt "]
+    },
+    {
+      "name": "Sustain",
+      "does": "-100 to +100: lengthens (positive, more room and air) or shortens (negative, tighter, drier) the tail after each transient; 0 (default) leaves it"
+    },
+    {
+      "name": "SustainSensitivity",
+      "does": "0–100: threshold for the sustain processing, strongly interacting with Sustain; default 80"
+    },
+    {
+      "name": "SustainDuration",
+      "does": "30–1000 ms: time for the sustain gain to return to unity; default 200 ms"
+    },
+    {
+      "name": "SustainShape",
+      "does": "Linear (default) returns evenly, NonLinear curves fast or gently depending on Sustain (both meant for drums), Blunt has a softer peak shifted toward the tail, for other instruments",
+      "options": ["Linear ", "NonLinear ", "Blunt "]
+    },
+    {
+      "name": "Mix",
+      "does": "dry/wet 0–100 (shown without %), default 100: blend for parallel transient shaping"
+    },
+    {"name": "Output", "does": "±24 dB output level, after Mix and before Guard"},
+    {
+      "name": "Guard",
+      "does": "output protection at -0.1 dBFS: Off (default), Clip (saturates the overs), Limit (fast limiter)",
+      "options": ["Off ", "Clip ", "Limit "]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "transient",
+      "set": {"AttackShape": "Nail ", "AttackDuration": "8.00", "Guard": "Limit "},
+      "aim": "raise Attack until the hits snap through the mix (or lower Sustain to tighten the room), then match bypass with Output"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Attack",
+      "text": "Positive Attack raises the peaks: with Guard Off (the default) the output can go over 0 dBFS, and the louder result biases any A/B. Use Guard Limit or lower Output, and compare at matched level",
+      "source": "manual"
+    },
+    {
+      "param": "Output",
+      "text": "Output comes before Guard: with Clip or Limit on, raising Output drives them harder and changes the sound, not only the level",
+      "source": "manual"
+    },
+    {
+      "param": "AttackSensitivity",
+      "text": "Sensitivity is not a dB threshold: detection follows how fast the level rises, so quiet hits can be processed while steady loud parts are not; Attack and Sustain settings also change each other's effect",
+      "source": "manual"
+    },
+    {
+      "param": "SustainShape",
+      "text": "The manual calls the third sustain shape Soft Linear; the plugin shows it as Blunt",
+      "source": "reamix"
+    },
+    {"param": 0, "text": "Index 0 is the plugin's own Bypass (Off/On); 142 is REAPER's", "source": "reamix"}
+  ],
+  "source": "Waves manual + live parameter list"
+}

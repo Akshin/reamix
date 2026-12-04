@@ -1,0 +1,137 @@
+{
+  "schema": 1,
+  "id": "waves.abbey-road-chambers",
+  "plugin": "VST3:Abbey Road Chambers Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 165, "fingerprint": "534b3ff245dc", "date": "2026-12-04"},
+  "roles": ["reverb", "delay"],
+  "type": ["chamber", "tape-delay", "convolution"],
+  "color": "colored",
+  "tone": ["warm", "lush", "smooth"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Abbey Road echo chambers fed by the STEED tape-delay feedback loop"],
+  "practical": ["latency"],
+  "sound": "Abbey Road's echo chambers fed through a tape delay with feedback (STEED): a dense, vintage chamber whose tail is stretched by repeated tape passes. Reach for it on a send for 60s-style vocals, piano or guitars, or for tape echoes sinking into a room.",
+  "params": [
+    {
+      "name": "Reverb Type",
+      "does": "the chamber: Chamber 2 (default) half-tiled, warm low-mids; Mirror Room very bright and reflective; Stone Room small and dark",
+      "options": ["Chamber 2 ", "Mirror Room ", "Stone Room "]
+    },
+    {
+      "name": "Mic Position",
+      "does": "Chamber 2 only: Wall picks up more reflections and transients (brighter), Classic (default) balanced, Room more direct sound. Mirror and Stone rooms use Mic Position Mirror / Mic Position Stone instead (Near focused, Far diffuse)",
+      "options": ["Wall ", "Classic ", "Room "]
+    },
+    {
+      "name": "Speaker",
+      "does": "Chamber 2 only: Altec has little low end and forward upper mids (the vintage sound), BW is modern and full-range; the live default is BW",
+      "options": ["Altec ", "BW "]
+    },
+    {
+      "name": "Speaker Facing",
+      "does": "Facing Room sends more direct sound to the mics, Facing Wall (default) a more diffuse one",
+      "options": ["Facing Room ", "Facing Wall "]
+    },
+    {
+      "name": "Feedback",
+      "does": "tape loop feedback, Off to 100 %, default 37.5 %: raise until the repeats stop being heard as echoes and become a longer tail; above about 85 % it builds up and can run away"
+    },
+    {
+      "name": "Delay Time",
+      "does": "tape delay per pass, Off to 500 ms, default 111 ms; with Delay Link On (default) the right side (Delay Time R) follows. Delay Sync On/Off = Sync switches to Delay Division (note values)"
+    },
+    {
+      "name": "Drive",
+      "does": "tape saturation in the loop, 0–100 %, applied again on every pass; only works with Drive On/Off On (default Off)"
+    },
+    {
+      "name": "Bass Cut FB",
+      "does": "high-pass in the feedback loop, Flat to 6400 Hz: 150–300 Hz stops the tail getting boomy, since it acts on every pass"
+    },
+    {
+      "name": "Top Cut FB",
+      "does": "low-pass in the feedback loop, Flat down to 3.46 kHz: darkens each repeat. Mid FB is a ±6 dB bell at 3.5 kHz in the same loop"
+    },
+    {
+      "name": "Filters To Chamber On/Off",
+      "does": "switches on the filters before the chamber (RS106 Bass Cut, RS106 Top Cut, RS127 bell at 2.7/3.5/10 kHz ±10 dB); default Off",
+      "options": ["Off ", "On "]
+    },
+    {
+      "name": "RS106 Bass Cut",
+      "does": "high-pass on the signal entering the chamber, Flat to 6400 Hz: cleans a muddy tail; only with Filters To Chamber On/Off On"
+    },
+    {
+      "name": "Reverb Time X",
+      "does": "chamber tail length relative to the real room, 0.5 to 1.5 times; default 1.0"
+    },
+    {
+      "name": "Reverb Mix",
+      "does": "balance between the tape-delay output and the chamber: 100 % (default) all chamber; lower lets the tape echoes through on their own"
+    },
+    {
+      "name": "Dry/Wet",
+      "does": "dry/wet of the whole plugin, default 100 % (wet only): 100 on a send, 10–30 % on an insert"
+    },
+    {
+      "name": "Input Level",
+      "does": "input gain, -48 to +18 dB; leave headroom (the window's input meter shows clipping)"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "reverb",
+      "set": {
+        "Reverb Type": "Chamber 2 ",
+        "Mic Position": "Classic ",
+        "Feedback": "30",
+        "Reverb Mix": "100",
+        "Dry/Wet": "100"
+      },
+      "aim": "classic Abbey Road chamber on a send; raise Feedback until the tail lengthens without audible repeats, then tame boom with Bass Cut FB"
+    },
+    {
+      "for": "delay",
+      "set": {
+        "Delay Sync On/Off": "Sync ",
+        "Delay Division": "1/8 ",
+        "Feedback": "45",
+        "Reverb Mix": "40",
+        "Dry/Wet": "100"
+      },
+      "aim": "audible tape echoes on the beat that dissolve into the chamber, on a send; raise Reverb Mix to sink them further into the room"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Dry/Wet",
+      "text": "Dry/Wet is 100 % by default: on an insert the track is replaced by reverb. Keep 100 on a send and set 10–30 % on an insert. Reverb Mix is not a dry/wet: it balances tape echo against chamber; REAPER's own Wet (163) is a third mix",
+      "source": "reamix"
+    },
+    {
+      "param": "Feedback",
+      "text": "Feedback above about 85 % builds up into runaway repeats, and the loop filters and Drive act again on every pass, so small changes to them add up",
+      "source": "manual"
+    },
+    {
+      "param": "Filters To Chamber On/Off",
+      "text": "Drive, and the RS106/RS127 filters, do nothing until their switches are On: Drive On/Off and Filters To Chamber On/Off are Off by default",
+      "source": "reamix"
+    },
+    {
+      "param": "Reverb Type",
+      "text": "Mic Position, Speaker and Mic apply to Chamber 2 only; Mirror Room and Stone Room ignore the speaker and mic types and use Mic Position Mirror / Mic Position Stone",
+      "source": "manual"
+    },
+    {
+      "text": "With Dry/Wet below 100 % on an insert, the modulated, filtered tape path can phase against the dry signal at some frequencies; check in mono",
+      "source": "manual"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

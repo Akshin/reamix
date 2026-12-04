@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": null,
   "emulates": ["EMT 140"],
-  "practical": [],
+  "practical": ["latency"],
   "sound": "Three modeled EMT 140 steel plates: a dense, bright, smooth tail with no early reflections, sitting well behind a lead voice. Reach for it on vocals, snare and anything that needs shine and sustain rather than a sense of a room.",
   "params": [
     {

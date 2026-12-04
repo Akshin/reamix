@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": "adjustable",
   "emulates": ["Empirical Labs EL7 FATSO Sr"],
-  "practical": [],
+  "practical": ["latency"],
   "sound": "Tape-style saturation, high-frequency softening, transformer weight and four preset compressors, plus Sr's threshold, attack, release, detector filter and transformer amount. Reach for it to thicken and glue drums, bass, vocals or a bus.",
   "params": [
     {

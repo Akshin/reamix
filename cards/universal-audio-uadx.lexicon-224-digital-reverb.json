@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": null,
   "emulates": ["Lexicon 224"],
-  "practical": ["presets-matter"],
+  "practical": ["presets-matter", "latency"],
   "sound": "The late-70s Lexicon 224 with its original programs, converters and noise: a lush, slightly grainy, moving tail with split bass/mid decay. Reach for it for big 80s halls and plates on vocals, snare and pads, or its eight-voice chorus.",
   "params": [
     {

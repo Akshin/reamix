@@ -11,7 +11,7 @@
   "era": "modern",
   "speed": null,
   "emulates": [],
-  "practical": ["gui-only-controls"],
+  "practical": ["gui-only-controls", "latency"],
   "sound": "Does not process the sound: it listens to the music, proposes likely keys and sends the chosen key and scale to Topline Vocal Suite and Topline Vocal Tune instances. Put it on the master or an instrumental bus while the song plays.",
   "params": [
     {

@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": null,
   "emulates": ["Capitol Studios A and B", "Capitol echo chambers"],
-  "practical": ["latency", "cpu-heavy"],
+  "practical": ["cpu-heavy", "latency"],
   "sound": "Capitol Studios A and B modeled with movable close, room and Decca-tree mics, plus the console EQ, dynamics and four echo chambers. Reach for it to put dry tracks into a real, polished room: as a short room reverb on a send, or re-miked whole on a bus.",
   "params": [
     {

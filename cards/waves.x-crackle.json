@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "id": "waves.x-crackle",
+  "plugin": "VST3:X-Crackle Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 137, "fingerprint": "a11394e2cfce", "date": "2026-12-04"},
+  "roles": ["noise.reduction"],
+  "type": ["digital", "lookahead"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["lookahead", "presets-matter", "latency"],
+  "sound": "A restoration decrackler for the dense, low-level crackle of worn vinyl and shellac. Put it after X-Click (big clicks first) and before broadband denoising; pushed hard it softens the top end.",
+  "params": [
+    {
+      "name": "Thresh",
+      "does": "how much is treated as crackle, 0–100 %: higher catches smaller crackles. 50–70 suits most sources, up to 80 for noisy ones; 100 audibly smooths the signal"
+    },
+    {"name": "Reduction", "does": "how far detected crackle is attenuated, 0–100 %; 0 removes nothing"},
+    {
+      "name": "Monitor",
+      "does": "Audio is the repaired signal; Difference plays only what was removed",
+      "options": ["Audio ", "Difference "]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "noise.reduction",
+      "set": {"Thresh": "60.0", "Reduction": "50.0"},
+      "aim": "raise Reduction until the crackle fades; Monitor Difference should hold crackle only, no music"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Reduction",
+      "text": "Does nothing on insert: Reduction defaults to 0 % (and Thresh to 0 %, though the manual gives 60 as its default); set both",
+      "source": "reamix"
+    },
+    {
+      "param": "Thresh",
+      "text": "Higher Thresh removes MORE (smaller crackles are caught), the reverse of a compressor threshold; extreme settings dull the highs",
+      "source": "manual"
+    },
+    {
+      "param": "Monitor",
+      "text": "Difference outputs only the removed crackle: switch back to Audio before judging or rendering",
+      "source": "manual"
+    },
+    {
+      "text": "Lookahead latency of 2624 samples (about 55 ms at 48 kHz): REAPER compensates on playback, but not for live input monitoring through the track",
+      "source": "manual"
+    },
+    {
+      "param": 0,
+      "text": "Two parameters are named Bypass: 0 is the plugin's own switch (Off/On), 134 is REAPER's; address them by index",
+      "source": "reamix"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

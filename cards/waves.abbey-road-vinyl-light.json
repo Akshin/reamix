@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "id": "waves.abbey-road-vinyl-light",
+  "plugin": "VST3:Abbey Road Vinyl Light Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 148, "fingerprint": "be8ad4dc642f", "date": "2026-12-04"},
+  "roles": ["pitch.shift", "lofi"],
+  "type": [],
+  "color": "subtle",
+  "tone": [],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["vinyl record surface noise and turntable stop (noise profiles of Abbey Road Vinyl)"],
+  "practical": ["latency"],
+  "sound": "The light version of Abbey Road Vinyl: only surface noise, crackle and clicks plus the turntable-stop effect, without the modelled tone, distortion or wobble. Reach for it to lay vinyl texture over a track or do a record stop cheaply.",
+  "params": [
+    {
+      "name": "Generation",
+      "does": "Lacquer or Print: chooses the noise profile only",
+      "options": ["Lacquer ", "Print "]
+    },
+    {
+      "name": "Turntable",
+      "does": "Abbey Road or DJ deck: chooses the noise profile only",
+      "options": ["Abbey Road ", "DJ "]
+    },
+    {
+      "name": "Cartridge",
+      "does": "MM, MC or DJ: chooses the noise profile only",
+      "options": ["MM ", "MC ", "DJ "]
+    },
+    {
+      "name": "Noise Level",
+      "does": "surface noise, -INF to +48 dB relative to the setup's own level; 0 dB (default) is on"
+    },
+    {
+      "name": "Crackle Level",
+      "does": "constant granular crackle, -INF to +48 dB relative to the setup; 0 dB (default) is on"
+    },
+    {"name": "Clicks Gain", "does": "level of random clicks, Off (default) to 100"},
+    {
+      "name": "Clicks Density",
+      "does": "how often clicks come, Off to 100: about one per 5–10 s at the bottom, up to two per second at the top; default 20"
+    },
+    {
+      "name": "Stop/Play",
+      "does": "Stop slows the track down to a halt over Length, then silence until Play (or Auto Resume On)",
+      "options": ["Play ", "Stop "]
+    },
+    {"name": "Length", "does": "duration of the slow-down, 0.001–30 s, or in bars with Time Format Bars"},
+    {
+      "name": "Auto Resume",
+      "does": "On: playback restarts right after the stop completes",
+      "options": ["Off ", "On "]
+    },
+    {"name": "Output", "does": "output level, -18 to +18 dB"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "pitch.shift",
+      "set": {"Time Format": "Time ", "Length": "2.000", "Auto Resume": "Off "},
+      "aim": "a turntable stop: automate Stop/Play to Stop two seconds before the cut and back to Play after it"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Noise Level",
+      "text": "Noise Level and Crackle Level default to 0 dB, the setup's own level, not silence: inserting the plugin adds surface noise; their minimum (-INF) removes it",
+      "source": "manual"
+    },
+    {
+      "param": "Stop/Play",
+      "text": "Stop slows to a halt and then passes no sound until Play is set again (unless Auto Resume is On); keep Play except where a stop is automated",
+      "source": "manual"
+    },
+    {
+      "param": "Generation",
+      "text": "Unlike the full Abbey Road Vinyl, Generation, Turntable and Cartridge here change only the noise character, not the tone: for the vinyl sound itself use the full version",
+      "source": "manual"
+    },
+    {
+      "param": 0,
+      "text": "Bypass (0) is the plugin's own bypass, separate from REAPER's Bypass (145); address them by index",
+      "source": "reamix"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

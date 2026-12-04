@@ -1,0 +1,118 @@
+{
+  "schema": 1,
+  "id": "waves.clarity-vx-dereverb-pro",
+  "plugin": "VST3:Clarity Vx - DeReverb Pro Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 178, "fingerprint": "ed96ef75fe49", "date": "2026-12-04"},
+  "roles": ["noise.reduction", "dereverb"],
+  "type": ["digital", "neural"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["cpu-heavy", "gui-only-controls", "latency"],
+  "sound": "The full version of Clarity Vx DeReverb: neural-network reverb removal for voice with a strength multiplier, tail smoothing, six frequency nodes that shape how hard it works per range, and an output limiter. Reach for it on very reverberant vocals or dialogue the one-knob version cannot fix.",
+  "params": [
+    {
+      "name": "Main Knob",
+      "does": "mix of input and network output, 0–100 (no unit): 0 input only, 100 network only"
+    },
+    {
+      "name": "Strength Multiplier",
+      "does": "how hard the network works, 1.0–4.0 in 0.1 steps, across all frequencies; not a mix. For stubborn reverbs, balance it against Main Knob"
+    },
+    {
+      "name": "Tail Smoothing",
+      "does": "0–1000 ms: brings back part of the original reverb tail when the result sounds too dry"
+    },
+    {
+      "name": "Presence",
+      "does": "0–100 % (default 50, the original colour): above 50 adds closeness, some top end and level"
+    },
+    {
+      "name": "Analysis/Width",
+      "does": "Single analyses the L+R sum, Double each side separately (for stereo reverbs or several voices, more CPU); Mono outputs a centred mono signal, which Waves recommend for a single voice and is the most stable",
+      "options": ["Single Stereo ", "Double Mono ", "Double Stereo ", "Single Mono "]
+    },
+    {
+      "name": "Band 1 Strength",
+      "does": "node 1 (low shelf) strength, 0–200 % (100 = Main Knob's amount): lower keeps the reverb there, higher removes more. Nodes 2–5 are bells, 6 a high shelf; same controls"
+    },
+    {
+      "name": "Band 1 Frq",
+      "does": "node frequency, 16–21357 Hz; defaults 45, 125, 325, 1000, 3000 and 8000 Hz for nodes 1–6"
+    },
+    {
+      "name": "Band 6 Strength",
+      "does": "high-shelf node: raise it to dry out the top end, combine with a lowered Band 1 Strength to keep the low reverb"
+    },
+    {"name": "Difference", "does": "On plays only what was removed (the reverb)", "options": ["Off ", "On "]},
+    {
+      "name": "Global Bypass",
+      "does": "On plays the input (or the input of the soloed nodes) for comparison",
+      "options": ["Off ", "On "]
+    },
+    {
+      "name": "Auto Reset",
+      "does": "On resets the network after 200 ms of silence: for one instance treating several sources",
+      "options": ["Off ", "On "]
+    },
+    {"name": "Output Volume Left", "does": "output level, -Inf to +24 dB"},
+    {
+      "name": "Output Volume Right",
+      "does": "output level of the right channel; Link L/R Output (On) ties the two in the window"
+    },
+    {
+      "name": "Output Width",
+      "does": "stereo width of the output, 100 = original, 0 = mono; Waves recommend 0 for a mono voice with stereo reverb"
+    },
+    {
+      "name": "Limiter",
+      "does": "brick-wall limiter at the end, for when Presence or node boosts push the output over 0 dB",
+      "options": ["Off ", "On "]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Volume Left", "auto_gain": null},
+  "start": [
+    {
+      "for": "noise.reduction",
+      "set": {
+        "Main Knob": "100.0",
+        "Strength Multiplier": "1.0",
+        "Tail Smoothing": "50",
+        "Analysis/Width": "Single Mono "
+      },
+      "aim": "mono vocal: reverb gone with a short natural tail; then lower Band 1 Strength if the low end gets thin"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Main Knob",
+      "text": "Defaults to 0 (input only). 100 is not the limit: node strengths above 100 % and the Strength Multiplier remove more",
+      "source": "manual"
+    },
+    {
+      "param": "Global Bypass",
+      "text": "Monitoring switches change what plays: Difference On plays only the removed reverb, Global Bypass On only the input, a Band Solo mutes everything outside its node; Bypass (0) is Waves' own bypass",
+      "source": "manual"
+    },
+    {
+      "param": "Presence",
+      "text": "Above 50 it raises the level and can push the output over 0 dB; use Limiter or lower the output, and match levels before judging",
+      "source": "manual"
+    },
+    {
+      "param": "Output Volume Right",
+      "text": "Left and right output are separate parameters; the Link button works in the window, so from outside set both to the same value",
+      "source": "reamix"
+    },
+    {
+      "text": "Insert it first, before Clarity Vx and any processing; the neural network choice is in the window only",
+      "source": "manual"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

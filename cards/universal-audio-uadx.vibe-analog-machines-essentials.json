@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": null,
   "emulates": [],
-  "practical": [],
+  "practical": ["latency"],
   "sound": "Four tape colour machines (Sweeten, Warm, Thicken, Vintagize) with one gain-compensated Drive control. From gentle tape warmth to dark lo-fi age; reach for it to add quick colour to beats, keys, vocals or buses.",
   "params": [
     {

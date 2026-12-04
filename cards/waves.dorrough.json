@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "id": "waves.dorrough",
+  "plugin": "VST3:Dorrough Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 145, "fingerprint": "03c9a327111b", "date": "2026-12-04"},
+  "roles": ["meter.loudness", "meter.level"],
+  "type": ["meter"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": null,
+  "speed": null,
+  "emulates": ["Dorrough loudness meters (40-A, 280 and 380 series)"],
+  "practical": ["gui-only-controls", "zero-latency"],
+  "sound": "Dorrough broadcast meters showing peak and average level at once, plus a sum/difference and a phase-correlation view; the audio passes untouched. Reach for it to watch loudness, peak-to-average density and stereo phase of a mix or bus.",
+  "params": [
+    {
+      "name": "Left/Right Mode",
+      "does": "meters show left and right separately (default)",
+      "options": ["Off ", "On "]
+    },
+    {
+      "name": "Sum/Diff Mode",
+      "does": "meters show L+R and the L-R difference: a falling sum points to phase trouble; its state shows as a blank text"
+    },
+    {
+      "name": "Phase Mode",
+      "does": "phase-correlation view: 0 fully correlated (mono), -20 random, -39 fully out of phase; -20 to 0 is healthy",
+      "options": ["Off ", "On "]
+    },
+    {"name": "Peak Auto", "does": "peak display holds 3 s", "options": ["Off ", "On "]},
+    {"name": "Peak Hold", "does": "peak display holds until reset", "options": ["Off ", "On "]},
+    {"name": "Peak Reset", "does": "momentary button: clears the held peaks"},
+    {
+      "name": "Overs Display",
+      "does": "shows the count of overs (3 or more consecutive samples at 0 dBFS)",
+      "options": ["Off ", "On "]
+    },
+    {"name": "Overs Reset", "does": "momentary button: clears the overs count"},
+    {
+      "name": "Delay",
+      "does": "delays only the display, 0–50000 samples, to line it up with the heard audio; leave at 0 unless the meter runs ahead"
+    },
+    {
+      "name": "Display Style",
+      "does": "meter look: vertical, horizontal or arc",
+      "options": ["Vertical ", "Horizontal ", "Arc "]
+    },
+    {"name": "Display Size", "does": "meter size", "options": ["S ", "L ", "XL "]}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [],
+  "traps": [
+    {
+      "text": "The levels, peaks, overs count and correlation are not host parameters: the assistant cannot read them; measure with reamix's own analysis and leave the meter for the user's eyes",
+      "source": "reamix"
+    },
+    {
+      "param": "Sum/Diff Mode",
+      "text": "Sum/Diff Mode, Peak Reset and Overs Reset show only a blank text in the host, so their state cannot be read; pick the meter mode in the window",
+      "source": "reamix"
+    },
+    {
+      "text": "The reference level (0 VU = -14, -18 or -20 dBFS) is set only in the window",
+      "source": "manual"
+    },
+    {
+      "param": "Delay",
+      "text": "Delay moves only the display, never the audio; a non-zero value makes the meter lag what is heard",
+      "source": "manual"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

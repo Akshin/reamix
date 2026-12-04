@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": null,
   "emulates": ["Roland RE-201 Space Echo"],
-  "practical": [],
+  "practical": ["latency"],
   "sound": "A tape echo with three playback heads and a spring reverb: warm, darkening repeats with wow, flutter and input grit, pitch-bending when the rate moves, self-oscillating at high feedback. Reach for it for slapback, dub throws and vintage echoes on vocals, guitars and drums.",
   "params": [
     {

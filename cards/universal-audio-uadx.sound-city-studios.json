@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": null,
   "emulates": ["Sound City Studios"],
-  "practical": ["latency", "cpu-heavy"],
+  "practical": ["cpu-heavy", "latency"],
   "sound": "Sound City's live room modeled with movable mics, its console EQ and compressor, Dolby-A tricks and the studio's echo chamber. Reach for it for punchy rock-room drums, guitar cabinets and band tracks: re-miked whole on a bus, or as a short room on a send.",
   "params": [
     {

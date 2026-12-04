@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "id": "waves.x-hum",
+  "plugin": "VST3:X-Hum Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 150, "fingerprint": "93c86135a2fd", "date": "2026-12-04"},
+  "roles": ["noise.reduction", "eq.filter"],
+  "type": ["filter"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["presets-matter", "zero-latency"],
+  "sound": "Static hum and rumble removal: eight very narrow notches locked to a mains fundamental and its harmonics, plus a steep high-pass for rumble and DC offset. Reach for it on ground-loop hum, turntable or tape rumble.",
+  "params": [
+    {
+      "name": "Frequency",
+      "does": "fundamental of the hum, 20–400 Hz; notches 2–8 sit on its harmonics (2×, 3×…). 50 Hz in Europe and most of Asia, 60 Hz in the Americas"
+    },
+    {
+      "name": "Q",
+      "does": "width of all notches, 3–60; higher is narrower. Narrow for steady hum, wider if the hum drifts in pitch"
+    },
+    {"name": "Notch 1 Gain", "does": "cut at the fundamental, -60 to 0 dB; 0 is off"},
+    {"name": "Notch 2 Gain", "does": "cut at 2× the fundamental, -60 to 0 dB"},
+    {
+      "name": "Notch 3 Gain",
+      "does": "cut at 3× the fundamental, -60 to 0 dB; notches 4–8 follow the same pattern"
+    },
+    {
+      "name": "Link",
+      "does": "how the notch gains move together: Linked keeps all offsets, Odd-Even links 1-3-5-7 and 2-4-6-8, Unlinked each alone",
+      "options": ["Unlinked ", "Odd-Even ", "Linked "]
+    },
+    {
+      "name": "Hi-Pass OnOff",
+      "does": "switches the rumble high-pass on; off by default",
+      "options": ["Off ", "On "]
+    },
+    {
+      "name": "Hi-Pass Freq",
+      "does": "high-pass cutoff, 4–100 Hz: about 10 Hz to clear DC offset, 40–80 Hz for rumble"
+    },
+    {
+      "name": "Hi-Pass Slope",
+      "does": "12, 18, 24 or 30 dB/oct",
+      "options": ["12 dB/Oct ", "18 dB/Oct ", "24 dB/Oct ", "30 dB/Oct "]
+    },
+    {"name": "Input Gain", "does": "trim before the filters, -50 to 0 dB: lower it if the output clips"},
+    {
+      "name": "Monitor",
+      "does": "Audio is the filtered signal; Inverse turns the notches into boosts to find the hum by ear and switches the high-pass off",
+      "options": ["Audio ", "Inverse "]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Input Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "noise.reduction",
+      "set": {
+        "Frequency": "50.0",
+        "Q": "30.0",
+        "Notch 1 Gain": "-30.0",
+        "Notch 2 Gain": "-24.0",
+        "Notch 3 Gain": "-18.0"
+      },
+      "aim": "set Frequency to the hum's fundamental (50 or 60, check the spectrum), then deepen and add notches until the buzz is gone"
+    },
+    {
+      "for": "eq.filter",
+      "set": {"Hi-Pass OnOff": "On ", "Hi-Pass Freq": "40", "Hi-Pass Slope": "24 dB/Oct "},
+      "aim": "rumble gone without thinning the bass; about 10 Hz if only DC offset is the problem"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Notch 1 Gain",
+      "text": "Does nothing on insert: every notch gain defaults to 0 dB and the high-pass is off. Gains are shown as negative dB (-60 to 0), while the manual's window shows the cut as a positive 0–60",
+      "source": "reamix"
+    },
+    {
+      "param": "Link",
+      "text": "In Linked or Odd-Even mode, changing one notch gain may move the others with it (in the window it does; not verified through the host): use Unlinked to set gains one by one",
+      "source": "manual"
+    },
+    {
+      "param": "Monitor",
+      "text": "Inverse boosts the hum and drops the high-pass: always switch back to Audio before judging or rendering",
+      "source": "manual"
+    },
+    {
+      "param": "Input Gain",
+      "text": "The steep notches and high-pass shift phase, so a cut-only filter can still push peaks over 0 dBFS; lower Input Gain if it clips. Use the gentlest settings that remove the hum",
+      "source": "manual"
+    },
+    {
+      "param": 0,
+      "text": "Two parameters are named Bypass: 0 is the plugin's own switch (Off/On), 147 is REAPER's; address them by index",
+      "source": "reamix"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": "adjustable",
   "emulates": ["SSL 4000 G bus compressor"],
-  "practical": ["sidechain", "gui-only-controls"],
+  "practical": ["sidechain", "gui-only-controls", "latency"],
   "sound": "The SSL console bus compressor: tight, punchy VCA glue that pulls a mix together and adds energy with a few dB of reduction. Reach for it on the mix bus from the start of the mix, on drum buses, or for parallel drums.",
   "params": [
     {"name": "Thresh", "does": "-15 to +15 dB; lower compresses more. The default +15 dB does nothing"},

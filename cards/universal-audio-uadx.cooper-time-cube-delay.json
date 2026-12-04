@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": null,
   "emulates": ["Cooper Time Cube Model 920-16"],
-  "practical": ["mono-to-stereo"],
+  "practical": ["mono-to-stereo", "latency"],
   "sound": "A model of an acoustic delay that sends sound down coiled tubes: short, slightly hollow and band-limited echoes, two independent channels panned left and right. Reach for it to thicken and widen vocals, guitars and keys with 10–30 ms doubling, or for darker longer echoes up to 2.5 s.",
   "params": [
     {

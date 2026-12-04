@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": "adjustable",
   "emulates": ["Manley Stereo Variable Mu (T-Bar mod)"],
-  "practical": ["mid-side"],
+  "practical": ["mid-side", "latency"],
   "sound": "A smooth tube vari-mu compressor that adds warmth and cohesion without obvious pumping, in left/right or mid/side. Reach for it on the mix bus or a group for gentle glue and polish; it never does more than about 10 dB of reduction.",
   "params": [
     {

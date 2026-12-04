@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": null,
   "emulates": ["Vox AC30 Top Boost (1963)", "Vox AC30 non-Top-Boost (1961)"],
-  "practical": ["presets-matter"],
+  "practical": ["presets-matter", "latency"],
   "sound": "The British Top Boost combo: chiming, jangly cleans and a complex, mid-rich overdrive that cuts through a dense mix. Reach for it on a DI guitar for '60s pop, indie and classic rock parts; the Normal channel with its treble booster gives the classic lead crunch.",
   "params": [
     {

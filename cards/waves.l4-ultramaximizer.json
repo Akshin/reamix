@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "id": "waves.l4-ultramaximizer",
+  "plugin": "VST3:L4 Ultramaximizer Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 141, "fingerprint": "6af4b31b323c", "date": "2026-12-04"},
+  "roles": ["limiter", "clipper"],
+  "type": ["lookahead", "brickwall"],
+  "color": "clean",
+  "tone": ["transparent", "punchy"],
+  "era": "modern",
+  "speed": "program-dependent",
+  "emulates": [],
+  "practical": ["lookahead", "oversampling", "gui-only-controls", "latency"],
+  "sound": "A modern adaptive mastering limiter: it chooses its own release, lookahead and clipping from the material, so it gets loud while staying clean and punchy. Reach for it last on the master to set the final loudness and ceiling, or on a bus to catch peaks.",
+  "params": [
+    {
+      "name": "Threshold",
+      "does": "0 to -30 dB, the main loudness control: lowering it pushes the signal into the limiter and raises the output by the same amount up to the Ceiling"
+    },
+    {"name": "Ceiling", "does": "highest output peak, 0 to -30 dB; -1.00 leaves room for streaming encoders"},
+    {
+      "name": "Release",
+      "does": "x0.10–x10.00, a multiplier on the automatic release: lower is louder and punchier but can pump, higher is smoother and less loud"
+    },
+    {
+      "name": "Clip",
+      "does": "x0.10–x10.00, how much adaptive clipping is allowed before limiting: x0.10 almost none, higher is louder and tighter but can turn harsh on bright or percussive material"
+    },
+    {
+      "name": "Upward",
+      "does": "0–10.0 dB of upward compression that lifts quiet passages (intros, verses) without pushing the loud ones harder; default 0"
+    },
+    {
+      "name": "Stereo Link",
+      "does": "0–100 %: 100 % (default) applies the same gain reduction to both channels and keeps the image steady; lower can get louder but the image may move"
+    },
+    {
+      "name": "Over Sampling",
+      "does": "internal oversampling of the limiter and clipper: higher is cleaner under heavy limiting or clipping and costs CPU",
+      "options": ["Off ", "x2 ", "x4 ", "x8 ", "x16 "]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Ceiling", "auto_gain": null},
+  "start": [
+    {
+      "for": "limiter",
+      "set": {"Ceiling": "-1.00", "Over Sampling": "x4 "},
+      "aim": "lower Threshold until the master reaches its loudness target with no more than 3–6 dB of reduction on the loudest peaks; pick the Mode and turn True Peak on in the window"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Threshold",
+      "text": "Lowering Threshold makes the output louder by the same amount, so every step sounds better just by being louder: compare at matched level (the Gain Match button that does this is in the window only)",
+      "source": "manual"
+    },
+    {
+      "text": "Mode (Modern, Smooth, Aggressive, Safe, L2 Legacy), True Peak, dithering, Gain Match, Link and the loudness meter are in the plugin window only; the Mode changes how much it clips and how it releases, so the same settings sound different per mode",
+      "source": "reamix"
+    },
+    {
+      "param": "Clip",
+      "text": "Clip at its default x1.00 already lets the engine clip; for the cleanest limiting lower it toward x0.10, and raise Over Sampling when clipping is pushed",
+      "source": "manual"
+    },
+    {
+      "text": "Lookahead and oversampling add latency: REAPER compensates on playback, but keep it off tracks that are monitored live while recording",
+      "source": "knowledge"
+    },
+    {"param": 0, "text": "Index 0 is the plugin's own Bypass (Off/On); 138 is REAPER's", "source": "reamix"}
+  ],
+  "source": "Waves manual + live parameter list"
+}

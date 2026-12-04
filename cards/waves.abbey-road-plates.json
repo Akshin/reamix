@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "id": "waves.abbey-road-plates",
+  "plugin": "VST3:Abbey Road Plates Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 149, "fingerprint": "7b1cfc7e6a25", "date": "2026-12-04"},
+  "roles": ["reverb"],
+  "type": ["plate"],
+  "color": "colored",
+  "tone": ["smooth", "lush", "bright"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["EMT 140 plates A–D at Abbey Road Studios"],
+  "practical": ["zero-latency"],
+  "sound": "The four EMT plates of Abbey Road (A–D), each with its own valve amps and decay: a smooth, dense, vintage plate from about 1 to 5.4 s. Reach for it on a send for vocals, snare, strings or anything that wants a classic plate rather than a room.",
+  "params": [
+    {
+      "name": "Plate Selector",
+      "does": "which of the four plates; each has its own tone and its own damper-to-decay curve (Plate C is much shorter than A at the same Damper); other settings stay when switching",
+      "options": ["Plate A ", "Plate B ", "Plate C ", "Plate D "]
+    },
+    {
+      "name": "Damper",
+      "does": "decay as a damper position 0–10, not seconds: about 1 to 5.4 s depending on the plate, higher is longer; default 2",
+      "options": ["0 ", "1 ", "2 ", "3 ", "4 ", "5 ", "6 ", "7 ", "8 ", "9 ", "10 "]
+    },
+    {
+      "name": "BassCut",
+      "does": "high-pass at the plate input, 0 (default, none) to 3 (strongest); 1–2 keeps the tail out of the low end",
+      "options": ["BassCut 0 ", "BassCut 1 ", "BassCut 2 ", "BassCut 3 "]
+    },
+    {
+      "name": "Predelay",
+      "does": "gap before the reverb, 0–500 ms; about 15 ms for instruments and 40 ms for vocals as a start"
+    },
+    {
+      "name": "Treble",
+      "does": "high shelf at 4 kHz on the reverb, ±20 dB: up for air, down for a darker plate"
+    },
+    {"name": "Drive", "does": "valve amp and plate distortion, 0–100; default 0"},
+    {
+      "name": "Analog",
+      "does": "modelled hum and noise of the original plates, Off (default) to 100; 100 is the real noise floor"
+    },
+    {
+      "name": "Crosstalk",
+      "does": "how much the left and right inputs feed each other's plate, 0–100 %, default 0: raise it so a panned source reverberates on both sides"
+    },
+    {"name": "Dry/Wet", "does": "dry/wet, default 100 % (wet only): 100 on a send, 10–25 % on an insert"},
+    {
+      "name": "Input Level Left",
+      "does": "input gain, -inf to +18 dB; Input Level Right is the other side, tied while Input Link is On"
+    },
+    {
+      "name": "Output Level Left",
+      "does": "output gain, -inf to +18 dB; Output Level Right is the other side, tied while Output Link is On"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Level Left", "auto_gain": null},
+  "start": [
+    {
+      "for": "reverb",
+      "set": {
+        "Plate Selector": "Plate A ",
+        "Damper": "3",
+        "BassCut": "BassCut 1 ",
+        "Predelay": "40",
+        "Dry/Wet": "100"
+      },
+      "aim": "a classic vocal plate on a send; move Damper until the tail clears before the next phrase"
+    },
+    {
+      "for": "reverb",
+      "set": {
+        "Plate Selector": "Plate C ",
+        "Damper": "2",
+        "BassCut": "BassCut 2 ",
+        "Predelay": "15",
+        "Dry/Wet": "100"
+      },
+      "aim": "a short, tight plate for snare or drums on a send, around 1 s"
+    },
+    {
+      "for": "reverb",
+      "set": {"Plate Selector": "Plate A ", "Damper": "2", "Predelay": "20", "Dry/Wet": "15"},
+      "aim": "a touch of plate on a single insert"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Damper",
+      "text": "Damper shows positions, not seconds, and the same position decays very differently on each plate: recheck the length by ear after changing Plate Selector",
+      "source": "manual"
+    },
+    {
+      "param": "Dry/Wet",
+      "text": "Dry/Wet is 100 % by default: on an insert the dry track is gone. Keep 100 on a send, 10–25 % on an insert; REAPER's own Wet (147) is a second mix",
+      "source": "reamix"
+    },
+    {
+      "param": "Analog",
+      "text": "Analog above Off adds hum and noise (100 = the original plates' noise floor), audible on a quiet return; leave it Off unless that is the point",
+      "source": "manual"
+    },
+    {
+      "param": "Crosstalk",
+      "text": "Crosstalk 0 % (default) keeps left and right as separate plates: a source panned to one side gets reverb on that side only",
+      "source": "manual"
+    },
+    {
+      "param": "Output Level Left",
+      "text": "Input and output gains are separate Left/Right parameters; Link ties them in the window, but whether it follows a host change is not verified: set both sides",
+      "source": "reamix"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

@@ -21,7 +21,7 @@
   "era": "modern",
   "speed": null,
   "emulates": ["1176", "LA-2A", "EMT 140", "Lexicon 224"],
-  "practical": ["latency", "auto-gain", "presets-matter", "mono-to-stereo", "gui-only-controls"],
+  "practical": ["auto-gain", "presets-matter", "mono-to-stereo", "gui-only-controls", "latency"],
   "sound": "A complete vocal chain in one plug-in: auto-tune, pitch shift, preamp and tape color, gate, de-esser, one-knob compression, vocal EQ with Air, then modulation, delay and reverb with ducking. Reach for it for a fast, polished modern vocal; for detailed control use separate plug-ins.",
   "params": [
     {

@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "id": "waves.z-noise",
+  "plugin": "VST3:Z-Noise Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 170, "fingerprint": "6268781529c0", "date": "2026-12-04"},
+  "roles": ["noise.reduction"],
+  "type": ["fft", "multiband", "lookahead"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["lookahead", "cpu-heavy", "presets-matter", "latency"],
+  "sound": "Waves' more advanced broadband denoiser: a profile-driven multiband expander for hiss, wind, air-con and surface noise, with transient protection, a profile EQ and an adaptive mode for noise that changes. Huge latency.",
+  "params": [
+    {
+      "name": "Learn",
+      "does": "capture a profile from pure noise: on while ≥100 ms of noise-only audio plays, then off to keep it. Nothing is reduced while learning",
+      "options": ["off ", "on "]
+    },
+    {
+      "name": "Extract",
+      "does": "capture a profile from a quiet passage that still has music in it: on while a longer, representative stretch plays, then off. Less accurate than Learn",
+      "options": ["off ", "on "]
+    },
+    {
+      "name": "Adaptive",
+      "does": "keeps updating the profile from the input for noise that changes; starts from the last learned profile or white noise and needs about 2 s to settle",
+      "options": ["off ", "on "]
+    },
+    {
+      "name": "Thresh",
+      "does": "offset of the noise profile, -60 to +60 dB: higher removes more, lower protects the music"
+    },
+    {
+      "name": "Reduction",
+      "does": "depth of reduction below the threshold, 0 to about 50 dB (shown as max at the top); 0 removes nothing"
+    },
+    {
+      "name": "Attack",
+      "does": "how fast reduction lets go when signal appears, 0.01–1000 ms; default 0.01 ms"
+    },
+    {
+      "name": "Release",
+      "does": "how fast reduction sets in on noise, 0.01–5000 ms: longer is smoother but lets more noise through, shorter cleaner but edgier"
+    },
+    {
+      "name": "Transients",
+      "does": "transient protection, Off to 30: boosts attacks before reduction and restores them after, so Thresh can go higher without smearing; recheck Thresh after changing it"
+    },
+    {
+      "name": "Knee",
+      "does": "0 % hard to 100 % soft; softer starts reduction before the threshold and gives fewer artifacts"
+    },
+    {
+      "name": "Optimize",
+      "does": "Punch for percussive, plucked and piano material, Smooth for voice and sustained sources (finest, most CPU), Norm between",
+      "options": ["Punch ", "Norm ", "Smooth "]
+    },
+    {
+      "name": "Monitor",
+      "does": "Audio is the cleaned signal; Difference plays only the removed noise",
+      "options": ["Audio ", "Difference "]
+    },
+    {
+      "name": "band1OnOff",
+      "does": "engages profile EQ band 1 (bands 1–5 each have Shape, Gain, Freq, Q and an on switch)",
+      "options": ["off ", "on "]
+    },
+    {
+      "name": "Gain1",
+      "does": "profile EQ band 1, -30 to +30 dB: raising it removes more noise in that range, lowering protects it. It shapes the profile, not the audio"
+    },
+    {
+      "name": "Shape1",
+      "does": "band 1 shape; notch is useful for steady hum harmonics",
+      "options": ["Low-shelf ", "Hi-shelf ", "Bell ", "notch "]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "noise.reduction",
+      "set": {"Thresh": "0.0", "Reduction": "12.0", "Knee": "50.0", "Optimize": "Norm "},
+      "aim": "after Learn on a noise-only gap: raise Reduction until the noise sinks without warble; Difference must not carry music"
+    },
+    {
+      "for": "noise.reduction",
+      "set": {"Adaptive": "on ", "Reduction": "10.0", "Optimize": "Smooth "},
+      "aim": "dialogue or voice with drifting background noise and no clean gap; ignore the first 2 s while the profile settles"
+    }
+  ],
+  "traps": [
+    {
+      "text": "Latency of 34,702 samples (about 0.72 s at 48 kHz, 0.79 s at 44.1 kHz): REAPER compensates on playback, but nothing through it can be monitored live and transport starts are slow to sound",
+      "source": "manual"
+    },
+    {
+      "param": "Learn",
+      "text": "Profiles are made by switching Learn (or Extract) on while the right passage plays and off again; the profile itself is not a parameter. Without one a white-noise default is used. Learn and process at the same sample rate and Optimize setting",
+      "source": "manual"
+    },
+    {
+      "param": "Reduction",
+      "text": "Does nothing on insert: Reduction defaults to 0 dB. Too much Reduction or Thresh gives warbling 'singing robot' artifacts: lengthen Release, soften Knee, try Smooth, then back off",
+      "source": "manual"
+    },
+    {
+      "param": "Monitor",
+      "text": "Difference outputs only the removed noise: switch back to Audio before judging or rendering. Transient peaks can grow by a fraction of a dB, so leave about 1 dB of headroom on material near 0 dBFS",
+      "source": "manual"
+    },
+    {
+      "text": "The manual warns that some hosts do not save the profile with the session; saving a Waves preset keeps it (not verified in REAPER). Its own Bypass is parameter 0, REAPER's is 167",
+      "source": "manual"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

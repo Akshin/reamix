@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": "adjustable",
   "emulates": ["1176LN Rev E Blackface"],
-  "practical": [],
+  "practical": ["latency"],
   "sound": "The Blackface LN 1176: fast FET compression that is cleaner and more linear than the Bluestripe, still punchy and forward. The all-round choice for vocals, bass, guitars and drums; push it or use All buttons for grit.",
   "params": [
     {

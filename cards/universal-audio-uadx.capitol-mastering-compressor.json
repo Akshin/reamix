@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": "adjustable",
   "emulates": ["Capitol CM5511"],
-  "practical": ["mid-side", "sidechain", "gui-only-controls"],
+  "practical": ["mid-side", "sidechain", "gui-only-controls", "latency"],
   "sound": "A tube mastering compressor with stepped controls and a velvety, thick sound, plus plug-in-only saturation, bass mono fold and mid/side. Reach for it to glue a mix or bus gently and add weight and loudness.",
   "params": [
     {

@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "waves.renaissance-axx",
+  "plugin": "VST3:Renaissance Axx Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 137, "fingerprint": "37655623db0e", "date": "2026-12-04"},
+  "roles": ["comp.bass"],
+  "type": ["digital"],
+  "color": "subtle",
+  "tone": ["smooth"],
+  "era": "modern",
+  "speed": "program-dependent",
+  "emulates": [],
+  "practical": ["auto-gain", "latency"],
+  "sound": "A three-knob compressor built on the Renaissance Compressor, with a ratio that grows the further the signal goes over the threshold, automatic release and a brickwall output limiter. Reach for it for quick, smooth level control of guitars and bass.",
+  "params": [
+    {
+      "name": "Threshold",
+      "does": "0 to -60 dB: lower compresses more AND raises the output (built-in make-up, caught by the output limiter); start just under the highest input peaks"
+    },
+    {
+      "name": "Attack",
+      "does": "0–50 ms; short clamps transients (duller, tight peaks), long lets picks and plucks through; default 5 ms"
+    },
+    {
+      "name": "Gain",
+      "does": "output level, -30 to 0 dB, which also sets how hard the brickwall output limiter works: the higher, the more limiting"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "comp.bass",
+      "set": {"Attack": "10.0"},
+      "aim": "lower Threshold until the notes even out (3–6 dB on the peaks), then lower Gain until the limiter catches only the odd peak and the level matches bypass"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Threshold",
+      "text": "Lowering Threshold makes the track louder, not quieter (automatic make-up into the output limiter): compare at matched level by lowering Gain",
+      "source": "manual"
+    },
+    {
+      "param": "Gain",
+      "text": "At its 0 dB default Gain drives the output limiter as soon as Threshold comes down; the limiter's status light is in the window only, so lower Gain if attacks sound flattened",
+      "source": "manual"
+    },
+    {
+      "text": "There is no ratio, release or input control: ratio rises with the overshoot toward infinity and release is automatic. Give it about 6 dB of headroom from the track or the plugin before it",
+      "source": "manual"
+    },
+    {"param": 0, "text": "Index 0 is the plugin's own Bypass (Off/On); 134 is REAPER's", "source": "reamix"}
+  ],
+  "source": "Waves manual + live parameter list"
+}

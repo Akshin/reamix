@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "id": "waves.debreath",
+  "plugin": "VST3:DeBreath Mono (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 141, "fingerprint": "4168068752b6", "date": "2026-12-04"},
+  "roles": ["noise.reduction", "gate"],
+  "type": ["digital"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["latency"],
+  "sound": "Automatic breath remover for vocals and speech: it recognises breaths by matching them against breath templates (not just by level) and turns them down with set fades. Reach for it instead of editing breaths by hand or gating.",
+  "params": [
+    {
+      "name": "Energy",
+      "does": "energy threshold, 0 to -64 dB (default -30): only events quieter than this can count as breaths; raise to -25…-20 for loud signals or heavy breaths"
+    },
+    {
+      "name": "Breath",
+      "does": "breath-likeness threshold, 0–100 % (default 50): higher accepts only certain matches; an event is a breath only if it is above Breath AND below Energy"
+    },
+    {
+      "name": "Reduction",
+      "does": "how much a detected breath is turned down, 0 dB to -Inf (default -Inf, removed); -20…-40 dB is often enough and sounds more natural"
+    },
+    {"name": "Fade Out", "does": "how fast a breath is faded down, 0.1–200 ms (default 5)"},
+    {"name": "Fade In", "does": "how fast the voice comes back after a breath, 0.1–200 ms (default 5)"},
+    {
+      "name": "Monitor",
+      "does": "Voice plays the result; Breath plays only what was taken out, to check detection. Two copies of the track, one on each, give separate control of voice and breaths",
+      "options": ["Voice ", "Breath "]
+    },
+    {
+      "name": "Room Tone",
+      "does": "On fills reduced breaths with quiet white noise (at most -80 dB, scaled by the reduction) so the track has no silent holes",
+      "options": ["Off ", "On "]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "noise.reduction",
+      "set": {"Energy": "-30.0", "Breath": "50.0", "Reduction": "-30.0", "Room Tone": "On "},
+      "aim": "breaths clearly quieter but not gone, so a following compressor no longer lifts them; check with Monitor Breath that only breaths are caught"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Reduction",
+      "text": "Default -Inf removes breaths completely, which can leave unnatural holes in the room sound; prefer -20…-40 dB or turn Room Tone On",
+      "source": "manual"
+    },
+    {
+      "param": "Monitor",
+      "text": "Left on Breath, the track plays only the removed breaths; set it back to Voice",
+      "source": "manual"
+    },
+    {
+      "param": "Energy",
+      "text": "Both thresholds must agree: a loud breath above Energy is never caught however high its Breath rating; raise Energy for loud takes",
+      "source": "manual"
+    },
+    {
+      "text": "Long look-ahead: a fresh instance reports 35248 samples of latency (about 0.73 s at 48 kHz, REAPER 7.84); REAPER compensates on playback, but it is unusable for recording or live monitoring",
+      "source": "reamix"
+    },
+    {
+      "param": 0,
+      "text": "Two parameters are named Bypass: 0 is Waves' own bypass (Off/On), 138 is REAPER's; refer to them by index",
+      "source": "reamix"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

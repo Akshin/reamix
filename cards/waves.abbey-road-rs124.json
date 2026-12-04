@@ -1,0 +1,144 @@
+{
+  "schema": 1,
+  "id": "waves.abbey-road-rs124",
+  "plugin": "VST3:Abbey Road RS124 Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 159, "fingerprint": "38abe99703ac", "date": "2026-12-04"},
+  "roles": ["comp.bass", "comp.vocal", "comp.glue", "comp.parallel"],
+  "type": ["vari-mu", "tube"],
+  "color": "colored",
+  "tone": ["warm", "smooth"],
+  "era": "vintage",
+  "speed": "slow",
+  "emulates": ["EMI RS124 (Abbey Road's rebuilt Altec 436B), unit 60070B"],
+  "practical": ["auto-gain", "mid-side", "latency"],
+  "sound": "Abbey Road's 60s valve compressor: fixed ratio, fairly slow attack and release, a thick, creamy squeeze with lots of makeup gain. The classic 60s bass sound; also good on vocals, drums and gentle bus glue.",
+  "params": [
+    {
+      "name": "Input Control",
+      "does": "0–10, not dB: an input attenuator that is also the threshold (10 = full input level, default 5). Higher compresses more and gets louder; between about 2 and 15 dB of reduction the output rises about half as fast as the input"
+    },
+    {
+      "name": "Recovery",
+      "does": "release time, 1 fastest to 6 slowest",
+      "options": ["1 ", "2 ", "3 ", "4 ", "5 ", "6 "]
+    },
+    {
+      "name": "Unit Type",
+      "does": "Studio: the original unit's settled-in sound; Cutter: a slower-attack unit like those in the cutting rooms, gentler on transients",
+      "options": ["Studio ", "Cutter "]
+    },
+    {
+      "name": "Auto Makeup",
+      "does": "On makes Input Control move Output Attenuator the other way, so the level stays roughly steady while the compression changes",
+      "options": ["Off ", "On "]
+    },
+    {"name": "Output Attenuator", "does": "output level after compression, -24 to +24 dB"},
+    {
+      "name": "Super Fuse",
+      "does": "On ties the release to the attack and disables Recovery: denser, over-compressed sound (not on the hardware)",
+      "options": ["Off ", "On "]
+    },
+    {
+      "name": "Auto Hold",
+      "does": "On smooths the thump of loud hits after silence and stops noise swelling up in long releases; only acts when needed",
+      "options": ["Off ", "On "]
+    },
+    {"name": "SC HP", "does": "high-pass in the detector, 20–200 Hz: the low end drives the compression less"},
+    {"name": "Mix", "does": "dry/wet, 0–100 %: built-in parallel compression"},
+    {
+      "name": "HF Roll-Off",
+      "does": "the slight top-end loss of the unit printed to tape; a small colour change",
+      "options": ["Off ", "On "]
+    },
+    {
+      "name": "Compressor Type",
+      "does": "detector: Stereo sums L and R (same reduction on both), Duo works per side, MS on mid and side separately",
+      "options": ["Stereo ", "Duo ", "MS "]
+    },
+    {
+      "name": "Link",
+      "does": "On (default): left and right controls move together in the plugin window",
+      "options": ["Off ", "On "]
+    },
+    {
+      "name": "Input Control R",
+      "does": "the right channel's Input Control; the other R twins follow the same pattern"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Attenuator", "auto_gain": "Auto Makeup"},
+  "start": [
+    {
+      "for": "comp.bass",
+      "set": {
+        "Unit Type": "Studio ",
+        "Unit Type R": "Studio ",
+        "Recovery": "3 ",
+        "Recovery R": "3 ",
+        "Auto Makeup": "On ",
+        "Auto Makeup R": "On ",
+        "Input Control": "7.0",
+        "Input Control R": "7.0"
+      },
+      "aim": "notes even out with 4–8 dB of reduction and a thick, steady low end; adjust Input Control by ear"
+    },
+    {
+      "for": "comp.vocal",
+      "set": {
+        "Unit Type": "Studio ",
+        "Unit Type R": "Studio ",
+        "Recovery": "2 ",
+        "Recovery R": "2 ",
+        "Auto Makeup": "On ",
+        "Auto Makeup R": "On ",
+        "Input Control": "6.0",
+        "Input Control R": "6.0"
+      },
+      "aim": "3–6 dB of smooth levelling; Auto Hold On if the first word of a phrase thumps"
+    },
+    {
+      "for": "comp.glue",
+      "set": {
+        "Unit Type": "Cutter ",
+        "Unit Type R": "Cutter ",
+        "Recovery": "4 ",
+        "Recovery R": "4 ",
+        "SC HP": "100",
+        "SC HP R": "100",
+        "Mix": "60.0",
+        "Mix R": "60.0"
+      },
+      "aim": "1–3 dB of gentle bus compression; set Input Control by ear and match the level with Output Attenuator"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Input Control",
+      "text": "No threshold and a fixed ratio: Input Control (0–10, not dB) sets the amount of compression and raises the level with it. Use Auto Makeup or Output Attenuator and compare at matched loudness",
+      "source": "manual"
+    },
+    {
+      "param": "Input Control R",
+      "text": "Every main control has an R twin (Input Control R, Recovery R, Unit Type R, Mix R, SC HP R, Output Attenuator R, …). Link joins them in the window; whether it moves the R parameter when the host sets the left one is not verified: set both",
+      "source": "reamix"
+    },
+    {
+      "param": "Meter Selector",
+      "text": "Meter Selector only chooses what the window's meter shows; gain reduction is not readable by the host: judge with reamix gain or by ear",
+      "source": "reamix"
+    },
+    {
+      "param": "Auto Hold",
+      "text": "Left on all the time it takes away some of the RS124's character; use it only on material with hits out of silence or noisy tails",
+      "source": "manual"
+    },
+    {
+      "param": 0,
+      "text": "Parameter 0 is the plugin's own Bypass, apart from REAPER's Bypass (156); Super Fuse On silently disables Recovery",
+      "source": "reamix"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

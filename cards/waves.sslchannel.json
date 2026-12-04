@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "id": "waves.sslchannel",
+  "plugin": "VST3:SSLChannel Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 167, "fingerprint": "afacf09bcce3", "date": "2026-12-04"},
+  "roles": ["eq.tone", "eq.filter", "comp.drums", "comp.vocal", "comp.bass", "gate", "expander"],
+  "type": ["channel-strip", "console", "parametric", "vca"],
+  "color": "subtle",
+  "tone": ["punchy", "aggressive", "bright"],
+  "era": "vintage",
+  "speed": "adjustable",
+  "emulates": ["SSL SL4000 E channel strip (242 Black Knob EQ)"],
+  "practical": ["auto-gain"],
+  "sound": "The SSL 4000 E channel strip: a forward, punchy four-band EQ with fairly narrow mids, plus the channel compressor and expander/gate. Reach for it to shape and control drums, bass, guitars and vocals in one insert, the classic console way.",
+  "params": [
+    {
+      "name": "InputLevel",
+      "does": "input trim, -18 to +18 dB, before everything; drives the compressor and the analog stage"
+    },
+    {"name": "CompThresh", "does": "compressor threshold, +10 dB down to -20 dB; lower compresses more"},
+    {
+      "name": "CompRatio",
+      "does": "1.0 (off, the default) to +Inf (limiter); 2–4 for control, above 10 for limiting. Soft knee"
+    },
+    {
+      "name": "CompFast",
+      "does": "attack: Off = program-dependent auto attack, On = fixed fast 1 ms that flattens transients",
+      "options": ["Off ", "On "]
+    },
+    {
+      "name": "CompRelease",
+      "does": "release 0.10–4.00 (seconds, although the display says ms); 0.1–0.3 for drums, longer for smooth levelling"
+    },
+    {"name": "ExpThresh", "does": "expander/gate threshold, -30 to +10 dB: signal below it is turned down"},
+    {
+      "name": "ExpRange",
+      "does": "how far the expander/gate turns down, 0–40 dB; 0 (the default) does nothing. ExpGate switches Exp to a hard Gate, ExpAttack On is the fast attack, ExpRelease 0.10–4.00 s"
+    },
+    {"name": "HP Frq", "does": "high-pass 18 dB/oct, Out (off) or 16–350 Hz"},
+    {
+      "name": "LP Frq",
+      "does": "low-pass 12 dB/oct, Out (off) then from about 22 kHz down to 3.0 KHz as the value rises"
+    },
+    {"name": "LF Gain", "does": "low band ±15 dB at LF Frq 30–450 Hz; a shelf, or a bell with LF Type On"},
+    {
+      "name": "LMF Gain",
+      "does": "low-mid bell ±15 dB at LMF Frq 0.20–2.50 KHz; LMF Q 3.50 is narrowest, 0.10 widest"
+    },
+    {
+      "name": "HMF Gain",
+      "does": "high-mid bell ±15 dB at HMF Frq 0.60–7.00 KHz, width HMF Q (3.50 narrow to 0.10 wide)"
+    },
+    {
+      "name": "HF Gain",
+      "does": "high band ±15 dB at HF Frq 1.50–16.00 KHz; a shelf, or a bell with HF Type On"
+    },
+    {
+      "name": "DynaminCHOut",
+      "does": "Off: dynamics before the EQ (default); On: dynamics after the EQ",
+      "options": ["Off ", "On "]
+    },
+    {"name": "Gain", "does": "output fader, -24 to +12 dB: the level after the plugin"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "comp.vocal",
+      "set": {"CompRatio": "3.0", "CompFast": "Off ", "CompRelease": "0.30"},
+      "aim": "lower CompThresh until the loud phrases lose 3–6 dB; judge by ear, there is no readout"
+    },
+    {
+      "for": "comp.drums",
+      "set": {"CompRatio": "4.0", "CompFast": "Off ", "CompRelease": "0.10"},
+      "aim": "4–6 dB off the hits with the auto attack keeping the snap; CompFast On only to flatten them"
+    },
+    {
+      "for": "gate",
+      "set": {"ExpGate": "Gate ", "ExpAttack": "On ", "ExpRange": "20.0", "ExpRelease": "0.20"},
+      "aim": "raise ExpThresh until the bleed between hits closes and the hits still open fully"
+    }
+  ],
+  "traps": [
+    {
+      "param": "CompRelease",
+      "text": "CompRelease and ExpRelease display ms, but the range 0.10–4.00 is seconds (the hardware's 0.1–4 s): 0.40 means 0.4 s, not 0.4 ms",
+      "source": "reamix"
+    },
+    {
+      "param": "CompThresh",
+      "text": "The compressor applies automatic make-up from Threshold and Ratio, so compressing harder keeps or raises the level instead of lowering it; compare with bypass at matched level (Gain)",
+      "source": "manual"
+    },
+    {
+      "param": "EQDynamic",
+      "text": "EQDynamic On moves the EQ (and filters) into the dynamics sidechain: it then shapes only what the detector hears (de-essing), not the sound. FilterSplit On puts HP/LP before the dynamics",
+      "source": "manual"
+    },
+    {
+      "param": "Analog",
+      "text": "Analog On adds the modelled console noise and harmonic distortion (Off in this list by default); noise adds up over many tracks. EQBypass On is not flat either: it keeps the channel's own response",
+      "source": "manual"
+    },
+    {
+      "param": 0,
+      "text": "Bypass (0) is the plugin's own bypass, 164 is REAPER's; no gain-reduction readout reaches the host, VUInOut only picks what the window's meter shows",
+      "source": "reamix"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

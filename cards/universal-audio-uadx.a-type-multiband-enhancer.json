@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": null,
   "emulates": ["Dolby A-type noise reduction (A301, 361)"],
-  "practical": ["presets-matter"],
+  "practical": ["presets-matter", "latency"],
   "sound": "Multiband compansion from vintage tape noise reduction: brightens quiet detail without adding harmonics (Excite), adds an airy top to vocals (Air), expands (Expand), or crushes and gates room sounds (Crush, Gated).",
   "params": [
     {

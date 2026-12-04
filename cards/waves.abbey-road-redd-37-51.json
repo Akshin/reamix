@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "id": "waves.abbey-road-redd-37-51",
+  "plugin": "VST3:Abbey Road REDD.37.51 Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 154, "fingerprint": "4219b7ba7eca", "date": "2026-12-04"},
+  "roles": ["saturation", "eq.tone", "preamp"],
+  "type": ["console", "tube"],
+  "color": "colored",
+  "tone": ["warm", "gritty"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["EMI REDD.37 and REDD.51 valve consoles"],
+  "practical": ["mid-side", "latency"],
+  "sound": "The 60s Abbey Road valve desks (REDD.37 and its successor REDD.51) as an insert: tube amplifier drive with two amplifier models and two tone-curve sets. Use it on vocals, guitars, drums or buses for 60s valve warmth and grit, from a light sheen to obvious break-up.",
+  "params": [
+    {
+      "name": "Input Gain Left",
+      "does": "-24 to +12 (dB, shown without a unit) into the console model; a hotter input saturates more"
+    },
+    {
+      "name": "Drive",
+      "does": "-24 to +24 (dB, shown without a unit), default -6: how hard the valve stages are pushed; the main colour control"
+    },
+    {
+      "name": "Amp Type Left",
+      "does": "which console's amplifier is modelled: REDD 37 or REDD 51; each has its own saturation and tone",
+      "options": ["REDD 37 ", "REDD 51 "]
+    },
+    {
+      "name": "EQ Type Left",
+      "does": "which tone-control curves Tone Low/High use: Pop or Classic; compare by ear",
+      "options": ["Pop ", "Classic "]
+    },
+    {"name": "Tone Low Left", "does": "bass tone control, -10 to +10 (dB, shown without a unit)"},
+    {"name": "Tone High Left", "does": "treble tone control, -10 to +10 (dB, shown without a unit)"},
+    {
+      "name": "Bass Lift Left",
+      "does": "three-position low-end switch: Lift adds low end, Pad takes it down, Off is flat",
+      "options": ["Lift ", "Off ", "Pad "]
+    },
+    {"name": "Output Left", "does": "-24 to +12 (dB, shown without a unit): output level after the console"},
+    {"name": "Analog", "does": "Off up to 24: level of the modelled console hum and noise; Off by default"},
+    {
+      "name": "Spread",
+      "does": "stereo processing mode, not a width control: Stereo, Duo (L and R set separately) or MS (Left = Mid, Right = Side)",
+      "options": ["Stereo ", "Duo ", "MS "]
+    },
+    {
+      "name": "Channel 1",
+      "does": "which of two modelled console channels (I or II) processes the first side; Channel 2 does the same for the second",
+      "options": ["I ", "II "]
+    },
+    {
+      "name": "Monitor",
+      "does": "listen to Left, Right, Mono or Stereo; leave on Stereo",
+      "options": ["Left ", "Mono ", "Stereo ", "Right "]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Left", "auto_gain": null},
+  "start": [
+    {
+      "for": "saturation",
+      "set": {
+        "Amp Type Left": "REDD 37 ",
+        "Amp Type Right": "REDD 37 ",
+        "Drive": "0.0",
+        "Tone High Left": "2.0",
+        "Tone High Right": "2.0"
+      },
+      "aim": "60s valve colour with a little top; raise Drive toward +6…+12 for audible grit, try REDD 51, and match the level with Output Left/Right"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Input Gain Right",
+      "text": "Gain, amp type, EQ type, tone and output exist per side (Left / Right) with no link parameter: set both, or the two sides differ",
+      "source": "reamix"
+    },
+    {
+      "param": "Drive",
+      "text": "Drive and Input Gain both change the saturation and the level: compare at matched loudness with reamix gain",
+      "source": "knowledge"
+    },
+    {
+      "param": "Analog",
+      "text": "Raising Analog adds console hum and noise to the whole track, audible in quiet passages; keep it Off unless the noise is wanted",
+      "source": "knowledge"
+    },
+    {
+      "param": "Spread",
+      "text": "Named Spread but it is the stereo mode: MS turns the Left controls into Mid and the Right controls into Side",
+      "source": "reamix"
+    },
+    {
+      "param": "Bass Lift Left",
+      "text": "The switch runs Lift, Off, Pad here but Pad, Off, Lift in REDD.17: set it by the option text, never by position",
+      "source": "reamix"
+    }
+  ],
+  "source": "knowledge + live parameter list"
+}

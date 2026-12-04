@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "id": "waves.saphira",
+  "plugin": "VST3:Saphira Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 179, "fingerprint": "41bbedbc8d11", "date": "2026-12-04"},
+  "roles": ["saturation", "exciter"],
+  "type": ["waveshaper"],
+  "color": "colored",
+  "tone": ["warm", "bright"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["presets-matter", "latency"],
+  "sound": "A harmonic enhancer: separate even (Edge) and odd (Warmth) harmonic generators, each with its own 4-band EQ, plus tape wow-and-flutter depth. Reach for it to add warmth, glue and depth to groups, buses and the mix bus; it works best on dense, loud material.",
+  "params": [
+    {
+      "name": "Edge Send",
+      "does": "drive into the even-harmonic (Edge) generator, -30 to +30 dB (no unit shown); level-compensated, so it changes the amount of harmonics, not the level"
+    },
+    {"name": "Edge Return", "does": "level of the generated even harmonics, 0–100 (no unit shown); more Edge"},
+    {
+      "name": "Warmth Send",
+      "does": "drive into the odd-harmonic (Warmth) generator, -30 to +30 dB (no unit shown)"
+    },
+    {"name": "Warmth Return", "does": "level of the generated odd harmonics, 0–100; more Warmth"},
+    {"name": "Edge On/Off", "does": "switches the Edge harmonics", "options": ["Off ", "On "]},
+    {"name": "Warmth On/Off", "does": "switches the Warmth harmonics", "options": ["Off ", "On "]},
+    {
+      "name": "Harmonics Modes",
+      "does": "harmonic structure: A, B, D natural; C punch; E, F, G dirt",
+      "options": ["A ", "B ", "C ", "D ", "E ", "F ", "G "]
+    },
+    {
+      "name": "Tape Depth",
+      "does": "wow-and-flutter depth, 0–100: a little adds life and depth, too much makes it wobbly"
+    },
+    {"name": "Tape Depth On/Off", "does": "switches the tape modulation", "options": ["Off ", "On "]},
+    {
+      "name": "Tape Speed",
+      "does": "tape speed in ips, 7.5–30: higher gives faster, more noticeable modulation",
+      "options": ["7.5 ", "11.25 ", "15 ", "22.5 ", "30 "]
+    },
+    {
+      "name": "Edge Band1 Freq",
+      "does": "the 4-band EQ on the Edge harmonics only, before they join the dry signal: band 1 HP or low shelf, 2–3 bells, 4 LP or high shelf; 16–21357 Hz, ±18 dB, no units shown. Edge Band1 Type picks HP or shelf"
+    },
+    {
+      "name": "Warmth Band1 Freq",
+      "does": "the same 4-band EQ for the Warmth harmonics; band 1 is a high-pass at 73 by default"
+    },
+    {"name": "EQ Bypass", "does": "bypass switch for both harmonic EQs", "options": ["Off ", "On "]},
+    {"name": "Output", "does": "output level, -24 to +24 dB (no unit shown); presets do not change it"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [
+    {
+      "for": "saturation",
+      "set": {"Harmonics Modes": "A ", "Edge Send": "0.0", "Warmth Send": "0.0", "Tape Depth On/Off": "Off "},
+      "aim": "on a bus: raise both Sends until the sound starts to compress, back off a little, then set the amount with the Returns and match level with Output"
+    },
+    {
+      "for": "exciter",
+      "set": {"Harmonics Modes": "C ", "Warmth On/Off": "Off ", "Edge Send": "6.0", "Tape Depth On/Off": "Off "},
+      "aim": "even harmonics only for presence and edge; shape them with the Edge EQ and set the amount with Edge Return"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Tape Depth On/Off",
+      "text": "The default instance already moves the pitch: Tape Depth is 57 and switched On (the manual's default is 0), so wow and flutter run from the moment it is inserted; switch it Off when no modulation is wanted",
+      "source": "reamix"
+    },
+    {
+      "param": "Warmth Send",
+      "text": "Odd harmonics raise the level despite the compensation; a louder result biases A/B, so match the level with Output",
+      "source": "manual"
+    },
+    {
+      "param": "Edge Send",
+      "text": "Send acts like the input of a compressor: when the sound starts to squash, back it off",
+      "source": "manual"
+    },
+    {
+      "param": "EQ Bypass",
+      "text": "EQ Bypass defaults to On while the default EQ bands are not flat; whether On means the harmonic EQs are bypassed was not verified live: listen when switching it",
+      "source": "reamix"
+    },
+    {
+      "param": 0,
+      "text": "Two parameters are named Bypass: 0 is Waves' own bypass (Off/On), 176 is REAPER's; refer to them by index",
+      "source": "reamix"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

@@ -9939,5 +9939,8406 @@
     "enabled"
    ]
   }
+ },
+ "waves.api-2500": {
+  "plugin": "VST3:API-2500 Stereo (Waves)",
+  "format": "VST3",
+  "count": 150,
+  "fingerprint": "bfb399caa1e3",
+  "names": {
+   "0": "Bypass",
+   "1": "Thresh",
+   "2": "Attack",
+   "3": "Ratio",
+   "4": "Release",
+   "5": "Knee",
+   "6": "Thrust",
+   "7": "Type",
+   "8": "Link Shape",
+   "9": "Analog",
+   "10": "Output",
+   "11": "In",
+   "12": "Release Variable",
+   "13": "L/R Link",
+   "14": "Makeup",
+   "15": "Mix",
+   "16": "Trim",
+   "147": "Bypass",
+   "148": "Wet",
+   "149": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "2": [
+    "0.03 ms",
+    "0.1 ms",
+    "0.3 ms",
+    "1 ms",
+    "3 ms",
+    "10 ms",
+    "30 ms"
+   ],
+   "3": [
+    "1.5:1 ",
+    "2:1 ",
+    "3:1 ",
+    "4:1 ",
+    "6:1 ",
+    "10:1 ",
+    "Inf "
+   ],
+   "4": [
+    "0.05 s",
+    "0.1 s",
+    "0.2 s",
+    "0.5 s",
+    "1 s",
+    "2 s",
+    "Var s"
+   ],
+   "5": [
+    "Hard ",
+    "Med ",
+    "Soft "
+   ],
+   "6": [
+    "Loud ",
+    "Med ",
+    "Norm "
+   ],
+   "7": [
+    "New ",
+    "Old "
+   ],
+   "8": [
+    "Off ",
+    "LP ",
+    "HP ",
+    "BP "
+   ],
+   "9": [
+    "Off ",
+    "On "
+   ],
+   "11": [
+    "Out ",
+    "In "
+   ],
+   "13": [
+    "IND ",
+    "50% ",
+    "60% ",
+    "70% ",
+    "80% ",
+    "90% ",
+    "100% "
+   ],
+   "14": [
+    "Auto ",
+    "Manual "
+   ],
+   "147": [
+    "normal",
+    "bypassed"
+   ],
+   "149": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.api-550a": {
+  "plugin": "VST3:API-550A Stereo (Waves)",
+  "format": "VST3",
+  "count": 147,
+  "fingerprint": "13f534f3bfb9",
+  "names": {
+   "0": "Bypass",
+   "1": "High Gain",
+   "2": "High Freq",
+   "3": "Mid Gain",
+   "4": "Mid Freq",
+   "5": "Low Gain",
+   "6": "Low Freq",
+   "7": "Filter",
+   "8": "LF-Type",
+   "9": "In",
+   "10": "HF-Type",
+   "11": "Polarity",
+   "12": "Analog",
+   "13": "Output",
+   "144": "Bypass",
+   "145": "Wet",
+   "146": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "1": [
+    "-12 dB ",
+    "-9 dB ",
+    "-6 dB ",
+    "-4 dB ",
+    "-2 dB ",
+    "0 dB ",
+    "+2 dB ",
+    "+4 dB ",
+    "+6 dB ",
+    "+9 dB ",
+    "+12 dB "
+   ],
+   "2": [
+    "5.0kHz ",
+    "7.0kHz ",
+    "10.0kHz ",
+    "12.5kHz ",
+    "15.0kHz "
+   ],
+   "3": [
+    "-12 dB ",
+    "-9 dB ",
+    "-6 dB ",
+    "-4 dB ",
+    "-2 dB ",
+    "0 dB ",
+    "+2 dB ",
+    "+4 dB ",
+    "+6 dB ",
+    "+9 dB ",
+    "+12 dB "
+   ],
+   "4": [
+    "0.4kHz ",
+    "0.8kHz ",
+    "1.5kHz ",
+    "3.0kHz ",
+    "5.0kHz "
+   ],
+   "5": [
+    "-12 dB ",
+    "-9 dB ",
+    "-6 dB ",
+    "-4 dB ",
+    "-2 dB ",
+    "0 dB ",
+    "+2 dB ",
+    "+4 dB ",
+    "+6 dB ",
+    "+9 dB ",
+    "+12 dB "
+   ],
+   "6": [
+    "50.0Hz ",
+    "100.0Hz ",
+    "200.0Hz ",
+    "300.0Hz ",
+    "400.0Hz "
+   ],
+   "7": [
+    "Off ",
+    "On "
+   ],
+   "8": [
+    "Shelf ",
+    "Bell "
+   ],
+   "9": [
+    "Out ",
+    "In "
+   ],
+   "10": [
+    "Shelf ",
+    "Bell "
+   ],
+   "11": [
+    "Out ",
+    "In "
+   ],
+   "12": [
+    "Off ",
+    "On "
+   ],
+   "144": [
+    "normal",
+    "bypassed"
+   ],
+   "146": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.api-550b": {
+  "plugin": "VST3:API-550B Stereo (Waves)",
+  "format": "VST3",
+  "count": 148,
+  "fingerprint": "a0bdd2259893",
+  "names": {
+   "0": "Bypass",
+   "1": "High Gain",
+   "2": "High Freq",
+   "3": "HF-TYPE",
+   "4": "High Mid Gain",
+   "5": "High Mid Freq",
+   "6": "Low Mid Gain",
+   "7": "Low Mid Freq",
+   "8": "LF-TYPE",
+   "9": "Low Gain",
+   "10": "Low Freq",
+   "11": "In",
+   "12": "Polarity",
+   "13": "Analog",
+   "14": "Output",
+   "145": "Bypass",
+   "146": "Wet",
+   "147": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "1": [
+    "-12 dB ",
+    "-9 dB ",
+    "-6 dB ",
+    "-4 dB ",
+    "-2 dB ",
+    "0 dB ",
+    "+2 dB ",
+    "+4 dB ",
+    "+6 dB ",
+    "+9 dB ",
+    "+12 dB "
+   ],
+   "2": [
+    "2.5kHz ",
+    "5.0kHz ",
+    "7.0kHz ",
+    "10.0kHz ",
+    "12.5kHz ",
+    "15.0kHz ",
+    "20.0kHz "
+   ],
+   "3": [
+    "Shelf ",
+    "Bell "
+   ],
+   "4": [
+    "-12 dB ",
+    "-9 dB ",
+    "-6 dB ",
+    "-4 dB ",
+    "-2 dB ",
+    "0 dB ",
+    "+2 dB ",
+    "+4 dB ",
+    "+6 dB ",
+    "+9 dB ",
+    "+12 dB "
+   ],
+   "5": [
+    "0.8kHz ",
+    "1.5kHz ",
+    "3.0kHz ",
+    "5.0kHz ",
+    "8.0kHz ",
+    "10.0kHz ",
+    "12.5kHz "
+   ],
+   "6": [
+    "-12 dB dB",
+    "-9 dB dB",
+    "-6 dB dB",
+    "-4 dB dB",
+    "-2 dB dB",
+    "0 dB dB",
+    "+2 dB dB",
+    "+4 dB dB",
+    "+6 dB dB",
+    "+9 dB dB",
+    "+12 dB dB"
+   ],
+   "7": [
+    "75.0Hz ",
+    "150.0Hz ",
+    "180.0Hz ",
+    "240.0Hz ",
+    "500.0Hz ",
+    "700.0Hz ",
+    "1000.0Hz "
+   ],
+   "8": [
+    "Shelf ",
+    "Bell "
+   ],
+   "9": [
+    "-12 dB ",
+    "-9 dB ",
+    "-6 dB ",
+    "-4 dB ",
+    "-2 dB ",
+    "0 dB ",
+    "+2 dB ",
+    "+4 dB ",
+    "+6 dB ",
+    "+9 dB ",
+    "+12 dB "
+   ],
+   "10": [
+    "30.0Hz ",
+    "40.0Hz ",
+    "50.0Hz ",
+    "100.0Hz ",
+    "200.0Hz ",
+    "300.0Hz ",
+    "400.0Hz "
+   ],
+   "11": [
+    "Out ",
+    "In "
+   ],
+   "12": [
+    "Out ",
+    "In "
+   ],
+   "13": [
+    "Off ",
+    "On "
+   ],
+   "145": [
+    "normal",
+    "bypassed"
+   ],
+   "147": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.api-560": {
+  "plugin": "VST3:API-560 Stereo (Waves)",
+  "format": "VST3",
+  "count": 148,
+  "fingerprint": "24fc7478ca02",
+  "names": {
+   "0": "Bypass",
+   "1": "Output",
+   "2": "In",
+   "3": "Band 16kHz",
+   "4": "Band 8kHz",
+   "5": "Band 4kHz",
+   "6": "Band 2kHz",
+   "7": "Band 1kHz",
+   "8": "Band 500Hz",
+   "9": "Band 250Hz",
+   "10": "Band 125Hz",
+   "11": "Band 63Hz",
+   "12": "Band 31Hz",
+   "13": "Polarity",
+   "14": "Analog",
+   "145": "Bypass",
+   "146": "Wet",
+   "147": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "2": [
+    "Out ",
+    "In "
+   ],
+   "13": [
+    "Out ",
+    "In "
+   ],
+   "14": [
+    "Off ",
+    "On "
+   ],
+   "145": [
+    "normal",
+    "bypassed"
+   ],
+   "147": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.abbey-road-chambers": {
+  "plugin": "VST3:Abbey Road Chambers Stereo (Waves)",
+  "format": "VST3",
+  "count": 165,
+  "fingerprint": "534b3ff245dc",
+  "names": {
+   "0": "Bypass",
+   "1": "Reverb Type",
+   "2": "Speaker",
+   "3": "Speaker Facing",
+   "4": "Mic",
+   "5": "Mic Position",
+   "6": "Mic Position Mirror",
+   "7": "Mic Position Stone",
+   "8": "Drive On/Off",
+   "9": "Delay Mod",
+   "10": "Drive",
+   "11": "Delay Link",
+   "12": "Delay Sync On/Off",
+   "13": "Delay Time",
+   "14": "Delay Time R",
+   "15": "Delay Division",
+   "16": "Delay Division R",
+   "17": "Bass Cut FB",
+   "18": "RS106 Bass Cut",
+   "19": "RS106 Top Cut",
+   "20": "Mid FB",
+   "21": "Top Cut FB",
+   "22": "RS127 Freq",
+   "23": "RS127 Gain",
+   "24": "Filters To Chamber On/Off",
+   "25": "ARChambers On/Off",
+   "26": "Feedback",
+   "27": "Dry/Wet",
+   "28": "Reverb Mix",
+   "29": "Input Level",
+   "30": "Output",
+   "31": "Reverb Time X",
+   "162": "Bypass",
+   "163": "Wet",
+   "164": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "1": [
+    "Chamber 2 ",
+    "Mirror Room ",
+    "Stone Room "
+   ],
+   "2": [
+    "Altec ",
+    "BW "
+   ],
+   "3": [
+    "Facing Room ",
+    "Facing Wall "
+   ],
+   "4": [
+    "KM53s ",
+    "MK2Hs "
+   ],
+   "5": [
+    "Wall ",
+    "Classic ",
+    "Room "
+   ],
+   "6": [
+    "Near Mirror ",
+    "Far Mirror "
+   ],
+   "7": [
+    "Near Stone ",
+    "Far Stone "
+   ],
+   "8": [
+    "Off ",
+    "On "
+   ],
+   "11": [
+    "Off ",
+    "On "
+   ],
+   "12": [
+    "Off ",
+    "Sync "
+   ],
+   "15": [
+    "Off ",
+    "1/64T ",
+    "1/64 ",
+    "1/32T ",
+    "1/64D ",
+    "1/32 ",
+    "1/16T ",
+    "1/32D ",
+    "1/16 ",
+    "1/8T ",
+    "1/16D ",
+    "1/8 ",
+    "1/4T ",
+    "1/8D ",
+    "1/4 "
+   ],
+   "16": [
+    "Off ",
+    "1/64T ",
+    "1/64 ",
+    "1/32T ",
+    "1/64D ",
+    "1/32 ",
+    "1/16T ",
+    "1/32D ",
+    "1/16 ",
+    "1/8T ",
+    "1/16D ",
+    "1/8 ",
+    "1/4T ",
+    "1/8D ",
+    "1/4 "
+   ],
+   "22": [
+    "2.7 kHz ",
+    "3.5 kHz ",
+    "10.0 kHz "
+   ],
+   "24": [
+    "Off ",
+    "On "
+   ],
+   "25": [
+    "Off ",
+    "On "
+   ],
+   "31": [
+    "0.5 ",
+    "0.6 ",
+    "0.7 ",
+    "0.8 ",
+    "0.9 ",
+    "1.0 ",
+    "1.1 ",
+    "1.2 ",
+    "1.3 ",
+    "1.4 ",
+    "1.5 "
+   ],
+   "162": [
+    "normal",
+    "bypassed"
+   ],
+   "164": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.abbey-road-emi-tg12345-ch": {
+  "plugin": "VST3:Abbey Road EMI TG12345 Ch Stereo (Waves)",
+  "format": "VST3",
+  "count": 169,
+  "fingerprint": "8e8e493f75e3",
+  "names": {
+   "0": "Bypass",
+   "1": "Input L",
+   "2": "Input R",
+   "3": "Dynamic Mode L",
+   "4": "Dynamic Mode R",
+   "5": "Hold L",
+   "6": "Hold R",
+   "7": "Recovery L",
+   "8": "Recovery R",
+   "9": "Mix L",
+   "10": "Mix R",
+   "11": "SC HP L",
+   "12": "SC HP R",
+   "13": "Routing",
+   "14": "Treble L",
+   "15": "Treble R",
+   "16": "Presence Khz L",
+   "17": "Presence Khz R",
+   "18": "Presence dB L",
+   "19": "Presence dB R",
+   "20": "Bass L",
+   "21": "Bass R",
+   "22": "EQ Bypass L",
+   "23": "EQ Bypass R",
+   "24": "Cassette Mode",
+   "25": "Noise",
+   "26": "Monitor",
+   "27": "Spread",
+   "28": "Channel Selector L",
+   "29": "Channel Selector R",
+   "30": "Drive L",
+   "31": "Drive R",
+   "32": "Phase L",
+   "33": "Phase R",
+   "34": "Output Level L",
+   "35": "Output Level R",
+   "166": "Bypass",
+   "167": "Wet",
+   "168": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "3": [
+    "Limiter ",
+    "Comp ",
+    "Out "
+   ],
+   "4": [
+    "Limiter ",
+    "Comp ",
+    "Out "
+   ],
+   "7": [
+    "1 ",
+    "2 ",
+    "3 ",
+    "4 ",
+    "5 ",
+    "6 "
+   ],
+   "8": [
+    "1 ",
+    "2 ",
+    "3 ",
+    "4 ",
+    "5 ",
+    "6 "
+   ],
+   "11": [
+    "Off ",
+    "On "
+   ],
+   "12": [
+    "Off ",
+    "On "
+   ],
+   "13": [
+    "EQ>Presence>Dyn ",
+    "Dyn>EQ>Presence ",
+    "EQ->Dyn->Presence "
+   ],
+   "22": [
+    "Off ",
+    "On "
+   ],
+   "23": [
+    "Off ",
+    "On "
+   ],
+   "24": [
+    "MS ",
+    "Stereo ",
+    "Duo "
+   ],
+   "26": [
+    "Left ",
+    "Mono ",
+    "Stereo ",
+    "Right "
+   ],
+   "28": [
+    "CH1 ",
+    "CH2 "
+   ],
+   "29": [
+    "CH1 ",
+    "CH2 "
+   ],
+   "32": [
+    "Off ",
+    "On "
+   ],
+   "33": [
+    "Off ",
+    "On "
+   ],
+   "166": [
+    "normal",
+    "bypassed"
+   ],
+   "168": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.abbey-road-j37-tape": {
+  "plugin": "VST3:Abbey Road J37 Tape Stereo (Waves)",
+  "format": "VST3",
+  "count": 161,
+  "fingerprint": "410a1d5e98a6",
+  "names": {
+   "0": "Bypass",
+   "1": "Delay Mode",
+   "2": "Noise Level",
+   "3": "Speed",
+   "4": "Formula",
+   "5": "Modeled Tracks",
+   "6": "Bias",
+   "7": "WOW Rate",
+   "8": "WOW Depth",
+   "9": "Flutter Rate",
+   "10": "Flutter Depth",
+   "11": "Input Level",
+   "12": "Level Link",
+   "13": "Output Level",
+   "14": "Delay HP",
+   "15": "Delay LP",
+   "16": "Delay Type",
+   "17": "Saturation",
+   "18": "Delay Feedback Level L",
+   "19": "Delay Slap Level L",
+   "20": "Delay Slap Level R",
+   "21": "Delay Feedback Level R",
+   "22": "Delay Sync",
+   "23": "Delay Time L",
+   "24": "Delay Time Sync L",
+   "25": "Delay Time R",
+   "26": "Delay Time Sync R",
+   "27": "Delay Link",
+   "158": "Bypass",
+   "159": "Wet",
+   "160": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "1": [
+    "Insert ",
+    "Send/Return "
+   ],
+   "3": [
+    "7.5 ",
+    "15 "
+   ],
+   "4": [
+    "888 ",
+    "811 ",
+    "815 "
+   ],
+   "5": [
+    "2 ",
+    "2+3 ",
+    "3 "
+   ],
+   "6": [
+    "Nom ",
+    "+ 3 ",
+    "+ 5 "
+   ],
+   "12": [
+    "Off ",
+    "On "
+   ],
+   "16": [
+    "Slap ",
+    "Feedback ",
+    "Ping Pong "
+   ],
+   "22": [
+    "Off ",
+    "Sync "
+   ],
+   "24": [
+    "1/64T ",
+    "1/64 ",
+    "1/32T ",
+    "1/64D ",
+    "1/32 ",
+    "1/16T ",
+    "1/32D ",
+    "1/16 ",
+    "1/8T ",
+    "1/16D ",
+    "1/8 ",
+    "1/4T ",
+    "1/8D ",
+    "1/4 ",
+    "1/2T ",
+    "1/4D ",
+    "1/2 ",
+    "1/2D ",
+    "Whole "
+   ],
+   "26": [
+    "1/64T ",
+    "1/64 ",
+    "1/32T ",
+    "1/64D ",
+    "1/32 ",
+    "1/16T ",
+    "1/32D ",
+    "1/16 ",
+    "1/8T ",
+    "1/16D ",
+    "1/8 ",
+    "1/4T ",
+    "1/8D ",
+    "1/4 ",
+    "1/2T ",
+    "1/4D ",
+    "1/2 ",
+    "1/2D ",
+    "Whole "
+   ],
+   "27": [
+    "Off ",
+    "On "
+   ],
+   "158": [
+    "normal",
+    "bypassed"
+   ],
+   "160": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.abbey-road-plates": {
+  "plugin": "VST3:Abbey Road Plates Stereo (Waves)",
+  "format": "VST3",
+  "count": 149,
+  "fingerprint": "7b1cfc7e6a25",
+  "names": {
+   "0": "Bypass",
+   "1": "Plate Selector",
+   "2": "Damper",
+   "3": "BassCut",
+   "4": "Drive",
+   "5": "Predelay",
+   "6": "Crosstalk",
+   "7": "Treble",
+   "8": "Analog",
+   "9": "Input Level Left",
+   "10": "Input Level Right",
+   "11": "Dry/Wet",
+   "12": "Output Level Left",
+   "13": "Output Level Right",
+   "14": "Output Link",
+   "15": "Input Link",
+   "146": "Bypass",
+   "147": "Wet",
+   "148": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "1": [
+    "Plate A ",
+    "Plate B ",
+    "Plate C ",
+    "Plate D "
+   ],
+   "2": [
+    "0 ",
+    "1 ",
+    "2 ",
+    "3 ",
+    "4 ",
+    "5 ",
+    "6 ",
+    "7 ",
+    "8 ",
+    "9 ",
+    "10 "
+   ],
+   "3": [
+    "BassCut 0 ",
+    "BassCut 1 ",
+    "BassCut 2 ",
+    "BassCut 3 "
+   ],
+   "14": [
+    "Off ",
+    "On "
+   ],
+   "15": [
+    "Off ",
+    "On "
+   ],
+   "146": [
+    "normal",
+    "bypassed"
+   ],
+   "148": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.abbey-road-redd-17": {
+  "plugin": "VST3:Abbey Road REDD.17 Stereo (Waves)",
+  "format": "VST3",
+  "count": 150,
+  "fingerprint": "3b8453417cda",
+  "names": {
+   "0": "Bypass",
+   "1": "Input Gain Left",
+   "2": "Input Gain Right",
+   "3": "Bass Lift Left",
+   "4": "Bass Lift Right",
+   "5": "Tone Low Left",
+   "6": "Tone Low Right",
+   "7": "Tone High Left",
+   "8": "Tone High Right",
+   "9": "Output Left",
+   "10": "Output Right",
+   "11": "Drive",
+   "12": "Analog",
+   "13": "Monitor",
+   "14": "Spread",
+   "15": "Channel 1",
+   "16": "Channel 2",
+   "147": "Bypass",
+   "148": "Wet",
+   "149": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "3": [
+    "Pad ",
+    "Off ",
+    "Lift "
+   ],
+   "4": [
+    "Pad ",
+    "Off ",
+    "Lift "
+   ],
+   "13": [
+    "Left ",
+    "Mono ",
+    "Stereo ",
+    "Right "
+   ],
+   "14": [
+    "Stereo ",
+    "Duo ",
+    "MS "
+   ],
+   "15": [
+    "I ",
+    "II "
+   ],
+   "16": [
+    "I ",
+    "II "
+   ],
+   "147": [
+    "normal",
+    "bypassed"
+   ],
+   "149": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.abbey-road-redd-37-51": {
+  "plugin": "VST3:Abbey Road REDD.37.51 Stereo (Waves)",
+  "format": "VST3",
+  "count": 154,
+  "fingerprint": "4219b7ba7eca",
+  "names": {
+   "0": "Bypass",
+   "1": "Input Gain Left",
+   "2": "Input Gain Right",
+   "3": "Bass Lift Left",
+   "4": "Bass Lift Right",
+   "5": "Tone Low Left",
+   "6": "Tone Low Right",
+   "7": "Tone High Left",
+   "8": "Tone High Right",
+   "9": "Output Left",
+   "10": "Output Right",
+   "11": "Drive",
+   "12": "Analog",
+   "13": "Monitor",
+   "14": "Spread",
+   "15": "Amp Type Left",
+   "16": "Amp Type Right",
+   "17": "Channel 1",
+   "18": "Channel 2",
+   "19": "EQ Type Left",
+   "20": "EQ Type Right",
+   "151": "Bypass",
+   "152": "Wet",
+   "153": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "3": [
+    "Lift ",
+    "Off ",
+    "Pad "
+   ],
+   "4": [
+    "Lift ",
+    "Off ",
+    "Pad "
+   ],
+   "13": [
+    "Left ",
+    "Mono ",
+    "Stereo ",
+    "Right "
+   ],
+   "14": [
+    "Stereo ",
+    "Duo ",
+    "MS "
+   ],
+   "15": [
+    "REDD 37 ",
+    "REDD 51 "
+   ],
+   "16": [
+    "REDD 37 ",
+    "REDD 51 "
+   ],
+   "17": [
+    "I ",
+    "II "
+   ],
+   "18": [
+    "I ",
+    "II "
+   ],
+   "19": [
+    "Pop ",
+    "Classic "
+   ],
+   "20": [
+    "Pop ",
+    "Classic "
+   ],
+   "151": [
+    "normal",
+    "bypassed"
+   ],
+   "153": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.abbey-road-rs124": {
+  "plugin": "VST3:Abbey Road RS124 Stereo (Waves)",
+  "format": "VST3",
+  "count": 159,
+  "fingerprint": "38abe99703ac",
+  "names": {
+   "0": "Bypass",
+   "1": "Input Control",
+   "2": "Recovery",
+   "3": "Super Fuse",
+   "4": "Unit Type",
+   "5": "SC HP",
+   "6": "Mix",
+   "7": "Output Attenuator",
+   "8": "Meter Selector",
+   "9": "Input Control R",
+   "10": "Unit Type R",
+   "11": "Recovery R",
+   "12": "Super Fuse R",
+   "13": "Mix R",
+   "14": "SC HP R",
+   "15": "Output Attenuator R",
+   "16": "Meter Selector R",
+   "17": "Compressor Type",
+   "18": "Monitor",
+   "19": "Link",
+   "20": "Auto Hold",
+   "21": "Auto Hold R",
+   "22": "HF Roll-Off",
+   "23": "HF Roll-Off R",
+   "24": "Auto Makeup",
+   "25": "Auto Makeup R",
+   "156": "Bypass",
+   "157": "Wet",
+   "158": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "2": [
+    "1 ",
+    "2 ",
+    "3 ",
+    "4 ",
+    "5 ",
+    "6 "
+   ],
+   "3": [
+    "Off ",
+    "On "
+   ],
+   "4": [
+    "Studio ",
+    "Cutter "
+   ],
+   "8": [
+    "Input ",
+    "Gain Reduction ",
+    "Output "
+   ],
+   "10": [
+    "Studio ",
+    "Cutter "
+   ],
+   "11": [
+    "1 ",
+    "2 ",
+    "3 ",
+    "4 ",
+    "5 ",
+    "6 "
+   ],
+   "12": [
+    "Off ",
+    "On "
+   ],
+   "16": [
+    "Input ",
+    "Gain Reduction ",
+    "Output "
+   ],
+   "17": [
+    "Stereo ",
+    "Duo ",
+    "MS "
+   ],
+   "18": [
+    "Left ",
+    "Stereo ",
+    "Right ",
+    "Mid ",
+    "Mono ",
+    "Side "
+   ],
+   "19": [
+    "Off ",
+    "On "
+   ],
+   "20": [
+    "Off ",
+    "On "
+   ],
+   "21": [
+    "Off ",
+    "On "
+   ],
+   "22": [
+    "Off ",
+    "On "
+   ],
+   "23": [
+    "Off ",
+    "On "
+   ],
+   "24": [
+    "Off ",
+    "On "
+   ],
+   "25": [
+    "Off ",
+    "On "
+   ],
+   "156": [
+    "normal",
+    "bypassed"
+   ],
+   "158": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.abbey-road-rs56-passive-eq": {
+  "plugin": "VST3:Abbey Road RS56 Passive EQ Stereo (Waves)",
+  "format": "VST3",
+  "count": 161,
+  "fingerprint": "446d8c8fd7f5",
+  "names": {
+   "0": "Bypass",
+   "1": "Top On/Off",
+   "2": "Treble On/Off",
+   "3": "Bass On/Off",
+   "4": "Bass Frequency Left",
+   "5": "Bass Frequency Right",
+   "6": "Bass Width Left",
+   "7": "Bass Width Right",
+   "8": "Bass Decibels Left",
+   "9": "Bass Decibels Right",
+   "10": "Treble Frequency Left",
+   "11": "Treble Frequency Right",
+   "12": "Treble Width Left",
+   "13": "Treble Width Right",
+   "14": "Treble Decibels Left",
+   "15": "Treble Decibels Right",
+   "16": "Top Frequency Left",
+   "17": "Top Frequency Right",
+   "18": "Top Width Left",
+   "19": "Top Width Right",
+   "20": "Top Decibels Left",
+   "21": "Top Decibels Right",
+   "22": "Gain Left",
+   "23": "Gain Right",
+   "24": "EQ Mode",
+   "25": "Monitor",
+   "26": "Phase Invert Left",
+   "27": "Phase Invert Right",
+   "158": "Bypass",
+   "159": "Wet",
+   "160": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "1": [
+    "Off ",
+    "On "
+   ],
+   "2": [
+    "Off ",
+    "On "
+   ],
+   "3": [
+    "Off ",
+    "On "
+   ],
+   "4": [
+    "32 Hz",
+    "64 Hz",
+    "128 Hz",
+    "256 Hz"
+   ],
+   "5": [
+    "32 Hz",
+    "64 Hz",
+    "128 Hz",
+    "256 Hz"
+   ],
+   "6": [
+    "Low End ",
+    "Blunt ",
+    "Med Blunt ",
+    "Med Sharp ",
+    "Sharp ",
+    "High End "
+   ],
+   "7": [
+    "Low End ",
+    "Blunt ",
+    "Med Blunt ",
+    "Med Sharp ",
+    "Sharp ",
+    "High End "
+   ],
+   "10": [
+    "512 Hz",
+    "1024 Hz",
+    "2048 Hz",
+    "4096 Hz"
+   ],
+   "11": [
+    "512 Hz",
+    "1024 Hz",
+    "2048 Hz",
+    "4096 Hz"
+   ],
+   "12": [
+    "Low End ",
+    "Blunt ",
+    "Med Blunt ",
+    "Med Sharp ",
+    "Sharp ",
+    "High End "
+   ],
+   "13": [
+    "Low End ",
+    "Blunt ",
+    "Med Blunt ",
+    "Med Sharp ",
+    "Sharp ",
+    "High End "
+   ],
+   "16": [
+    "5800 Hz",
+    "8192 Hz",
+    "11600 Hz",
+    "16400 Hz"
+   ],
+   "17": [
+    "5800 Hz",
+    "8192 Hz",
+    "11600 Hz",
+    "16400 Hz"
+   ],
+   "18": [
+    "Low End ",
+    "Blunt ",
+    "Med Blunt ",
+    "Med Sharp ",
+    "Sharp ",
+    "High End "
+   ],
+   "19": [
+    "Low End ",
+    "Blunt ",
+    "Med Blunt ",
+    "Med Sharp ",
+    "Sharp ",
+    "High End "
+   ],
+   "24": [
+    "Stereo ",
+    "Duo ",
+    "MS "
+   ],
+   "25": [
+    "Left ",
+    "Mono ",
+    "Stereo ",
+    "Right "
+   ],
+   "26": [
+    "Out ",
+    "In "
+   ],
+   "27": [
+    "Out ",
+    "In "
+   ],
+   "158": [
+    "normal",
+    "bypassed"
+   ],
+   "160": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.abbey-road-reel-adt": {
+  "plugin": "VST3:Abbey Road Reel ADT Stereo (Waves)",
+  "format": "VST3",
+  "count": 155,
+  "fingerprint": "16bf8dcac4c2",
+  "names": {
+   "0": "Bypass",
+   "1": "VariSpeed",
+   "2": "ADT Position",
+   "3": "VariSpeed Mode",
+   "4": "VariSpeed Range",
+   "5": "LFO On/Off",
+   "6": "LFO Range",
+   "7": "LFO Rate",
+   "8": "LFO Sync",
+   "9": "LFO Rate Sync",
+   "10": "LFO Shape",
+   "11": "Source Pan",
+   "12": "Source Drive",
+   "13": "Source Mute",
+   "14": "Source Phase",
+   "15": "Source Level",
+   "16": "ADT Pan",
+   "17": "ADT Drive",
+   "18": "ADT Mute",
+   "19": "ADT Phase",
+   "20": "ADT Level",
+   "21": "In Source",
+   "152": "Bypass",
+   "153": "Wet",
+   "154": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "3": [
+    "Latch ",
+    "Touch "
+   ],
+   "4": [
+    "1 ",
+    "2 ",
+    "3 ",
+    "4 ",
+    "5 ",
+    "6 ",
+    "7 ",
+    "8 ",
+    "9 ",
+    "10 ",
+    "11 ",
+    "12 ",
+    "13 ",
+    "14 ",
+    "15 ",
+    "16 ",
+    "17 ",
+    "18 ",
+    "19 ",
+    "20 "
+   ],
+   "5": [
+    "Off ",
+    "On "
+   ],
+   "6": [
+    "1 ",
+    "2 ",
+    "3 ",
+    "4 ",
+    "5 ",
+    "6 ",
+    "7 ",
+    "8 ",
+    "9 ",
+    "10 ",
+    "11 ",
+    "12 ",
+    "13 ",
+    "14 ",
+    "15 ",
+    "16 ",
+    "17 ",
+    "18 ",
+    "19 ",
+    "20 "
+   ],
+   "8": [
+    "Off ",
+    "On "
+   ],
+   "9": [
+    "1/4 ",
+    "1/2 ",
+    "Whole ",
+    "1.5 ",
+    "2 ",
+    "2.5 ",
+    "3 ",
+    "3.5 ",
+    "4 ",
+    "6 ",
+    "8 ",
+    "9 ",
+    "12 ",
+    "16 "
+   ],
+   "10": [
+    "Sine Up ",
+    "Sine Down ",
+    "Triangle Up ",
+    "Triangle Down ",
+    "Random "
+   ],
+   "13": [
+    "Disable ",
+    "Enable "
+   ],
+   "14": [
+    "Off ",
+    "On "
+   ],
+   "18": [
+    "Disable ",
+    "Enable "
+   ],
+   "19": [
+    "Off ",
+    "On "
+   ],
+   "21": [
+    "0 ",
+    "1 ",
+    "2 "
+   ],
+   "152": [
+    "normal",
+    "bypassed"
+   ],
+   "154": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.abbey-road-reel-adt-live": {
+  "plugin": "VST3:Abbey Road Reel ADT Live Stereo (Waves)",
+  "format": "VST3",
+  "count": 155,
+  "fingerprint": "16bf8dcac4c2",
+  "names": {
+   "0": "Bypass",
+   "1": "VariSpeed",
+   "2": "ADT Position",
+   "3": "VariSpeed Mode",
+   "4": "VariSpeed Range",
+   "5": "LFO On/Off",
+   "6": "LFO Range",
+   "7": "LFO Rate",
+   "8": "LFO Sync",
+   "9": "LFO Rate Sync",
+   "10": "LFO Shape",
+   "11": "Source Pan",
+   "12": "Source Drive",
+   "13": "Source Mute",
+   "14": "Source Phase",
+   "15": "Source Level",
+   "16": "ADT Pan",
+   "17": "ADT Drive",
+   "18": "ADT Mute",
+   "19": "ADT Phase",
+   "20": "ADT Level",
+   "21": "In Source",
+   "152": "Bypass",
+   "153": "Wet",
+   "154": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "3": [
+    "Latch ",
+    "Touch "
+   ],
+   "4": [
+    "1 ",
+    "2 ",
+    "3 ",
+    "4 ",
+    "5 ",
+    "6 ",
+    "7 ",
+    "8 ",
+    "9 ",
+    "10 ",
+    "11 ",
+    "12 ",
+    "13 ",
+    "14 ",
+    "15 ",
+    "16 ",
+    "17 ",
+    "18 ",
+    "19 ",
+    "20 "
+   ],
+   "5": [
+    "Off ",
+    "On "
+   ],
+   "6": [
+    "1 ",
+    "2 ",
+    "3 ",
+    "4 ",
+    "5 ",
+    "6 ",
+    "7 ",
+    "8 ",
+    "9 ",
+    "10 ",
+    "11 ",
+    "12 ",
+    "13 ",
+    "14 ",
+    "15 ",
+    "16 ",
+    "17 ",
+    "18 ",
+    "19 ",
+    "20 "
+   ],
+   "8": [
+    "Off ",
+    "On "
+   ],
+   "9": [
+    "1/4 ",
+    "1/2 ",
+    "Whole ",
+    "1.5 ",
+    "2 ",
+    "2.5 ",
+    "3 ",
+    "3.5 ",
+    "4 ",
+    "6 ",
+    "8 ",
+    "9 ",
+    "12 ",
+    "16 "
+   ],
+   "10": [
+    "Sine Up ",
+    "Sine Down ",
+    "Triangle Up ",
+    "Triangle Down ",
+    "Random "
+   ],
+   "13": [
+    "Disable ",
+    "Enable "
+   ],
+   "14": [
+    "Off ",
+    "On "
+   ],
+   "18": [
+    "Disable ",
+    "Enable "
+   ],
+   "19": [
+    "Off ",
+    "On "
+   ],
+   "21": [
+    "0 ",
+    "1 ",
+    "2 "
+   ],
+   "152": [
+    "normal",
+    "bypassed"
+   ],
+   "154": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.abbey-road-reel-adt2v": {
+  "plugin": "VST3:Abbey Road Reel ADT2V Stereo (Waves)",
+  "format": "VST3",
+  "count": 170,
+  "fingerprint": "8e8884732d30",
+  "names": {
+   "0": "Bypass",
+   "1": "VariSpeed1",
+   "2": "ADT1 Position",
+   "3": "VariSpeed1 Mode",
+   "4": "VariSpeed1 Range",
+   "5": "LFO1 On/Off",
+   "6": "LFO1 Range",
+   "7": "LFO1 Rate",
+   "8": "LFO1 Sync",
+   "9": "LFO1 Rate Sync",
+   "10": "LFO1 Shape",
+   "11": "ADT1 Pan",
+   "12": "ADT1 Drive",
+   "13": "ADT1 Mute",
+   "14": "ADT1 Phase",
+   "15": "ADT1 Level",
+   "16": "Source Pan",
+   "17": "Source Drive",
+   "18": "Source Mute",
+   "19": "Source Phase",
+   "20": "Source Level",
+   "21": "VariSpeed2",
+   "22": "ADT2 Position",
+   "23": "VariSpeed2 Mode",
+   "24": "VariSpeed2 Range",
+   "25": "In Source",
+   "26": "LFO2 On/Off",
+   "27": "LFO2 Range",
+   "28": "LFO2 Rate",
+   "29": "LFO2 Sync",
+   "30": "LFO2 Rate Sync",
+   "31": "LFO2 Shape",
+   "32": "ADT2 Pan",
+   "33": "ADT2 Drive",
+   "34": "ADT2 Mute",
+   "35": "ADT2 Phase",
+   "36": "ADT2 Level",
+   "167": "Bypass",
+   "168": "Wet",
+   "169": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "3": [
+    "Latch ",
+    "Touch "
+   ],
+   "4": [
+    "1 ",
+    "2 ",
+    "3 ",
+    "4 ",
+    "5 ",
+    "6 ",
+    "7 ",
+    "8 ",
+    "9 ",
+    "10 ",
+    "11 ",
+    "12 ",
+    "13 ",
+    "14 ",
+    "15 ",
+    "16 ",
+    "17 ",
+    "18 ",
+    "19 ",
+    "20 "
+   ],
+   "5": [
+    "Off ",
+    "On "
+   ],
+   "6": [
+    "1 ",
+    "2 ",
+    "3 ",
+    "4 ",
+    "5 ",
+    "6 ",
+    "7 ",
+    "8 ",
+    "9 ",
+    "10 ",
+    "11 ",
+    "12 ",
+    "13 ",
+    "14 ",
+    "15 ",
+    "16 ",
+    "17 ",
+    "18 ",
+    "19 ",
+    "20 "
+   ],
+   "8": [
+    "Off ",
+    "On "
+   ],
+   "9": [
+    "1/4 ",
+    "1/2 ",
+    "Whole ",
+    "1.5 ",
+    "2 ",
+    "2.5 ",
+    "3 ",
+    "3.5 ",
+    "4 ",
+    "6 ",
+    "8 ",
+    "9 ",
+    "12 ",
+    "16 "
+   ],
+   "10": [
+    "Sine Up ",
+    "Sine Down ",
+    "Triangle Up ",
+    "Triangle Down ",
+    "Random "
+   ],
+   "13": [
+    "Disable ",
+    "Enable "
+   ],
+   "14": [
+    "Off ",
+    "On "
+   ],
+   "18": [
+    "Disable ",
+    "Enable "
+   ],
+   "19": [
+    "Off ",
+    "On "
+   ],
+   "23": [
+    "Latch ",
+    "Touch "
+   ],
+   "24": [
+    "1 ",
+    "2 ",
+    "3 ",
+    "4 ",
+    "5 ",
+    "6 ",
+    "7 ",
+    "8 ",
+    "9 ",
+    "10 ",
+    "11 ",
+    "12 ",
+    "13 ",
+    "14 ",
+    "15 ",
+    "16 ",
+    "17 ",
+    "18 ",
+    "19 ",
+    "20 "
+   ],
+   "25": [
+    "0 ",
+    "1 ",
+    "2 "
+   ],
+   "26": [
+    "Off ",
+    "On "
+   ],
+   "27": [
+    "1 ",
+    "2 ",
+    "3 ",
+    "4 ",
+    "5 ",
+    "6 ",
+    "7 ",
+    "8 ",
+    "9 ",
+    "10 ",
+    "11 ",
+    "12 ",
+    "13 ",
+    "14 ",
+    "15 ",
+    "16 ",
+    "17 ",
+    "18 ",
+    "19 ",
+    "20 "
+   ],
+   "29": [
+    "Off ",
+    "On "
+   ],
+   "30": [
+    "1/4 ",
+    "1/2 ",
+    "Whole ",
+    "1.5 ",
+    "2 ",
+    "2.5 ",
+    "3 ",
+    "3.5 ",
+    "4 ",
+    "6 ",
+    "8 ",
+    "9 ",
+    "12 ",
+    "16 "
+   ],
+   "31": [
+    "Sine Up ",
+    "Sine Down ",
+    "Triangle Up ",
+    "Triangle Down ",
+    "Random "
+   ],
+   "34": [
+    "Disable ",
+    "Enable "
+   ],
+   "35": [
+    "Off ",
+    "On "
+   ],
+   "167": [
+    "normal",
+    "bypassed"
+   ],
+   "169": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.abbey-road-reel-adt2v-live": {
+  "plugin": "VST3:Abbey Road Reel ADT2V Live Stereo (Waves)",
+  "format": "VST3",
+  "count": 170,
+  "fingerprint": "8e8884732d30",
+  "names": {
+   "0": "Bypass",
+   "1": "VariSpeed1",
+   "2": "ADT1 Position",
+   "3": "VariSpeed1 Mode",
+   "4": "VariSpeed1 Range",
+   "5": "LFO1 On/Off",
+   "6": "LFO1 Range",
+   "7": "LFO1 Rate",
+   "8": "LFO1 Sync",
+   "9": "LFO1 Rate Sync",
+   "10": "LFO1 Shape",
+   "11": "ADT1 Pan",
+   "12": "ADT1 Drive",
+   "13": "ADT1 Mute",
+   "14": "ADT1 Phase",
+   "15": "ADT1 Level",
+   "16": "Source Pan",
+   "17": "Source Drive",
+   "18": "Source Mute",
+   "19": "Source Phase",
+   "20": "Source Level",
+   "21": "VariSpeed2",
+   "22": "ADT2 Position",
+   "23": "VariSpeed2 Mode",
+   "24": "VariSpeed2 Range",
+   "25": "In Source",
+   "26": "LFO2 On/Off",
+   "27": "LFO2 Range",
+   "28": "LFO2 Rate",
+   "29": "LFO2 Sync",
+   "30": "LFO2 Rate Sync",
+   "31": "LFO2 Shape",
+   "32": "ADT2 Pan",
+   "33": "ADT2 Drive",
+   "34": "ADT2 Mute",
+   "35": "ADT2 Phase",
+   "36": "ADT2 Level",
+   "167": "Bypass",
+   "168": "Wet",
+   "169": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "3": [
+    "Latch ",
+    "Touch "
+   ],
+   "4": [
+    "1 ",
+    "2 ",
+    "3 ",
+    "4 ",
+    "5 ",
+    "6 ",
+    "7 ",
+    "8 ",
+    "9 ",
+    "10 ",
+    "11 ",
+    "12 ",
+    "13 ",
+    "14 ",
+    "15 ",
+    "16 ",
+    "17 ",
+    "18 ",
+    "19 ",
+    "20 "
+   ],
+   "5": [
+    "Off ",
+    "On "
+   ],
+   "6": [
+    "1 ",
+    "2 ",
+    "3 ",
+    "4 ",
+    "5 ",
+    "6 ",
+    "7 ",
+    "8 ",
+    "9 ",
+    "10 ",
+    "11 ",
+    "12 ",
+    "13 ",
+    "14 ",
+    "15 ",
+    "16 ",
+    "17 ",
+    "18 ",
+    "19 ",
+    "20 "
+   ],
+   "8": [
+    "Off ",
+    "On "
+   ],
+   "9": [
+    "1/4 ",
+    "1/2 ",
+    "Whole ",
+    "1.5 ",
+    "2 ",
+    "2.5 ",
+    "3 ",
+    "3.5 ",
+    "4 ",
+    "6 ",
+    "8 ",
+    "9 ",
+    "12 ",
+    "16 "
+   ],
+   "10": [
+    "Sine Up ",
+    "Sine Down ",
+    "Triangle Up ",
+    "Triangle Down ",
+    "Random "
+   ],
+   "13": [
+    "Disable ",
+    "Enable "
+   ],
+   "14": [
+    "Off ",
+    "On "
+   ],
+   "18": [
+    "Disable ",
+    "Enable "
+   ],
+   "19": [
+    "Off ",
+    "On "
+   ],
+   "23": [
+    "Latch ",
+    "Touch "
+   ],
+   "24": [
+    "1 ",
+    "2 ",
+    "3 ",
+    "4 ",
+    "5 ",
+    "6 ",
+    "7 ",
+    "8 ",
+    "9 ",
+    "10 ",
+    "11 ",
+    "12 ",
+    "13 ",
+    "14 ",
+    "15 ",
+    "16 ",
+    "17 ",
+    "18 ",
+    "19 ",
+    "20 "
+   ],
+   "25": [
+    "0 ",
+    "1 ",
+    "2 "
+   ],
+   "26": [
+    "Off ",
+    "On "
+   ],
+   "27": [
+    "1 ",
+    "2 ",
+    "3 ",
+    "4 ",
+    "5 ",
+    "6 ",
+    "7 ",
+    "8 ",
+    "9 ",
+    "10 ",
+    "11 ",
+    "12 ",
+    "13 ",
+    "14 ",
+    "15 ",
+    "16 ",
+    "17 ",
+    "18 ",
+    "19 ",
+    "20 "
+   ],
+   "29": [
+    "Off ",
+    "On "
+   ],
+   "30": [
+    "1/4 ",
+    "1/2 ",
+    "Whole ",
+    "1.5 ",
+    "2 ",
+    "2.5 ",
+    "3 ",
+    "3.5 ",
+    "4 ",
+    "6 ",
+    "8 ",
+    "9 ",
+    "12 ",
+    "16 "
+   ],
+   "31": [
+    "Sine Up ",
+    "Sine Down ",
+    "Triangle Up ",
+    "Triangle Down ",
+    "Random "
+   ],
+   "34": [
+    "Disable ",
+    "Enable "
+   ],
+   "35": [
+    "Off ",
+    "On "
+   ],
+   "167": [
+    "normal",
+    "bypassed"
+   ],
+   "169": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.abbey-road-saturator": {
+  "plugin": "VST3:Abbey Road Saturator Stereo (Waves)",
+  "format": "VST3",
+  "count": 160,
+  "fingerprint": "ede9e93b86a4",
+  "names": {
+   "0": "Bypass",
+   "1": "ST Mode",
+   "2": "Pre MS In Gain",
+   "3": "Saturator Type",
+   "4": "Mix",
+   "5": "Blend",
+   "6": "Gain",
+   "7": "Ratio Compander",
+   "8": "LP Cutoff",
+   "9": "HP Cutoff",
+   "10": "VU Cal L",
+   "11": "Meter Select",
+   "12": "Input Gain",
+   "13": "Output",
+   "14": "Compander PhaseFlip",
+   "15": "PreDist State",
+   "16": "PostDist State",
+   "17": "PreDistLoShelvGain",
+   "18": "PreDistHiShelvGain",
+   "19": "PreDistBellGain",
+   "20": "PreDistBellFreq",
+   "21": "PreDistBellQ",
+   "22": "PostDistLoShelvGain",
+   "23": "PostDistHiShelvGain",
+   "24": "PostDistBellGain",
+   "25": "PostDistBellFreq",
+   "26": "PostDistBellQ",
+   "157": "Bypass",
+   "158": "Wet",
+   "159": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "1": [
+    "Stereo ",
+    "Mid ",
+    "Sides "
+   ],
+   "3": [
+    "TG ",
+    "REDD ",
+    "OFF "
+   ],
+   "7": [
+    "1.0 ",
+    "1.1 ",
+    "1.2 ",
+    "1.3 ",
+    "1.4 ",
+    "1.5 ",
+    "1.6 ",
+    "1.7 ",
+    "1.8 ",
+    "1.9 ",
+    "2.0 ",
+    "2.1 ",
+    "2.2 ",
+    "2.3 ",
+    "2.4 ",
+    "2.5 ",
+    "2.6 ",
+    "2.7 ",
+    "2.8 ",
+    "2.9 ",
+    "3.0 ",
+    "3.1 ",
+    "3.2 ",
+    "3.3 ",
+    "3.4 ",
+    "3.5 ",
+    "3.6 ",
+    "3.7 ",
+    "3.8 ",
+    "3.9 ",
+    "4.0 "
+   ],
+   "8": [
+    "LP 80Hz ",
+    "LP 160Hz ",
+    "LP 380Hz ",
+    "Off "
+   ],
+   "9": [
+    "HP 3000Hz ",
+    "HP 1500Hz ",
+    "HP 750Hz ",
+    "Off "
+   ],
+   "10": [
+    "8 dB",
+    "9 dB",
+    "10 dB",
+    "11 dB",
+    "12 dB",
+    "13 dB",
+    "14 dB",
+    "15 dB",
+    "16 dB",
+    "17 dB",
+    "18 dB",
+    "19 dB",
+    "20 dB",
+    "21 dB",
+    "22 dB",
+    "23 dB",
+    "24 dB"
+   ],
+   "11": [
+    "Input ",
+    "Output "
+   ],
+   "14": [
+    "Off ",
+    "On "
+   ],
+   "15": [
+    "Off ",
+    "On "
+   ],
+   "16": [
+    "Off ",
+    "On "
+   ],
+   "157": [
+    "normal",
+    "bypassed"
+   ],
+   "159": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.abbey-road-tg-mastering": {
+  "plugin": "VST3:Abbey Road TG Mastering Stereo (Waves)",
+  "format": "VST3",
+  "count": 238,
+  "fingerprint": "e051b00b27e2",
+  "names": {
+   "0": "Bypass",
+   "1": "Output Gain",
+   "2": "Output Gain R",
+   "3": "Monitor",
+   "4": "Link Output",
+   "5": "Change Notify",
+   "6": "Spreader",
+   "7": "Inp:On/Off",
+   "8": "Inp:Input",
+   "9": "Inp:Tape Equalizer",
+   "10": "Inp:Pole",
+   "11": "Inp:Transpose",
+   "12": "Inp:Balance",
+   "13": "Inp:Phase 90",
+   "14": "Inp:ST Mode",
+   "15": "Inp:Link",
+   "16": "Inp:Input R",
+   "17": "Inp:Tape Equalizer R",
+   "18": "Inp:Pole R",
+   "19": "Tone:On/Off",
+   "20": "Tone:Band 1 Frequency",
+   "21": "Tone:Band 1 Gain",
+   "22": "Tone:Band 1 Shape",
+   "23": "Tone:Band 1 On",
+   "24": "Tone:Listen 1",
+   "25": "Tone:Band 2 Frequency",
+   "26": "Tone:Band 2 Gain",
+   "27": "Tone:Band 2 Shape",
+   "28": "Tone:Band 2 On",
+   "29": "Tone:Listen 2",
+   "30": "Tone:Band 3 Frequency",
+   "31": "Tone:Band 3 Gain",
+   "32": "Tone:Band 3 Shape",
+   "33": "Tone:Band 3 On",
+   "34": "Tone:Listen 3",
+   "35": "Tone:Band 4 Frequency",
+   "36": "Tone:Band 4 Gain",
+   "37": "Tone:Band 4 Shape",
+   "38": "Tone:Band 4 On",
+   "39": "Tone:Listen 4",
+   "40": "Tone:Link",
+   "41": "Tone:ST Mode",
+   "42": "Tone:Band 1 Frequency R",
+   "43": "Tone:Band 1 Gain R",
+   "44": "Tone:Band 1 Shape R",
+   "45": "Tone:Band 1 On R",
+   "46": "Tone:Listen 1 R",
+   "47": "Tone:Band 2 Frequency R",
+   "48": "Tone:Band 2 Gain R",
+   "49": "Tone:Band 2 Shape R",
+   "50": "Tone:Band 2 On R",
+   "51": "Tone:Listen 2 R",
+   "52": "Tone:Band 3 Frequency R",
+   "53": "Tone:Band 3 Gain R",
+   "54": "Tone:Band 3 Shape R",
+   "55": "Tone:Band 3 On R",
+   "56": "Tone:Listen 3 R",
+   "57": "Tone:Band 4 Frequency R",
+   "58": "Tone:Band 4 Gain R",
+   "59": "Tone:Band 4 Shape R",
+   "60": "Tone:Band 4 On R",
+   "61": "Tone:Listen 4 R",
+   "62": "Tone:Solo Activate",
+   "63": "Limit:On/Off",
+   "64": "Limit:Mode",
+   "65": "Limit:Recovery",
+   "66": "Limit:Make Up Gain",
+   "67": "Limit:Ratio",
+   "68": "Limit:Mix",
+   "69": "Limit:SC Filter",
+   "70": "Limit:Link",
+   "71": "Limit:ST Mode",
+   "72": "Limit:Mode R",
+   "73": "Limit:Recovery R",
+   "74": "Limit:Mix R",
+   "75": "Limit:Ratio R",
+   "76": "Limit:Make Up Gain R",
+   "77": "Limit:SC LP Frequency",
+   "78": "Limit:SC Bell Frequency",
+   "79": "Limit:SC LP On/Off",
+   "80": "Limit:SC Bell Gain",
+   "81": "Limit:SC Bell On/Off",
+   "82": "Limit:SC HP Frequency",
+   "83": "Limit:SC HP On/Off",
+   "84": "Limit:SC Listen",
+   "85": "Limit:SC LP Frequency R",
+   "86": "Limit:SC LP On/Off R",
+   "87": "Limit:SC Bell Frequency R",
+   "88": "Limit:SC Bell Gain R",
+   "89": "Limit:SC Bell On/Off R",
+   "90": "Limit:SC HP Frequency R",
+   "91": "Limit:SC HP On/Off R",
+   "92": "Limit:SC Listen R",
+   "93": "Limit:Solo Activate",
+   "94": "Fltr:On/Off",
+   "95": "Fltr:HP Freq",
+   "96": "Fltr:Presence Frequency",
+   "97": "Fltr:Presence Gain",
+   "98": "Fltr:LP Freq",
+   "99": "Fltr:Link",
+   "100": "Fltr:ST Mode",
+   "101": "Fltr:LP Freq R",
+   "102": "Fltr:Presence Frequency R",
+   "103": "Fltr:Presence Gain R",
+   "104": "Fltr:HP Freq R",
+   "235": "Bypass",
+   "236": "Wet",
+   "237": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "3": [
+    "Left ",
+    "Stereo ",
+    "Right ",
+    "Mid ",
+    "Mono ",
+    "Sides "
+   ],
+   "4": [
+    "Off ",
+    "On "
+   ],
+   "5": [
+    " "
+   ],
+   "7": [
+    "Off ",
+    "On "
+   ],
+   "9": [
+    "NAB7.5 ",
+    "NAB15 ",
+    "Flat ",
+    "IEC15 ",
+    "IEC7.5 "
+   ],
+   "10": [
+    "+ ",
+    "- "
+   ],
+   "11": [
+    "Off ",
+    "On "
+   ],
+   "13": [
+    "L+90 ",
+    "Stereo ",
+    "R+90 "
+   ],
+   "14": [
+    "Stereo ",
+    "Duo ",
+    "MS "
+   ],
+   "15": [
+    "Off ",
+    "On "
+   ],
+   "17": [
+    "NAB7.5 ",
+    "NAB15 ",
+    "Flat ",
+    "IEC15 ",
+    "IEC7.5 "
+   ],
+   "18": [
+    "+ ",
+    "- "
+   ],
+   "19": [
+    "Off ",
+    "On "
+   ],
+   "20": [
+    "32 Hz",
+    "45 Hz",
+    "64 Hz",
+    "91 Hz",
+    "128 Hz"
+   ],
+   "22": [
+    "LOW ",
+    "BL ",
+    "MED ",
+    "SH ",
+    "HIGH "
+   ],
+   "23": [
+    "Off ",
+    "On "
+   ],
+   "24": [
+    "Off ",
+    "On "
+   ],
+   "25": [
+    "181 Hz",
+    "256 Hz",
+    "362 Hz",
+    "512 Hz",
+    "724 Hz"
+   ],
+   "27": [
+    "LOW ",
+    "BL ",
+    "MED ",
+    "SH ",
+    "HIGH "
+   ],
+   "28": [
+    "Off ",
+    "On "
+   ],
+   "29": [
+    "Off ",
+    "On "
+   ],
+   "30": [
+    "1.02 kHz",
+    "1.45 kHz",
+    "2.05 kHz",
+    "2.60 kHz",
+    "3.25 kHz"
+   ],
+   "32": [
+    "LOW ",
+    "BL ",
+    "MED ",
+    "SH ",
+    "HIGH "
+   ],
+   "33": [
+    "Off ",
+    "On "
+   ],
+   "34": [
+    "Off ",
+    "On "
+   ],
+   "35": [
+    "4.1 kHz",
+    "5.8 kHz",
+    "8.1 kHz",
+    "11.0 kHz",
+    "16.0 kHz"
+   ],
+   "37": [
+    "LOW ",
+    "BL ",
+    "MED ",
+    "SH ",
+    "HIGH "
+   ],
+   "38": [
+    "Off ",
+    "On "
+   ],
+   "39": [
+    "Off ",
+    "On "
+   ],
+   "40": [
+    "Off ",
+    "On "
+   ],
+   "41": [
+    "Stereo ",
+    "Duo ",
+    "MS "
+   ],
+   "42": [
+    "32 Hz",
+    "45 Hz",
+    "64 Hz",
+    "91 Hz",
+    "128 Hz"
+   ],
+   "44": [
+    "LOW ",
+    "BL ",
+    "MED ",
+    "SH ",
+    "HIGH "
+   ],
+   "45": [
+    "Off ",
+    "On "
+   ],
+   "46": [
+    "Off ",
+    "On "
+   ],
+   "47": [
+    "181 Hz",
+    "256 Hz",
+    "362 Hz",
+    "512 Hz",
+    "724 Hz"
+   ],
+   "49": [
+    "LOW ",
+    "BL ",
+    "MED ",
+    "SH ",
+    "HIGH "
+   ],
+   "50": [
+    "Off ",
+    "On "
+   ],
+   "51": [
+    "Off ",
+    "On "
+   ],
+   "52": [
+    "1.02 kHz",
+    "1.45 kHz",
+    "2.05 kHz",
+    "2.60 kHz",
+    "3.25 kHz"
+   ],
+   "54": [
+    "LOW ",
+    "BL ",
+    "MED ",
+    "SH ",
+    "HIGH "
+   ],
+   "55": [
+    "Off ",
+    "On "
+   ],
+   "56": [
+    "Off ",
+    "On "
+   ],
+   "57": [
+    "4.1 kHz",
+    "5.8 kHz",
+    "8.1 kHz",
+    "11.0 kHz",
+    "16.0 kHz"
+   ],
+   "59": [
+    "LOW ",
+    "BL ",
+    "MED ",
+    "SH ",
+    "HIGH "
+   ],
+   "60": [
+    "Off ",
+    "On "
+   ],
+   "61": [
+    "Off ",
+    "On "
+   ],
+   "62": [
+    "Off ",
+    "On "
+   ],
+   "63": [
+    "Off ",
+    "On "
+   ],
+   "64": [
+    "Original ",
+    "Modern ",
+    "Limiter "
+   ],
+   "65": [
+    "1 ",
+    "2 ",
+    "3 ",
+    "4 ",
+    "5 ",
+    "6 "
+   ],
+   "69": [
+    "Off ",
+    "On "
+   ],
+   "70": [
+    "Off ",
+    "On "
+   ],
+   "71": [
+    "Stereo ",
+    "Duo ",
+    "MS "
+   ],
+   "72": [
+    "Original ",
+    "Modern ",
+    "Limiter "
+   ],
+   "73": [
+    "1 ",
+    "2 ",
+    "3 ",
+    "4 ",
+    "5 ",
+    "6 "
+   ],
+   "79": [
+    "Off ",
+    "On "
+   ],
+   "81": [
+    "Off ",
+    "On "
+   ],
+   "83": [
+    "Off ",
+    "On "
+   ],
+   "84": [
+    "Off ",
+    "On "
+   ],
+   "86": [
+    "Off ",
+    "On "
+   ],
+   "89": [
+    "Off ",
+    "On "
+   ],
+   "91": [
+    "Off ",
+    "On "
+   ],
+   "92": [
+    "Off ",
+    "On "
+   ],
+   "93": [
+    "Off ",
+    "On "
+   ],
+   "94": [
+    "Off ",
+    "On "
+   ],
+   "95": [
+    "Low ",
+    "40[Hz] ",
+    "63[Hz] ",
+    "80[Hz] ",
+    "110[Hz] "
+   ],
+   "96": [
+    "0.5 kHz",
+    "0.8 kHz",
+    "1.2 kHz",
+    "1.8 kHz",
+    "2.8 kHz",
+    "4.2 kHz",
+    "6.5 kHz",
+    "10.0 kHz"
+   ],
+   "98": [
+    "8[kHz] ",
+    "10[kHz] ",
+    "12[kHz] ",
+    "15[kHz] ",
+    "20[kHz] ",
+    "High "
+   ],
+   "99": [
+    "Off ",
+    "On "
+   ],
+   "100": [
+    "Stereo ",
+    "Duo ",
+    "MS "
+   ],
+   "101": [
+    "8[kHz] ",
+    "10[kHz] ",
+    "12[kHz] ",
+    "15[kHz] ",
+    "20[kHz] ",
+    "High "
+   ],
+   "102": [
+    "0.5 kHz",
+    "0.8 kHz",
+    "1.2 kHz",
+    "1.8 kHz",
+    "2.8 kHz",
+    "4.2 kHz",
+    "6.5 kHz",
+    "10.0 kHz"
+   ],
+   "104": [
+    "Low ",
+    "40[Hz] ",
+    "63[Hz] ",
+    "80[Hz] ",
+    "110[Hz] "
+   ],
+   "235": [
+    "normal",
+    "bypassed"
+   ],
+   "237": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.abbey-road-tg-mastering-live": {
+  "plugin": "VST3:Abbey Road TG Mastering Live Stereo (Waves)",
+  "format": "VST3",
+  "count": 238,
+  "fingerprint": "e051b00b27e2",
+  "names": {
+   "0": "Bypass",
+   "1": "Output Gain",
+   "2": "Output Gain R",
+   "3": "Monitor",
+   "4": "Link Output",
+   "5": "Change Notify",
+   "6": "Spreader",
+   "7": "Inp:On/Off",
+   "8": "Inp:Input",
+   "9": "Inp:Tape Equalizer",
+   "10": "Inp:Pole",
+   "11": "Inp:Transpose",
+   "12": "Inp:Balance",
+   "13": "Inp:Phase 90",
+   "14": "Inp:ST Mode",
+   "15": "Inp:Link",
+   "16": "Inp:Input R",
+   "17": "Inp:Tape Equalizer R",
+   "18": "Inp:Pole R",
+   "19": "Tone:On/Off",
+   "20": "Tone:Band 1 Frequency",
+   "21": "Tone:Band 1 Gain",
+   "22": "Tone:Band 1 Shape",
+   "23": "Tone:Band 1 On",
+   "24": "Tone:Listen 1",
+   "25": "Tone:Band 2 Frequency",
+   "26": "Tone:Band 2 Gain",
+   "27": "Tone:Band 2 Shape",
+   "28": "Tone:Band 2 On",
+   "29": "Tone:Listen 2",
+   "30": "Tone:Band 3 Frequency",
+   "31": "Tone:Band 3 Gain",
+   "32": "Tone:Band 3 Shape",
+   "33": "Tone:Band 3 On",
+   "34": "Tone:Listen 3",
+   "35": "Tone:Band 4 Frequency",
+   "36": "Tone:Band 4 Gain",
+   "37": "Tone:Band 4 Shape",
+   "38": "Tone:Band 4 On",
+   "39": "Tone:Listen 4",
+   "40": "Tone:Link",
+   "41": "Tone:ST Mode",
+   "42": "Tone:Band 1 Frequency R",
+   "43": "Tone:Band 1 Gain R",
+   "44": "Tone:Band 1 Shape R",
+   "45": "Tone:Band 1 On R",
+   "46": "Tone:Listen 1 R",
+   "47": "Tone:Band 2 Frequency R",
+   "48": "Tone:Band 2 Gain R",
+   "49": "Tone:Band 2 Shape R",
+   "50": "Tone:Band 2 On R",
+   "51": "Tone:Listen 2 R",
+   "52": "Tone:Band 3 Frequency R",
+   "53": "Tone:Band 3 Gain R",
+   "54": "Tone:Band 3 Shape R",
+   "55": "Tone:Band 3 On R",
+   "56": "Tone:Listen 3 R",
+   "57": "Tone:Band 4 Frequency R",
+   "58": "Tone:Band 4 Gain R",
+   "59": "Tone:Band 4 Shape R",
+   "60": "Tone:Band 4 On R",
+   "61": "Tone:Listen 4 R",
+   "62": "Tone:Solo Activate",
+   "63": "Limit:On/Off",
+   "64": "Limit:Mode",
+   "65": "Limit:Recovery",
+   "66": "Limit:Make Up Gain",
+   "67": "Limit:Ratio",
+   "68": "Limit:Mix",
+   "69": "Limit:SC Filter",
+   "70": "Limit:Link",
+   "71": "Limit:ST Mode",
+   "72": "Limit:Mode R",
+   "73": "Limit:Recovery R",
+   "74": "Limit:Mix R",
+   "75": "Limit:Ratio R",
+   "76": "Limit:Make Up Gain R",
+   "77": "Limit:SC LP Frequency",
+   "78": "Limit:SC Bell Frequency",
+   "79": "Limit:SC LP On/Off",
+   "80": "Limit:SC Bell Gain",
+   "81": "Limit:SC Bell On/Off",
+   "82": "Limit:SC HP Frequency",
+   "83": "Limit:SC HP On/Off",
+   "84": "Limit:SC Listen",
+   "85": "Limit:SC LP Frequency R",
+   "86": "Limit:SC LP On/Off R",
+   "87": "Limit:SC Bell Frequency R",
+   "88": "Limit:SC Bell Gain R",
+   "89": "Limit:SC Bell On/Off R",
+   "90": "Limit:SC HP Frequency R",
+   "91": "Limit:SC HP On/Off R",
+   "92": "Limit:SC Listen R",
+   "93": "Limit:Solo Activate",
+   "94": "Fltr:On/Off",
+   "95": "Fltr:HP Freq",
+   "96": "Fltr:Presence Frequency",
+   "97": "Fltr:Presence Gain",
+   "98": "Fltr:LP Freq",
+   "99": "Fltr:Link",
+   "100": "Fltr:ST Mode",
+   "101": "Fltr:LP Freq R",
+   "102": "Fltr:Presence Frequency R",
+   "103": "Fltr:Presence Gain R",
+   "104": "Fltr:HP Freq R",
+   "235": "Bypass",
+   "236": "Wet",
+   "237": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "3": [
+    "Left ",
+    "Stereo ",
+    "Right ",
+    "Mid ",
+    "Mono ",
+    "Sides "
+   ],
+   "4": [
+    "Off ",
+    "On "
+   ],
+   "5": [
+    " "
+   ],
+   "7": [
+    "Off ",
+    "On "
+   ],
+   "9": [
+    "NAB7.5 ",
+    "NAB15 ",
+    "Flat ",
+    "IEC15 ",
+    "IEC7.5 "
+   ],
+   "10": [
+    "+ ",
+    "- "
+   ],
+   "11": [
+    "Off ",
+    "On "
+   ],
+   "13": [
+    "L+90 ",
+    "Stereo ",
+    "R+90 "
+   ],
+   "14": [
+    "Stereo ",
+    "Duo ",
+    "MS "
+   ],
+   "15": [
+    "Off ",
+    "On "
+   ],
+   "17": [
+    "NAB7.5 ",
+    "NAB15 ",
+    "Flat ",
+    "IEC15 ",
+    "IEC7.5 "
+   ],
+   "18": [
+    "+ ",
+    "- "
+   ],
+   "19": [
+    "Off ",
+    "On "
+   ],
+   "20": [
+    "32 Hz",
+    "45 Hz",
+    "64 Hz",
+    "91 Hz",
+    "128 Hz"
+   ],
+   "22": [
+    "LOW ",
+    "BL ",
+    "MED ",
+    "SH ",
+    "HIGH "
+   ],
+   "23": [
+    "Off ",
+    "On "
+   ],
+   "24": [
+    "Off ",
+    "On "
+   ],
+   "25": [
+    "181 Hz",
+    "256 Hz",
+    "362 Hz",
+    "512 Hz",
+    "724 Hz"
+   ],
+   "27": [
+    "LOW ",
+    "BL ",
+    "MED ",
+    "SH ",
+    "HIGH "
+   ],
+   "28": [
+    "Off ",
+    "On "
+   ],
+   "29": [
+    "Off ",
+    "On "
+   ],
+   "30": [
+    "1.02 kHz",
+    "1.45 kHz",
+    "2.05 kHz",
+    "2.60 kHz",
+    "3.25 kHz"
+   ],
+   "32": [
+    "LOW ",
+    "BL ",
+    "MED ",
+    "SH ",
+    "HIGH "
+   ],
+   "33": [
+    "Off ",
+    "On "
+   ],
+   "34": [
+    "Off ",
+    "On "
+   ],
+   "35": [
+    "4.1 kHz",
+    "5.8 kHz",
+    "8.1 kHz",
+    "11.0 kHz",
+    "16.0 kHz"
+   ],
+   "37": [
+    "LOW ",
+    "BL ",
+    "MED ",
+    "SH ",
+    "HIGH "
+   ],
+   "38": [
+    "Off ",
+    "On "
+   ],
+   "39": [
+    "Off ",
+    "On "
+   ],
+   "40": [
+    "Off ",
+    "On "
+   ],
+   "41": [
+    "Stereo ",
+    "Duo ",
+    "MS "
+   ],
+   "42": [
+    "32 Hz",
+    "45 Hz",
+    "64 Hz",
+    "91 Hz",
+    "128 Hz"
+   ],
+   "44": [
+    "LOW ",
+    "BL ",
+    "MED ",
+    "SH ",
+    "HIGH "
+   ],
+   "45": [
+    "Off ",
+    "On "
+   ],
+   "46": [
+    "Off ",
+    "On "
+   ],
+   "47": [
+    "181 Hz",
+    "256 Hz",
+    "362 Hz",
+    "512 Hz",
+    "724 Hz"
+   ],
+   "49": [
+    "LOW ",
+    "BL ",
+    "MED ",
+    "SH ",
+    "HIGH "
+   ],
+   "50": [
+    "Off ",
+    "On "
+   ],
+   "51": [
+    "Off ",
+    "On "
+   ],
+   "52": [
+    "1.02 kHz",
+    "1.45 kHz",
+    "2.05 kHz",
+    "2.60 kHz",
+    "3.25 kHz"
+   ],
+   "54": [
+    "LOW ",
+    "BL ",
+    "MED ",
+    "SH ",
+    "HIGH "
+   ],
+   "55": [
+    "Off ",
+    "On "
+   ],
+   "56": [
+    "Off ",
+    "On "
+   ],
+   "57": [
+    "4.1 kHz",
+    "5.8 kHz",
+    "8.1 kHz",
+    "11.0 kHz",
+    "16.0 kHz"
+   ],
+   "59": [
+    "LOW ",
+    "BL ",
+    "MED ",
+    "SH ",
+    "HIGH "
+   ],
+   "60": [
+    "Off ",
+    "On "
+   ],
+   "61": [
+    "Off ",
+    "On "
+   ],
+   "62": [
+    "Off ",
+    "On "
+   ],
+   "63": [
+    "Off ",
+    "On "
+   ],
+   "64": [
+    "Original ",
+    "Modern ",
+    "Limiter "
+   ],
+   "65": [
+    "1 ",
+    "2 ",
+    "3 ",
+    "4 ",
+    "5 ",
+    "6 "
+   ],
+   "69": [
+    "Off ",
+    "On "
+   ],
+   "70": [
+    "Off ",
+    "On "
+   ],
+   "71": [
+    "Stereo ",
+    "Duo ",
+    "MS "
+   ],
+   "72": [
+    "Original ",
+    "Modern ",
+    "Limiter "
+   ],
+   "73": [
+    "1 ",
+    "2 ",
+    "3 ",
+    "4 ",
+    "5 ",
+    "6 "
+   ],
+   "79": [
+    "Off ",
+    "On "
+   ],
+   "81": [
+    "Off ",
+    "On "
+   ],
+   "83": [
+    "Off ",
+    "On "
+   ],
+   "84": [
+    "Off ",
+    "On "
+   ],
+   "86": [
+    "Off ",
+    "On "
+   ],
+   "89": [
+    "Off ",
+    "On "
+   ],
+   "91": [
+    "Off ",
+    "On "
+   ],
+   "92": [
+    "Off ",
+    "On "
+   ],
+   "93": [
+    "Off ",
+    "On "
+   ],
+   "94": [
+    "Off ",
+    "On "
+   ],
+   "95": [
+    "Low ",
+    "40[Hz] ",
+    "63[Hz] ",
+    "80[Hz] ",
+    "110[Hz] "
+   ],
+   "96": [
+    "0.5 kHz",
+    "0.8 kHz",
+    "1.2 kHz",
+    "1.8 kHz",
+    "2.8 kHz",
+    "4.2 kHz",
+    "6.5 kHz",
+    "10.0 kHz"
+   ],
+   "98": [
+    "8[kHz] ",
+    "10[kHz] ",
+    "12[kHz] ",
+    "15[kHz] ",
+    "20[kHz] ",
+    "High "
+   ],
+   "99": [
+    "Off ",
+    "On "
+   ],
+   "100": [
+    "Stereo ",
+    "Duo ",
+    "MS "
+   ],
+   "101": [
+    "8[kHz] ",
+    "10[kHz] ",
+    "12[kHz] ",
+    "15[kHz] ",
+    "20[kHz] ",
+    "High "
+   ],
+   "102": [
+    "0.5 kHz",
+    "0.8 kHz",
+    "1.2 kHz",
+    "1.8 kHz",
+    "2.8 kHz",
+    "4.2 kHz",
+    "6.5 kHz",
+    "10.0 kHz"
+   ],
+   "104": [
+    "Low ",
+    "40[Hz] ",
+    "63[Hz] ",
+    "80[Hz] ",
+    "110[Hz] "
+   ],
+   "235": [
+    "normal",
+    "bypassed"
+   ],
+   "237": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.abbey-road-tg-meter-bridge": {
+  "plugin": "VST3:Abbey Road TG Meter Bridge Stereo (Waves)",
+  "format": "VST3",
+  "count": 136,
+  "fingerprint": "327a074d9fca",
+  "names": {
+   "0": "Bypass",
+   "1": "PPM Peak Select",
+   "2": "VU Select",
+   "133": "Bypass",
+   "134": "Wet",
+   "135": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "1": [
+    "Hold ",
+    "Normal "
+   ],
+   "2": [
+    "In ",
+    "Gr ",
+    "Out "
+   ],
+   "133": [
+    "normal",
+    "bypassed"
+   ],
+   "135": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.abbey-road-the-king-s-microphones": {
+  "plugin": "VST3:Abbey Road The King's Microphones Stereo (Waves)",
+  "format": "VST3",
+  "count": 136,
+  "fingerprint": "ac6a62d1a16e",
+  "names": {
+   "0": "Bypass",
+   "1": "Gain",
+   "2": "Mic and Position",
+   "133": "Bypass",
+   "134": "Wet",
+   "135": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "2": [
+    "King George V - Position 1 Close ",
+    "King George V - Position 2 Ambient ",
+    "King George V - Position 3 Natural ",
+    "King George VI - Position 1 Close ",
+    "King George VI - Position 2 Ambient ",
+    "King George VI - Position 3 Natural ",
+    "Queen Elizabeth - Position 1 Close ",
+    "Queen Elizabeth - Position 2 Ambient ",
+    "Queen Elizabeth - Position 3 Natural "
+   ],
+   "133": [
+    "normal",
+    "bypassed"
+   ],
+   "135": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.abbey-road-vinyl": {
+  "plugin": "VST3:Abbey Road Vinyl Stereo (Waves)",
+  "format": "VST3",
+  "count": 162,
+  "fingerprint": "035dbc730c16",
+  "names": {
+   "0": "Bypass",
+   "1": "Input",
+   "2": "TG Desk",
+   "3": "Generation",
+   "4": "Turntable",
+   "5": "Cartridge",
+   "6": "Noise Level",
+   "7": "Crackle Level",
+   "8": "Clicks Gain",
+   "9": "Clicks Density",
+   "10": "Wow Rate",
+   "11": "Wow Depth",
+   "12": "Flutter Rate",
+   "13": "Flutter Depth",
+   "14": "Tone Arm Position",
+   "15": "Phase Distortion On/Off",
+   "16": "Phase Distortion Level",
+   "17": "Phase Distortion LP",
+   "18": "Phase Distortion HP",
+   "19": "Length",
+   "20": "Time Format",
+   "21": "Stop/Play",
+   "22": "Auto Resume",
+   "23": "Input Drive",
+   "24": "Output",
+   "25": "Monitor",
+   "26": "Meter Selector",
+   "27": "VU Cal L",
+   "28": "VU Cal R",
+   "159": "Bypass",
+   "160": "Wet",
+   "161": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "2": [
+    "Off ",
+    "On "
+   ],
+   "3": [
+    "Lacquer ",
+    "Print "
+   ],
+   "4": [
+    "Abbey Road ",
+    "DJ "
+   ],
+   "5": [
+    "MM ",
+    "MC ",
+    "DJ "
+   ],
+   "15": [
+    "Off ",
+    "On "
+   ],
+   "20": [
+    "Time ",
+    "Bars "
+   ],
+   "21": [
+    "Play ",
+    "Stop "
+   ],
+   "22": [
+    "Off ",
+    "On "
+   ],
+   "25": [
+    "STEREO ",
+    "LEFT ",
+    "RIGHT ",
+    "MONO "
+   ],
+   "26": [
+    "Input ",
+    "Output "
+   ],
+   "27": [
+    "8 dB",
+    "9 dB",
+    "10 dB",
+    "11 dB",
+    "12 dB",
+    "13 dB",
+    "14 dB",
+    "15 dB",
+    "16 dB",
+    "17 dB",
+    "18 dB",
+    "19 dB",
+    "20 dB",
+    "21 dB",
+    "22 dB",
+    "23 dB",
+    "24 dB"
+   ],
+   "28": [
+    "8 dB",
+    "9 dB",
+    "10 dB",
+    "11 dB",
+    "12 dB",
+    "13 dB",
+    "14 dB",
+    "15 dB",
+    "16 dB",
+    "17 dB",
+    "18 dB",
+    "19 dB",
+    "20 dB",
+    "21 dB",
+    "22 dB",
+    "23 dB",
+    "24 dB"
+   ],
+   "159": [
+    "normal",
+    "bypassed"
+   ],
+   "161": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.abbey-road-vinyl-light": {
+  "plugin": "VST3:Abbey Road Vinyl Light Stereo (Waves)",
+  "format": "VST3",
+  "count": 148,
+  "fingerprint": "be8ad4dc642f",
+  "names": {
+   "0": "Bypass",
+   "1": "Generation",
+   "2": "Turntable",
+   "3": "Cartridge",
+   "4": "Noise Level",
+   "5": "Crackle Level",
+   "6": "Clicks Gain",
+   "7": "Clicks Density",
+   "8": "Length",
+   "9": "Time Format",
+   "10": "Stop/Play",
+   "11": "Auto Resume",
+   "12": "Output",
+   "13": "VU Cal L",
+   "14": "VU Cal R",
+   "145": "Bypass",
+   "146": "Wet",
+   "147": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "1": [
+    "Lacquer ",
+    "Print "
+   ],
+   "2": [
+    "Abbey Road ",
+    "DJ "
+   ],
+   "3": [
+    "MM ",
+    "MC ",
+    "DJ "
+   ],
+   "9": [
+    "Time ",
+    "Bars "
+   ],
+   "10": [
+    "Play ",
+    "Stop "
+   ],
+   "11": [
+    "Off ",
+    "On "
+   ],
+   "13": [
+    "8 dB",
+    "9 dB",
+    "10 dB",
+    "11 dB",
+    "12 dB",
+    "13 dB",
+    "14 dB",
+    "15 dB",
+    "16 dB",
+    "17 dB",
+    "18 dB",
+    "19 dB",
+    "20 dB",
+    "21 dB",
+    "22 dB",
+    "23 dB",
+    "24 dB"
+   ],
+   "14": [
+    "8 dB",
+    "9 dB",
+    "10 dB",
+    "11 dB",
+    "12 dB",
+    "13 dB",
+    "14 dB",
+    "15 dB",
+    "16 dB",
+    "17 dB",
+    "18 dB",
+    "19 dB",
+    "20 dB",
+    "21 dB",
+    "22 dB",
+    "23 dB",
+    "24 dB"
+   ],
+   "145": [
+    "normal",
+    "bypassed"
+   ],
+   "147": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.aphex-vintage-exciter": {
+  "plugin": "VST3:Aphex Vintage Exciter Stereo (Waves)",
+  "format": "VST3",
+  "count": 141,
+  "fingerprint": "b5e1a5c3332c",
+  "names": {
+   "0": "Bypass",
+   "1": "Mains",
+   "2": "Output",
+   "3": "Input",
+   "4": "Noise",
+   "5": "AX Mix",
+   "6": "Mode",
+   "7": "Meter",
+   "138": "Bypass",
+   "139": "Wet",
+   "140": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "1": [
+    "Off ",
+    "50Hz ",
+    "60Hz "
+   ],
+   "6": [
+    "BP ",
+    "Mix1 ",
+    "Mix2 ",
+    "AX "
+   ],
+   "7": [
+    "In ",
+    "Out ",
+    "AX "
+   ],
+   "138": [
+    "normal",
+    "bypassed"
+   ],
+   "140": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.atlas-reverb": {
+  "plugin": "VST3:Atlas Reverb Stereo (Waves)",
+  "format": "VST3",
+  "count": 155,
+  "fingerprint": "4d3597eb29ba",
+  "names": {
+   "0": "Bypass",
+   "1": "Pre Delay",
+   "2": "Decay",
+   "3": "Reverb Mix",
+   "4": "Output",
+   "5": "Damping Low Ratio",
+   "6": "Damping Low Freq",
+   "7": "Damping High Ratio",
+   "8": "Damping High Freq",
+   "9": "EQ Low-F Freq",
+   "10": "EQ Low-F Gain",
+   "11": "EQ Hi-F Freq",
+   "12": "EQ Hi-F Gain",
+   "13": "Size",
+   "14": "Density",
+   "15": "Depth",
+   "16": "Ducker Threshold",
+   "17": "Ducker Range",
+   "18": "Ducker Release",
+   "19": "Ducker On",
+   "20": "Ducker On 2",
+   "21": "Width",
+   "152": "Bypass",
+   "153": "Wet",
+   "154": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "19": [
+    "Off ",
+    "On "
+   ],
+   "20": [
+    "Off ",
+    "On "
+   ],
+   "152": [
+    "normal",
+    "bypassed"
+   ],
+   "154": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.berzerk-distortion": {
+  "plugin": "VST3:Berzerk Distortion Stereo (Waves)",
+  "format": "VST3",
+  "count": 177,
+  "fingerprint": "5d52568166d5",
+  "names": {
+   "0": "Bypass",
+   "1": "M/S Input",
+   "2": "Input",
+   "3": "Output",
+   "4": "Mix",
+   "5": "Stereo Mode",
+   "6": "Blend",
+   "7": "HD",
+   "8": "Up/Down",
+   "9": "FDBK Sync Mode",
+   "10": "FDBK Level",
+   "11": "FDBK Low Freq",
+   "12": "FDBK High Freq",
+   "13": "FDBK Low Note",
+   "14": "FDBK High Note",
+   "15": "FDBK Blend",
+   "16": "FDBK Speed",
+   "17": "SideChain",
+   "18": "FDBK SC Listen",
+   "19": "FDBK Low/High Link",
+   "20": "Feedback Type",
+   "21": "Low OCT Down",
+   "22": "Low OCT Up",
+   "23": "High OCT Down",
+   "24": "High OCT Up",
+   "25": "Density",
+   "26": "Drive/Density Link",
+   "27": "Character",
+   "28": "Drive",
+   "29": "Temperature",
+   "30": "FDBK SC HP",
+   "31": "FDBK SC LP",
+   "32": "EQ Mode",
+   "33": "EQ Low Gain",
+   "34": "EQ Low Freq",
+   "35": "EQ Low Q",
+   "36": "EQ Mid Gain",
+   "37": "EQ Mid Freq",
+   "38": "EQ Mid Q",
+   "39": "EQ High Gain",
+   "40": "EQ High Freq",
+   "41": "EQ High Q",
+   "42": "DYN Threshold",
+   "43": "Dyn/Rider",
+   "174": "Bypass",
+   "175": "Wet",
+   "176": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "5": [
+    "Stereo ",
+    "Mid ",
+    "Sides "
+   ],
+   "7": [
+    "Off ",
+    "On "
+   ],
+   "8": [
+    "Down ",
+    "Up "
+   ],
+   "9": [
+    "Stereo ",
+    "Right ",
+    "Left "
+   ],
+   "13": [
+    "C ",
+    "C# ",
+    "D ",
+    "D# ",
+    "E ",
+    "F ",
+    "F# ",
+    "G ",
+    "G# ",
+    "A ",
+    "A# ",
+    "B "
+   ],
+   "14": [
+    "C ",
+    "C# ",
+    "D ",
+    "D# ",
+    "E ",
+    "F ",
+    "F# ",
+    "G ",
+    "G# ",
+    "A ",
+    "A# ",
+    "B "
+   ],
+   "17": [
+    "In ",
+    "Ext "
+   ],
+   "18": [
+    "Off ",
+    "On "
+   ],
+   "19": [
+    "Off ",
+    "On "
+   ],
+   "20": [
+    "Sin ",
+    "In "
+   ],
+   "21": [
+    "0 ",
+    "1 ",
+    "2 ",
+    "3 ",
+    "4 ",
+    "5 ",
+    "6 ",
+    "7 ",
+    "8 "
+   ],
+   "22": [
+    "0 ",
+    "1 ",
+    "2 ",
+    "3 ",
+    "4 ",
+    "5 ",
+    "6 ",
+    "7 ",
+    "8 "
+   ],
+   "23": [
+    "0 ",
+    "1 ",
+    "2 ",
+    "3 ",
+    "4 ",
+    "5 ",
+    "6 ",
+    "7 ",
+    "8 "
+   ],
+   "24": [
+    "0 ",
+    "1 ",
+    "2 ",
+    "3 ",
+    "4 ",
+    "5 ",
+    "6 ",
+    "7 ",
+    "8 "
+   ],
+   "26": [
+    "Off ",
+    "On "
+   ],
+   "27": [
+    "Buzzed ",
+    "Trippy ",
+    "Dizzy ",
+    "Frenzy ",
+    "Squashed ",
+    "Freaky ",
+    "Clipped ",
+    "Loony ",
+    "Fuzzed ",
+    "Crushed "
+   ],
+   "32": [
+    "Off ",
+    "On "
+   ],
+   "43": [
+    "Dyn ",
+    "Rider "
+   ],
+   "174": [
+    "normal",
+    "bypassed"
+   ],
+   "176": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.c6": {
+  "plugin": "VST3:C6 Stereo (Waves)",
+  "format": "VST3",
+  "count": 188,
+  "fingerprint": "662dc468e964",
+  "names": {
+   "0": "Bypass",
+   "1": "Output Gain",
+   "2": "Release",
+   "3": "Behavior",
+   "4": "Knee",
+   "5": "Low Crossover",
+   "6": "Mid Crossover",
+   "7": "High Crossover",
+   "8": "Crossover Q",
+   "9": "Band 1 Solo",
+   "10": "Band 1 Bypass",
+   "11": "Band 1 Threshold",
+   "12": "Band 1 Gain",
+   "13": "Band 1 Range",
+   "14": "Band 1 Attack",
+   "15": "Band 1 Release",
+   "16": "Band 1 Q",
+   "17": "Band 1 Frequency",
+   "18": "Band 2 Solo",
+   "19": "Band 2 Bypass",
+   "20": "Band 2 Threshold",
+   "21": "Band 2 Gain",
+   "22": "Band 2 Range",
+   "23": "Band 2 Attack",
+   "24": "Band 2 Release",
+   "25": "Band 3 Solo",
+   "26": "Band 3 Bypass",
+   "27": "Band 3 Threshold",
+   "28": "Band 3 Gain",
+   "29": "Band 3 Range",
+   "30": "Band 3 Attack",
+   "31": "Band 3 Release",
+   "32": "Band 4 Solo",
+   "33": "Band 4 Bypass",
+   "34": "Band 4 Threshold",
+   "35": "Band 4 Gain",
+   "36": "Band 4 Range",
+   "37": "Band 4 Attack",
+   "38": "Band 4 Release",
+   "39": "Band 5 Solo",
+   "40": "Band 5 Bypass",
+   "41": "Band 5 Threshold",
+   "42": "Band 5 Gain",
+   "43": "Band 5 Range",
+   "44": "Band 5 Attack",
+   "45": "Band 5 Release",
+   "46": "Band 6 Solo",
+   "47": "Band 6 Bypass",
+   "48": "Band 6 Threshold",
+   "49": "Band 6 Gain",
+   "50": "Band 6 Range",
+   "51": "Band 6 Attack",
+   "52": "Band 6 Release",
+   "53": "Band 6 Q",
+   "54": "Band 6 Frequency",
+   "185": "Bypass",
+   "186": "Wet",
+   "187": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "2": [
+    "ARC ",
+    "Manual "
+   ],
+   "3": [
+    "Electro ",
+    "Opto "
+   ],
+   "9": [
+    "Off ",
+    "Solo "
+   ],
+   "10": [
+    "Off ",
+    "Bypass "
+   ],
+   "18": [
+    "Off ",
+    "Solo "
+   ],
+   "19": [
+    "Off ",
+    "Bypass "
+   ],
+   "25": [
+    "Off ",
+    "Solo "
+   ],
+   "26": [
+    "Off ",
+    "Bypass "
+   ],
+   "32": [
+    "Off ",
+    "Solo "
+   ],
+   "33": [
+    "Off ",
+    "Bypass "
+   ],
+   "39": [
+    "Off ",
+    "Solo "
+   ],
+   "40": [
+    "Off ",
+    "Bypass "
+   ],
+   "46": [
+    "Off ",
+    "Solo "
+   ],
+   "47": [
+    "Off ",
+    "Bypass "
+   ],
+   "185": [
+    "normal",
+    "bypassed"
+   ],
+   "187": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.c6-sidechain": {
+  "plugin": "VST3:C6-SideChain Stereo (Waves)",
+  "format": "VST3",
+  "count": 195,
+  "fingerprint": "b55457784777",
+  "names": {
+   "0": "Bypass",
+   "1": "Output Gain",
+   "2": "Release",
+   "3": "Behavior",
+   "4": "Knee",
+   "5": "Low Crossover",
+   "6": "Mid Crossover",
+   "7": "High Crossover",
+   "8": "Crossover Q",
+   "9": "Band 1 Solo",
+   "10": "Band 1 Bypass",
+   "11": "Band 1 Threshold",
+   "12": "Band 1 Gain",
+   "13": "Band 1 Range",
+   "14": "Band 1 Attack",
+   "15": "Band 1 Release",
+   "16": "Band 1 SC",
+   "17": "Band 1 Q",
+   "18": "Band 1 Frequency",
+   "19": "Band 2 Solo",
+   "20": "Band 2 Bypass",
+   "21": "Band 2 Threshold",
+   "22": "Band 2 Gain",
+   "23": "Band 2 Range",
+   "24": "Band 2 Attack",
+   "25": "Band 2 Release",
+   "26": "Band 2 SC",
+   "27": "Band 3 Solo",
+   "28": "Band 3 Bypass",
+   "29": "Band 3 Threshold",
+   "30": "Band 3 Gain",
+   "31": "Band 3 Range",
+   "32": "Band 3 Attack",
+   "33": "Band 3 Release",
+   "34": "Band 3 SC",
+   "35": "Band 4 Solo",
+   "36": "Band 4 Bypass",
+   "37": "Band 4 Threshold",
+   "38": "Band 4 Gain",
+   "39": "Band 4 Range",
+   "40": "Band 4 Attack",
+   "41": "Band 4 Release",
+   "42": "Band 4 SC",
+   "43": "Band 5 Solo",
+   "44": "Band 5 Bypass",
+   "45": "Band 5 Threshold",
+   "46": "Band 5 Gain",
+   "47": "Band 5 Range",
+   "48": "Band 5 Attack",
+   "49": "Band 5 Release",
+   "50": "Band 5 SC",
+   "51": "Band 6 Solo",
+   "52": "Band 6 Bypass",
+   "53": "Band 6 Threshold",
+   "54": "Band 6 Gain",
+   "55": "Band 6 Range",
+   "56": "Band 6 Attack",
+   "57": "Band 6 Release",
+   "58": "Band 6 SC",
+   "59": "Band 6 Q",
+   "60": "Band 6 Frequency",
+   "61": "SC Mode",
+   "192": "Bypass",
+   "193": "Wet",
+   "194": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "2": [
+    "ARC ",
+    "Manual "
+   ],
+   "3": [
+    "Electro ",
+    "Opto "
+   ],
+   "9": [
+    "Off ",
+    "Solo "
+   ],
+   "10": [
+    "Off ",
+    "Bypass "
+   ],
+   "16": [
+    "Internal ",
+    "External "
+   ],
+   "19": [
+    "Off ",
+    "Solo "
+   ],
+   "20": [
+    "Off ",
+    "Bypass "
+   ],
+   "26": [
+    "Internal ",
+    "External "
+   ],
+   "27": [
+    "Off ",
+    "Solo "
+   ],
+   "28": [
+    "Off ",
+    "Bypass "
+   ],
+   "34": [
+    "Internal ",
+    "External "
+   ],
+   "35": [
+    "Off ",
+    "Solo "
+   ],
+   "36": [
+    "Off ",
+    "Bypass "
+   ],
+   "42": [
+    "Internal ",
+    "External "
+   ],
+   "43": [
+    "Off ",
+    "Solo "
+   ],
+   "44": [
+    "Off ",
+    "Bypass "
+   ],
+   "50": [
+    "Internal ",
+    "External "
+   ],
+   "51": [
+    "Off ",
+    "Solo "
+   ],
+   "52": [
+    "Off ",
+    "Bypass "
+   ],
+   "58": [
+    "Internal ",
+    "External "
+   ],
+   "61": [
+    "Split ",
+    "Wide "
+   ],
+   "192": [
+    "normal",
+    "bypassed"
+   ],
+   "194": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.center": {
+  "plugin": "VST3:Center Stereo (Waves)",
+  "format": "VST3",
+  "count": 140,
+  "fingerprint": "38d0f1bc78bc",
+  "names": {
+   "0": "Bypass",
+   "1": "Center",
+   "2": "Sides",
+   "3": "Low",
+   "4": "High",
+   "5": "Punch",
+   "6": "Master Gain",
+   "137": "Bypass",
+   "138": "Wet",
+   "139": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "137": [
+    "normal",
+    "bypassed"
+   ],
+   "139": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.clarity-vx": {
+  "plugin": "VST3:Clarity Vx Stereo (Waves)",
+  "format": "VST3",
+  "count": 138,
+  "fingerprint": "0bdc3a0dbcdf",
+  "names": {
+   "0": "Bypass",
+   "1": "Ambience / Voice",
+   "2": "Reset Neural Network",
+   "3": "Analysis",
+   "4": "Output Width",
+   "135": "Bypass",
+   "136": "Wet",
+   "137": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "2": [
+    "Reset "
+   ],
+   "3": [
+    "Double ",
+    "Single "
+   ],
+   "135": [
+    "normal",
+    "bypassed"
+   ],
+   "137": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.clarity-vx-pro": {
+  "plugin": "VST3:Clarity Vx Pro Stereo (Waves)",
+  "format": "VST3",
+  "count": 186,
+  "fingerprint": "2c426900f7e4",
+  "names": {
+   "0": "Bypass",
+   "1": "Ambience / Voice",
+   "2": "Reset Neural Network",
+   "3": "Analysis",
+   "4": "Sensitivity",
+   "5": "Reflections",
+   "6": "Master Process On/Off",
+   "7": "Ambience Gate Mix",
+   "8": "Threshold Close dB",
+   "9": "Threshold Open dB",
+   "10": "Attack",
+   "11": "Release",
+   "12": "Band 1 Process",
+   "13": "Band 1 Solo",
+   "14": "Band 1 Bypass",
+   "15": "Band 1 Gain",
+   "16": "Band 1 Delta",
+   "17": "Crossover Low",
+   "18": "Band 2 Process",
+   "19": "Band 2 Solo",
+   "20": "Band 2 Bypass",
+   "21": "Band 2 Gain",
+   "22": "Band 2 Delta",
+   "23": "Crossover Mid",
+   "24": "Band 3 Process",
+   "25": "Band 3 Solo",
+   "26": "Band 3 Bypass",
+   "27": "Band 3 Gain",
+   "28": "Band 3 Delta",
+   "29": "Crossover High",
+   "30": "Band 4 Process",
+   "31": "Band 4 Solo",
+   "32": "Band 4 Bypass",
+   "33": "Band 4 Gain",
+   "34": "Band 4 Delta",
+   "35": "Link L/R Output",
+   "36": "Output Volume Left",
+   "37": "Output Volume Right",
+   "38": "Output Width",
+   "39": "Crossover High 2",
+   "40": "Band 5 Solo",
+   "41": "Band 5 Bypass",
+   "42": "Band 5 Gain",
+   "43": "Band 5 Delta",
+   "44": "Band 5 Process",
+   "45": "Crossover High 3",
+   "46": "Band 6 Solo",
+   "47": "Band 6 Bypass",
+   "48": "Band 6 Gain",
+   "49": "Band 6 Delta",
+   "50": "Band 6 Process",
+   "51": "Limiter Enable",
+   "52": "Auto Reset",
+   "183": "Bypass",
+   "184": "Wet",
+   "185": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "2": [
+    "Reset "
+   ],
+   "3": [
+    "Double ",
+    "Single "
+   ],
+   "4": [
+    "Normal ",
+    "High "
+   ],
+   "6": [
+    "Off ",
+    "On "
+   ],
+   "13": [
+    "Solo1 OFF ",
+    "Solo1 ON "
+   ],
+   "14": [
+    "Byp1 OFF ",
+    "Byp1 ON "
+   ],
+   "16": [
+    "Delta1 OFF ",
+    "Delta1 ON "
+   ],
+   "19": [
+    "Solo2 OFF ",
+    "Solo2 ON "
+   ],
+   "20": [
+    "Byp2 OFF ",
+    "Byp2 ON "
+   ],
+   "22": [
+    "Delta2 OFF ",
+    "Delta2 ON "
+   ],
+   "25": [
+    "Solo3 OFF ",
+    "Solo3 ON "
+   ],
+   "26": [
+    "Byp3 OFF ",
+    "Byp3 ON "
+   ],
+   "28": [
+    "Delta3 OFF ",
+    "Delta3 ON "
+   ],
+   "31": [
+    "Solo4 OFF ",
+    "Solo4 ON "
+   ],
+   "32": [
+    "Byp4 OFF ",
+    "Byp4 ON "
+   ],
+   "34": [
+    "Delta4 OFF ",
+    "Delta4 ON "
+   ],
+   "35": [
+    "Off ",
+    "On "
+   ],
+   "40": [
+    "Solo5 OFF ",
+    "Solo5 ON "
+   ],
+   "41": [
+    "Byp5 OFF ",
+    "Byp5 ON "
+   ],
+   "43": [
+    "Delta5 OFF ",
+    "Delta5 ON "
+   ],
+   "46": [
+    "Solo6 OFF ",
+    "Solo6 ON "
+   ],
+   "47": [
+    "Byp6 OFF ",
+    "Byp6 ON "
+   ],
+   "49": [
+    "Delta6 OFF ",
+    "Delta6 ON "
+   ],
+   "51": [
+    "Off ",
+    "On "
+   ],
+   "52": [
+    "Off ",
+    "On "
+   ],
+   "183": [
+    "normal",
+    "bypassed"
+   ],
+   "185": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.clarity-vx-dereverb": {
+  "plugin": "VST3:Clarity Vx - DeReverb Stereo (Waves)",
+  "format": "VST3",
+  "count": 138,
+  "fingerprint": "f89157cd576a",
+  "names": {
+   "0": "Bypass",
+   "1": "Main Knob",
+   "2": "Reset Neural Network",
+   "3": "Analysis/Width",
+   "4": "Presence",
+   "135": "Bypass",
+   "136": "Wet",
+   "137": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "2": [
+    "Reset "
+   ],
+   "3": [
+    "Single Stereo ",
+    "Double Mono ",
+    "Double Stereo ",
+    "Single Mono "
+   ],
+   "135": [
+    "normal",
+    "bypassed"
+   ],
+   "137": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.clarity-vx-dereverb-pro": {
+  "plugin": "VST3:Clarity Vx - DeReverb Pro Stereo (Waves)",
+  "format": "VST3",
+  "count": 178,
+  "fingerprint": "ed96ef75fe49",
+  "names": {
+   "0": "Bypass",
+   "1": "Main Knob",
+   "2": "Difference",
+   "3": "Global Bypass",
+   "4": "Reset Neural Network",
+   "5": "Auto Reset",
+   "6": "Analysis/Width",
+   "7": "Strength Multiplier",
+   "8": "Tail Smoothing",
+   "9": "Presence",
+   "10": "Band 1 On / Off",
+   "11": "Band 1 Frq",
+   "12": "Band 1 Strength",
+   "13": "Band 1 Q",
+   "14": "Band 1 Solo",
+   "15": "Band 2 On / Off",
+   "16": "Band 2 Frq",
+   "17": "Band 2 Strength",
+   "18": "Band 2 Q",
+   "19": "Band 2 Solo",
+   "20": "Band 3 On / Off",
+   "21": "Band 3 Frq",
+   "22": "Band 3 Strength",
+   "23": "Band 3 Q",
+   "24": "Band 3 Solo",
+   "25": "Band 4 On / Off",
+   "26": "Band 4 Frq",
+   "27": "Band 4 Strength",
+   "28": "Band 4 Q",
+   "29": "Band 4 Solo",
+   "30": "Band 5 On / Off",
+   "31": "Band 5 Frq",
+   "32": "Band 5 Strength",
+   "33": "Band 5 Q",
+   "34": "Band 5 Solo",
+   "35": "Band 6 On / Off",
+   "36": "Band 6 Frq",
+   "37": "Band 6 Strength",
+   "38": "Band 6 Q",
+   "39": "Band 6 Solo",
+   "40": "Link L/R Output",
+   "41": "Output Volume Left",
+   "42": "Output Volume Right",
+   "43": "Output Width",
+   "44": "Limiter",
+   "175": "Bypass",
+   "176": "Wet",
+   "177": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "2": [
+    "Off ",
+    "On "
+   ],
+   "3": [
+    "Off ",
+    "On "
+   ],
+   "4": [
+    "Reset "
+   ],
+   "5": [
+    "Off ",
+    "On "
+   ],
+   "6": [
+    "Single Stereo ",
+    "Double Mono ",
+    "Double Stereo ",
+    "Single Mono "
+   ],
+   "7": [
+    "1.0 ",
+    "1.1 ",
+    "1.2 ",
+    "1.3 ",
+    "1.4 ",
+    "1.5 ",
+    "1.6 ",
+    "1.7 ",
+    "1.8 ",
+    "1.9 ",
+    "2.0 ",
+    "2.1 ",
+    "2.2 ",
+    "2.3 ",
+    "2.4 ",
+    "2.5 ",
+    "2.6 ",
+    "2.7 ",
+    "2.8 ",
+    "2.9 ",
+    "3.0 ",
+    "3.1 ",
+    "3.2 ",
+    "3.3 ",
+    "3.4 ",
+    "3.5 ",
+    "3.6 ",
+    "3.7 ",
+    "3.8 ",
+    "3.9 ",
+    "4.0 "
+   ],
+   "10": [
+    "Off ",
+    "On "
+   ],
+   "14": [
+    "Off ",
+    "On "
+   ],
+   "15": [
+    "Off ",
+    "On "
+   ],
+   "19": [
+    "Off ",
+    "On "
+   ],
+   "20": [
+    "Off ",
+    "On "
+   ],
+   "24": [
+    "Off ",
+    "On "
+   ],
+   "25": [
+    "Off ",
+    "On "
+   ],
+   "29": [
+    "Off ",
+    "On "
+   ],
+   "30": [
+    "Off ",
+    "On "
+   ],
+   "34": [
+    "Off ",
+    "On "
+   ],
+   "35": [
+    "Off ",
+    "On "
+   ],
+   "39": [
+    "Off ",
+    "On "
+   ],
+   "40": [
+    "Off ",
+    "On "
+   ],
+   "44": [
+    "Off ",
+    "On "
+   ],
+   "175": [
+    "normal",
+    "bypassed"
+   ],
+   "177": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.dpr-402": {
+  "plugin": "VST3:DPR-402 Stereo (Waves)",
+  "format": "VST3",
+  "count": 169,
+  "fingerprint": "74fcd5f4a761",
+  "names": {
+   "0": "Bypass",
+   "1": "Input L/M",
+   "2": "Input R/S",
+   "3": "Stereo Mode",
+   "4": "Monitor",
+   "5": "Comp Mode L/M",
+   "6": "Comp Mode R/S",
+   "7": "Threshold L/M",
+   "8": "Threshold R/S",
+   "9": "Ratio L/M",
+   "10": "Ratio R/S",
+   "11": "Attack L/M",
+   "12": "Attack R/S",
+   "13": "Release L/M",
+   "14": "Release R/S",
+   "15": "De-Ess L/M",
+   "16": "De-Ess R/S",
+   "17": "Freq L/M",
+   "18": "Freq R/S",
+   "19": "Peak Lim L/M",
+   "20": "Peak Lim R/S",
+   "21": "Peak Lim Attack L/M",
+   "22": "Peak Lim Attack R/S",
+   "23": "Noise",
+   "24": "Output L/M",
+   "25": "Output R/S",
+   "26": "Mon S.C L/M",
+   "27": "Mon S.C R/S",
+   "28": "Jumper L/M",
+   "29": "Jumper R/S",
+   "30": "Mix L/M",
+   "31": "Mix R/S",
+   "32": "DPR Bypass L/M",
+   "33": "DPR Bypass R/S",
+   "34": "Ext S.C L/M",
+   "35": "Ext S.C R/S",
+   "166": "Bypass",
+   "167": "Wet",
+   "168": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "3": [
+    "Stereo ",
+    "DOU ",
+    "MS "
+   ],
+   "4": [
+    "LEFT ",
+    "MONO ",
+    "STEREO ",
+    "RIGHT "
+   ],
+   "5": [
+    "Comp ",
+    "De-Esser Wide ",
+    "De-Ess H.F "
+   ],
+   "6": [
+    "Comp ",
+    "De-Esser Wide ",
+    "De-Ess H.F "
+   ],
+   "11": [
+    "50 us ",
+    "~100 us ",
+    "200 us ",
+    "~500 us ",
+    "1 ms ",
+    "~2.5 ms ",
+    "5 ms ",
+    "~10 ms ",
+    "20 ms ",
+    "~50 ms ",
+    "100 ms "
+   ],
+   "12": [
+    "50 us ",
+    "~100 us ",
+    "200 us ",
+    "~500 us ",
+    "1 ms ",
+    "~2.5 ms ",
+    "5 ms ",
+    "~10 ms ",
+    "20 ms ",
+    "~50 ms ",
+    "100 ms "
+   ],
+   "13": [
+    "5 ms ",
+    "~10 ms ",
+    "20 ms ",
+    "~50 ms ",
+    "100 ms ",
+    "~250 ms ",
+    "500 ms ",
+    "~1 sec ",
+    "2 sec ",
+    "~4 sec ",
+    "Auto "
+   ],
+   "14": [
+    "5 ms ",
+    "~10 ms ",
+    "20 ms ",
+    "~50 ms ",
+    "100 ms ",
+    "~250 ms ",
+    "500 ms ",
+    "~1 sec ",
+    "2 sec ",
+    "~4 sec ",
+    "Auto "
+   ],
+   "21": [
+    "Fast ",
+    "Slow "
+   ],
+   "22": [
+    "Fast ",
+    "Slow "
+   ],
+   "26": [
+    "Audio ",
+    "S.C "
+   ],
+   "27": [
+    "Audio ",
+    "S.C "
+   ],
+   "28": [
+    "Normal Comp ",
+    "HF Re-Emph Comp ",
+    "HF Re-Emph Comp + ",
+    "LF Re-Emph Comp ",
+    "LF Re-Emph Comp + ",
+    "Wide LF Cntrl Comp ",
+    "Narrow LF Cntrl Comp ",
+    "Expander Wide ",
+    "Expander LF Only ",
+    "Expander LF Cntrl ",
+    "Exapnder HF Cntrl "
+   ],
+   "29": [
+    "Normal Comp ",
+    "HF Re-Emph Comp ",
+    "HF Re-Emph Comp + ",
+    "LF Re-Emph Comp ",
+    "LF Re-Emph Comp + ",
+    "Wide LF Cntrl Comp ",
+    "Narrow LF Cntrl Comp ",
+    "Expander Wide ",
+    "Expander LF Only ",
+    "Expander LF Cntrl ",
+    "Exapnder HF Cntrl "
+   ],
+   "32": [
+    "Off ",
+    "On "
+   ],
+   "33": [
+    "Off ",
+    "On "
+   ],
+   "34": [
+    "Off ",
+    "On "
+   ],
+   "35": [
+    "Off ",
+    "On "
+   ],
+   "166": [
+    "normal",
+    "bypassed"
+   ],
+   "168": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.debreath": {
+  "plugin": "VST3:DeBreath Mono (Waves)",
+  "format": "VST3",
+  "count": 141,
+  "fingerprint": "4168068752b6",
+  "names": {
+   "0": "Bypass",
+   "1": "Energy",
+   "2": "Breath",
+   "3": "Reduction",
+   "4": "Fade Out",
+   "5": "Fade In",
+   "6": "Monitor",
+   "7": "Room Tone",
+   "138": "Bypass",
+   "139": "Wet",
+   "140": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "6": [
+    "Voice ",
+    "Breath "
+   ],
+   "7": [
+    "Off ",
+    "On "
+   ],
+   "138": [
+    "normal",
+    "bypassed"
+   ],
+   "140": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.deesser": {
+  "plugin": "VST3:DeEsser Stereo (Waves)",
+  "format": "VST3",
+  "count": 139,
+  "fingerprint": "63795c4d2882",
+  "names": {
+   "0": "Bypass",
+   "1": "Threshold",
+   "2": "Freq",
+   "3": "SideChain",
+   "4": "Audio",
+   "5": "Monitor",
+   "136": "Bypass",
+   "137": "Wet",
+   "138": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "3": [
+    "BandPass ",
+    "HighPass "
+   ],
+   "4": [
+    "Split ",
+    "Wideband "
+   ],
+   "5": [
+    "  Output ",
+    "SideChain "
+   ],
+   "136": [
+    "normal",
+    "bypassed"
+   ],
+   "138": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.doppler": {
+  "plugin": "VST3:Doppler Stereo (Waves)",
+  "format": "VST3",
+  "count": 158,
+  "fingerprint": "870190d0509f",
+  "names": {
+   "0": "Bypass",
+   "1": "Start X",
+   "2": "Start Y",
+   "3": "End X",
+   "4": "End Y",
+   "5": "Bend",
+   "6": "Track Time",
+   "7": "Center Time",
+   "8": "Direction",
+   "9": "Master Gain",
+   "10": "Bypass Gain",
+   "11": "Master Pan",
+   "12": "Bypass Pan",
+   "13": "Master Pitch",
+   "14": "Bypass Pitch",
+   "15": "Master Air Damp",
+   "16": "Bypass Air Damp",
+   "17": "Master Reverb",
+   "18": "Bypass Reverb",
+   "19": "Out Gain",
+   "20": "Trigger Mode",
+   "21": "Manual Pad",
+   "22": "Energy Trig",
+   "23": "Reverb time",
+   "24": "Reverb Bright",
+   "155": "Bypass",
+   "156": "Wet",
+   "157": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "8": [
+    "Right to Left ",
+    "Left to Right "
+   ],
+   "10": [
+    "Off ",
+    "On "
+   ],
+   "12": [
+    "Off ",
+    "On "
+   ],
+   "14": [
+    "Off ",
+    "On "
+   ],
+   "16": [
+    "Off ",
+    "On "
+   ],
+   "18": [
+    "Off ",
+    "On "
+   ],
+   "20": [
+    "Continuous ",
+    "Trigger "
+   ],
+   "21": [
+    "0 ",
+    "1 "
+   ],
+   "22": [
+    "Off ",
+    "On "
+   ],
+   "155": [
+    "normal",
+    "bypassed"
+   ],
+   "157": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.dorrough": {
+  "plugin": "VST3:Dorrough Stereo (Waves)",
+  "format": "VST3",
+  "count": 145,
+  "fingerprint": "03c9a327111b",
+  "names": {
+   "0": "Bypass",
+   "1": "Display Style",
+   "2": "Display Size",
+   "3": "Delay",
+   "4": "Peak Auto",
+   "5": "Peak Hold",
+   "6": "Peak Reset",
+   "7": "Overs Display",
+   "8": "Overs Reset",
+   "9": "Phase Mode",
+   "10": "Sum/Diff Mode",
+   "11": "Left/Right Mode",
+   "142": "Bypass",
+   "143": "Wet",
+   "144": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "1": [
+    "Vertical ",
+    "Horizontal ",
+    "Arc "
+   ],
+   "2": [
+    "S ",
+    "L ",
+    "XL "
+   ],
+   "4": [
+    "Off ",
+    "On "
+   ],
+   "5": [
+    "Off ",
+    "On "
+   ],
+   "6": [
+    " "
+   ],
+   "7": [
+    "Off ",
+    "On "
+   ],
+   "8": [
+    " "
+   ],
+   "9": [
+    "Off ",
+    "On "
+   ],
+   "10": [
+    " "
+   ],
+   "11": [
+    "Off ",
+    "On "
+   ],
+   "142": [
+    "normal",
+    "bypassed"
+   ],
+   "144": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.doubler2": {
+  "plugin": "VST3:Doubler2 Stereo (Waves)",
+  "format": "VST3",
+  "count": 168,
+  "fingerprint": "a8392b79a52a",
+  "names": {
+   "0": "Bypass",
+   "1": "Master Gain",
+   "2": "Feedback HiPass",
+   "3": "ResetLFO",
+   "4": "Range",
+   "5": "AlignDirect",
+   "6": "Direct OnOff",
+   "7": "Direct Gain",
+   "8": "Direct Pan",
+   "9": "EQLowOnOff",
+   "10": "EQLowGain",
+   "11": "EQLowFrq",
+   "12": "EQHighOnOff",
+   "13": "EQHighGain",
+   "14": "EQHighFrq",
+   "15": "Voice1 OnOff",
+   "16": "Voice1 Gain",
+   "17": "Voice1 Pan",
+   "18": "Voice1 Delay",
+   "19": "Voice1 Feedback",
+   "20": "Voice1 Octaver",
+   "21": "Voice1 Detune",
+   "22": "Voice1 Depth",
+   "23": "Voice1 Rate",
+   "24": "Voice2 OnOff",
+   "25": "Voice2 Gain",
+   "26": "Voice2 Pan",
+   "27": "Voice2 Delay",
+   "28": "Voice2 Feedback",
+   "29": "Voice2 Octaver",
+   "30": "Voice2 Detune",
+   "31": "Voice2 Depth",
+   "32": "Voice2 Rate",
+   "33": "Source1",
+   "34": "Source2",
+   "165": "Bypass",
+   "166": "Wet",
+   "167": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "3": [
+    "0 ",
+    "1 "
+   ],
+   "4": [
+    "80Hz ",
+    "20Hz "
+   ],
+   "5": [
+    "No ",
+    "Yes "
+   ],
+   "6": [
+    "Off ",
+    "On "
+   ],
+   "9": [
+    "Off ",
+    "On "
+   ],
+   "12": [
+    "Off ",
+    "On "
+   ],
+   "15": [
+    "Off ",
+    "On "
+   ],
+   "20": [
+    "Off ",
+    "On "
+   ],
+   "24": [
+    "Off ",
+    "On "
+   ],
+   "29": [
+    "Off ",
+    "On "
+   ],
+   "33": [
+    "L ",
+    "L+R ",
+    "L-R "
+   ],
+   "34": [
+    "R ",
+    "R+L ",
+    "R-L "
+   ],
+   "165": [
+    "normal",
+    "bypassed"
+   ],
+   "167": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.doubler4": {
+  "plugin": "VST3:Doubler4 Stereo (Waves)",
+  "format": "VST3",
+  "count": 186,
+  "fingerprint": "e6d8eadb93f7",
+  "names": {
+   "0": "Bypass",
+   "1": "Master Gain",
+   "2": "Feedback HiPass",
+   "3": "ResetLFO",
+   "4": "Range",
+   "5": "AlignDirect",
+   "6": "Direct OnOff",
+   "7": "Direct Gain",
+   "8": "Direct Pan",
+   "9": "EQLowOnOff",
+   "10": "EQLowGain",
+   "11": "EQLowFrq",
+   "12": "EQHighOnOff",
+   "13": "EQHighGain",
+   "14": "EQHighFrq",
+   "15": "Voice1 OnOff",
+   "16": "Voice1 Gain",
+   "17": "Voice1 Pan",
+   "18": "Voice1 Delay",
+   "19": "Voice1 Feedback",
+   "20": "Voice1 Octaver",
+   "21": "Voice1 Detune",
+   "22": "Voice1 Depth",
+   "23": "Voice1 Rate",
+   "24": "Voice2 OnOff",
+   "25": "Voice2 Gain",
+   "26": "Voice2 Pan",
+   "27": "Voice2 Delay",
+   "28": "Voice2 Feedback",
+   "29": "Voice2 Octaver",
+   "30": "Voice2 Detune",
+   "31": "Voice2 Depth",
+   "32": "Voice2 Rate",
+   "33": "Voice3 OnOff",
+   "34": "Voice3 Gain",
+   "35": "Voice3 Pan",
+   "36": "Voice3 Delay",
+   "37": "Voice3 Feedback",
+   "38": "Voice3 Octaver",
+   "39": "Voice3 Detune",
+   "40": "Voice3 Depth",
+   "41": "Voice3 Rate",
+   "42": "Voice4 OnOff",
+   "43": "Voice4 Gain",
+   "44": "Voice4 Pan",
+   "45": "Voice4 Delay",
+   "46": "Voice4 Feedback",
+   "47": "Voice4 Octaver",
+   "48": "Voice4 Detune",
+   "49": "Voice4 Depth",
+   "50": "Voice4 Rate",
+   "51": "Source1",
+   "52": "Source2",
+   "183": "Bypass",
+   "184": "Wet",
+   "185": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "3": [
+    "0 ",
+    "1 "
+   ],
+   "4": [
+    "80Hz ",
+    "20Hz "
+   ],
+   "5": [
+    "No ",
+    "Yes "
+   ],
+   "6": [
+    "Off ",
+    "On "
+   ],
+   "9": [
+    "Off ",
+    "On "
+   ],
+   "12": [
+    "Off ",
+    "On "
+   ],
+   "15": [
+    "Off ",
+    "On "
+   ],
+   "20": [
+    "Off ",
+    "On "
+   ],
+   "24": [
+    "Off ",
+    "On "
+   ],
+   "29": [
+    "Off ",
+    "On "
+   ],
+   "33": [
+    "Off ",
+    "On "
+   ],
+   "38": [
+    "Off ",
+    "On "
+   ],
+   "42": [
+    "Off ",
+    "On "
+   ],
+   "47": [
+    "Off ",
+    "On "
+   ],
+   "51": [
+    "L ",
+    "L+R ",
+    "L-R "
+   ],
+   "52": [
+    "R ",
+    "R+L ",
+    "R-L "
+   ],
+   "183": [
+    "normal",
+    "bypassed"
+   ],
+   "185": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.irlive": {
+  "plugin": "VST3:IRLive Stereo (Waves)",
+  "format": "VST3",
+  "count": 136,
+  "fingerprint": "e129903325f5",
+  "names": {
+   "0": "Bypass",
+   "1": "Wet-Dry",
+   "2": "Gain",
+   "133": "Bypass",
+   "134": "Wet",
+   "135": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "133": [
+    "normal",
+    "bypassed"
+   ],
+   "135": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.inphase": {
+  "plugin": "VST3:InPhase Stereo (Waves)",
+  "format": "VST3",
+  "count": 155,
+  "fingerprint": "05253f6da7a4",
+  "names": {
+   "0": "Bypass",
+   "1": "Alpha Process",
+   "2": "Alpha Phase Flip",
+   "3": "Alpha Gain",
+   "4": "Alpha Type 1",
+   "5": "Alpha Freq 1",
+   "6": "Alpha Q 1",
+   "7": "Alpha Type 2",
+   "8": "Alpha Freq 2",
+   "9": "Alpha Q 2",
+   "10": "Alpha Delay",
+   "11": "Beta Phase Flip",
+   "12": "Beta Gain",
+   "13": "Beta Type 1",
+   "14": "Beta Freq 1",
+   "15": "Beta Q 1",
+   "16": "Beta Type 2",
+   "17": "Beta Freq 2",
+   "18": "Beta Q 2",
+   "19": "Beta Delay",
+   "20": "Monitor",
+   "21": "Capture",
+   "152": "Bypass",
+   "153": "Wet",
+   "154": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "1": [
+    "CH1 ",
+    "CH1/2 "
+   ],
+   "2": [
+    "Off ",
+    "On "
+   ],
+   "4": [
+    "Off ",
+    "Shelf ",
+    "Bell "
+   ],
+   "7": [
+    "Off ",
+    "Shelf ",
+    "Bell "
+   ],
+   "11": [
+    "Off ",
+    "On "
+   ],
+   "13": [
+    "Off ",
+    "Shelf ",
+    "Bell "
+   ],
+   "16": [
+    "Off ",
+    "Shelf ",
+    "Bell "
+   ],
+   "20": [
+    "Stereo mix ",
+    "Mono mix ",
+    "Src A ",
+    "Src B "
+   ],
+   "21": [
+    "Trigger ",
+    "Capturing "
+   ],
+   "152": [
+    "normal",
+    "bypassed"
+   ],
+   "154": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.inphase-lt": {
+  "plugin": "VST3:InPhase LT Stereo (Waves)",
+  "format": "VST3",
+  "count": 140,
+  "fingerprint": "9835eded6ae1",
+  "names": {
+   "0": "Bypass",
+   "1": "Alpha Phase Flip",
+   "2": "Alpha Gain",
+   "3": "Alpha Type 1",
+   "4": "Alpha Freq 1",
+   "5": "Alpha Q 1",
+   "6": "Alpha Delay",
+   "137": "Bypass",
+   "138": "Wet",
+   "139": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "1": [
+    "Off ",
+    "On "
+   ],
+   "3": [
+    "Off ",
+    "Shelf ",
+    "Bell "
+   ],
+   "137": [
+    "normal",
+    "bypassed"
+   ],
+   "139": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.inphase-lt-live": {
+  "plugin": "VST3:InPhase LT Live Stereo (Waves)",
+  "format": "VST3",
+  "count": 140,
+  "fingerprint": "9835eded6ae1",
+  "names": {
+   "0": "Bypass",
+   "1": "Alpha Phase Flip",
+   "2": "Alpha Gain",
+   "3": "Alpha Type 1",
+   "4": "Alpha Freq 1",
+   "5": "Alpha Q 1",
+   "6": "Alpha Delay",
+   "137": "Bypass",
+   "138": "Wet",
+   "139": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "1": [
+    "Off ",
+    "On "
+   ],
+   "3": [
+    "Off ",
+    "Shelf ",
+    "Bell "
+   ],
+   "137": [
+    "normal",
+    "bypassed"
+   ],
+   "139": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.inphase-live": {
+  "plugin": "VST3:InPhase Live Stereo (Waves)",
+  "format": "VST3",
+  "count": 155,
+  "fingerprint": "05253f6da7a4",
+  "names": {
+   "0": "Bypass",
+   "1": "Alpha Process",
+   "2": "Alpha Phase Flip",
+   "3": "Alpha Gain",
+   "4": "Alpha Type 1",
+   "5": "Alpha Freq 1",
+   "6": "Alpha Q 1",
+   "7": "Alpha Type 2",
+   "8": "Alpha Freq 2",
+   "9": "Alpha Q 2",
+   "10": "Alpha Delay",
+   "11": "Beta Phase Flip",
+   "12": "Beta Gain",
+   "13": "Beta Type 1",
+   "14": "Beta Freq 1",
+   "15": "Beta Q 1",
+   "16": "Beta Type 2",
+   "17": "Beta Freq 2",
+   "18": "Beta Q 2",
+   "19": "Beta Delay",
+   "20": "Monitor",
+   "21": "Capture",
+   "152": "Bypass",
+   "153": "Wet",
+   "154": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "1": [
+    "CH1 ",
+    "CH1/2 "
+   ],
+   "2": [
+    "Off ",
+    "On "
+   ],
+   "4": [
+    "Off ",
+    "Shelf ",
+    "Bell "
+   ],
+   "7": [
+    "Off ",
+    "Shelf ",
+    "Bell "
+   ],
+   "11": [
+    "Off ",
+    "On "
+   ],
+   "13": [
+    "Off ",
+    "Shelf ",
+    "Bell "
+   ],
+   "16": [
+    "Off ",
+    "Shelf ",
+    "Bell "
+   ],
+   "20": [
+    "Stereo mix ",
+    "Mono mix ",
+    "Src A ",
+    "Src B "
+   ],
+   "21": [
+    "Trigger ",
+    "Capturing "
+   ],
+   "152": [
+    "normal",
+    "bypassed"
+   ],
+   "154": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.kramer-hls": {
+  "plugin": "VST3:Kramer HLS Stereo (Waves)",
+  "format": "VST3",
+  "count": 150,
+  "fingerprint": "1ec914edea84",
+  "names": {
+   "0": "Bypass",
+   "1": "Source",
+   "2": "Input Gain",
+   "3": "Preamp",
+   "4": "Analog",
+   "5": "EQ Cut",
+   "6": "HF Gain",
+   "7": "Mid Frequency",
+   "8": "Mid Gain",
+   "9": "MID Mode",
+   "10": "Lo Freq/Cut",
+   "11": "Lo Boost",
+   "12": "Meter Select",
+   "13": "Noise",
+   "14": "Output Gain",
+   "15": "Phase",
+   "16": "VU Calibrate",
+   "147": "Bypass",
+   "148": "Wet",
+   "149": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "1": [
+    "LINE ",
+    "MIC "
+   ],
+   "3": [
+    "20 ",
+    "30 ",
+    "40 ",
+    "50 ",
+    "60 ",
+    "70 "
+   ],
+   "4": [
+    "Off ",
+    "60Hz ",
+    "50Hz "
+   ],
+   "5": [
+    "OUT ",
+    "IN "
+   ],
+   "6": [
+    "-16 ",
+    "-12 ",
+    "-8 ",
+    "-4 ",
+    "0 ",
+    "4 ",
+    "8 ",
+    "12 "
+   ],
+   "7": [
+    "0.7 KHz",
+    "1 KHz",
+    "1.4 KHz",
+    "2 KHz",
+    "2.8 KHz",
+    "3.5 KHz",
+    "4.5 KHz",
+    "6 KHz"
+   ],
+   "9": [
+    "TR ",
+    "PK "
+   ],
+   "10": [
+    "400Hz ",
+    "250Hz ",
+    "120Hz ",
+    "60Hz ",
+    "0 ",
+    "-3 ",
+    "-6 ",
+    "-9 ",
+    "-12 ",
+    "-15 "
+   ],
+   "12": [
+    "in ",
+    "out "
+   ],
+   "13": [
+    "ORIG ",
+    "LO "
+   ],
+   "15": [
+    "in phase ",
+    "out phase "
+   ],
+   "16": [
+    "8 dB",
+    "9 dB",
+    "10 dB",
+    "11 dB",
+    "12 dB",
+    "13 dB",
+    "14 dB",
+    "15 dB",
+    "16 dB",
+    "17 dB",
+    "18 dB",
+    "19 dB",
+    "20 dB",
+    "21 dB",
+    "22 dB",
+    "23 dB",
+    "24 dB"
+   ],
+   "147": [
+    "normal",
+    "bypassed"
+   ],
+   "149": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.kramer-tape": {
+  "plugin": "VST3:Kramer Tape Stereo (Waves)",
+  "format": "VST3",
+  "count": 149,
+  "fingerprint": "9811e088217b",
+  "names": {
+   "0": "Bypass",
+   "1": "Record Level",
+   "2": "Speed",
+   "3": "Monitor",
+   "4": "Bias",
+   "5": "Flux",
+   "6": "Wow and Flutter",
+   "7": "Noise",
+   "8": "Delay Time",
+   "9": "Delay Level",
+   "10": "Delay Type",
+   "11": "Low Pass",
+   "12": "Playback Level",
+   "13": "VU Calibration",
+   "14": "Meter",
+   "15": "Link I/O",
+   "146": "Bypass",
+   "147": "Wet",
+   "148": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "2": [
+    "7.5ips ",
+    "15ips "
+   ],
+   "3": [
+    "Input ",
+    "Repro "
+   ],
+   "4": [
+    "Nominal Bias ",
+    "Over Bias "
+   ],
+   "10": [
+    "FeedBack ",
+    "Slap "
+   ],
+   "13": [
+    "8 dB",
+    "9 dB",
+    "10 dB",
+    "11 dB",
+    "12 dB",
+    "13 dB",
+    "14 dB",
+    "15 dB",
+    "16 dB",
+    "17 dB",
+    "18 dB",
+    "19 dB",
+    "20 dB",
+    "21 dB",
+    "22 dB",
+    "23 dB",
+    "24 dB"
+   ],
+   "14": [
+    "Output ",
+    "Input "
+   ],
+   "15": [
+    "Unlinked ",
+    "Linked "
+   ],
+   "146": [
+    "normal",
+    "bypassed"
+   ],
+   "148": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.l4-ultramaximizer": {
+  "plugin": "VST3:L4 Ultramaximizer Stereo (Waves)",
+  "format": "VST3",
+  "count": 141,
+  "fingerprint": "6af4b31b323c",
+  "names": {
+   "0": "Bypass",
+   "1": "Clip",
+   "2": "Release",
+   "3": "Threshold",
+   "4": "Stereo Link",
+   "5": "Ceiling",
+   "6": "Over Sampling",
+   "7": "Upward",
+   "138": "Bypass",
+   "139": "Wet",
+   "140": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "6": [
+    "Off ",
+    "x2 ",
+    "x4 ",
+    "x8 ",
+    "x16 "
+   ],
+   "138": [
+    "normal",
+    "bypassed"
+   ],
+   "140": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.magma-bb-tubes": {
+  "plugin": "VST3:Magma BB Tubes Stereo (Waves)",
+  "format": "VST3",
+  "count": 144,
+  "fingerprint": "8e2fbaf5b304",
+  "names": {
+   "0": "Bypass",
+   "1": "Out",
+   "2": "Beast",
+   "3": "Beauty",
+   "4": "TonePre",
+   "5": "TonePost",
+   "6": "BassRelief",
+   "7": "Sensitivity",
+   "8": "Transformer On/Off",
+   "9": "Mix",
+   "10": "BeastType",
+   "141": "Bypass",
+   "142": "Wet",
+   "143": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "4": [
+    "-9.0 dB ",
+    "-8.5 dB ",
+    "-8.0 dB ",
+    "-7.5 dB ",
+    "-7.0 dB ",
+    "-6.5 dB ",
+    "-6.0 dB ",
+    "-5.5 dB ",
+    "-5.0 dB ",
+    "-4.5 dB ",
+    "-4.0 dB ",
+    "-3.5 dB ",
+    "-3.0 dB ",
+    "-2.5 dB ",
+    "-2.0 dB ",
+    "-1.5 dB ",
+    "-1.0 dB ",
+    "-0.5 dB ",
+    "0.0 dB ",
+    "0.5 dB ",
+    "1.0 dB ",
+    "1.5 dB ",
+    "2.0 dB ",
+    "2.5 dB ",
+    "3.0 dB ",
+    "3.5 dB ",
+    "4.0 dB ",
+    "4.5 dB ",
+    "5.0 dB ",
+    "5.5 dB ",
+    "6.0 dB ",
+    "6.5 dB ",
+    "7.0 dB ",
+    "7.5 dB ",
+    "8.0 dB ",
+    "8.5 dB ",
+    "9.0 dB "
+   ],
+   "5": [
+    "-9.0 dB ",
+    "-8.5 dB ",
+    "-8.0 dB ",
+    "-7.5 dB ",
+    "-7.0 dB ",
+    "-6.5 dB ",
+    "-6.0 dB ",
+    "-5.5 dB ",
+    "-5.0 dB ",
+    "-4.5 dB ",
+    "-4.0 dB ",
+    "-3.5 dB ",
+    "-3.0 dB ",
+    "-2.5 dB ",
+    "-2.0 dB ",
+    "-1.5 dB ",
+    "-1.0 dB ",
+    "-0.5 dB ",
+    "0.0 dB ",
+    "0.5 dB ",
+    "1.0 dB ",
+    "1.5 dB ",
+    "2.0 dB ",
+    "2.5 dB ",
+    "3.0 dB ",
+    "3.5 dB ",
+    "4.0 dB ",
+    "4.5 dB ",
+    "5.0 dB ",
+    "5.5 dB ",
+    "6.0 dB ",
+    "6.5 dB ",
+    "7.0 dB ",
+    "7.5 dB ",
+    "8.0 dB ",
+    "8.5 dB ",
+    "9.0 dB "
+   ],
+   "8": [
+    "Off ",
+    "On "
+   ],
+   "10": [
+    "Type A ",
+    "Type B "
+   ],
+   "141": [
+    "normal",
+    "bypassed"
+   ],
+   "143": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.magma-channel-strip": {
+  "plugin": "VST3:Magma Channel Strip Stereo (Waves)",
+  "format": "VST3",
+  "count": 147,
+  "fingerprint": "ca57930f822a",
+  "names": {
+   "0": "Bypass",
+   "1": "Sensitivity",
+   "2": "Drive",
+   "3": "Smash",
+   "4": "Bass",
+   "5": "Mid",
+   "6": "High",
+   "7": "Mid freq",
+   "8": "Comp",
+   "9": "Expander",
+   "10": "Output",
+   "11": "HPF",
+   "12": "Expand/Gate",
+   "13": "Phase Invert",
+   "144": "Bypass",
+   "145": "Wet",
+   "146": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "3": [
+    "Off ",
+    "On "
+   ],
+   "11": [
+    "Off ",
+    "60Hz ",
+    "110Hz "
+   ],
+   "12": [
+    "Exp ",
+    "Gate "
+   ],
+   "13": [
+    "Off ",
+    "On "
+   ],
+   "144": [
+    "normal",
+    "bypassed"
+   ],
+   "146": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.magma-lil-tube": {
+  "plugin": "VST3:Magma Lil Tube Stereo (Waves)",
+  "format": "VST3",
+  "count": 137,
+  "fingerprint": "6bfaa5ff8823",
+  "names": {
+   "0": "Bypass",
+   "1": "Out",
+   "2": "Drive",
+   "3": "Sensitivity",
+   "134": "Bypass",
+   "135": "Wet",
+   "136": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "3": [
+    "Soft ",
+    "Normal ",
+    "High "
+   ],
+   "134": [
+    "normal",
+    "bypassed"
+   ],
+   "136": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.maxxbass": {
+  "plugin": "VST3:MaxxBass Stereo (Waves)",
+  "format": "VST3",
+  "count": 143,
+  "fingerprint": "7291fa777906",
+  "names": {
+   "0": "Bypass",
+   "1": "Input gain",
+   "2": "Orig Bass gain",
+   "3": "Ratio",
+   "4": "Harmonics gain",
+   "5": "Harmonics Decay",
+   "6": "Response",
+   "7": "Monitor",
+   "8": "Highpass",
+   "9": "Frequency",
+   "140": "Bypass",
+   "141": "Wet",
+   "142": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "7": [
+    "Audio ",
+    "MaxxBass ",
+    "OrigBass "
+   ],
+   "8": [
+    "6dB/Octave ",
+    "12dB/Octave ",
+    "24dB/Octave "
+   ],
+   "140": [
+    "normal",
+    "bypassed"
+   ],
+   "142": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.puigchild-660": {
+  "plugin": "VST3:PuigChild 660 Mono (Waves)",
+  "format": "VST3",
+  "count": 140,
+  "fingerprint": "cc28dd629385",
+  "names": {
+   "0": "Bypass",
+   "1": "OnOff",
+   "2": "Mains",
+   "3": "Input",
+   "4": "Threshold",
+   "5": "Time Constant",
+   "6": "Output",
+   "137": "Bypass",
+   "138": "Wet",
+   "139": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "1": [
+    "Off ",
+    "On "
+   ],
+   "2": [
+    "60Hz ",
+    "Off ",
+    "50Hz "
+   ],
+   "3": [
+    "20 ",
+    "19 ",
+    "18 ",
+    "17 ",
+    "16 ",
+    "15 ",
+    "14 ",
+    "13 ",
+    "12 ",
+    "11 ",
+    "10 ",
+    "9 ",
+    "8 ",
+    "7 ",
+    "6 ",
+    "5 ",
+    "4 ",
+    "3 ",
+    "2 ",
+    "1 ",
+    "0 "
+   ],
+   "5": [
+    "1 ",
+    "2 ",
+    "3 ",
+    "4 ",
+    "5 ",
+    "6 "
+   ],
+   "137": [
+    "normal",
+    "bypassed"
+   ],
+   "139": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.puigchild-670": {
+  "plugin": "VST3:PuigChild 670 Stereo (Waves)",
+  "format": "VST3",
+  "count": 145,
+  "fingerprint": "c2843d2341d7",
+  "names": {
+   "0": "Bypass",
+   "1": "OnOff",
+   "2": "Link",
+   "3": "Mains",
+   "4": "Left Input",
+   "5": "Left Threshold",
+   "6": "Left Time Constant",
+   "7": "Left Output",
+   "8": "Right Input",
+   "9": "Right Threshold",
+   "10": "Right Time Constant",
+   "11": "Right Output",
+   "142": "Bypass",
+   "143": "Wet",
+   "144": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "1": [
+    "Off ",
+    "On "
+   ],
+   "2": [
+    "Left/Right ",
+    "Linked ",
+    "Lat/Ver "
+   ],
+   "3": [
+    "60Hz ",
+    "Off ",
+    "50Hz "
+   ],
+   "4": [
+    "20 ",
+    "19 ",
+    "18 ",
+    "17 ",
+    "16 ",
+    "15 ",
+    "14 ",
+    "13 ",
+    "12 ",
+    "11 ",
+    "10 ",
+    "9 ",
+    "8 ",
+    "7 ",
+    "6 ",
+    "5 ",
+    "4 ",
+    "3 ",
+    "2 ",
+    "1 ",
+    "0 "
+   ],
+   "6": [
+    "1 ",
+    "2 ",
+    "3 ",
+    "4 ",
+    "5 ",
+    "6 "
+   ],
+   "8": [
+    "20 ",
+    "19 ",
+    "18 ",
+    "17 ",
+    "16 ",
+    "15 ",
+    "14 ",
+    "13 ",
+    "12 ",
+    "11 ",
+    "10 ",
+    "9 ",
+    "8 ",
+    "7 ",
+    "6 ",
+    "5 ",
+    "4 ",
+    "3 ",
+    "2 ",
+    "1 ",
+    "0 "
+   ],
+   "10": [
+    "1 ",
+    "2 ",
+    "3 ",
+    "4 ",
+    "5 ",
+    "6 "
+   ],
+   "142": [
+    "normal",
+    "bypassed"
+   ],
+   "144": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.rbass": {
+  "plugin": "VST3:RBass Stereo (Waves)",
+  "format": "VST3",
+  "count": 138,
+  "fingerprint": "f1c7253986f6",
+  "names": {
+   "0": "Bypass",
+   "1": "Frequency",
+   "2": "Intensity",
+   "3": "Out Gain",
+   "4": "Orig. In-Out",
+   "135": "Bypass",
+   "136": "Wet",
+   "137": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "4": [
+    "In ",
+    "Out "
+   ],
+   "135": [
+    "normal",
+    "bypassed"
+   ],
+   "137": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.rdeesser": {
+  "plugin": "VST3:RDeEsser Stereo (Waves)",
+  "format": "VST3",
+  "count": 140,
+  "fingerprint": "fef18c396eda",
+  "names": {
+   "0": "Bypass",
+   "1": "Freq",
+   "2": "FilterType",
+   "3": "FilterMode",
+   "4": "Range",
+   "5": "Threshold",
+   "6": "Monitor",
+   "137": "Bypass",
+   "138": "Wet",
+   "139": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "2": [
+    "HighPass ",
+    "BandPass "
+   ],
+   "3": [
+    "Split ",
+    "WideBand "
+   ],
+   "6": [
+    "Audio ",
+    "SideChain "
+   ],
+   "137": [
+    "normal",
+    "bypassed"
+   ],
+   "139": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.renaissance-axx": {
+  "plugin": "VST3:Renaissance Axx Stereo (Waves)",
+  "format": "VST3",
+  "count": 137,
+  "fingerprint": "37655623db0e",
+  "names": {
+   "0": "Bypass",
+   "1": "Gain",
+   "2": "Threshold",
+   "3": "Attack",
+   "134": "Bypass",
+   "135": "Wet",
+   "136": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "134": [
+    "normal",
+    "bypassed"
+   ],
+   "136": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.s1-imager": {
+  "plugin": "VST3:S1 Imager Stereo (Waves)",
+  "format": "VST3",
+  "count": 142,
+  "fingerprint": "64035aab4d7a",
+  "names": {
+   "0": "Bypass",
+   "1": "Gain",
+   "2": "Width",
+   "3": "Rotation",
+   "4": "Asymmetry",
+   "5": "Swap",
+   "6": "INV L",
+   "7": "INV R",
+   "8": "MS/LR Input",
+   "139": "Bypass",
+   "140": "Wet",
+   "141": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "5": [
+    "Off ",
+    "On "
+   ],
+   "6": [
+    "+ ",
+    "- "
+   ],
+   "7": [
+    "+ ",
+    "- "
+   ],
+   "8": [
+    "L-input-R ",
+    "M-input-S "
+   ],
+   "139": [
+    "normal",
+    "bypassed"
+   ],
+   "141": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.s1-ms-matrix": {
+  "plugin": "VST3:S1 MS Matrix Stereo (Waves)",
+  "format": "VST3",
+  "count": 134,
+  "fingerprint": "1cf669e78bed",
+  "names": {
+   "0": "Bypass",
+   "131": "Bypass",
+   "132": "Wet",
+   "133": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "131": [
+    "normal",
+    "bypassed"
+   ],
+   "133": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.s1-shuffler": {
+  "plugin": "VST3:S1 Shuffler Stereo (Waves)",
+  "format": "VST3",
+  "count": 145,
+  "fingerprint": "3275275c4f74",
+  "names": {
+   "0": "Bypass",
+   "1": "Gain",
+   "2": "Width",
+   "3": "Shuffle",
+   "4": "Frequency",
+   "5": "Rotation",
+   "6": "Asymmetry",
+   "7": "Swap",
+   "8": "INV L",
+   "9": "INV R",
+   "10": "MS/LR Input",
+   "11": "Bass Trim",
+   "142": "Bypass",
+   "143": "Wet",
+   "144": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "3": [
+    "1.0 ",
+    "1.1 ",
+    "1.2 ",
+    "1.3 ",
+    "1.4 ",
+    "1.5 ",
+    "1.6 ",
+    "1.7 ",
+    "1.8 ",
+    "1.9 ",
+    "2.0 ",
+    "2.1 ",
+    "2.2 ",
+    "2.3 ",
+    "2.4 ",
+    "2.5 ",
+    "2.6 ",
+    "2.7 ",
+    "2.8 ",
+    "2.9 ",
+    "3.0 "
+   ],
+   "7": [
+    "Off ",
+    "On "
+   ],
+   "8": [
+    "+ ",
+    "- "
+   ],
+   "9": [
+    "+ ",
+    "- "
+   ],
+   "10": [
+    "L-input-R ",
+    "M-input-S "
+   ],
+   "142": [
+    "normal",
+    "bypassed"
+   ],
+   "144": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.ssl-ev2-channel": {
+  "plugin": "VST3:SSL EV2 Channel Stereo (Waves)",
+  "format": "VST3",
+  "count": 177,
+  "fingerprint": "3668e0d13556",
+  "names": {
+   "0": "Bypass",
+   "1": "Line",
+   "2": "Mic",
+   "3": "Analog",
+   "4": "20db Pad",
+   "5": "Phase",
+   "6": "HP",
+   "7": "LP",
+   "8": "HP On/Off",
+   "9": "LP On/Off",
+   "10": "Split",
+   "11": "EQ Bypass",
+   "12": "EQ Type",
+   "13": "Dyn SC",
+   "14": "LF Bell",
+   "15": "LF Gain",
+   "16": "LF Freq",
+   "17": "LMF Gain",
+   "18": "LMF Freq",
+   "19": "LMF Q",
+   "20": "HMF Gain",
+   "21": "HMF Freq",
+   "22": "HMF Q",
+   "23": "Listen",
+   "24": "HF Bell",
+   "25": "HF Gain",
+   "26": "HF Freq",
+   "27": "Dynamics Bypass",
+   "28": "CH Out",
+   "29": "Comp Threshold",
+   "30": "Comp Ratio",
+   "31": "Comp Attack",
+   "32": "Comp Release",
+   "33": "Gate/Exp",
+   "34": "Gate Threshold",
+   "35": "Gate Range",
+   "36": "Gate Attack",
+   "37": "Gate Release",
+   "38": "Output",
+   "39": "Width",
+   "40": "Extra Width",
+   "41": "Width Filter",
+   "42": "Meter In/Out",
+   "43": "SideChain",
+   "174": "Bypass",
+   "175": "Wet",
+   "176": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "3": [
+    "Off ",
+    "On "
+   ],
+   "4": [
+    "Off ",
+    "-20db "
+   ],
+   "5": [
+    "Off ",
+    "On "
+   ],
+   "8": [
+    "Off ",
+    "On "
+   ],
+   "9": [
+    "Off ",
+    "On "
+   ],
+   "10": [
+    "Off ",
+    "On "
+   ],
+   "11": [
+    "Off ",
+    "On "
+   ],
+   "12": [
+    "Black ",
+    "Brown "
+   ],
+   "13": [
+    "Off ",
+    "On "
+   ],
+   "14": [
+    "Off ",
+    "On "
+   ],
+   "23": [
+    "Off ",
+    "On "
+   ],
+   "24": [
+    "Off ",
+    "On "
+   ],
+   "27": [
+    "Off ",
+    "On "
+   ],
+   "28": [
+    "Off ",
+    "On "
+   ],
+   "31": [
+    "Fast ",
+    "Slow "
+   ],
+   "33": [
+    "Gate ",
+    "Exp "
+   ],
+   "36": [
+    "Fast ",
+    "Slow "
+   ],
+   "40": [
+    "Off ",
+    "On "
+   ],
+   "41": [
+    "Off ",
+    "On "
+   ],
+   "42": [
+    "Meter Out ",
+    "Meter In "
+   ],
+   "43": [
+    " "
+   ],
+   "174": [
+    "normal",
+    "bypassed"
+   ],
+   "176": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.sslchannel": {
+  "plugin": "VST3:SSLChannel Stereo (Waves)",
+  "format": "VST3",
+  "count": 167,
+  "fingerprint": "afacf09bcce3",
+  "names": {
+   "0": "Bypass",
+   "1": "Analog",
+   "2": "CompThresh",
+   "3": "CompRatio",
+   "4": "CompFast",
+   "5": "CompRelease",
+   "6": "ExpAttack",
+   "7": "ExpRelease",
+   "8": "ExpThresh",
+   "9": "ExpRange",
+   "10": "ExpGate",
+   "11": "EQBypass",
+   "12": "EQDynamic",
+   "13": "DynamicBypass",
+   "14": "DynaminCHOut",
+   "15": "FilterSplit",
+   "16": "HP Frq",
+   "17": "LP Frq",
+   "18": "LF Gain",
+   "19": "LF Frq",
+   "20": "LF Type",
+   "21": "LMF Gain",
+   "22": "LMF Frq",
+   "23": "LMF Q",
+   "24": "HMF Gain",
+   "25": "HMF Frq",
+   "26": "HMF Q",
+   "27": "HF Type",
+   "28": "HF Gain",
+   "29": "HF Frq",
+   "30": "Gain",
+   "31": "VUInOut",
+   "32": "PhaseReverse",
+   "33": "InputLevel",
+   "164": "Bypass",
+   "165": "Wet",
+   "166": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "1": [
+    "Off ",
+    "On "
+   ],
+   "4": [
+    "Off ",
+    "On "
+   ],
+   "6": [
+    "Off ",
+    "On "
+   ],
+   "10": [
+    "Exp ",
+    "Gate "
+   ],
+   "11": [
+    "Off ",
+    "On "
+   ],
+   "12": [
+    "Off ",
+    "On "
+   ],
+   "13": [
+    "Off ",
+    "On "
+   ],
+   "14": [
+    "Off ",
+    "On "
+   ],
+   "15": [
+    "Off ",
+    "On "
+   ],
+   "20": [
+    "Off ",
+    "On "
+   ],
+   "27": [
+    "Off ",
+    "On "
+   ],
+   "31": [
+    "Input ",
+    "Output "
+   ],
+   "32": [
+    "+ ",
+    "- "
+   ],
+   "164": [
+    "normal",
+    "bypassed"
+   ],
+   "166": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.sslcomp": {
+  "plugin": "VST3:SSLComp Stereo (Waves)",
+  "format": "VST3",
+  "count": 146,
+  "fingerprint": "9aa36912c4bc",
+  "names": {
+   "0": "Bypass",
+   "1": "Thresh",
+   "2": "Makeup",
+   "3": "Attack",
+   "4": "Release",
+   "5": "Ratio",
+   "6": "Rate-S",
+   "7": "IN",
+   "8": "ANLG",
+   "9": "AutoFade",
+   "10": "Mix",
+   "11": "Trim",
+   "12": "SC Filter",
+   "143": "Bypass",
+   "144": "Wet",
+   "145": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "3": [
+    ".1ms ",
+    ".3ms ",
+    "1ms ",
+    "3ms ",
+    "10ms ",
+    "30ms "
+   ],
+   "4": [
+    ".1s ms",
+    ".3s ms",
+    ".6s ms",
+    "1.2s ms",
+    "Auto ms"
+   ],
+   "5": [
+    "2:1 ",
+    "4:1 ",
+    "10:1 "
+   ],
+   "7": [
+    "Out ",
+    "In "
+   ],
+   "8": [
+    "Out ",
+    "In "
+   ],
+   "9": [
+    "Off ",
+    "Out ",
+    "In "
+   ],
+   "143": [
+    "normal",
+    "bypassed"
+   ],
+   "145": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.ssleq": {
+  "plugin": "VST3:SSLEQ Stereo (Waves)",
+  "format": "VST3",
+  "count": 152,
+  "fingerprint": "ce75091b6c78",
+  "names": {
+   "0": "Bypass",
+   "1": "HP On/Off",
+   "2": "LF Gain",
+   "3": "LMF Gain",
+   "4": "LMF Div3",
+   "5": "HMF Mul3",
+   "6": "HMF Gain",
+   "7": "HF Gain",
+   "8": "Gain",
+   "9": "HP Frq",
+   "10": "LF Frq",
+   "11": "LMF Q",
+   "12": "LMF Frq",
+   "13": "HMF Q",
+   "14": "HMF Frq",
+   "15": "HF Frq",
+   "16": "Analog",
+   "17": "EQ IN",
+   "18": "Phase Rev",
+   "149": "Bypass",
+   "150": "Wet",
+   "151": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "1": [
+    "Out ",
+    "In "
+   ],
+   "4": [
+    "Out ",
+    "In "
+   ],
+   "5": [
+    "Out ",
+    "In "
+   ],
+   "16": [
+    "Out ",
+    "In "
+   ],
+   "17": [
+    "Out ",
+    "In "
+   ],
+   "18": [
+    "+ ",
+    "- "
+   ],
+   "149": [
+    "normal",
+    "bypassed"
+   ],
+   "151": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.sslgchannel": {
+  "plugin": "VST3:SSLGChannel Stereo (Waves)",
+  "format": "VST3",
+  "count": 167,
+  "fingerprint": "819169f2043e",
+  "names": {
+   "0": "Bypass",
+   "1": "Analog",
+   "2": "CompThresh",
+   "3": "CompRatio",
+   "4": "CompFast",
+   "5": "CompRelease",
+   "6": "ExpAttack",
+   "7": "ExpRelease",
+   "8": "ExpThresh",
+   "9": "ExpRange",
+   "10": "ExpGate",
+   "11": "EQBypass",
+   "12": "EQDynamic",
+   "13": "DynamicBypass",
+   "14": "DynaminCHOut",
+   "15": "FilterSplit",
+   "16": "HP Frq",
+   "17": "LP Frq",
+   "18": "LF Gain",
+   "19": "LF Frq",
+   "20": "LMF div3",
+   "21": "LMF Gain",
+   "22": "LMF Frq",
+   "23": "LMF Q",
+   "24": "HMF Gain",
+   "25": "HMF Frq",
+   "26": "HMF Q",
+   "27": "HMF X3",
+   "28": "HF Gain",
+   "29": "HF Frq",
+   "30": "Gain",
+   "31": "VUInOut",
+   "32": "PhaseReverse",
+   "33": "InputLevel",
+   "164": "Bypass",
+   "165": "Wet",
+   "166": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "1": [
+    "Off ",
+    "On "
+   ],
+   "4": [
+    "Off ",
+    "On "
+   ],
+   "6": [
+    "Off ",
+    "On "
+   ],
+   "10": [
+    "Exp ",
+    "Gate "
+   ],
+   "11": [
+    "Off ",
+    "On "
+   ],
+   "12": [
+    "Off ",
+    "On "
+   ],
+   "13": [
+    "Off ",
+    "On "
+   ],
+   "14": [
+    "Off ",
+    "On "
+   ],
+   "15": [
+    "Off ",
+    "On "
+   ],
+   "20": [
+    "Off ",
+    "On "
+   ],
+   "27": [
+    "Off ",
+    "On "
+   ],
+   "31": [
+    "Input ",
+    "Output "
+   ],
+   "32": [
+    "+ ",
+    "- "
+   ],
+   "164": [
+    "normal",
+    "bypassed"
+   ],
+   "166": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.saphira": {
+  "plugin": "VST3:Saphira Stereo (Waves)",
+  "format": "VST3",
+  "count": 179,
+  "fingerprint": "41bbedbc8d11",
+  "names": {
+   "0": "Bypass",
+   "1": "Edge Send",
+   "2": "Edge Return",
+   "3": "Warmth Send",
+   "4": "Warmth Return",
+   "5": "Edge On/Off",
+   "6": "Warmth On/Off",
+   "7": "Harmonics Modes",
+   "8": "Tape Speed",
+   "9": "Tape Depth",
+   "10": "Tape Depth On/Off",
+   "11": "EQ Bypass",
+   "12": "Display",
+   "13": "Edge Band1 Gain",
+   "14": "Edge Band1 Freq",
+   "15": "Edge Band1 Type",
+   "16": "Edge Band1 On/Off",
+   "17": "Edge Band2 Gain",
+   "18": "Edge Band2 Freq",
+   "19": "Edge Band2 Q",
+   "20": "Edge Band2 On/Off",
+   "21": "Edge Band3 Gain",
+   "22": "Edge Band3 Freq",
+   "23": "Edge Band3 Q",
+   "24": "Edge Band3 On/Off",
+   "25": "Edge Band4 Gain",
+   "26": "Edge Band4 Freq",
+   "27": "Edge Band4 Type",
+   "28": "Edge Band4 On/Off",
+   "29": "Warmth Band1 Gain",
+   "30": "Warmth Band1 Freq",
+   "31": "Warmth Band1 Type",
+   "32": "Warmth Band1 On/Off",
+   "33": "Warmth Band2 Gain",
+   "34": "Warmth Band2 Freq",
+   "35": "Warmth Band2 Q",
+   "36": "Warmth Band2 On/Off",
+   "37": "Warmth Band3 Gain",
+   "38": "Warmth Band3 Freq",
+   "39": "Warmth Band3 Q",
+   "40": "Warmth Band3 On/Off",
+   "41": "Warmth Band4 Gain",
+   "42": "Warmth Band4 Freq",
+   "43": "Warmth Band4 Type",
+   "44": "Warmth Band4 On/Off",
+   "45": "Output",
+   "176": "Bypass",
+   "177": "Wet",
+   "178": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "5": [
+    "Off ",
+    "On "
+   ],
+   "6": [
+    "Off ",
+    "On "
+   ],
+   "7": [
+    "A ",
+    "B ",
+    "C ",
+    "D ",
+    "E ",
+    "F ",
+    "G "
+   ],
+   "8": [
+    "7.5 ",
+    "11.25 ",
+    "15 ",
+    "22.5 ",
+    "30 "
+   ],
+   "10": [
+    "Off ",
+    "On "
+   ],
+   "11": [
+    "Off ",
+    "On "
+   ],
+   "12": [
+    "Harmonics Display ",
+    "EQ Edge ",
+    "EQ Warmth "
+   ],
+   "15": [
+    "HP ",
+    "Low-Shelf "
+   ],
+   "16": [
+    "Off ",
+    "On "
+   ],
+   "20": [
+    "Off ",
+    "On "
+   ],
+   "24": [
+    "Off ",
+    "On "
+   ],
+   "27": [
+    "LP ",
+    "Hi-Shelf "
+   ],
+   "28": [
+    "Off ",
+    "On "
+   ],
+   "31": [
+    "HP ",
+    "Low-Shelf "
+   ],
+   "32": [
+    "Off ",
+    "On "
+   ],
+   "36": [
+    "Off ",
+    "On "
+   ],
+   "40": [
+    "Off ",
+    "On "
+   ],
+   "43": [
+    "LP ",
+    "Hi-Shelf "
+   ],
+   "44": [
+    "Off ",
+    "On "
+   ],
+   "176": [
+    "normal",
+    "bypassed"
+   ],
+   "178": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.scheps-73": {
+  "plugin": "VST3:Scheps 73 Stereo (Waves)",
+  "format": "VST3",
+  "count": 165,
+  "fingerprint": "9e5a4f11beaa",
+  "names": {
+   "0": "Bypass",
+   "1": "PreAmp L/M",
+   "2": "PreAmp R/S",
+   "3": "PreAmp Drive",
+   "4": "PreAmp On/Off",
+   "5": "High On/Off",
+   "6": "High Gain L/M",
+   "7": "High Gain R/S",
+   "8": "Mid On/Off",
+   "9": "Mid Frequency L/M",
+   "10": "Mid Frequency R/S",
+   "11": "Mid Gain L/M",
+   "12": "Mid Gain R/S",
+   "13": "Low On/Off",
+   "14": "Low Frequency L/M",
+   "15": "Low Frequency R/S",
+   "16": "Low Gain L/M",
+   "17": "Low Gain R/S",
+   "18": "High Pass L/M",
+   "19": "High Pass R/S",
+   "20": "High Pass L/M On/Off",
+   "21": "High Pass R/S On/Off",
+   "22": "EQ",
+   "23": "Phase L/M",
+   "24": "Phase R/S",
+   "25": "Monitor",
+   "26": "EQ Mode",
+   "27": "Input L/M",
+   "28": "Input R/S",
+   "29": "Output L/M",
+   "30": "Output R/S",
+   "31": "Link I/O",
+   "162": "Bypass",
+   "163": "Wet",
+   "164": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "1": [
+    "-20L ",
+    "-15L ",
+    "-10L ",
+    "-5L ",
+    "0L ",
+    "5L ",
+    "10L ",
+    "-20M ",
+    "-25M ",
+    "-30M ",
+    "-35M ",
+    "-40M ",
+    "-45M ",
+    "-50M ",
+    "-55M ",
+    "-60M ",
+    "-65M ",
+    "-70M ",
+    "-75M ",
+    "-80M "
+   ],
+   "2": [
+    "-20L ",
+    "-15L ",
+    "-10L ",
+    "-5L ",
+    "0L ",
+    "5L ",
+    "10L ",
+    "-20M ",
+    "-25M ",
+    "-30M ",
+    "-35M ",
+    "-40M ",
+    "-45M ",
+    "-50M ",
+    "-55M ",
+    "-60M ",
+    "-65M ",
+    "-70M ",
+    "-75M ",
+    "-80M "
+   ],
+   "3": [
+    "Off ",
+    "On "
+   ],
+   "4": [
+    "Off ",
+    "On "
+   ],
+   "5": [
+    "Off ",
+    "On "
+   ],
+   "8": [
+    "Off ",
+    "On "
+   ],
+   "9": [
+    "0.36 Hz",
+    "0.7 Hz",
+    "1.6 Hz",
+    "3.2 Hz",
+    "4.8 Hz",
+    "7.2 Hz",
+    "10 Hz"
+   ],
+   "10": [
+    "0.36 Hz",
+    "0.7 Hz",
+    "1.6 Hz",
+    "3.2 Hz",
+    "4.8 Hz",
+    "7.2 Hz",
+    "10 Hz"
+   ],
+   "13": [
+    "Off ",
+    "On "
+   ],
+   "14": [
+    "35 Hz",
+    "60 Hz",
+    "110 Hz",
+    "220 Hz"
+   ],
+   "15": [
+    "35 Hz",
+    "60 Hz",
+    "110 Hz",
+    "220 Hz"
+   ],
+   "18": [
+    "50 Hz",
+    "80 Hz",
+    "160 Hz",
+    "300 Hz"
+   ],
+   "19": [
+    "50 Hz",
+    "80 Hz",
+    "160 Hz",
+    "300 Hz"
+   ],
+   "20": [
+    "Off ",
+    "On "
+   ],
+   "21": [
+    "Off ",
+    "On "
+   ],
+   "22": [
+    "Out ",
+    "In "
+   ],
+   "23": [
+    "Out ",
+    "In "
+   ],
+   "24": [
+    "Out ",
+    "In "
+   ],
+   "25": [
+    "Left ",
+    "Mono ",
+    "Stereo ",
+    "Right "
+   ],
+   "26": [
+    "Stereo ",
+    "Duo ",
+    "MS "
+   ],
+   "31": [
+    "Unlinked ",
+    "Linked "
+   ],
+   "162": [
+    "normal",
+    "bypassed"
+   ],
+   "164": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.sibilance": {
+  "plugin": "VST3:Sibilance Stereo (Waves)",
+  "format": "VST3",
+  "count": 140,
+  "fingerprint": "11428b2d0493",
+  "names": {
+   "0": "Bypass",
+   "1": "Lookahead",
+   "2": "Detection",
+   "3": "Threshold",
+   "4": "Range",
+   "5": "Mode",
+   "6": "Monitor",
+   "137": "Bypass",
+   "138": "Wet",
+   "139": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "1": [
+    "Off ",
+    "On "
+   ],
+   "6": [
+    "Off ",
+    "On "
+   ],
+   "137": [
+    "normal",
+    "bypassed"
+   ],
+   "139": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.sibilance-live": {
+  "plugin": "VST3:Sibilance-Live Stereo (Waves)",
+  "format": "VST3",
+  "count": 139,
+  "fingerprint": "217acf0ce068",
+  "names": {
+   "0": "Bypass",
+   "1": "Detection",
+   "2": "Threshold",
+   "3": "Range",
+   "4": "Mode",
+   "5": "Monitor",
+   "136": "Bypass",
+   "137": "Wet",
+   "138": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "5": [
+    "Off ",
+    "On "
+   ],
+   "136": [
+    "normal",
+    "bypassed"
+   ],
+   "138": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.smack-attack": {
+  "plugin": "VST3:Smack Attack Stereo (Waves)",
+  "format": "VST3",
+  "count": 145,
+  "fingerprint": "5e4b7e95cf60",
+  "names": {
+   "0": "Bypass",
+   "1": "Attack",
+   "2": "AttackSensitivity",
+   "3": "AttackDuration",
+   "4": "AttackShape",
+   "5": "Sustain",
+   "6": "SustainSensitivity",
+   "7": "SustainDuration",
+   "8": "SustainShape",
+   "9": "Mix",
+   "10": "Output",
+   "11": "Guard",
+   "142": "Bypass",
+   "143": "Wet",
+   "144": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "4": [
+    "Needle ",
+    "Nail ",
+    "Blunt "
+   ],
+   "8": [
+    "Linear ",
+    "NonLinear ",
+    "Blunt "
+   ],
+   "11": [
+    "Off ",
+    "Clip ",
+    "Limit "
+   ],
+   "142": [
+    "normal",
+    "bypassed"
+   ],
+   "144": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.vu-meter": {
+  "plugin": "VST3:VU Meter Stereo (Waves)",
+  "format": "VST3",
+  "count": 134,
+  "fingerprint": "1cf669e78bed",
+  "names": {
+   "0": "Bypass",
+   "131": "Bypass",
+   "132": "Wet",
+   "133": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "131": [
+    "normal",
+    "bypassed"
+   ],
+   "133": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.vitamin": {
+  "plugin": "VST3:Vitamin Stereo (Waves)",
+  "format": "VST3",
+  "count": 162,
+  "fingerprint": "0b2bf26eecd0",
+  "names": {
+   "0": "Bypass",
+   "1": "Band A Solo",
+   "2": "Band B Solo",
+   "3": "Band C Solo",
+   "4": "Band D Solo",
+   "5": "Band E Solo",
+   "6": "Band A Bypass",
+   "7": "Band B Bypass",
+   "8": "Band C Bypass",
+   "9": "Band D Bypass",
+   "10": "Band E Bypass",
+   "11": "Low Crossover",
+   "12": "LoMid Crossover",
+   "13": "HiMid Crossover",
+   "14": "High Crossover",
+   "15": "Band A Gain",
+   "16": "Band B Gain",
+   "17": "Band C Gain",
+   "18": "Band D Gain",
+   "19": "Band E Gain",
+   "20": "Direct Gain",
+   "21": "Band A Width",
+   "22": "Band B Width",
+   "23": "Band C Width",
+   "24": "Band D Width",
+   "25": "Band E Width",
+   "26": "Input Level",
+   "27": "Output Level",
+   "28": "Punch",
+   "159": "Bypass",
+   "160": "Wet",
+   "161": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "1": [
+    "Off ",
+    "On "
+   ],
+   "2": [
+    "Off ",
+    "On "
+   ],
+   "3": [
+    "Off ",
+    "On "
+   ],
+   "4": [
+    "Off ",
+    "On "
+   ],
+   "5": [
+    "Off ",
+    "On "
+   ],
+   "6": [
+    "Off ",
+    "On "
+   ],
+   "7": [
+    "Off ",
+    "On "
+   ],
+   "8": [
+    "Off ",
+    "On "
+   ],
+   "9": [
+    "Off ",
+    "On "
+   ],
+   "10": [
+    "Off ",
+    "On "
+   ],
+   "159": [
+    "normal",
+    "bypassed"
+   ],
+   "161": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.vocal-bender": {
+  "plugin": "VST3:Vocal Bender Stereo (Waves)",
+  "format": "VST3",
+  "count": 163,
+  "fingerprint": "ca615ce883a5",
+  "names": {
+   "0": "Bypass",
+   "1": "Mod1 Warp",
+   "2": "Mod1 Level",
+   "3": "Mod1 Rate Synced",
+   "4": "Mod1 Rate",
+   "5": "Mod1 Sync On/Off",
+   "6": "Mod1 Phase",
+   "7": "Mod1 Type",
+   "8": "Mod1 Smooth",
+   "9": "Mod1 Steps",
+   "10": "Mod2 Warp",
+   "11": "Mod2 Level",
+   "12": "Mod2 Rate Synced",
+   "13": "Mod2 Rate",
+   "14": "Mod2 Sync On/Off",
+   "15": "Mod2 Phase",
+   "16": "Mod2 Type",
+   "17": "Mod2 Smooth",
+   "18": "Mod2 Steps",
+   "19": "AM Attack",
+   "20": "AM Release",
+   "21": "AM Level",
+   "22": "PT Smooth",
+   "23": "PT Offset",
+   "24": "PT Level",
+   "25": "Pitch",
+   "26": "Formant",
+   "27": "Mix",
+   "28": "Flatten Note",
+   "29": "Flatten On/Off",
+   "160": "Bypass",
+   "161": "Wet",
+   "162": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "3": [
+    "32B ",
+    "16B ",
+    "8B ",
+    "4B ",
+    "2B ",
+    "1B ",
+    "1/2D ",
+    "1/2 ",
+    "1/4D ",
+    "1/2T ",
+    "1/4 ",
+    "1/8D ",
+    "1/4T ",
+    "1/8 ",
+    "1/16D ",
+    "1/8T ",
+    "1/16 ",
+    "1/32D ",
+    "1/16T ",
+    "1/32 ",
+    "1/64D ",
+    "1/32T ",
+    "1/64 ",
+    "1/64T "
+   ],
+   "5": [
+    "Note ",
+    "ms "
+   ],
+   "7": [
+    "LFO ",
+    "Seq "
+   ],
+   "9": [
+    "2 ",
+    "3 ",
+    "4 ",
+    "5 ",
+    "6 ",
+    "7 ",
+    "8 ",
+    "9 ",
+    "10 ",
+    "11 ",
+    "12 ",
+    "13 ",
+    "14 ",
+    "15 ",
+    "16 "
+   ],
+   "12": [
+    "32B ",
+    "16B ",
+    "8B ",
+    "4B ",
+    "2B ",
+    "1B ",
+    "1/2D ",
+    "1/2 ",
+    "1/4D ",
+    "1/2T ",
+    "1/4 ",
+    "1/8D ",
+    "1/4T ",
+    "1/8 ",
+    "1/16D ",
+    "1/8T ",
+    "1/16 ",
+    "1/32D ",
+    "1/16T ",
+    "1/32 ",
+    "1/64D ",
+    "1/32T ",
+    "1/64 ",
+    "1/64T "
+   ],
+   "14": [
+    "Note ",
+    "ms "
+   ],
+   "16": [
+    "LFO ",
+    "Seq "
+   ],
+   "18": [
+    "2 ",
+    "3 ",
+    "4 ",
+    "5 ",
+    "6 ",
+    "7 ",
+    "8 ",
+    "9 ",
+    "10 ",
+    "11 ",
+    "12 ",
+    "13 ",
+    "14 ",
+    "15 ",
+    "16 "
+   ],
+   "25": [
+    "-12 semitones ",
+    "-11 semitones ",
+    "-10 semitones ",
+    "-9 semitones ",
+    "-8 semitones ",
+    "-7 semitones ",
+    "-6 semitones ",
+    "-5 semitones ",
+    "-4 semitones ",
+    "-3 semitones ",
+    "-2 semitones ",
+    "-1 semitones ",
+    "0 semitones ",
+    "1 semitones ",
+    "2 semitones ",
+    "3 semitones ",
+    "4 semitones ",
+    "5 semitones ",
+    "6 semitones ",
+    "7 semitones ",
+    "8 semitones ",
+    "9 semitones ",
+    "10 semitones ",
+    "11 semitones ",
+    "12 semitones "
+   ],
+   "26": [
+    "-12 semitones ",
+    "-11 semitones ",
+    "-10 semitones ",
+    "-9 semitones ",
+    "-8 semitones ",
+    "-7 semitones ",
+    "-6 semitones ",
+    "-5 semitones ",
+    "-4 semitones ",
+    "-3 semitones ",
+    "-2 semitones ",
+    "-1 semitones ",
+    "0 semitones ",
+    "1 semitones ",
+    "2 semitones ",
+    "3 semitones ",
+    "4 semitones ",
+    "5 semitones ",
+    "6 semitones ",
+    "7 semitones ",
+    "8 semitones ",
+    "9 semitones ",
+    "10 semitones ",
+    "11 semitones ",
+    "12 semitones "
+   ],
+   "28": [
+    "C2 ",
+    "C#2 ",
+    "D2 ",
+    "D#2 ",
+    "E2 ",
+    "F2 ",
+    "F#2 ",
+    "G2 ",
+    "G#2 ",
+    "A2 ",
+    "A#2 ",
+    "B2 ",
+    "C3 ",
+    "C#3 ",
+    "D3 ",
+    "D#3 ",
+    "E3 ",
+    "F3 ",
+    "F#3 ",
+    "G3 ",
+    "G#3 ",
+    "A3 ",
+    "A#3 ",
+    "B3 "
+   ],
+   "29": [
+    "Off ",
+    "On "
+   ],
+   "160": [
+    "normal",
+    "bypassed"
+   ],
+   "162": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.x-click": {
+  "plugin": "VST3:X-Click Stereo (Waves)",
+  "format": "VST3",
+  "count": 137,
+  "fingerprint": "ad43d3d8c6bd",
+  "names": {
+   "0": "Bypass",
+   "1": "Thresh",
+   "2": "Shape",
+   "3": "Monitor",
+   "134": "Bypass",
+   "135": "Wet",
+   "136": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "3": [
+    "Audio ",
+    "Difference "
+   ],
+   "134": [
+    "normal",
+    "bypassed"
+   ],
+   "136": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.x-crackle": {
+  "plugin": "VST3:X-Crackle Stereo (Waves)",
+  "format": "VST3",
+  "count": 137,
+  "fingerprint": "a11394e2cfce",
+  "names": {
+   "0": "Bypass",
+   "1": "Thresh",
+   "2": "Reduction",
+   "3": "Monitor",
+   "134": "Bypass",
+   "135": "Wet",
+   "136": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "3": [
+    "Audio ",
+    "Difference "
+   ],
+   "134": [
+    "normal",
+    "bypassed"
+   ],
+   "136": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.x-fdbk": {
+  "plugin": "VST3:X-FDBK Stereo (Waves)",
+  "format": "VST3",
+  "count": 136,
+  "fingerprint": "d6916ca77144",
+  "names": {
+   "0": "Bypass",
+   "1": "Gain Out",
+   "2": "Setup",
+   "133": "Bypass",
+   "134": "Wet",
+   "135": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "2": [
+    "Out ",
+    "In "
+   ],
+   "133": [
+    "normal",
+    "bypassed"
+   ],
+   "135": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.x-hum": {
+  "plugin": "VST3:X-Hum Stereo (Waves)",
+  "format": "VST3",
+  "count": 150,
+  "fingerprint": "93c86135a2fd",
+  "names": {
+   "0": "Bypass",
+   "1": "Frequency",
+   "2": "Q",
+   "3": "Link",
+   "4": "Hi-Pass Freq",
+   "5": "Hi-Pass Slope",
+   "6": "Hi-Pass OnOff",
+   "7": "Notch 1 Gain",
+   "8": "Notch 2 Gain",
+   "9": "Notch 3 Gain",
+   "10": "Notch 4 Gain",
+   "11": "Notch 5 Gain",
+   "12": "Notch 6 Gain",
+   "13": "Notch 7 Gain",
+   "14": "Notch 8 Gain",
+   "15": "Monitor",
+   "16": "Input Gain",
+   "147": "Bypass",
+   "148": "Wet",
+   "149": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "3": [
+    "Unlinked ",
+    "Odd-Even ",
+    "Linked "
+   ],
+   "5": [
+    "12 dB/Oct ",
+    "18 dB/Oct ",
+    "24 dB/Oct ",
+    "30 dB/Oct "
+   ],
+   "6": [
+    "Off ",
+    "On "
+   ],
+   "15": [
+    "Audio ",
+    "Inverse "
+   ],
+   "147": [
+    "normal",
+    "bypassed"
+   ],
+   "149": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.x-noise": {
+  "plugin": "VST3:X-Noise Stereo (Waves)",
+  "format": "VST3",
+  "count": 143,
+  "fingerprint": "4c30586891ae",
+  "names": {
+   "0": "Bypass",
+   "1": "Thresh",
+   "2": "Reduction",
+   "3": "Attack",
+   "4": "Release",
+   "5": "HS-Freq",
+   "6": "HS-Gain",
+   "7": "Resolution",
+   "8": "Learn",
+   "9": "Monitor",
+   "140": "Bypass",
+   "141": "Wet",
+   "142": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "7": [
+    "Low ",
+    "Med ",
+    "High "
+   ],
+   "8": [
+    "Processing ",
+    "Learning "
+   ],
+   "9": [
+    "Audio ",
+    "Difference "
+   ],
+   "140": [
+    "normal",
+    "bypassed"
+   ],
+   "142": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "waves.z-noise": {
+  "plugin": "VST3:Z-Noise Stereo (Waves)",
+  "format": "VST3",
+  "count": 170,
+  "fingerprint": "6268781529c0",
+  "names": {
+   "0": "Bypass",
+   "1": "Thresh",
+   "2": "Reduction",
+   "3": "Attack",
+   "4": "Release",
+   "5": "Transients",
+   "6": "Knee",
+   "7": "Optimize",
+   "8": "Learn",
+   "9": "Extract",
+   "10": "Monitor",
+   "11": "Adaptive",
+   "12": "Shape1",
+   "13": "band1OnOff",
+   "14": "Gain1",
+   "15": "Freq1",
+   "16": "Q1",
+   "17": "Shape2",
+   "18": "band2OnOff",
+   "19": "Gain2",
+   "20": "Freq2",
+   "21": "Q2",
+   "22": "Shape3",
+   "23": "band3OnOff",
+   "24": "Gain3",
+   "25": "Freq3",
+   "26": "Q3",
+   "27": "Shape4",
+   "28": "band4OnOff",
+   "29": "Gain4",
+   "30": "Freq4",
+   "31": "Q4",
+   "32": "Shape5",
+   "33": "band5OnOff",
+   "34": "Gain5",
+   "35": "Freq5",
+   "36": "Q5",
+   "167": "Bypass",
+   "168": "Wet",
+   "169": "Delta"
+  },
+  "options": {
+   "0": [
+    "Off",
+    "On"
+   ],
+   "7": [
+    "Punch ",
+    "Norm ",
+    "Smooth "
+   ],
+   "8": [
+    "off ",
+    "on "
+   ],
+   "9": [
+    "off ",
+    "on "
+   ],
+   "10": [
+    "Audio ",
+    "Difference "
+   ],
+   "11": [
+    "off ",
+    "on "
+   ],
+   "12": [
+    "Low-shelf ",
+    "Hi-shelf ",
+    "Bell ",
+    "notch "
+   ],
+   "13": [
+    "off ",
+    "on "
+   ],
+   "17": [
+    "Low-shelf ",
+    "Hi-shelf ",
+    "Bell ",
+    "notch "
+   ],
+   "18": [
+    "off ",
+    "on "
+   ],
+   "22": [
+    "Low-shelf ",
+    "Hi-shelf ",
+    "Bell ",
+    "notch "
+   ],
+   "23": [
+    "off ",
+    "on "
+   ],
+   "27": [
+    "Low-shelf ",
+    "Hi-shelf ",
+    "Bell ",
+    "notch "
+   ],
+   "28": [
+    "off ",
+    "on "
+   ],
+   "32": [
+    "Low-shelf ",
+    "Hi-shelf ",
+    "Bell ",
+    "notch "
+   ],
+   "33": [
+    "off ",
+    "on "
+   ],
+   "167": [
+    "normal",
+    "bypassed"
+   ],
+   "169": [
+    "normal",
+    "enabled"
+   ]
+  }
  }
 }

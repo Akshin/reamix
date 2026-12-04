@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": null,
   "emulates": ["BOSS CE-1 Chorus Ensemble"],
-  "practical": ["mono-to-stereo"],
+  "practical": ["mono-to-stereo", "latency"],
   "sound": "A bucket-brigade chorus pedal: thick, warm, slightly dark shimmer, or a deep pitch-wobbling vibrato. Reach for it to widen and thicken clean guitars, bass, electric piano and pads, or for an obvious late-70s chorus.",
   "params": [
     {"name": "Mod Select", "does": "Chorus or Vibrato; one at a time", "options": ["Chorus", "Vibrato"]},

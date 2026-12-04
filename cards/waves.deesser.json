@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "id": "waves.deesser",
+  "plugin": "VST3:DeEsser Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 139, "fingerprint": "63795c4d2882", "date": "2026-12-04"},
+  "roles": ["deess"],
+  "type": ["digital"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": "fast",
+  "emulates": [],
+  "practical": ["zero-latency"],
+  "sound": "Waves' classic de-esser: a filtered detector and a hard-knee compressor that ducks either the highs (Split) or the whole signal (Wideband). Simple and dependable on vocals, and gentle Split settings also tame harsh highs on a mix.",
+  "params": [
+    {
+      "name": "Threshold",
+      "does": "detector level above which the esses are turned down, 0 to -80 dB; hard knee, and there is no range limit: the lower it goes, the deeper the cut"
+    },
+    {
+      "name": "Freq",
+      "does": "detector filter frequency, 2–16 kHz: about 4.5 kHz for male esses, 6.5–7 kHz for female, 3.4–5 kHz for 'sh'; default 5506 Hz"
+    },
+    {
+      "name": "SideChain",
+      "does": "detector filter: HighPass hears everything above Freq (catches every kind of ess), BandPass only a narrow band around it (one specific ess)",
+      "options": ["BandPass ", "HighPass "]
+    },
+    {
+      "name": "Audio",
+      "does": "what gets turned down: Split ducks only the highs and leaves the rest alone (strongest, and the one for mixes); Wideband ducks the whole signal, the gentle old-school way for a solo voice",
+      "options": ["Split ", "Wideband "]
+    },
+    {
+      "name": "Monitor",
+      "does": "SideChain plays the filtered detector signal to tune Freq; Output is the normal processed sound",
+      "options": ["  Output ", "SideChain "]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "deess",
+      "set": {"Freq": "4500", "SideChain": "HighPass ", "Audio": "Split "},
+      "aim": "male vocal: lower Threshold until the esses drop 3–6 dB without a lisp; tune Freq with Monitor on SideChain"
+    },
+    {
+      "for": "deess",
+      "set": {"Freq": "6800", "SideChain": "BandPass ", "Audio": "Split "},
+      "aim": "female vocal with one dominant ess: sweep Freq (up to 9 kHz on some voices), then lower Threshold by ear"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Threshold",
+      "text": "Defaults to 0 dB, which does nothing; with no range control every dB lower cuts deeper, so over-lowering quickly gives a lisp or a dull voice",
+      "source": "manual"
+    },
+    {
+      "param": "Monitor",
+      "text": "Left on SideChain, the track plays only the filtered detector signal (thin and hissy); set it back to Output after tuning",
+      "source": "manual"
+    },
+    {
+      "param": "Audio",
+      "text": "Wideband turns the whole voice down on every ess, an audible level dip on strong esses; on a full mix use Split",
+      "source": "manual"
+    },
+    {
+      "param": "SideChain",
+      "text": "HighPass also reacts to cymbals, strings and other bright parts; on a mix or a bright instrument bus prefer BandPass",
+      "source": "manual"
+    },
+    {
+      "param": 0,
+      "text": "Two parameters are named Bypass: 0 is Waves' own (Off/On), 136 is REAPER's. No gain-reduction readout reaches the host: judge the amount by ear",
+      "source": "reamix"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

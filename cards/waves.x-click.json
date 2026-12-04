@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "waves.x-click",
+  "plugin": "VST3:X-Click Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 137, "fingerprint": "ad43d3d8c6bd", "date": "2026-12-04"},
+  "roles": ["noise.reduction"],
+  "type": ["digital", "lookahead"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["lookahead", "presets-matter", "latency"],
+  "sound": "A restoration declicker that detects and repairs strong, short clicks: vinyl and shellac damage, digital errors, switching ticks. Use it first in a restoration chain, before X-Crackle and X-Noise; set well it is inaudible.",
+  "params": [
+    {
+      "name": "Thresh",
+      "does": "how much is treated as a click, 0–100 %: higher catches more and smaller clicks, 0 does nothing. 30–50 for a typical vinyl transfer"
+    },
+    {
+      "name": "Shape",
+      "does": "width of the clicks it looks for, 0–100 %: low for short digital clicks, about 70 for vinyl scratches"
+    },
+    {
+      "name": "Monitor",
+      "does": "Audio is the repaired signal; Difference plays only what was removed, which should hold clicks and no music",
+      "options": ["Audio ", "Difference "]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "noise.reduction",
+      "set": {"Thresh": "40.0", "Shape": "70"},
+      "aim": "vinyl clicks gone; check Monitor Difference holds only ticks, then back to Audio"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Thresh",
+      "text": "Does nothing on insert: Thresh defaults to 0 %. It works the other way from a compressor's threshold: a HIGHER value removes more",
+      "source": "manual"
+    },
+    {
+      "param": "Thresh",
+      "text": "Drum hits, plucks and other sharp transients can be taken for clicks: raise Thresh and Shape only until Difference starts to carry music, then back off; use the lowest settings that work",
+      "source": "manual"
+    },
+    {
+      "param": "Monitor",
+      "text": "Difference outputs only the removed clicks: always switch back to Audio before judging or rendering",
+      "source": "manual"
+    },
+    {
+      "text": "Lookahead latency of 2624 samples (about 55 ms at 48 kHz): REAPER compensates on playback, but not for live input monitoring through the track",
+      "source": "manual"
+    },
+    {
+      "param": 0,
+      "text": "Two parameters are named Bypass: 0 is the plugin's own switch (Off/On), 134 is REAPER's; address them by index",
+      "source": "reamix"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

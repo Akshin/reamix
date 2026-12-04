@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "id": "waves.api-550b",
+  "plugin": "VST3:API-550B Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 148, "fingerprint": "a0bdd2259893", "date": "2026-12-04"},
+  "roles": ["eq.tone"],
+  "type": ["parametric"],
+  "color": "subtle",
+  "tone": ["punchy", "bright"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["API 550B"],
+  "practical": ["zero-latency"],
+  "sound": "API's four-band EQ: seven stepped frequencies per overlapping band and proportional Q, broad and musical at small gains, focused at big ones. Punchy and forward; reach for it for bold tone shaping on drums, bass, guitars and vocals when the 550A's three bands are not enough.",
+  "params": [
+    {"name": "Low Gain", "does": "low band, steps -12, -9, -6, -4, -2, 0, +2, +4, +6, +9, +12 dB"},
+    {
+      "name": "Low Freq",
+      "does": "low band frequency",
+      "options": ["30.0Hz ", "40.0Hz ", "50.0Hz ", "100.0Hz ", "200.0Hz ", "300.0Hz ", "400.0Hz "]
+    },
+    {"name": "LF-TYPE", "does": "low band shape: Shelf (default) or Bell", "options": ["Shelf ", "Bell "]},
+    {"name": "Low Mid Gain", "does": "low-mid bell, the same -12 to +12 dB steps (shown as \"+2 dB dB\")"},
+    {
+      "name": "Low Mid Freq",
+      "does": "low-mid bell frequency",
+      "options": ["75.0Hz ", "150.0Hz ", "180.0Hz ", "240.0Hz ", "500.0Hz ", "700.0Hz ", "1000.0Hz "]
+    },
+    {"name": "High Mid Gain", "does": "high-mid bell, the same -12 to +12 dB steps"},
+    {
+      "name": "High Mid Freq",
+      "does": "high-mid bell frequency",
+      "options": ["0.8kHz ", "1.5kHz ", "3.0kHz ", "5.0kHz ", "8.0kHz ", "10.0kHz ", "12.5kHz "]
+    },
+    {"name": "High Gain", "does": "high band, the same -12 to +12 dB steps"},
+    {
+      "name": "High Freq",
+      "does": "high band frequency",
+      "options": ["2.5kHz ", "5.0kHz ", "7.0kHz ", "10.0kHz ", "12.5kHz ", "15.0kHz ", "20.0kHz "]
+    },
+    {"name": "HF-TYPE", "does": "high band shape: Shelf (default) or Bell", "options": ["Shelf ", "Bell "]},
+    {"name": "Analog", "does": "analog modelling of the unit; Off by default", "options": ["Off ", "On "]},
+    {"name": "Output", "does": "output level, -18 to +18 dB"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output", "auto_gain": null},
+  "start": [],
+  "traps": [
+    {
+      "param": "Low Mid Gain",
+      "text": "Gains are stepped (2–3 dB apart) and each band has seven fixed frequencies: a value between steps snaps to one. Write the step as a number (\"+4\"); Low Mid Gain's texts carry a doubled unit (\"+4 dB dB\")",
+      "source": "reamix"
+    },
+    {
+      "param": "High Mid Gain",
+      "text": "Proportional Q: the band narrows as the gain grows, so +9 dB is far more focused than +2 dB; going back to a small step widens it again",
+      "source": "manual"
+    },
+    {
+      "param": "Low Mid Freq",
+      "text": "The bands overlap (Low reaches 400 Hz, Low Mid starts at 75 Hz; High Mid reaches 12.5 kHz, High starts at 2.5 kHz): two bands on one frequency stack their gains",
+      "source": "manual"
+    },
+    {
+      "param": "Polarity",
+      "text": "Polarity In flips the polarity (the name reads like a bypass); keep it Out unless a phase fix is wanted",
+      "source": "reamix"
+    },
+    {
+      "param": "In",
+      "text": "In Out switches the EQ off but keeps the Analog modelling; Bypass (0) is the plugin's own, 145 is REAPER's",
+      "source": "manual"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

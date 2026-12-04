@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "id": "waves.rdeesser",
+  "plugin": "VST3:RDeEsser Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 140, "fingerprint": "fef18c396eda", "date": "2026-12-04"},
+  "roles": ["deess"],
+  "type": ["digital"],
+  "color": "clean",
+  "tone": ["transparent", "smooth"],
+  "era": "modern",
+  "speed": "fast",
+  "emulates": [],
+  "practical": ["latency"],
+  "sound": "A smooth, natural de-esser with an adaptive threshold, a range limit and a phase-compensated crossover. Reach for it on lead vocals, or to calm a bright hi-hat or harsh highs, when a de-esser must not be heard working.",
+  "params": [
+    {
+      "name": "Range",
+      "does": "maximum cut, 0 to -48 dB (default -16): sets how deep the esses go; 0 switches the processing off"
+    },
+    {
+      "name": "Threshold",
+      "does": "detector sensitivity, adaptive, 0 to -80 dB (default -40): lower reaches full Range quickly, higher keeps it more dynamic; Waves suggest starting near -22 and setting the amount with Range"
+    },
+    {
+      "name": "Freq",
+      "does": "detector filter frequency, 2–16 kHz: esses usually 4–7 kHz; just under 4 kHz with HighPass catches most esses of a voice"
+    },
+    {
+      "name": "FilterType",
+      "does": "detector filter: HighPass for general de-essing, BandPass to target one ess frequency",
+      "options": ["HighPass ", "BandPass "]
+    },
+    {
+      "name": "FilterMode",
+      "does": "Split cuts only the band at and around Freq; WideBand turns the whole signal down",
+      "options": ["Split ", "WideBand "]
+    },
+    {
+      "name": "Monitor",
+      "does": "SideChain plays the filtered detector signal to tune Freq (not the result); Audio is the normal output",
+      "options": ["Audio ", "SideChain "]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "deess",
+      "set": {
+        "Freq": "5500",
+        "FilterType": "HighPass ",
+        "FilterMode": "Split ",
+        "Threshold": "-22.0",
+        "Range": "-6.0"
+      },
+      "aim": "esses down 3–6 dB and still sounding like s; tune Freq with Monitor on SideChain, then more or less Range"
+    },
+    {
+      "for": "deess",
+      "set": {
+        "Freq": "8000",
+        "FilterType": "BandPass ",
+        "FilterMode": "Split ",
+        "Threshold": "-30.0",
+        "Range": "-4.0"
+      },
+      "aim": "on a bus or mix: only the hats or harsh highs are pulled back a few dB, the rest untouched"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Range",
+      "text": "The threshold is adaptive and never idle: with the defaults (Threshold -40, Range -16) it de-esses as soon as it is inserted, even at Threshold 0; set Range 0 to switch it off",
+      "source": "manual"
+    },
+    {
+      "param": "Monitor",
+      "text": "Left on SideChain, the track plays only the filtered detector signal; set it back to Audio",
+      "source": "manual"
+    },
+    {
+      "param": "Threshold",
+      "text": "It is easy to overdo: a dull voice or missing high detail means too much Range or too low a Threshold",
+      "source": "manual"
+    },
+    {
+      "text": "Place it before the vocal EQ and the main compressor, as the manual advises",
+      "source": "manual"
+    },
+    {
+      "param": 0,
+      "text": "Two parameters are named Bypass: 0 is Waves' own (Off/On), 137 is REAPER's. The attenuation graph is in the window only; no gain-reduction readout reaches the host",
+      "source": "reamix"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": "adjustable",
   "emulates": ["1176 Rev A Bluestripe"],
-  "practical": [],
+  "practical": ["latency"],
   "sound": "The original Bluestripe 1176: the fast FET grab with the most distortion and amplifier character of the family, and an input that clips audibly when pushed. Reach for it when a vocal, bass or drum should sound driven and in your face.",
   "params": [
     {

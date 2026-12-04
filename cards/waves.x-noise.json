@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "id": "waves.x-noise",
+  "plugin": "VST3:X-Noise Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 143, "fingerprint": "4c30586891ae", "date": "2026-12-04"},
+  "roles": ["noise.reduction"],
+  "type": ["fft", "lookahead"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["lookahead", "presets-matter", "latency"],
+  "sound": "Broadband denoiser that learns a noise profile from a noise-only passage and removes steady hiss, hum beds and air-conditioning noise below it. Treat clicks and crackle first; pushed too far it leaves whistling artifacts.",
+  "params": [
+    {
+      "name": "Learn",
+      "does": "noise profile capture: Learning while ≥100 ms of noise-only audio plays, then back to Processing to keep the profile. Nothing is reduced while learning",
+      "options": ["Processing ", "Learning "]
+    },
+    {
+      "name": "Thresh",
+      "does": "offset of the noise profile, -20 to +50 dB: signal below it is treated as noise, so higher removes more"
+    },
+    {
+      "name": "Reduction",
+      "does": "how much of the noise below Thresh is removed, 0–100 %; 0 removes almost nothing"
+    },
+    {
+      "name": "Attack",
+      "does": "how smoothly reduction comes in, 0–1000 ms; default 30 ms suits most material, shorter for percussive sources"
+    },
+    {
+      "name": "Release",
+      "does": "how smoothly reduction goes away, 0–5000 ms; longer keeps more ambience and tails, shorter is cleaner on speech"
+    },
+    {
+      "name": "HS-Freq",
+      "does": "corner of a high shelf applied to the noise profile (not to the audio), 400 Hz–20 kHz"
+    },
+    {
+      "name": "HS-Gain",
+      "does": "shelf on the profile, -30 to +30 dB: positive removes more hiss above HS-Freq, negative protects the highs"
+    },
+    {
+      "name": "Resolution",
+      "does": "analysis resolution: High is the finest in frequency but smears fast attacks and costs CPU; lower it if transients blur",
+      "options": ["Low ", "Med ", "High "]
+    },
+    {
+      "name": "Monitor",
+      "does": "Audio is the cleaned signal; Difference plays only the removed noise",
+      "options": ["Audio ", "Difference "]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "noise.reduction",
+      "set": {"Thresh": "0.0", "Reduction": "50", "Resolution": "Med "},
+      "aim": "after learning a profile: raise Reduction until the hiss sinks, keep Difference free of music; lengthen Attack/Release if artifacts appear"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Learn",
+      "text": "The profile is learned only by switching Learn to Learning while a noise-only passage plays, then back to Processing: the profile itself is not a parameter. Without it a factory white-noise profile is used, which works less well. Learn with the same Resolution used for processing",
+      "source": "manual"
+    },
+    {
+      "param": "Reduction",
+      "text": "Does almost nothing on insert: Reduction defaults to 0 %. Too much Reduction or Thresh gives warbling 'singing robot' artifacts; check Monitor Difference for music",
+      "source": "manual"
+    },
+    {
+      "param": "Monitor",
+      "text": "Difference outputs only the removed noise: switch back to Audio before judging or rendering",
+      "source": "manual"
+    },
+    {
+      "text": "Lookahead latency of 5120 samples (about 107 ms at 48 kHz): REAPER compensates on playback, but not for live input monitoring through the track",
+      "source": "manual"
+    },
+    {
+      "text": "The manual warns that some hosts do not save the learned profile with the session; saving a Waves preset keeps it (not verified in REAPER). Its own Bypass is parameter 0, REAPER's is 140",
+      "source": "manual"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

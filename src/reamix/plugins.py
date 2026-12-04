@@ -49,6 +49,10 @@ def _slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
 
 
+# A channel layout at the end of a plugin's name (Waves: "C6 Stereo", "Doubler2 Mono/Stereo", "C6 (m->s)").
+_LAYOUT = re.compile(r"(?: (?:Mono/Stereo|Mono|Stereo)| \((?:m|s|m->s|\d+->\d+)\))$")
+
+
 def card_id(add: str) -> str:
     """The plugin card's key from the name the plugin is added by: the same for every format of one
     plugin and on every system. "VST3:Pro-C 2 (FabFilter)", "VST:FabFilter Pro-C 2 (FabFilter)" and
@@ -64,6 +68,8 @@ def card_id(add: str) -> str:
             name, vendor = vendor, ""
     else:
         name, vendor = _split_name(rest.strip())
+    # One card for every channel layout of a plugin: "C6 Stereo", "C6 Mono", "C6 (s)" are one plugin.
+    name = _LAYOUT.sub("", name)
     # The name may start with the vendor or with its line in parentheses: "UADx 1176 FET Compressor"
     # by "Universal Audio (UADx)".
     for prefix in [vendor, *re.findall(r"\(([^()]+)\)", vendor)]:
@@ -360,13 +366,47 @@ def find(rows: list[dict], terms: list[str], instruments: bool = False) -> list[
             out.append((row, card is not None))
     # Recently used first: that is what the user actually mixes with; then a plugin with a card.
     out.sort(key=lambda found: (int(found[0]["recent"]) if found[0]["recent"] != "" else 10**6, not found[1]))
-    return [row for row, _ in out]
+    return collapse([row for row, _ in out])
+
+
+_LAYOUT_NAMES = {"(m)": "Mono", "(s)": "Stereo", "(m->s)": "Mono/Stereo"}
+_LAYOUT_RANK = {"Stereo": 0, "": 0, "Mono/Stereo": 1, "Mono": 2}
+
+
+def layout(name: str) -> str:
+    """The channel layout a plugin's name ends with ("C6 Stereo", "C6 (m)"), or ""."""
+    m = _LAYOUT.search(name)
+    return _LAYOUT_NAMES.get(m.group(0).strip(), m.group(0).strip()) if m else ""
+
+
+def collapse(rows: list[dict]) -> list[dict]:
+    """One row per plugin: the catalog lists each channel layout and format of a Waves plugin apart
+    (VST3 "C6 Stereo", "C6 Mono", AU "C6 (s)"…). The row kept is the VST3 Stereo one; the others' layouts
+    go into its "layouts". Order and the most recent use are kept."""
+    groups: dict[str, list[dict]] = {}
+    for row in rows:
+        groups.setdefault(card_id(row["add"]), []).append(row)
+    out = []
+    for members in groups.values():
+        def rank(row):
+            fmt = row["add"].split(":")[0].upper()
+            return (FORMATS.index(fmt) if fmt in FORMATS else len(FORMATS), _LAYOUT_RANK.get(layout(row["name"]), 3))
+        best = dict(min(members, key=rank))
+        recent = [int(r["recent"]) for r in members if r["recent"] != ""]
+        best["recent"] = str(min(recent)) if recent else ""
+        layouts = sorted({layout(r["name"]) for r in members} - {""}, key=lambda name: _LAYOUT_RANK.get(name, 3))
+        if len(layouts) > 1:
+            best["layouts"] = layouts
+        out.append(best)
+    return out
 
 
 def line(row: dict, card: dict | None = None) -> str:
     mark = "*" if row["recent"] != "" else " "
     vendor = f" ({row['vendor']})" if row["vendor"] else ""
     text = f"{mark} {row['category'] or '-'} | {row['name']}{vendor} | {row['formats']} | {row['add']}"
+    if row.get("layouts"):
+        text += " (also " + ", ".join(name for name in row["layouts"] if name != layout(row["name"])) + ")"
     if card:
         from . import cards
 

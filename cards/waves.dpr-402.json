@@ -1,0 +1,181 @@
+{
+  "schema": 1,
+  "id": "waves.dpr-402",
+  "plugin": "VST3:DPR-402 Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 169, "fingerprint": "74fcd5f4a761", "date": "2026-12-04"},
+  "roles": ["comp.drums", "comp.parallel", "comp.vocal", "deess", "limiter"],
+  "type": ["vca"],
+  "color": "colored",
+  "tone": ["punchy", "aggressive"],
+  "era": "vintage",
+  "speed": "adjustable",
+  "emulates": ["BSS DPR-402"],
+  "practical": ["sidechain", "mid-side", "gui-only-controls", "latency"],
+  "sound": "A model of the 1980s BSS VCA compressor, peak limiter and de-esser: punchy and assertive, known for making drum machines explode in dance, pop and hip-hop. Reach for it to make drums hit harder, for aggressive parallel compression, or as a flexible de-esser.",
+  "params": [
+    {
+      "name": "Threshold L/M",
+      "does": "compressor threshold, Out (0 dB, the default: no compression) down to -50 dB; Threshold R/S is the other side's"
+    },
+    {"name": "Ratio L/M", "does": "Out (1:1) up to Inf; default 4.0"},
+    {
+      "name": "Attack L/M",
+      "does": "50 us to 100 ms in 11 steps; ignored when Release is Auto",
+      "options": [
+        "50 us ",
+        "~100 us ",
+        "200 us ",
+        "~500 us ",
+        "1 ms ",
+        "~2.5 ms ",
+        "5 ms ",
+        "~10 ms ",
+        "20 ms ",
+        "~50 ms ",
+        "100 ms "
+      ]
+    },
+    {
+      "name": "Release L/M",
+      "does": "5 ms to ~4 sec in 10 steps, or Auto: program-dependent attack and release, good for general compression",
+      "options": [
+        "5 ms ",
+        "~10 ms ",
+        "20 ms ",
+        "~50 ms ",
+        "100 ms ",
+        "~250 ms ",
+        "500 ms ",
+        "~1 sec ",
+        "2 sec ",
+        "~4 sec ",
+        "Auto "
+      ]
+    },
+    {
+      "name": "Comp Mode L/M",
+      "does": "Comp compresses the whole signal; De-Esser Wide turns Threshold/Ratio/Attack/Release into a de-esser that dips the whole signal on sibilance; De-Ess H.F dips only the highs above Freq",
+      "options": ["Comp ", "De-Esser Wide ", "De-Ess H.F "]
+    },
+    {
+      "name": "De-Ess L/M",
+      "does": "a separate de-esser working alongside compression in Comp mode, Out (default) to Max (about 9 dB of reduction)"
+    },
+    {
+      "name": "Freq L/M",
+      "does": "0.80–15.00 kHz: where the de-esser and the frequency-dependent Jumper modes listen; 4–8 kHz for sibilance"
+    },
+    {
+      "name": "Peak Lim L/M",
+      "does": "peak limiter threshold, Out (default) to -16 dB, fixed 20:1, placed after Output"
+    },
+    {
+      "name": "Input L/M",
+      "does": "-20 to +20 dB into the compressor: changes both the amount of compression and the level"
+    },
+    {"name": "Output L/M", "does": "-20 to +20 dB make-up gain, before the peak limiter"},
+    {"name": "Mix L/M", "does": "0–100 % dry/wet (default 100): built-in parallel compression"},
+    {
+      "name": "Stereo Mode",
+      "does": "Stereo (default) links the two sides; DOU (dual) sets L and R separately; MS compresses the Mid with the L/M controls and the Sides with the R/S controls",
+      "options": ["Stereo ", "DOU ", "MS "]
+    },
+    {
+      "name": "Jumper L/M",
+      "does": "the hardware's 11 internal jumper options: Normal Comp (default); HF Re-Emph stops lows from pumping the highs (heavy compression sounds brighter); LF Re-Emph compresses the highs harder (tames harshness); LF Cntrl modes compress from or only below Freq; Expander modes expand instead",
+      "options": [
+        "Normal Comp ",
+        "HF Re-Emph Comp ",
+        "HF Re-Emph Comp + ",
+        "LF Re-Emph Comp ",
+        "LF Re-Emph Comp + ",
+        "Wide LF Cntrl Comp ",
+        "Narrow LF Cntrl Comp ",
+        "Expander Wide ",
+        "Expander LF Only ",
+        "Expander LF Cntrl ",
+        "Exapnder HF Cntrl "
+      ]
+    },
+    {"name": "Noise", "does": "Off (default) to 100: modeled hardware hiss and hum added to the output"},
+    {
+      "name": "DPR Bypass L/M",
+      "does": "the channel's IN switch: On (default) processes, Off bypasses this side",
+      "options": ["Off ", "On "]
+    }
+  ],
+  "meters": [],
+  "sidechain": {"param": "Ext S.C L/M", "value": "On "},
+  "output": {"param": "Output L/M", "auto_gain": null},
+  "start": [
+    {
+      "for": "comp.drums",
+      "set": {
+        "Ratio L/M": "6.0",
+        "Ratio R/S": "6.0",
+        "Attack L/M": "~10 ms ",
+        "Attack R/S": "~10 ms ",
+        "Release L/M": "100 ms ",
+        "Release R/S": "100 ms "
+      },
+      "aim": "lower Threshold L/M and Threshold R/S together until the hits lose 4–8 dB, then raise Output L/M and R/S to match bypass"
+    },
+    {
+      "for": "deess",
+      "set": {
+        "Comp Mode L/M": "De-Ess H.F ",
+        "Comp Mode R/S": "De-Ess H.F ",
+        "Attack L/M": "50 us ",
+        "Attack R/S": "50 us ",
+        "Release L/M": "100 ms ",
+        "Release R/S": "100 ms ",
+        "Freq L/M": "6.00",
+        "Freq R/S": "6.00"
+      },
+      "aim": "turn Ratio up high, lower Threshold until the s sounds lose 4–6 dB, then tune Freq onto the sibilance (4–8 kHz); no Release Auto here"
+    },
+    {
+      "for": "comp.parallel",
+      "set": {
+        "Ratio L/M": "10.0",
+        "Ratio R/S": "10.0",
+        "Attack L/M": "200 us ",
+        "Attack R/S": "200 us ",
+        "Release L/M": "~50 ms ",
+        "Release R/S": "~50 ms ",
+        "Mix L/M": "40.0",
+        "Mix R/S": "40.0"
+      },
+      "aim": "lower Threshold for 10+ dB of reduction, then set Mix 20–50 % to taste"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Stereo Mode",
+      "text": "Every control exists twice, L/M and R/S. The window links them in Stereo mode, but through the host set both to the same value; in MS mode L/M is the Mid and R/S the Sides, in DOU they are independent",
+      "source": "manual"
+    },
+    {
+      "param": "DPR Bypass L/M",
+      "text": "Despite its name, DPR Bypass On means the channel is processing (the hardware's CH IN button); Off bypasses that side. Index 0 is the plugin's own Bypass, 166 REAPER's",
+      "source": "manual"
+    },
+    {
+      "param": "De-Ess L/M",
+      "text": "De-Ess runs backwards in the host: its lowest value is Max and its highest is Out (off). Threshold and Ratio also show Out at their neutral end",
+      "source": "reamix"
+    },
+    {
+      "param": "Noise",
+      "text": "Noise adds modeled hiss and hum to the output; keep it Off unless that is wanted. Monitor must stay on STEREO: MONO sums to mono 6 dB down, LEFT and RIGHT play one side only",
+      "source": "manual"
+    },
+    {
+      "param": "Ext S.C L/M",
+      "text": "Ext S.C makes the compressor follow the key on the side-chain input (channels 3/4; not verified live) and disables De-Ess, the peak limiter and the Jumper; switch Ext S.C R/S on as well",
+      "source": "manual"
+    }
+  ],
+  "source": "Waves manual + live parameter list"
+}

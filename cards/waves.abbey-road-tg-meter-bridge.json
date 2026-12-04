@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "waves.abbey-road-tg-meter-bridge",
+  "plugin": "VST3:Abbey Road TG Meter Bridge Stereo (Waves)",
+  "aliases": [],
+  "checked": {"format": "VST3", "params": 136, "fingerprint": "327a074d9fca", "date": "2026-12-04"},
+  "roles": ["meter.loudness", "meter.level"],
+  "type": ["meter"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "vintage",
+  "speed": null,
+  "emulates": ["Abbey Road mastering meters: Genesis DPM 101 PPM, VU and phase correlation meter"],
+  "practical": ["gui-only-controls", "zero-latency"],
+  "sound": "The PPM, VU and phase-correlation meters of Abbey Road's mastering rooms in one window; the audio passes unchanged. Use it to watch levels and stereo correlation, or the input, gain reduction and output of any TG Mastering instance in the session.",
+  "params": [
+    {
+      "name": "PPM Peak Select",
+      "does": "peak meter: Hold keeps the highest peak shown, Normal falls back",
+      "options": ["Hold ", "Normal "]
+    },
+    {
+      "name": "VU Select",
+      "does": "what the VU meter reads: In, Gr (gain reduction) or Out of the TG Mastering instance chosen in the window",
+      "options": ["In ", "Gr ", "Out "]
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [],
+  "traps": [
+    {
+      "text": "Its readings stay in the window: no level, gain-reduction or correlation value reaches the host. For numbers use reamix loudness and reamix gain",
+      "source": "reamix"
+    },
+    {
+      "param": "VU Select",
+      "text": "Gr only means something when the meter is connected to a TG Mastering instance; which track's instance it reads is chosen by track name in the window only",
+      "source": "manual"
+    },
+    {
+      "param": 0,
+      "text": "Parameter 0 is the plugin's own Bypass, apart from REAPER's Bypass (133)",
+      "source": "reamix"
+    }
+  ],
+  "source": "Waves manual (TG Mastering Chain) + live parameter list"
+}

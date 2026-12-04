@@ -11,7 +11,7 @@
   "era": "vintage",
   "speed": "adjustable",
   "emulates": ["Fairchild 670"],
-  "practical": ["mid-side"],
+  "practical": ["mid-side", "latency"],
   "sound": "The stereo Fairchild tube limiter: thick, warm vari-mu compression with left/right or mid/side (Lat/Vert) operation. Reach for it on a mix or drum bus for glue and vibe, or on vocals, bass and keys for colourful control.",
   "params": [
     {

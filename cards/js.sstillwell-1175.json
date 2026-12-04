@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "id": "js.sstillwell-1175",
+  "plugin": "JS:sstillwell/1175",
+  "aliases": [],
+  "checked": {"format": "JS", "params": 9, "fingerprint": "5afd42ee8f47", "date": "2026-12-04"},
+  "roles": ["comp.vocal", "comp.drums", "comp.bass", "comp.parallel"],
+  "type": ["digital"],
+  "color": "clean",
+  "tone": ["transparent", "punchy"],
+  "era": null,
+  "speed": "fast",
+  "emulates": ["1176"],
+  "practical": ["zero-latency"],
+  "sound": "A fast peak compressor with the 1176's ratio buttons (4, 8, 12, 20, All) and a microsecond attack, but clean digital processing with none of the FET grit. Reach for it to catch peaks on vocals, bass or drums, or for crushed parallel drums with its Mix control.",
+  "params": [
+    {
+      "name": "Threshold (dB)",
+      "does": "level above which compression starts; there is no input drive, lower this instead"
+    },
+    {
+      "name": "Ratio",
+      "does": "4, 8, 12, 20 as on the 1176; All is about 12:1, rising to about 16:1 after the first sharp transient; avoid the Blown Capacitor entries",
+      "options": [
+        "Blown Capacitor 4 (Deprecated)",
+        "Blown Capacitor 8 (Deprecated)",
+        "Blown Capacitor 12 (Deprecated)",
+        "Blown Capacitor 20 (Deprecated)",
+        "Blown Capacitor All (Deprecated)",
+        "4",
+        "8",
+        "12",
+        "20",
+        "All"
+      ]
+    },
+    {
+      "name": "Attack (uS)",
+      "does": "attack in microseconds, 20–2000 (0.02–2 ms); 20 shaves the transient off, 800–2000 lets some click through"
+    },
+    {
+      "name": "Release (mS)",
+      "does": "release in milliseconds, 20–1000, a fixed time constant; under 60 ms pumps and distorts low notes"
+    },
+    {"name": "Gain (dB)", "does": "make-up gain, -20 to +20 dB, applied to the compressed signal only"},
+    {
+      "name": "Mix (%)",
+      "does": "built-in parallel compression: 100 fully compressed, 20–40 blends a crushed copy under the dry signal"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Gain (dB)", "auto_gain": null},
+  "start": [
+    {
+      "for": "comp.vocal",
+      "set": {"Ratio": "4", "Attack (uS)": "500.0", "Release (mS)": "150.0"},
+      "aim": "lower Threshold (dB) until loud phrases get 3–6 dB of reduction, then restore the level with Gain (dB)"
+    },
+    {
+      "for": "comp.bass",
+      "set": {"Ratio": "4", "Attack (uS)": "1500.0", "Release (mS)": "200.0"},
+      "aim": "3–5 dB of reduction on the loud notes; the long release keeps low notes from distorting"
+    },
+    {
+      "for": "comp.parallel",
+      "set": {"Ratio": "All", "Attack (uS)": "20.0", "Release (mS)": "60.0", "Mix (%)": "30.0"},
+      "aim": "Threshold low enough for 10+ dB of reduction, then Mix (%) 20–40 so the crushed sound sits under the dry"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Threshold (dB)",
+      "text": "Defaults to 0 dB, so nothing is compressed until it is lowered; unlike a real 1176 there is no input knob to drive",
+      "source": "code"
+    },
+    {
+      "param": "Ratio",
+      "text": "The Blown Capacitor (Deprecated) entries double the detected overshoot: at every ratio the output falls as the input rises above the threshold. Use the plain 4/8/12/20/All entries",
+      "source": "code"
+    },
+    {
+      "param": "Attack (uS)",
+      "text": "Attack is in microseconds, not milliseconds: 2000 is only 2 ms, so this compressor always grabs transients",
+      "source": "code"
+    },
+    {
+      "param": "Gain (dB)",
+      "text": "Gain applies to the compressed path only; with Mix (%) below 100 it shifts the wet/dry balance as well as the level",
+      "source": "code"
+    },
+    {
+      "param": "Release (mS)",
+      "text": "The description promises program-dependent release, but the code uses Release as a fixed time constant",
+      "source": "code"
+    }
+  ],
+  "source": "JSFX source + knowledge + live parameter list"
+}

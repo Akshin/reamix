@@ -257,10 +257,11 @@ def test_fx_lists_only_non_default_params(fake, capsys, tmp_path, monkeypatch):
     assert cli.main(["fx", "Kick", "Pro-C"]) == 0
     assert capsys.readouterr().out.splitlines() == [
         "2 VST3: Pro-C 2 (FabFilter) · params 3, 0 differ from defaults (all with --all)",
+        "no card: read the parameter names with --all before setting anything",
     ]
     client.call('rx.fx_set("Kick", "Pro-C", "Ratio", 0.5)')
     assert cli.main(["fx", "Kick", "Pro-C"]) == 0
-    assert capsys.readouterr().out.splitlines()[1:] == ["   0  Ratio = 10.5:1  (0.5000)"]
+    assert capsys.readouterr().out.splitlines()[2:] == ["   0  Ratio = 10.5:1  (0.5000)"]
     assert cli.main(["fx", "Kick", "Pro-C", "--all"]) == 0
     assert len(capsys.readouterr().out.splitlines()) == 4
     # Defaults are read once and cached; the temporary track is removed.

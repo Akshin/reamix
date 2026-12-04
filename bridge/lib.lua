@@ -355,7 +355,9 @@ function rx.fx_params(track, fxref, match)
     end
   end
   local _, ident = r.TrackFX_GetNamedConfigParm(tr, fx, 'fx_ident')
-  return { fx = fx + 1, name = name, ident = ident, total = r.TrackFX_GetNumParams(tr, fx), params = params }
+  -- name is what the chain shows, a user's rename included; fx_name is the plugin's own name (its card).
+  local _, fx_name = r.TrackFX_GetNamedConfigParm(tr, fx, 'fx_name')
+  return { fx = fx + 1, name = name, fx_name = fx_name, ident = ident, total = r.TrackFX_GetNumParams(tr, fx), params = params }
 end
 
 local SCRATCH = 'reamix: scratch'

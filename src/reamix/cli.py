@@ -17,7 +17,7 @@ import time
 from contextlib import contextmanager
 from pathlib import Path
 
-from . import client, compat, fmt, paths, plugins, runtime, store
+from . import cards, client, compat, fmt, paths, plugins, runtime, store
 
 def lua(value) -> str:
     """A Lua literal: a number as is, anything else as a quoted string."""
@@ -113,16 +113,24 @@ def cmd_fx(args):
     match = lua(args.match) if args.match else "nil"
     target = f"{lua(ref(args.track))}, {lua(ref(args.fx))}"
     info = client.call(f"return rx.fx_params({target}, {match})", project=guard(args), timeout=args.timeout)
-    if args.all or args.match:
+    if args.match:
         print(fmt.fx_params(info))
+        return
+    # The plugin's card goes above its parameters; the live names (all of them, before any filtering)
+    # are checked against the card's fingerprint.
+    card = cards.load(cards.for_fx(info.get("fx_name") or info["name"], info["ident"]))
+    names = [p["name"] for p in info["params"]]
+    above = cards.brief(card, names) if card else ([] if args.all else [cards.NO_CARD])
+    if args.all:
+        print(fmt.fx_params(info, above=above))
         return
     # By default only what someone has touched: plugins can have hundreds of parameters.
     defaults = fx_defaults(args, target, info)
     if defaults is None or len(defaults) != info["total"]:
-        print(fmt.fx_params(info, " (defaults unknown, showing all)"))
+        print(fmt.fx_params(info, " (defaults unknown, showing all)", above))
         return
     info["params"] = [p for p in info["params"] if abs(p["norm"] - defaults[p["p"]]) > 1e-6]
-    print(fmt.fx_params(info, f", {len(info['params'])} differ from defaults (all with --all)"))
+    print(fmt.fx_params(info, f", {len(info['params'])} differ from defaults (all with --all)", above))
 
 
 TEMP_TRACK_DELAY = 1.0  # s: how long the temporary plugin instance lives before removal
@@ -844,13 +852,36 @@ def cmd_plugins(args):
     if args.action == "scan":
         print(scan_plugins())
         return
+    if args.action == "card":
+        return show_card(args.terms)
     if not paths.CATALOG.is_file():
         print("no catalog: run reamix plugins scan first")
         return 1
     rows = plugins.find(plugins.load(), args.terms, args.inst)
     for row in rows:
-        print(plugins.line(row))
+        print(plugins.line(row, cards.load(plugins.card_id(row["add"]))))
     print(f"found {len(rows)}" + (" · * — used recently" if rows else ""))
+
+
+def show_card(terms: list[str]) -> int:
+    """One plugin's card: by its id, else the first catalog match that has a card, else the first card
+    whose id, name or tags hold every word."""
+    if not terms:
+        print("which card: reamix plugins card <id or words>")
+        return 1
+    card = cards.load(" ".join(terms))
+    rows = plugins.find(plugins.load(), terms, instruments=True) if card is None and paths.CATALOG.is_file() else []
+    for row in rows:
+        card = card or cards.load(plugins.card_id(row["add"]))
+    if card is None:
+        found = cards.search(terms)
+        card = found[0] if found else None
+    if card is None:
+        names = ", ".join(r["name"] for r in rows[:3]) + (f" and {len(rows) - 3} more" if len(rows) > 3 else "")
+        print(f"no card for {names}" if rows else f"no card matches: {' '.join(terms)}")
+        return 1
+    print(cards.full(card))
+    return 0
 
 
 def cmd_import_als(args):
@@ -1803,7 +1834,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--ref-range", help="reference range: 62-93 or 1:02-1:33; without it, the whole file")
     p.add_argument("--fresh", action="store_true", help="measure the reference again")
     p = add("plugins", cmd_plugins, "catalog of installed plugins")
-    p.add_argument("action", choices=["scan", "find"])
+    p.add_argument("action", choices=["scan", "find", "card"], help="scan the plugins; find by words; card: one plugin's card by id or words")
     p.add_argument("terms", nargs="*")
     p.add_argument("--inst", action="store_true", help="include instruments")
     p = add("multitrack", cmd_multitrack, "REAPER project from a multitrack folder: inspect; with --build, build by the layout")

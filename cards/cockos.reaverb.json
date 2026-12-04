@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "id": "cockos.reaverb",
+  "plugin": "VST:ReaVerb (Cockos)",
+  "aliases": [],
+  "checked": {"format": "VST", "params": 11, "fingerprint": "dbf2ce61652f", "date": "2026-12-04"},
+  "roles": ["reverb"],
+  "type": ["convolution"],
+  "color": "clean",
+  "tone": [],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["gui-only-controls", "zero-latency"],
+  "sound": "A convolution reverb: it sounds exactly like the impulse response loaded into it, plus optional built-in generators for synthetic reverbs and echoes. Reach for it when you have a good IR of a real space or device; it adds nothing of its own.",
+  "params": [
+    {"name": "Wet", "p": 0, "does": "level of the reverb, dB; default -12.0"},
+    {"name": "Dry", "does": "level of the original signal, dB; -inf on a reverb return, +0.0 on an insert"},
+    {
+      "name": "Pre-verb",
+      "does": "starts the reverb this many ms ahead of the dry signal, 0–3000; for reverse-reverb swells, at the cost of latency"
+    },
+    {"name": "Width", "does": "width of the reverb: 1.00 full stereo, 0.00 mono"},
+    {"name": "Pan", "does": "pan of the reverb, -1.00 left to 1.00 right"},
+    {
+      "name": "ZL mode",
+      "does": "zero-latency processing, on by default; performance only, not sound",
+      "options": ["0", "1"]
+    },
+    {
+      "name": "LL mode",
+      "does": "an extra thread for low-latency performance; not sound",
+      "options": ["0", "1"]
+    },
+    {"name": "Max FFT size", "does": "processing block size: changes CPU load and latency, not the sound"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": 0, "auto_gain": null},
+  "start": [
+    {
+      "for": "reverb",
+      "set": {"Dry": "-inf", "0": "+0.0"},
+      "aim": "100% wet on a reverb return; the IR is loaded in the GUI, the amount set with the send level"
+    }
+  ],
+  "traps": [
+    {
+      "text": "As added it has no impulse response and makes no reverb at all; the IR file, generators, filters and trims are set only in its GUI and are not parameters",
+      "source": "knowledge"
+    },
+    {
+      "param": 9,
+      "text": "Two parameters are named Wet: 0 is the reverb level in dB, 9 is the dry/wet mix in % that REAPER adds to every plugin; address them by index",
+      "source": "reamix"
+    },
+    {
+      "param": "Dry",
+      "text": "Dry defaults to +0.0 dB: on a reverb return the source comes back through the bus at full level; set Dry to -inf there",
+      "source": "knowledge"
+    },
+    {
+      "param": "Pre-verb",
+      "text": "Anything above 0 ms puts the reverb ahead of the dry signal, which needs latency on the track",
+      "source": "manual"
+    },
+    {
+      "param": "Max FFT size",
+      "text": "Max FFT size, ZL mode and LL mode change CPU load and latency only; they are not tone controls",
+      "source": "manual"
+    }
+  ],
+  "source": "knowledge + REAPER effects guide + live parameter list"
+}

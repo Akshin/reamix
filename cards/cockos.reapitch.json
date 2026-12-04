@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "id": "cockos.reapitch",
+  "plugin": "VST:ReaPitch (Cockos)",
+  "aliases": [],
+  "checked": {"format": "VST", "params": 15, "fingerprint": "aef69c802f56", "date": "2026-12-04"},
+  "roles": ["pitch.shift"],
+  "type": ["digital"],
+  "color": "subtle",
+  "tone": [],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["gui-only-controls", "latency"],
+  "sound": "A pitch and formant shifter using REAPER's stretch algorithms (élastique and others): clean for small detunes and octaves, with the usual warble and smearing on big shifts. Reach for it for doubling, octave layers, harmonies and formant tricks.",
+  "params": [
+    {"name": "Wet", "p": 0, "does": "level of all shifters together, dB; default +0.0"},
+    {
+      "name": "Dry",
+      "does": "level of the original signal, dB; default -inf, so the output is only the shifted copy"
+    },
+    {"name": "1: Shift (full range)", "does": "pitch shift, -24.00 to +24.00 semitones with fractions"},
+    {
+      "name": "1: Shift (semitones)",
+      "does": "pitch shift in whole semitones, -18 to +18; adds to the other shift controls"
+    },
+    {"name": "1: Shift (oct)", "does": "pitch shift in octaves, -2 to +2; adds to the other shift controls"},
+    {
+      "name": "1: Shift (cents)",
+      "does": "fine shift, -200 to +200 cents; 5–15 cents against the dry signal thickens"
+    },
+    {
+      "name": "1: Formant adjust (full range)",
+      "does": "moves the formants (the character of a voice) independently of pitch, semitones; counter a pitch shift to keep a voice natural"
+    },
+    {
+      "name": "1: Formant adjust (semitones)",
+      "does": "formant shift in whole semitones; adds to the other formant controls"
+    },
+    {"name": "1: Volume", "does": "level of this shifter inside the wet signal, dB"},
+    {"name": "1: Pan", "does": "pan of this shifter, -1.000 left to 1.000 right"},
+    {"name": "1: Enabled", "does": "switches the shifter on or off", "options": ["OFF", "ON"]}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": 0, "auto_gain": null},
+  "start": [
+    {
+      "for": "pitch.shift",
+      "set": {"Dry": "+0.0", "0": "-9.0", "1: Shift (oct)": "-1"},
+      "aim": "an octave-down layer blended under the original"
+    },
+    {
+      "for": "width",
+      "set": {"Dry": "+0.0", "0": "-9.0", "1: Shift (cents)": "10", "1: Pan": "0.500"},
+      "aim": "a slightly detuned copy off to one side thickens and widens; add a second shifter at -10 cents to the other side in the GUI for balance"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Dry",
+      "text": "Dry defaults to -inf: on an insert the original disappears and only the shifted copy is heard; raise Dry for doubling or harmony",
+      "source": "knowledge"
+    },
+    {
+      "param": 13,
+      "text": "Two parameters are named Wet: 0 is the shifted level in dB, 13 is the dry/wet mix in % that REAPER adds to every plugin; address them by index",
+      "source": "reamix"
+    },
+    {
+      "text": "The shift controls add up (full range + semitones + octaves + cents), and so do the formant controls; check all of them before reading the total shift",
+      "source": "manual"
+    },
+    {
+      "text": "The algorithm and the stereo switch are chosen only in the GUI; the algorithm decides both artifacts and latency",
+      "source": "manual"
+    },
+    {
+      "text": "Parameters exist per shifter with a number prefix (1: …); shifters added in the GUI bring their own 2:, 3: … parameters and change the parameter count",
+      "source": "knowledge"
+    }
+  ],
+  "source": "knowledge + REAPER effects guide + live parameter list"
+}

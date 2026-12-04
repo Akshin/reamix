@@ -23,6 +23,7 @@ def home(tmp_path, monkeypatch):
         "CATALOG": user / "plugins.tsv",
         "DEFAULTS": user / "defaults",
         "PREFERENCES": user / "preferences.md",
+        "USER_CARDS": user / "cards",
         "BRIDGE": user / "bridge" / "reamix_bridge.lua",
         "IPC": user / ".ipc",
         "VENV": user / "venv",

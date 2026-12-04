@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "id": "js.loser-transientcontroller",
+  "plugin": "JS:loser/TransientController",
+  "aliases": [],
+  "checked": {"format": "JS", "params": 6, "fingerprint": "45ab25c20465", "date": "2026-12-04"},
+  "roles": ["transient"],
+  "type": ["digital"],
+  "color": "clean",
+  "tone": ["punchy"],
+  "era": "modern",
+  "speed": "fast",
+  "emulates": [],
+  "practical": ["zero-latency"],
+  "sound": "A level-independent transient shaper with fixed timing: Attack makes each hit snap harder or softer, Sustain lengthens or shortens what rings after it. Reach for it on drums and percussive parts when a compressor would be too slow or fussy.",
+  "params": [
+    {
+      "name": "Attack (%)",
+      "does": "+ boosts the start of every hit, - softens it. The gain follows how far a ~1 ms envelope runs ahead of a ~33 ms one, so sharp hits can gain 10 dB or more at +100; ±20–50 is usually plenty"
+    },
+    {
+      "name": "Sustain (%)",
+      "does": "+ lifts the decay (wherever the level falls below its ~1/3 s average), - shortens it like a soft gate; per % it acts twice as strongly as Attack"
+    },
+    {
+      "name": "Output (dB)",
+      "does": "output trim, -12 to +6 dB; use it to bring the peaks back after boosting"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output (dB)", "auto_gain": null},
+  "start": [
+    {
+      "for": "transient",
+      "set": {"Attack (%)": "40.0", "Output (dB)": "-2.0"},
+      "aim": "more snap on snare or kick; trim Output until the peaks are no higher than with the plugin bypassed"
+    },
+    {
+      "for": "transient",
+      "set": {"Sustain (%)": "-30.0"},
+      "aim": "shorter ring on toms, snare or a roomy kick without a gate"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Attack (%)",
+      "text": "The boost has no ceiling: positive Attack can raise peaks by 10 dB or more and clip a later stage; trim with Output (dB) and check the peaks",
+      "source": "code"
+    },
+    {
+      "param": "Sustain (%)",
+      "text": "Positive Sustain lifts everything that decays, including room, bleed, noise and reverb tails; on overheads and room mics it quickly gets washy",
+      "source": "code"
+    },
+    {
+      "text": "There is no threshold: it works the same on quiet and loud signals, so in a close mic it also sharpens bleed from the other drums",
+      "source": "code"
+    },
+    {
+      "text": "The timing is fixed (about 1 ms, 33 ms and 330 ms envelopes) and cannot follow the tempo; when the effect lands in the wrong place, use a compressor or gate instead",
+      "source": "code"
+    }
+  ],
+  "source": "JSFX source + live parameter list"
+}

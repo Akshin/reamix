@@ -26,14 +26,18 @@ src/reamix/               CLI: client (exchange), runtime (copy of the bridge in
                           store (snapshots), fmt (compact view), plugins (catalog),
                           analysis (render metrics), groove (onsets and how they sit on the grid),
                           multitrack (project from a folder of stems),
-                          rpp (writing REAPER projects); Ableton import: ableton (.als parsing),
+                          rpp (writing REAPER projects), cards (plugin cards: lookup, views);
+                          Ableton import: ableton (.als parsing),
                           importer (conversion and order of work)
 ~/.reamix/                outside the repo. Runtime: bridge/ (the copy REAPER runs), .ipc/, venv/
                           (the plugin's Python). User data: plugins.tsv (plugin catalog),
-                          defaults/ (parameter defaults), preferences.md (how the user likes to mix)
+                          defaults/ (parameter defaults), preferences.md (how the user likes to mix),
+                          cards/ (the user's own plugin cards, over the shipped ones)
 skills/reamix/SKILL.md    mixing stages and command reference for sessions in song folders
 skills/ableton-to-reaper/ skill ableton-to-reaper: moving an Ableton project with reamix import-als
 templates/                templates: song docs (reamix init), preferences
+cards/                    plugin cards: what a plugin is and how to work it, one JSON per plugin,
+                          vocabulary.json (docs/features/plugin-cards.md)
 tests/fake_reaper.lua     fake REAPER API for tests
 ```
 
@@ -66,3 +70,4 @@ tests/fake_reaper.lua     fake REAPER API for tests
 - [docs/architecture.md](docs/architecture.md) · [docs/DECISIONS.md](docs/DECISIONS.md) · [docs/CURRENT.md](docs/CURRENT.md)
 - A project from a multitrack is the main way to start a song: [docs/features/multitrack.md](docs/features/multitrack.md)
 - Ableton import: [docs/features/ableton-import.md](docs/features/ableton-import.md) — mapping, formats, what is not verified
+- Plugin cards: [docs/features/plugin-cards.md](docs/features/plugin-cards.md) — format, key, vocabulary, how they are checked

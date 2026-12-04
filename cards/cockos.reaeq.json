@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "id": "cockos.reaeq",
+  "plugin": "VST:ReaEQ (Cockos)",
+  "aliases": [],
+  "checked": {"format": "VST", "params": 19, "fingerprint": "307b57eee44f", "date": "2026-12-04"},
+  "roles": ["eq.surgical", "eq.tone", "eq.filter"],
+  "type": ["parametric"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["zero-latency", "gui-only-controls"],
+  "sound": "A clean, minimum-phase digital parametric EQ with no sound of its own. Reach for it for precise cuts, resonance hunting, filtering and plain tonal moves; it adds nothing beyond the curve you draw.",
+  "params": [
+    {"name": "Freq-Low Shelf", "does": "corner frequency of the low shelf, Hz"},
+    {
+      "name": "Gain-Low Shelf",
+      "does": "low shelf boost or cut, dB (up to +12); a very deep cut makes the shelf act like a high-pass"
+    },
+    {
+      "name": "BW-Low Shelf",
+      "does": "shape of the shelf, in octaves; lower values give a steeper knee with a bump next to it"
+    },
+    {"name": "Freq-Band 2", "does": "centre frequency of peaking band 2, Hz"},
+    {"name": "Gain-Band 2", "does": "boost or cut of band 2, dB"},
+    {
+      "name": "BW-Band 2",
+      "does": "width of band 2 in octaves: 0.1–0.3 narrow notch-like, 1 musical (about Q 1.4), 2+ broad"
+    },
+    {"name": "Freq-Band 3", "does": "centre frequency of peaking band 3, Hz"},
+    {"name": "Gain-Band 3", "does": "boost or cut of band 3, dB"},
+    {"name": "BW-Band 3", "does": "width of band 3 in octaves; larger is wider"},
+    {"name": "Freq-High Shelf 4", "does": "corner frequency of the high shelf, Hz"},
+    {"name": "Gain-High Shelf 4", "does": "high shelf boost or cut, dB"},
+    {"name": "BW-High Shelf 4", "does": "shape of the high shelf, in octaves"},
+    {
+      "name": "Freq-High Pass 5",
+      "does": "cutoff of the high-pass band, 12 dB/octave; works only once the band is enabled in the window"
+    },
+    {
+      "name": "BW-High Pass 5",
+      "does": "resonance at the high-pass cutoff: about 1.9 octaves is flat (Q 0.7), lower values add a bump"
+    },
+    {"name": "Global Gain", "does": "output level after the EQ, dB"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Global Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "eq.surgical",
+      "set": {"Gain-Band 2": "-6.0", "BW-Band 2": "0.20"},
+      "aim": "sweep Freq-Band 2 to the ringing or boxy note, then settle the cut at 2–6 dB"
+    },
+    {
+      "for": "eq.tone",
+      "set": {"BW-Band 3": "1.50", "Gain-Band 3": "2.0"},
+      "aim": "broad 1–3 dB moves; place Freq-Band 3 by ear and match the level with Global Gain"
+    },
+    {
+      "for": "eq.filter",
+      "set": {"Freq-High Pass 5": "80.0", "BW-High Pass 5": "1.90"},
+      "aim": "remove rumble below the instrument's lowest note; enable band 5 in the window first"
+    }
+  ],
+  "traps": [
+    {
+      "text": "Band types and band on/off are not parameters: they are set in the window. Parameter names carry the band type (\"Freq-Band 2\" becomes another name if band 2 is made a shelf), and adding or removing bands changes the parameter list; recheck the names after any such change",
+      "source": "knowledge"
+    },
+    {
+      "param": "Freq-High Pass 5",
+      "text": "Band 5 is a high-pass that is disabled by default: its sliders move but nothing is filtered until the band is enabled in the window",
+      "source": "manual"
+    },
+    {
+      "param": "BW-Band 2",
+      "text": "Width is in octaves, not Q: a larger number is a wider band (1 octave is about Q 1.4, 2 octaves about Q 0.67)",
+      "source": "knowledge"
+    },
+    {
+      "param": "Gain-Band 2",
+      "text": "Gain runs from -150 to +12 dB and is not linear in the normalized value (0 dB sits at 0.5); always set it by its displayed dB value",
+      "source": "reamix"
+    }
+  ],
+  "source": "knowledge + live parameter list + REAPER changelog"
+}

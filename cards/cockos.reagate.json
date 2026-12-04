@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "id": "cockos.reagate",
+  "plugin": "VST:ReaGate (Cockos)",
+  "aliases": [],
+  "checked": {"format": "VST", "params": 24, "fingerprint": "91bb888c68bb", "date": "2026-12-04"},
+  "roles": ["gate", "expander"],
+  "type": ["digital"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["sidechain", "lookahead"],
+  "sound": "A clean, fully adjustable digital gate with detector filters, hold, lookahead and an external key input. Reach for it to cut bleed between drum hits, silence noise between phrases, or with Dry raised as a gentle downward expander.",
+  "params": [
+    {
+      "name": "Threshold",
+      "does": "level above which the gate opens; set it just under the quietest wanted hit"
+    },
+    {
+      "name": "Attack",
+      "does": "how fast the gate opens, ms; 0–1 ms for drums, longer softens a click on slow sources"
+    },
+    {
+      "name": "Hold",
+      "does": "how long the gate stays open after the level drops, ms; keeps decays from chattering"
+    },
+    {"name": "Release", "does": "how fast it closes after hold, ms; too short cuts tails abruptly"},
+    {
+      "name": "Pre-open",
+      "does": "lookahead: opens this many ms before the signal crosses the threshold, keeps the first transient whole"
+    },
+    {
+      "name": "Hipass",
+      "does": "high-pass on the detector only, Hz: e.g. 100–200 on a snare stops kick bleed from opening it"
+    },
+    {
+      "name": "Lowpass",
+      "does": "low-pass on the detector only, Hz: e.g. 2–5 kHz on a kick stops cymbals from opening it"
+    },
+    {
+      "name": "Preview Filter",
+      "does": "listen to the filtered detector signal to tune Hipass and Lowpass",
+      "options": ["0", "1"]
+    },
+    {
+      "name": "Hysteresis",
+      "does": "offset between the open and the close threshold, dB; widening it stops the gate from fluttering around the threshold"
+    },
+    {"name": "RMS size", "does": "detector window, ms; 0 reacts to peaks"},
+    {
+      "name": "Dry",
+      "does": "ungated signal mixed in, dB; at -inf a closed gate is silence, at -10 to -20 it becomes an expander"
+    },
+    {"name": "Wet", "p": 10, "does": "level of the gated signal, dB"},
+    {
+      "name": "Noise level",
+      "does": "white noise mixed in while the gate is open, dB; the classic trick to add snap to a snare"
+    },
+    {
+      "name": "Invert Wet",
+      "does": "ducking mode: the wet signal is cut while the detector is loud",
+      "options": ["disabled", "enabled (legacy mode)", "enabled"]
+    },
+    {"name": "SignIn", "does": "detector input: 0 the track itself, 2 the auxiliary pair (channels 3/4)"}
+  ],
+  "meters": [],
+  "sidechain": {"param": "SignIn", "value": "2"},
+  "output": {"param": 10, "auto_gain": null},
+  "start": [
+    {
+      "for": "gate",
+      "set": {"Attack": "1", "Hold": "40", "Release": "150"},
+      "aim": "every wanted hit opens the gate whole and bleed between hits is gone; raise Threshold until the bleed stops"
+    },
+    {
+      "for": "expander",
+      "set": {"Attack": "5", "Hold": "50", "Release": "300", "Dry": "-12.0"},
+      "aim": "noise between phrases drops about 12 dB instead of to silence; set Threshold just above the noise"
+    }
+  ],
+  "traps": [
+    {
+      "param": 22,
+      "text": "Two parameters are named Wet: 10 is the gated signal level in dB, 22 is the dry/wet mix in % that REAPER adds to every plugin; address them by index",
+      "source": "reamix"
+    },
+    {
+      "param": "Threshold",
+      "text": "Threshold defaults to -inf dB, so the gate is always open and does nothing until it is raised",
+      "source": "reamix"
+    },
+    {
+      "param": "Pre-open",
+      "text": "Anything above 0 ms is lookahead and adds latency to the track",
+      "source": "knowledge"
+    },
+    {
+      "param": "SignIn",
+      "text": "The detector input is a number, not a named switch; rx.sidechain sets it to 2 itself",
+      "source": "reamix"
+    },
+    {
+      "param": "Dry",
+      "text": "Dry defaults to -inf dB: a closed gate is full silence. On toms, room mics and vocals that often sounds chopped; raise Dry for a softer range",
+      "source": "knowledge"
+    }
+  ],
+  "source": "knowledge + live parameter list"
+}

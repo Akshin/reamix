@@ -3,6 +3,22 @@
 All notable changes to reamix. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Plugin cards for 28 stock REAPER plugins (`cards/`): what each plugin is, how it sounds, its main
+  controls by exact name, starting points and the places where it is easy to go wrong. Your own cards go
+  in `~/.reamix/cards/` and replace a shipped card with the same id.
+- `reamix fx <track> <plugin>` prints the plugin's card above its parameters: its traps, starting points
+  and the parameters for sidechain, output and meters; a renamed plugin still finds its card. When the
+  live plugin's parameter names differ from the ones the card was checked against, it says so.
+- `reamix plugins find` also matches card roles, type, color, tone and emulated hardware
+  (`reamix plugins find comp.vocal clean`) and shows a card's roles, color and tone on the plugin's line.
+- `reamix plugins card <id or words>` shows one card whole.
+- The `reamix` skill chooses a plugin by the user's preferences and the cards' roles and tones instead of
+  falling back to stock plugins, and reads a plugin's card before setting it.
+
 ## [0.3.0] - 2026-12-03
 
 Windows support. It is new and has not been tested on a real Windows machine yet: treat it as a beta

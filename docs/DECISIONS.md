@@ -471,3 +471,26 @@ the public release entry.
   left elsewhere is where things are (paths, plugin folders, plugin files). Full paths keep their drive
   letter on Windows (`abspath`, not `resolve()`, which turns a mapped drive into a UNC path REAPER never
   reports). CI runs the tests on macOS and Windows.
+
+## 2026-12-04 — Plugin cards: what a plugin is and how to work it, written ahead of time
+Mixing went wrong on the choice of plugin and on its controls: unfamiliar plugins were passed over for
+ReaComp and ReaEQ, and unintuitive knobs (reversed scales, two parameters with one name, auto-gain off)
+were set wrong. A card per plugin ([features/plugin-cards.md](features/plugin-cards.md)) says what it is
+(roles, type, color, tone from a fixed vocabulary), its main controls by exact name, starting points and
+traps. Cards hold facts only; taste stays in the user's preferences, so cards can be shared as they are.
+- **Written ahead of time and shipped in `cards/`**, not made while mixing: no wait during a session, and
+  the owner does not need every plugin. Stock REAPER plugins first, checked against their live parameter
+  lists; popular third-party plugins next, their names marked unchecked until a machine that has them
+  checks them.
+- **The key is vendor + name** (`plugins.card_id`): one card for every format of a plugin, the same on
+  macOS and Windows; JS plugins by their path. One JSON file per card, the key is the file name.
+- **JSON with a vocabulary**: tags can be searched and checked, free text only in `sound`, `does`, `aim`
+  and traps. Genres are not tags: a genre becomes tone and color through the song's vision.
+- **The live plugin decides**: `checked.fingerprint` (the parameter names) shows when a plugin changed and
+  its card's names must be checked again.
+This revises "only parameters that differ from the defaults" (2026-10-01): hand-made profiles were
+rejected as work per plugin by us; cards are written in bulk, checked by a test against the live
+parameter lists, and only the main controls are listed.
+Rejected: cards made on the user's machine at first use (a wait in the middle of mixing); a service with
+plugin documentation (hosting, upkeep, and the user's plugin list leaving the computer); storing manuals
+(copyright); genre tags (subjective).

@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "id": "js.liteon-tilteq",
+  "plugin": "JS:Liteon/tilteq",
+  "aliases": [],
+  "checked": {"format": "JS", "params": 7, "fingerprint": "a5ef63d06927", "date": "2026-12-04"},
+  "roles": ["eq.tone"],
+  "type": ["tilt"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["zero-latency"],
+  "sound": "A one-knob tilt around a pivot with gentle 6 dB/oct slopes, for making a track or bus brighter or darker overall without shaping a band. Unlike a classic tilt, the side being cut moves four times as far as the side being boosted.",
+  "params": [
+    {
+      "name": "Processing",
+      "does": "Stereo processes each channel; Mono sums L+R onto both outputs",
+      "options": ["Stereo", "Mono"]
+    },
+    {
+      "name": "Center Frequency (Scale)",
+      "does": "pivot position on a 0–100 log scale, not Hz: 0 = 20 Hz, 25 ≈ 115 Hz, 50 ≈ 640 Hz, 75 ≈ 3.6 kHz, 90 ≈ 10 kHz, 100 = 20 kHz (the frequency the plugin window shows)"
+    },
+    {
+      "name": "Tilt (Low/High) (dB)",
+      "does": "+ boosts above the pivot by this many dB and cuts below by four times as much; - boosts the lows and cuts the highs 4×; ±0.5–2 for tone"
+    },
+    {"name": "Output Gain (dB)", "does": "level after the EQ, ±25 dB; needed after almost any tilt"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain (dB)", "auto_gain": null},
+  "start": [
+    {
+      "for": "eq.tone",
+      "set": {"Center Frequency (Scale)": "50.0", "Tilt (Low/High) (dB)": "0.5"},
+      "aim": "slightly brighter and leaner: +0.5 dB on top, -2 dB below; bring the level back with Output Gain"
+    },
+    {
+      "for": "eq.tone",
+      "set": {"Center Frequency (Scale)": "50.0", "Tilt (Low/High) (dB)": "-0.5"},
+      "aim": "slightly darker and fuller: +0.5 dB below, -2 dB on top; bring the level back with Output Gain"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Tilt (Low/High) (dB)",
+      "text": "Asymmetric: the value is only the boost; the opposite side is cut four times as much, so +3 means +3 dB highs and -12 dB lows",
+      "source": "code"
+    },
+    {
+      "param": "Center Frequency (Scale)",
+      "text": "A 0–100 scale position, not Hz: 50 is about 640 Hz; the filter's actual turnover sits near two thirds of the frequency the window shows",
+      "source": "code"
+    },
+    {
+      "param": "Output Gain (dB)",
+      "text": "Because one side is cut 4×, the overall level changes noticeably with any tilt; match it with Output Gain before judging",
+      "source": "code"
+    },
+    {
+      "param": "Processing",
+      "text": "Mono sums L+R onto both outputs and collapses a stereo source",
+      "source": "code"
+    }
+  ],
+  "source": "JSFX source + live parameter list"
+}

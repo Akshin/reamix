@@ -480,7 +480,8 @@ The difference is there in the numbers but the transition isn't audible — tell
 | `reamix groove [tracks] [--region name] [--grid 16] [--anchor track] [--floor 15]` | groove: how the tracks' attacks land on the grid, ms — mean, spread, by place in the bar, swing; with `--anchor` — relative to another track's hits |
 | `reamix phase <track> <track> [...] [--region name]` | phase between tracks of one source: correlation, shift, low-end loss |
 | `reamix reference [file] [--region name \| --range 16-32] [--ref-range 1:02-1:33]` | mix analysis next to a reference: loudness, peaks, stereo, band balance. File — a path or a name from `references/`; without it, the only file there is taken. Without ranges — the latest analysis against the whole file; section against section — a mix range (its analysis must already exist) and `--ref-range` |
-| `reamix plugins find <words>` | search the plugin catalog; `*` — used recently; `--inst` — include instruments |
+| `reamix plugins find <words>` | search the plugin catalog by name, vendor, category and card tags (role, type, color, tone); `*` — used recently; `--inst` — include instruments |
+| `reamix plugins card <name>` | a plugin's card: what it is, its main controls, starting points, traps |
 | `reamix prefs` | user preferences shared by all songs (`--path` — the file's path) |
 | `reamix doctor` | check the environment and the connection to REAPER |
 | `reamix clean [--dry-run]` | remove renders and caches from the song's `.reamix` (snapshots and the edit log stay); `reference` then needs a new `analyze` |
@@ -570,8 +571,20 @@ reamix do "low cut and compression on the vocal" '
   Ctrl+Shift+Z on Windows).
 - **One edit — one problem.** Otherwise the user won't understand what exactly they heard, and
   an undo will take out too much.
-- **Choosing a plugin:** first what is already on the track; if nothing there fits —
-  `reamix plugins find`, with an eye on the user's preferences (`reamix prefs`).
+- **Choosing a plugin**, in this order:
+  1. what is already on the track;
+  2. what the user named for this task in their preferences (`reamix prefs`), and never what they ruled out;
+  3. `reamix plugins find <role> [words]` — the search also matches plugin cards: roles (`comp.vocal`,
+     `eq.tone`, `deess`), type (`opto`, `plate`), color and tone (`clean`, `warm`). Pick by the song's
+     vision (texture, color from stage 1), the user's recently used plugins (`*`) before others, a plugin
+     with a card before one without. Stock REAPER plugins only when nothing installed fits better.
+  Say in one line which plugin and why ("Pro-C 2: clean, you used it on the last song").
+- **Before setting a plugin — its card.** `reamix fx <track> <plugin>` prints the card above the
+  parameters: `!` lines are traps — read them every time, they are where a value goes wrong (reversed
+  scales, two parameters with one name, auto-gain off); `start` lines are starting points for a first edit,
+  then adjust by ear; `sidechain`, `output` and `meters` name the exact parameters for those jobs. A
+  parameter given as `Name (#11)` is set by its index. "no card" — read the names with `--all` before
+  setting anything, don't guess them. `reamix plugins card <name>` shows a whole card.
 - **`fx_set` with `fmt` — in the plugin's units.** A target beyond the edge of the scale is an error that shows the scale
   (`runs from "0.0 ms" to "500 ms"`), not a silent stop at the edge: almost always it is the wrong unit
   (percent instead of dB, seconds instead of milliseconds). A number without a unit is read in the units of

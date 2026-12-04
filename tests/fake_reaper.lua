@@ -326,7 +326,11 @@ function R.Audio_Init() F.audio = 1 F.audio_log[#F.audio_log + 1] = 'init' end
 function R.Audio_Quit() F.audio = 0 F.audio_log[#F.audio_log + 1] = 'quit' end
 
 function R.TrackFX_GetCount(tr) return #tr.fx end
-function R.TrackFX_GetFXName(tr, i) return true, tr.fx[i + 1].name end
+-- A plugin the user renamed shows the new name in the chain; fx_name keeps its own (renamed_name).
+function R.TrackFX_GetFXName(tr, i)
+  local plugin = tr.fx[i + 1]
+  return true, plugin.renamed or plugin.name
+end
 function R.TrackFX_GetPreset() return false, '' end
 function R.TrackFX_GetFXGUID(tr, i) return tr.fx[i + 1].guid end
 function R.TrackFX_GetEnabled(tr, i) return tr.fx[i + 1].enabled end
@@ -366,6 +370,12 @@ function R.TrackFX_AddByName(tr, name, _, instantiate)
   touch()
   notify('Add FX: ' .. tr.name, before)
   return at
+end
+function R.TrackFX_SetNamedConfigParm(tr, i, key, value)
+  if key ~= 'renamed_name' then return false end
+  tr.fx[i + 1].renamed = value ~= '' and value or nil
+  touch()
+  return true
 end
 function R.TrackFX_GetNamedConfigParm(tr, i, key)
   local plugin = tr.fx[i + 1]

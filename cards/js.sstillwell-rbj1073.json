@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "id": "js.sstillwell-rbj1073",
+  "plugin": "JS:sstillwell/rbj1073",
+  "aliases": [],
+  "checked": {"format": "JS", "params": 10, "fingerprint": "e894bcc00da7", "date": "2026-12-04"},
+  "roles": ["eq.tone", "eq.filter"],
+  "type": ["shelving", "parametric", "filter"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": null,
+  "speed": null,
+  "emulates": ["Neve 1073"],
+  "practical": ["zero-latency"],
+  "sound": "A clean digital EQ with the Neve 1073's fixed frequency choices: high-pass, stepped low shelf, a broad stepped mid bell and a 12 kHz high shelf, but none of the console's transformer colour. Reach for it for quick broad tone shaping on vocals, guitars and drums.",
+  "params": [
+    {"name": "HPF", "does": "high-pass in Hz, 12 dB/octave", "options": ["Off", "50", "80", "160", "300"]},
+    {
+      "name": "Low Shelf (Hz)",
+      "does": "low shelf frequency; a steep shelf with a slight (about 0.5 dB) opposite bump just above it",
+      "options": ["Off", "35", "60", "110", "220"]
+    },
+    {
+      "name": "Low Boost/Cut (dB)",
+      "does": "low shelf gain, -20 to +20 dB; works only when Low Shelf (Hz) is not Off"
+    },
+    {
+      "name": "Mid Freq (Hz)",
+      "does": "centre of the mid bell (fixed Q 1.4)",
+      "options": ["360", "700", "1.6k", "3.2k", "4.8k", "7.2k"]
+    },
+    {
+      "name": "Mid Boost/Cut (dB)",
+      "does": "mid bell gain; the real change at the centre is twice the shown value"
+    },
+    {
+      "name": "High Shelf (12k) Boost/Cut (dB)",
+      "does": "very gentle high shelf: half the set gain at 12 kHz, about a quarter at 6 kHz, nearly all of it at 20 kHz"
+    },
+    {"name": "Gain (dB)", "does": "output gain, -20 to +10 dB"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Gain (dB)", "auto_gain": null},
+  "start": [
+    {
+      "for": "eq.tone",
+      "set": {
+        "HPF": "80",
+        "Mid Freq (Hz)": "3.2k",
+        "Mid Boost/Cut (dB)": "1.5",
+        "High Shelf (12k) Boost/Cut (dB)": "3.0"
+      },
+      "aim": "vocal presence and air: about +3 dB at 3.2 kHz and +1.5 dB at 12 kHz; adjust by ear"
+    },
+    {
+      "for": "eq.filter",
+      "set": {"HPF": "80"},
+      "aim": "clear rumble under a vocal or guitar; 160 or 300 only for thin parts in a dense mix"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Mid Boost/Cut (dB)",
+      "text": "The bell's peak is twice the displayed dB (the code squares the gain): +3 shown is +6 dB at the centre, and the full range is effectively ±40 dB. Halve the amount you mean",
+      "source": "code"
+    },
+    {
+      "param": "Low Boost/Cut (dB)",
+      "text": "Does nothing while Low Shelf (Hz) is Off, which is the default: pick a frequency first",
+      "source": "code"
+    },
+    {
+      "param": "High Shelf (12k) Boost/Cut (dB)",
+      "text": "The shelf is so gentle that at 12 kHz it gives only half the shown gain, and it still reaches down to 3–6 kHz by 1–2 dB on a +6 setting",
+      "source": "code"
+    },
+    {
+      "param": "Gain (dB)",
+      "text": "Output range is asymmetric, -20 to +10 dB, and boosts are not compensated: match the level after EQ with it",
+      "source": "code"
+    }
+  ],
+  "source": "JSFX source + computed filter responses + live parameter list"
+}

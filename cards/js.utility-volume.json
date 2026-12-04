@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "js.utility-volume",
+  "plugin": "JS:utility/volume",
+  "aliases": [],
+  "checked": {"format": "JS", "params": 5, "fingerprint": "e67f05a408b6", "date": "2026-12-04"},
+  "roles": ["trim"],
+  "type": ["utility"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": null,
+  "speed": null,
+  "emulates": [],
+  "practical": ["zero-latency"],
+  "sound": "A plain gain stage with a hard clip ceiling, no sound of its own below the ceiling. reamix puts it first on every track as the gain-staging trim; REAPER marks it a deprecated legacy version in favour of Volume/Pan Adjustment.",
+  "params": [
+    {
+      "name": "Adjustment (dB)",
+      "does": "gain, -150 to +150 dB; default +6.0. Computed as 2^(dB/6), so the scale runs about 0.3% short: 12.0 is really +12.04 dB"
+    },
+    {
+      "name": "Max Volume (dB)",
+      "does": "hard clip ceiling after the gain: samples are clamped to this level; default 0.0 clips at 0 dBFS, raise it to +150 to take it out of the way"
+    },
+    {"name": "Wet", "does": "dry/wet mix in % added by REAPER; keep it at 100% or the gain is diluted"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Adjustment (dB)", "auto_gain": null},
+  "start": [],
+  "traps": [
+    {
+      "param": "Max Volume (dB)",
+      "text": "The default ceiling of 0.0 dB hard-clips anything above 0 dBFS after the gain: a hot float source or a boost into 0 dBFS gets flat-topped silently",
+      "source": "code"
+    },
+    {
+      "param": "Adjustment (dB)",
+      "text": "The default is +6.0 dB, not 0: a freshly added instance makes the track 6 dB louder until it is set (rx.trim sets it right away)",
+      "source": "code"
+    },
+    {
+      "text": "This is reamix's trim: rx.trim keeps it as the track's first plugin and sets Adjustment (dB); use reamix trim rather than adding a second one by hand",
+      "source": "reamix"
+    },
+    {
+      "text": "Not sample accurate: a change is ramped over one audio block; for volume automation use JS:utility/volume_pan_sample_accurate_auto",
+      "source": "code"
+    },
+    {
+      "text": "Only channels 1 and 2 are processed; on a multichannel track channels 3 and up (a sidechain pair, for one) pass through unchanged",
+      "source": "code"
+    }
+  ],
+  "source": "JSFX source + live parameter list"
+}

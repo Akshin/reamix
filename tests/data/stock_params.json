@@ -1,0 +1,1239 @@
+{
+ "cockos.reaeq": {
+  "plugin": "VST:ReaEQ (Cockos)",
+  "format": "VST",
+  "params": [
+   "Freq-Low Shelf",
+   "Gain-Low Shelf",
+   "BW-Low Shelf",
+   "Freq-Band 2",
+   "Gain-Band 2",
+   "BW-Band 2",
+   "Freq-Band 3",
+   "Gain-Band 3",
+   "BW-Band 3",
+   "Freq-High Shelf 4",
+   "Gain-High Shelf 4",
+   "BW-High Shelf 4",
+   "Freq-High Pass 5",
+   "Gain-High Pass 5",
+   "BW-High Pass 5",
+   "Global Gain",
+   "Bypass",
+   "Wet",
+   "Delta"
+  ],
+  "fingerprint": "307b57eee44f",
+  "options": {
+   "16": [
+    "normal",
+    "bypassed"
+   ],
+   "18": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "cockos.reacomp": {
+  "plugin": "VST:ReaComp (Cockos)",
+  "format": "VST",
+  "params": [
+   "Threshold",
+   "Ratio",
+   "Attack",
+   "Release",
+   "Pre-comp",
+   "resvd",
+   "Lowpass",
+   "Hipass",
+   "SignIn",
+   "AudIn",
+   "Dry",
+   "Wet",
+   "Filter Preview",
+   "RMS size",
+   "Knee",
+   "Auto Make Up Gain",
+   "Auto Release",
+   "Legacy Attack/Knee Options",
+   "Deprecated Broken Anti-Alias",
+   "Multichannel Mode",
+   "Metering Index",
+   "Bypass",
+   "Wet",
+   "Delta"
+  ],
+  "fingerprint": "e62bec082180",
+  "options": {
+   "12": [
+    "0",
+    "1"
+   ],
+   "15": [
+    "0",
+    "1"
+   ],
+   "16": [
+    "0",
+    "1"
+   ],
+   "18": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13"
+   ],
+   "21": [
+    "normal",
+    "bypassed"
+   ],
+   "23": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "cockos.reaxcomp": {
+  "plugin": "VST:ReaXcomp (Cockos)",
+  "format": "VST",
+  "params": [
+   "1-Band top frequency",
+   "1-Gain",
+   "1-Threshold",
+   "1-Ratio",
+   "1-Knee",
+   "1-Attack",
+   "1-Release",
+   "1-RMS",
+   "1-Make Up Gain",
+   "1-Auto Release",
+   "1-FeedBack Detector",
+   "1-Active",
+   "2-Band top frequency",
+   "2-Gain",
+   "2-Threshold",
+   "2-Ratio",
+   "2-Knee",
+   "2-Attack",
+   "2-Release",
+   "2-RMS",
+   "2-Make Up Gain",
+   "2-Auto Release",
+   "2-FeedBack Detector",
+   "2-Active",
+   "3-Band top frequency",
+   "3-Gain",
+   "3-Threshold",
+   "3-Ratio",
+   "3-Knee",
+   "3-Attack",
+   "3-Release",
+   "3-RMS",
+   "3-Make Up Gain",
+   "3-Auto Release",
+   "3-FeedBack Detector",
+   "3-Active",
+   "4-Band top frequency",
+   "4-Gain",
+   "4-Threshold",
+   "4-Ratio",
+   "4-Knee",
+   "4-Attack",
+   "4-Release",
+   "4-RMS",
+   "4-Make Up Gain",
+   "4-Auto Release",
+   "4-FeedBack Detector",
+   "4-Active",
+   "Bypass",
+   "Wet",
+   "Delta"
+  ],
+  "fingerprint": "cdda14ad9e27",
+  "options": {
+   "8": [
+    "OFF",
+    "ON"
+   ],
+   "9": [
+    "OFF",
+    "ON"
+   ],
+   "10": [
+    "OFF",
+    "ON"
+   ],
+   "11": [
+    "OFF",
+    "ON"
+   ],
+   "20": [
+    "OFF",
+    "ON"
+   ],
+   "21": [
+    "OFF",
+    "ON"
+   ],
+   "22": [
+    "OFF",
+    "ON"
+   ],
+   "23": [
+    "OFF",
+    "ON"
+   ],
+   "32": [
+    "OFF",
+    "ON"
+   ],
+   "33": [
+    "OFF",
+    "ON"
+   ],
+   "34": [
+    "OFF",
+    "ON"
+   ],
+   "35": [
+    "OFF",
+    "ON"
+   ],
+   "44": [
+    "OFF",
+    "ON"
+   ],
+   "45": [
+    "OFF",
+    "ON"
+   ],
+   "46": [
+    "OFF",
+    "ON"
+   ],
+   "47": [
+    "OFF",
+    "ON"
+   ],
+   "48": [
+    "normal",
+    "bypassed"
+   ],
+   "50": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "cockos.reagate": {
+  "plugin": "VST:ReaGate (Cockos)",
+  "format": "VST",
+  "params": [
+   "Threshold",
+   "Attack",
+   "Release",
+   "Pre-open",
+   "Hold",
+   "Lowpass",
+   "Hipass",
+   "SignIn",
+   "AudIn",
+   "Dry",
+   "Wet",
+   "Noise level",
+   "Hysteresis",
+   "Preview Filter",
+   "RMS size",
+   "Send MIDI",
+   "Midi Note",
+   "Midi Channel",
+   "Invert Wet",
+   "Multichannel Mode",
+   "Metering Index",
+   "Bypass",
+   "Wet",
+   "Delta"
+  ],
+  "fingerprint": "91bb888c68bb",
+  "options": {
+   "13": [
+    "0",
+    "1"
+   ],
+   "15": [
+    "0",
+    "1"
+   ],
+   "17": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16"
+   ],
+   "18": [
+    "disabled",
+    "enabled (legacy mode)",
+    "enabled"
+   ],
+   "21": [
+    "normal",
+    "bypassed"
+   ],
+   "23": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "cockos.realimit": {
+  "plugin": "VST:ReaLimit (Cockos)",
+  "format": "VST",
+  "params": [
+   "Threshold",
+   "Ceiling",
+   "Release",
+   "Bypass",
+   "Wet",
+   "Delta"
+  ],
+  "fingerprint": "d6ffd5c8bf34",
+  "options": {
+   "3": [
+    "normal",
+    "bypassed"
+   ],
+   "5": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "cockos.readelay": {
+  "plugin": "VST:ReaDelay (Cockos)",
+  "format": "VST",
+  "params": [
+   "Wet",
+   "Dry",
+   "1: Enabled",
+   "1: Length (time)",
+   "1: Length (musical)",
+   "1: Feedback",
+   "1: Lowpass",
+   "1: Hipass",
+   "1: Resolution",
+   "1: Stereo width",
+   "1: Volume",
+   "1: Pan",
+   "Bypass",
+   "Wet",
+   "Delta"
+  ],
+  "fingerprint": "ea2a4bf1e133",
+  "options": {
+   "2": [
+    "OFF",
+    "ON"
+   ],
+   "8": [
+    "2 bits",
+    "3 bits",
+    "4 bits",
+    "5 bits",
+    "6 bits",
+    "7 bits",
+    "8 bits",
+    "9 bits",
+    "10 bits",
+    "11 bits",
+    "12 bits",
+    "13 bits",
+    "14 bits",
+    "15 bits",
+    "16 bits",
+    "17 bits",
+    "18 bits",
+    "19 bits",
+    "20 bits",
+    "21 bits",
+    "22 bits",
+    "23 bits",
+    "24 bits"
+   ],
+   "12": [
+    "normal",
+    "bypassed"
+   ],
+   "14": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "cockos.reaverbate": {
+  "plugin": "VST:ReaVerbate (Cockos)",
+  "format": "VST",
+  "params": [
+   "Wet",
+   "Dry",
+   "Room size",
+   "Dampening",
+   "Width",
+   "Delay",
+   "Lowpass",
+   "Hipass",
+   "Bypass",
+   "Wet",
+   "Delta"
+  ],
+  "fingerprint": "b4df3830318b",
+  "options": {
+   "8": [
+    "normal",
+    "bypassed"
+   ],
+   "10": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "cockos.reaverb": {
+  "plugin": "VST:ReaVerb (Cockos)",
+  "format": "VST",
+  "params": [
+   "Wet",
+   "Dry",
+   "Pre-verb",
+   "Max FFT size",
+   "Width",
+   "Pan",
+   "ZL mode",
+   "LL mode",
+   "Bypass",
+   "Wet",
+   "Delta"
+  ],
+  "fingerprint": "dbf2ce61652f",
+  "options": {
+   "6": [
+    "0",
+    "1"
+   ],
+   "7": [
+    "0",
+    "1"
+   ],
+   "8": [
+    "normal",
+    "bypassed"
+   ],
+   "10": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "cockos.reafir-fft-eq-dynamics-processor": {
+  "plugin": "VST:ReaFir (FFT EQ+Dynamics Processor) (Cockos)",
+  "format": "VST",
+  "params": [
+   "Show analysis",
+   "Processing mode",
+   "Gate Floor",
+   "Compressor Ratio",
+   "Output Gain",
+   "Analysis Floor",
+   "Legacy Compatibility Modes",
+   "Adjustment Graph Offset",
+   "Bypass",
+   "Wet",
+   "Delta"
+  ],
+  "fingerprint": "784902455b48",
+  "options": {
+   "0": [
+    "0",
+    "1"
+   ],
+   "1": [
+    "0",
+    "1"
+   ],
+   "6": [
+    "0",
+    "1"
+   ],
+   "8": [
+    "normal",
+    "bypassed"
+   ],
+   "10": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "cockos.reatune": {
+  "plugin": "VST:ReaTune (Cockos)",
+  "format": "VST",
+  "params": [
+   "Bypass",
+   "Wet",
+   "Delta"
+  ],
+  "fingerprint": "e0a415536cb6",
+  "options": {
+   "0": [
+    "normal",
+    "bypassed"
+   ],
+   "2": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "cockos.reapitch": {
+  "plugin": "VST:ReaPitch (Cockos)",
+  "format": "VST",
+  "params": [
+   "Wet",
+   "Dry",
+   "1: Enabled",
+   "1: Shift (full range)",
+   "1: Shift (cents)",
+   "1: Shift (semitones)",
+   "1: Shift (oct)",
+   "1: Formant adjust (full range)",
+   "1: Formant adjust (cents)",
+   "1: Formant adjust (semitones)",
+   "1: Volume",
+   "1: Pan",
+   "Bypass",
+   "Wet",
+   "Delta"
+  ],
+  "fingerprint": "aef69c802f56",
+  "options": {
+   "2": [
+    "OFF",
+    "ON"
+   ],
+   "5": [
+    "-18 semitones",
+    "-17 semitones",
+    "-16 semitones",
+    "-15 semitones",
+    "-14 semitones",
+    "-13 semitones",
+    "-12 semitones",
+    "-11 semitones",
+    "-10 semitones",
+    "-9 semitones",
+    "-8 semitones",
+    "-7 semitones",
+    "-6 semitones",
+    "-5 semitones",
+    "-4 semitones",
+    "-3 semitones",
+    "-2 semitones",
+    "-1 semitones",
+    "-0 semitones",
+    "0 semitones",
+    "1 semitones",
+    "2 semitones",
+    "3 semitones",
+    "4 semitones",
+    "5 semitones",
+    "6 semitones",
+    "7 semitones",
+    "8 semitones",
+    "9 semitones",
+    "10 semitones",
+    "11 semitones",
+    "12 semitones",
+    "13 semitones",
+    "14 semitones",
+    "15 semitones",
+    "16 semitones",
+    "17 semitones",
+    "18 semitones"
+   ],
+   "6": [
+    "-2 oct",
+    "-1 oct",
+    "-0 oct",
+    "0 oct",
+    "1 oct",
+    "2 oct"
+   ],
+   "9": [
+    "-18 semitones",
+    "-17 semitones",
+    "-16 semitones",
+    "-15 semitones",
+    "-14 semitones",
+    "-13 semitones",
+    "-12 semitones",
+    "-11 semitones",
+    "-10 semitones",
+    "-9 semitones",
+    "-8 semitones",
+    "-7 semitones",
+    "-6 semitones",
+    "-5 semitones",
+    "-4 semitones",
+    "-3 semitones",
+    "-2 semitones",
+    "-1 semitones",
+    "-0 semitones",
+    "0 semitones",
+    "1 semitones",
+    "2 semitones",
+    "3 semitones",
+    "4 semitones",
+    "5 semitones",
+    "6 semitones",
+    "7 semitones",
+    "8 semitones",
+    "9 semitones",
+    "10 semitones",
+    "11 semitones",
+    "12 semitones",
+    "13 semitones",
+    "14 semitones",
+    "15 semitones",
+    "16 semitones",
+    "17 semitones",
+    "18 semitones"
+   ],
+   "12": [
+    "normal",
+    "bypassed"
+   ],
+   "14": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "js.utility-volume": {
+  "plugin": "JS:utility/volume",
+  "format": "JS",
+  "params": [
+   "Adjustment (dB)",
+   "Max Volume (dB)",
+   "Bypass",
+   "Wet",
+   "Delta"
+  ],
+  "fingerprint": "e67f05a408b6",
+  "options": {
+   "2": [
+    "normal",
+    "bypassed"
+   ],
+   "4": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "js.utility-volume-pan-sample-accurate-auto": {
+  "plugin": "JS:utility/volume_pan_sample_accurate_auto",
+  "format": "JS",
+  "params": [
+   "Volume (dB)",
+   "Pan",
+   "Pan Law (dB)",
+   "Bypass",
+   "Wet",
+   "Delta"
+  ],
+  "fingerprint": "f2e459ded735",
+  "options": {
+   "3": [
+    "normal",
+    "bypassed"
+   ],
+   "5": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "js.sstillwell-1175": {
+  "plugin": "JS:sstillwell/1175",
+  "format": "JS",
+  "params": [
+   "Threshold (dB)",
+   "Ratio",
+   "Gain (dB)",
+   "Attack (uS)",
+   "Release (mS)",
+   "Mix (%)",
+   "Bypass",
+   "Wet",
+   "Delta"
+  ],
+  "fingerprint": "5afd42ee8f47",
+  "options": {
+   "1": [
+    "Blown Capacitor 4 (Deprecated)",
+    "Blown Capacitor 8 (Deprecated)",
+    "Blown Capacitor 12 (Deprecated)",
+    "Blown Capacitor 20 (Deprecated)",
+    "Blown Capacitor All (Deprecated)",
+    "4",
+    "8",
+    "12",
+    "20",
+    "All"
+   ],
+   "6": [
+    "normal",
+    "bypassed"
+   ],
+   "8": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "js.sstillwell-expressbus": {
+  "plugin": "JS:sstillwell/expressbus",
+  "format": "JS",
+  "params": [
+   "Threshold (dB)",
+   "Ratio",
+   "Gain",
+   "Knee",
+   "Detector Input",
+   "Automatic Make-Up",
+   "Detection",
+   "Detection Source",
+   "Bypass",
+   "Wet",
+   "Delta"
+  ],
+  "fingerprint": "aab7a02a12ae",
+  "options": {
+   "3": [
+    "Hard (Blown Capacitor)",
+    "Soft (Blown Capacitor)",
+    "Hard",
+    "Soft"
+   ],
+   "4": [
+    "Normal",
+    "Sidechain"
+   ],
+   "5": [
+    "No",
+    "Yes"
+   ],
+   "6": [
+    "Peak",
+    "RMS"
+   ],
+   "7": [
+    "Feedforward",
+    "Feedback"
+   ],
+   "8": [
+    "normal",
+    "bypassed"
+   ],
+   "10": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "js.sstillwell-hpflpf": {
+  "plugin": "JS:sstillwell/hpflpf",
+  "format": "JS",
+  "params": [
+   "HPF",
+   "LPF",
+   "Gain",
+   "Bypass",
+   "Wet",
+   "Delta"
+  ],
+  "fingerprint": "4614852e05c9",
+  "options": {
+   "3": [
+    "normal",
+    "bypassed"
+   ],
+   "5": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "js.sstillwell-rbj1073": {
+  "plugin": "JS:sstillwell/rbj1073",
+  "format": "JS",
+  "params": [
+   "HPF",
+   "Low Shelf (Hz)",
+   "Low Boost/Cut (dB)",
+   "Mid Freq (Hz)",
+   "Mid Boost/Cut (dB)",
+   "High Shelf (12k) Boost/Cut (dB)",
+   "Gain (dB)",
+   "Bypass",
+   "Wet",
+   "Delta"
+  ],
+  "fingerprint": "e894bcc00da7",
+  "options": {
+   "0": [
+    "Off",
+    "50",
+    "80",
+    "160",
+    "300"
+   ],
+   "1": [
+    "Off",
+    "35",
+    "60",
+    "110",
+    "220"
+   ],
+   "3": [
+    "360",
+    "700",
+    "1.6k",
+    "3.2k",
+    "4.8k",
+    "7.2k"
+   ],
+   "7": [
+    "normal",
+    "bypassed"
+   ],
+   "9": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "js.sstillwell-stereowidth": {
+  "plugin": "JS:sstillwell/stereowidth",
+  "format": "JS",
+  "params": [
+   "Width Boost (dB)",
+   "Center Boost (dB)",
+   "Gain (dB)",
+   "Width Balance (%)",
+   "Width Rotation (deg)",
+   "Bypass",
+   "Wet",
+   "Delta"
+  ],
+  "fingerprint": "16075951294d",
+  "options": {
+   "5": [
+    "normal",
+    "bypassed"
+   ],
+   "7": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "js.loser-saturation": {
+  "plugin": "JS:loser/Saturation",
+  "format": "JS",
+  "params": [
+   "Amount (%)",
+   "Bypass",
+   "Wet",
+   "Delta"
+  ],
+  "fingerprint": "b9813bc71907",
+  "options": {
+   "1": [
+    "normal",
+    "bypassed"
+   ],
+   "3": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "js.loser-transientcontroller": {
+  "plugin": "JS:loser/TransientController",
+  "format": "JS",
+  "params": [
+   "Attack (%)",
+   "Sustain (%)",
+   "Output (dB)",
+   "Bypass",
+   "Wet",
+   "Delta"
+  ],
+  "fingerprint": "45ab25c20465",
+  "options": {
+   "3": [
+    "normal",
+    "bypassed"
+   ],
+   "5": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "js.loser-exciter": {
+  "plugin": "JS:loser/Exciter",
+  "format": "JS",
+  "params": [
+   "Frequency (Hz)",
+   "Clip Boost (dB)",
+   "Harmonics (%)",
+   "Mix Back (dB)",
+   "Bypass",
+   "Wet",
+   "Delta"
+  ],
+  "fingerprint": "8ca8318ac4a6",
+  "options": {
+   "4": [
+    "normal",
+    "bypassed"
+   ],
+   "6": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "js.liteon-deesser": {
+  "plugin": "JS:Liteon/deesser",
+  "format": "JS",
+  "params": [
+   "Processing",
+   "Target Type",
+   "Monitor",
+   "Frequency (Hz)",
+   "Bandwidth (Oct)",
+   "Threshold (dB)",
+   "Ratio",
+   "Time Constants",
+   "Gain (-inf/+24dB)",
+   "Bypass",
+   "Wet",
+   "Delta"
+  ],
+  "fingerprint": "50437996e8e3",
+  "options": {
+   "0": [
+    "Stereo",
+    "Mono"
+   ],
+   "1": [
+    "Bandpass",
+    "Hipass"
+   ],
+   "2": [
+    "Off",
+    "On"
+   ],
+   "7": [
+    "A: 3 �s - R: 50 ms",
+    "A: 30 �s - R: 100 ms",
+    "A: 100 �s - R: 300 ms"
+   ],
+   "9": [
+    "normal",
+    "bypassed"
+   ],
+   "11": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "js.liteon-tilteq": {
+  "plugin": "JS:Liteon/tilteq",
+  "format": "JS",
+  "params": [
+   "Processing",
+   "Center Frequency (Scale)",
+   "Tilt (Low/High) (dB)",
+   "Output Gain (dB)",
+   "Bypass",
+   "Wet",
+   "Delta"
+  ],
+  "fingerprint": "a5ef63d06927",
+  "options": {
+   "0": [
+    "Stereo",
+    "Mono"
+   ],
+   "4": [
+    "normal",
+    "bypassed"
+   ],
+   "6": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "js.schwa-soft-clipper": {
+  "plugin": "JS:schwa/soft_clipper",
+  "format": "JS",
+  "params": [
+   "Boost (dB)",
+   "Output Brickwall (dB)",
+   "Bypass",
+   "Wet",
+   "Delta"
+  ],
+  "fingerprint": "3d9d0e99c1a3",
+  "options": {
+   "2": [
+    "normal",
+    "bypassed"
+   ],
+   "4": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "js.loser-masterlimiter": {
+  "plugin": "JS:loser/masterLimiter",
+  "format": "JS",
+  "params": [
+   "Threshold (dB)",
+   "Look Ahead (�s)",
+   "Attack (�s)",
+   "Hold (ms)",
+   "Release (ms)",
+   "Limit (dB)",
+   "Reduction",
+   "Bypass",
+   "Wet",
+   "Delta"
+  ],
+  "fingerprint": "399c314b8335",
+  "options": {
+   "7": [
+    "normal",
+    "bypassed"
+   ],
+   "9": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "js.utility-phase-adjust": {
+  "plugin": "JS:utility/phase_adjust",
+  "format": "JS",
+  "params": [
+   "Phase Adjustment",
+   "FFT Size",
+   "Bypass",
+   "Wet",
+   "Delta"
+  ],
+  "fingerprint": "de3349d7b580",
+  "options": {
+   "1": [
+    "1024",
+    "2048",
+    "4096",
+    "8192"
+   ],
+   "2": [
+    "normal",
+    "bypassed"
+   ],
+   "4": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "js.analysis-loudness-meter": {
+  "plugin": "JS:analysis/loudness_meter",
+  "format": "JS",
+  "params": [
+   "Peak",
+   "RMS momentary",
+   "RMS integrated",
+   "LUFS momentary",
+   "LUFS short-term",
+   "LRA loudness range",
+   "LUFS integrated",
+   "LUFS alerts",
+   "Yellow alert level",
+   "Red alert level",
+   "Reset on playback start",
+   "Force mono analysis",
+   "Text size",
+   "Y axis scaling",
+   "Output loudness values as automation",
+   "Reset",
+   "Peak/True peak dB (output)",
+   "RMS-M (output)",
+   "RMS-I (output)",
+   "LUFS-M (output)",
+   "LUFS-S (output)",
+   "LUFS-I (output)",
+   "LRA (output)",
+   "Bypass",
+   "Wet",
+   "Delta"
+  ],
+  "fingerprint": "fae84fc2b922",
+  "options": {
+   "0": [
+    "off",
+    "true peak",
+    "true peak clips",
+    "peak",
+    "peak clips"
+   ],
+   "1": [
+    "off",
+    "on"
+   ],
+   "2": [
+    "off",
+    "on"
+   ],
+   "3": [
+    "off",
+    "on",
+    "on + histogram"
+   ],
+   "4": [
+    "off",
+    "on"
+   ],
+   "5": [
+    "off",
+    "on"
+   ],
+   "6": [
+    "off",
+    "on"
+   ],
+   "7": [
+    "off",
+    "yellow",
+    "red",
+    "yellow + red"
+   ],
+   "10": [
+    "off",
+    "on"
+   ],
+   "11": [
+    "off",
+    "on"
+   ],
+   "14": [
+    "off",
+    "all",
+    "all (inverted)",
+    "Peak",
+    "Peak (inverted)",
+    "RMS-M",
+    "RMS-M (inverted)",
+    "RMS-I",
+    "RMS-I (inverted)",
+    "LUFS-M",
+    "LUFS-M (inverted)",
+    "LUFS-S",
+    "LUFS-S (inverted)",
+    "LUFS-I",
+    "LUFS-I (inverted)",
+    "LRA",
+    "LRA (inverted)"
+   ],
+   "15": [
+    "-",
+    "reset now"
+   ],
+   "23": [
+    "normal",
+    "bypassed"
+   ],
+   "25": [
+    "normal",
+    "enabled"
+   ]
+  }
+ },
+ "js.dynamics-general-dynamics": {
+  "plugin": "JS:dynamics/general_dynamics",
+  "format": "JS",
+  "params": [
+   "Detector Input",
+   "Detector Gain (dB)",
+   "Detector RMS size (ms)",
+   "Input lookahead (ms)",
+   "Input Attack (ms)",
+   "Input Release (ms)",
+   "Gain Attack (ms)",
+   "Gain Release (ms)",
+   "Wet Mix (dB)",
+   "Dry Mix (dB)",
+   "Bypass",
+   "Wet",
+   "Delta"
+  ],
+  "fingerprint": "569f8e824dc6",
+  "options": {
+   "0": [
+    "main",
+    "aux (use with caution! can result in loud signals!)",
+    "feedback (caution too!)"
+   ],
+   "10": [
+    "normal",
+    "bypassed"
+   ],
+   "12": [
+    "normal",
+    "enabled"
+   ]
+  }
+ }
+}

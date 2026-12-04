@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "id": "js.schwa-soft-clipper",
+  "plugin": "JS:schwa/soft_clipper",
+  "aliases": [],
+  "checked": {"format": "JS", "params": 5, "fingerprint": "3d9d0e99c1a3", "date": "2026-12-04"},
+  "roles": ["clipper", "limiter", "saturation"],
+  "type": ["soft-clip", "waveshaper"],
+  "color": "colored",
+  "tone": ["gritty"],
+  "era": "modern",
+  "speed": "fast",
+  "emulates": [],
+  "practical": ["zero-latency"],
+  "sound": "An instantaneous soft clipper: everything in the top 9 dB below the ceiling is progressively rounded off sample by sample, then hard-clipped at the ceiling. Reach for it to shave peaks off drums or a bus for extra loudness; pushed hard it gets gritty.",
+  "params": [
+    {
+      "name": "Boost (dB)",
+      "does": "input gain into the clipper, 0–9 dB; this is what drives the clipping and raises loudness"
+    },
+    {
+      "name": "Output Brickwall (dB)",
+      "does": "sample-peak ceiling, -3 to +1 dB; the soft knee starts 9 dB below it and becomes a hard clip about 4 dB above it"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "clipper",
+      "set": {"Boost (dB)": "3.0", "Output Brickwall (dB)": "-1.0"},
+      "aim": "drum bus or loud drums: shave 2–4 dB off the peaks without audible crunch; compare level-matched"
+    },
+    {
+      "for": "limiter",
+      "set": {"Boost (dB)": "1.5", "Output Brickwall (dB)": "-1.0"},
+      "aim": "final peak control: 1–2 dB of peak reduction; check the true peak afterwards"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Boost (dB)",
+      "text": "Not transparent even at 0 dB Boost: the knee starts 9 dB below the ceiling, so material peaking at 0 dBFS loses about 2 dB of peak and gains distortion",
+      "source": "code"
+    },
+    {
+      "param": "Output Brickwall (dB)",
+      "text": "The ceiling holds sample peaks only: with no oversampling, true peaks can exceed it; values above 0.0 let samples go over full scale",
+      "source": "code"
+    },
+    {
+      "text": "There is no output gain: the plugin always raises loudness with Boost, so judge it level-matched (reamix gain), not louder-is-better",
+      "source": "code"
+    },
+    {
+      "text": "Waveshaping with no oversampling: heavy Boost on bright material adds aliasing as well as harmonics",
+      "source": "knowledge"
+    }
+  ],
+  "source": "JSFX source + live parameter list"
+}

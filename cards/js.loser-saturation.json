@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "js.loser-saturation",
+  "plugin": "JS:loser/Saturation",
+  "aliases": [],
+  "checked": {"format": "JS", "params": 4, "fingerprint": "b9813bc71907", "date": "2026-12-04"},
+  "roles": ["saturation"],
+  "type": ["waveshaper", "soft-clip"],
+  "color": "subtle",
+  "tone": ["smooth"],
+  "era": null,
+  "speed": null,
+  "emulates": [],
+  "practical": ["zero-latency"],
+  "sound": "A static sine-curve soft clipper: it rounds off peaks that run close to 0 dBFS with odd harmonics and at normal levels mostly just adds a little level. Reach for it for light density on a hot source or bus, driven with gain before it.",
+  "params": [
+    {
+      "name": "Amount (%)",
+      "does": "how curved the transfer is; 0 switches processing off, 100 is a full sine curve. Quiet parts get louder (+0.9 dB at 50, +3.9 dB at 100) while peaks at 0 dBFS stay put, so it squashes the top"
+    },
+    {"name": "Wet", "does": "REAPER's dry/wet mix in %; the only way to blend it in parallel"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [
+    {
+      "for": "saturation",
+      "set": {"Amount (%)": "100.0"},
+      "aim": "raise the level before it until peaks reach -3 to 0 dBFS, trim after it to match; listen for density, not loudness, and back off Wet if it gets fuzzy"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Amount (%)",
+      "text": "There is no drive control: how much it distorts depends only on how hot the input is. At usual track levels (around -18 dBFS) it adds almost no harmonics, just level; drive it with gain before the plugin",
+      "source": "code"
+    },
+    {
+      "text": "Changes level with no output control: quiet material comes up by up to 3.9 dB at 100 %. Louder sounds better, so compare level-matched (reamix gain) and trim after the plugin",
+      "source": "code"
+    },
+    {
+      "text": "Anything above 0 dBFS is hard-clipped before the curve while Amount is above 0: an input that is already too hot gets hard clipping, not soft saturation",
+      "source": "code"
+    },
+    {
+      "text": "The curve is symmetric, so it makes odd harmonics only (no even-order warmth), and it does not oversample: driven hard on bright material it aliases",
+      "source": "code"
+    }
+  ],
+  "source": "JSFX source + live parameter list"
+}

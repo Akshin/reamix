@@ -1,0 +1,117 @@
+{
+  "schema": 1,
+  "id": "cockos.readelay",
+  "plugin": "VST:ReaDelay (Cockos)",
+  "aliases": [],
+  "checked": {"format": "VST", "params": 15, "fingerprint": "ea2a4bf1e133", "date": "2026-12-04"},
+  "roles": ["delay"],
+  "type": ["digital-delay", "multitap"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["zero-latency"],
+  "sound": "A clean digital delay with tempo-synced or millisecond taps: repeats are exact copies of the input unless you filter or bit-reduce them. Reach for it for slapback, synced echoes and simple multi-tap patterns; for tape-style warmth add saturation or pick another delay.",
+  "params": [
+    {"name": "Wet", "p": 0, "does": "level of all delay taps together, dB; default -6.0"},
+    {"name": "Dry", "does": "level of the original signal, dB; -inf on a delay return, +0.0 on an insert"},
+    {
+      "name": "1: Length (musical)",
+      "does": "tap delay in eighth notes (8N) synced to tempo: 1.00 eighth, 1.50 dotted eighth, 2.00 quarter (default), 0.67 eighth triplet"
+    },
+    {"name": "1: Length (time)", "does": "tap delay in ms, 0–10000; added to the musical length"},
+    {
+      "name": "1: Feedback",
+      "does": "level of each repeat fed back, dB: -inf one echo (default), -12 a few repeats, near 0 almost endless"
+    },
+    {
+      "name": "1: Lowpass",
+      "does": "low-pass on the delayed signal; 3–6 kHz pushes the echoes behind the source"
+    },
+    {
+      "name": "1: Hipass",
+      "does": "high-pass on the delayed signal; 200–500 Hz keeps the echoes out of the low end"
+    },
+    {
+      "name": "1: Resolution",
+      "does": "bit depth of the tap; 24 bits is clean, 8–12 gives a lo-fi early-digital grit"
+    },
+    {
+      "name": "1: Stereo width",
+      "does": "width of the tap: 1.00 as the input, 0.00 mono, negative swaps left and right"
+    },
+    {"name": "1: Volume", "does": "level of this tap inside the wet signal, dB"},
+    {"name": "1: Pan", "does": "pan of this tap, -1.000 left to 1.000 right"},
+    {"name": "1: Enabled", "does": "switches the tap on or off", "options": ["OFF", "ON"]}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": 0, "auto_gain": null},
+  "start": [
+    {
+      "for": "delay",
+      "set": {
+        "Dry": "-inf",
+        "0": "+0.0",
+        "1: Length (time)": "0.0",
+        "1: Length (musical)": "2.00",
+        "1: Feedback": "-12.0",
+        "1: Hipass": "300",
+        "1: Lowpass": "5000"
+      },
+      "aim": "quarter-note echoes on a delay return with 2–3 audible repeats; set the amount with the send level"
+    },
+    {
+      "for": "delay",
+      "set": {
+        "Dry": "-inf",
+        "0": "+0.0",
+        "1: Length (time)": "0.0",
+        "1: Length (musical)": "1.50",
+        "1: Feedback": "-9.0",
+        "1: Hipass": "400",
+        "1: Lowpass": "4000"
+      },
+      "aim": "dotted-eighth echoes on a return, felt more than heard under a vocal or lead"
+    },
+    {
+      "for": "delay",
+      "set": {
+        "0": "-12.0",
+        "1: Length (musical)": "0.00",
+        "1: Length (time)": "100.0",
+        "1: Feedback": "-inf",
+        "1: Lowpass": "6000"
+      },
+      "aim": "a single slapback at 80–120 ms on an insert, about 10–15 dB under the source"
+    }
+  ],
+  "traps": [
+    {
+      "param": 13,
+      "text": "Two parameters are named Wet: 0 is the delay level in dB, 13 is the dry/wet mix in % that REAPER adds to every plugin; address them by index",
+      "source": "reamix"
+    },
+    {
+      "param": "1: Length (time)",
+      "text": "The time and musical lengths add up: to set a delay in ms, set 1: Length (musical) to 0.00 first, otherwise the default quarter note is added on top",
+      "source": "knowledge"
+    },
+    {
+      "param": "Dry",
+      "text": "Dry defaults to +0.0 dB: on a delay return the source comes back through the bus at full level; set Dry to -inf there",
+      "source": "knowledge"
+    },
+    {
+      "param": "1: Feedback",
+      "text": "Feedback runs up to +6.0 dB: at 0 dB and above the repeats never die and keep growing",
+      "source": "knowledge"
+    },
+    {
+      "text": "Parameters exist per tap with a number prefix (1: …); taps added in the GUI bring their own 2:, 3: … parameters and change the parameter count",
+      "source": "knowledge"
+    }
+  ],
+  "source": "knowledge + REAPER effects guide + live parameter list"
+}

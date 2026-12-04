@@ -45,6 +45,30 @@ def cache_key(filename: str) -> str:
     return re.sub(r"[^A-Za-z0-9.]", "_", filename)
 
 
+def _slug(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
+def card_id(add: str) -> str:
+    """The plugin card's key from the name the plugin is added by: the same for every format of one
+    plugin and on every system. "VST3:Pro-C 2 (FabFilter)", "VST:FabFilter Pro-C 2 (FabFilter)" and
+    "AU:FabFilter: Pro-C 2" give "fabfilter.pro-c-2"; "JS:sstillwell/1175" gives "js.sstillwell-1175".
+    Also takes the name REAPER shows on a track ("VST: ReaComp (Cockos)", "AUi: Vendor: Name")."""
+    fmt, _, rest = add.partition(":")
+    fmt = fmt.strip().upper()
+    if fmt == "JS":
+        return "js." + _slug(rest)
+    if fmt.startswith("AU"):  # AU and AUi (instruments): "Vendor: Name"
+        vendor, _, name = rest.partition(": ")
+        if not name:
+            name, vendor = vendor, ""
+    else:
+        name, vendor = _split_name(rest.strip())
+    if vendor and name.lower().startswith(vendor.lower() + " "):
+        name = name[len(vendor) + 1 :]
+    return f"{_slug(vendor) or 'unknown'}.{_slug(name)}"
+
+
 def file_name(path: str) -> str:
     """The last part of a full path, whether it was written on macOS or on Windows."""
     return PureWindowsPath(path).name if _WINDOWS_PATH.match(path) else Path(path).name
@@ -318,20 +342,29 @@ def load(path: Path | None = None) -> list[dict]:
 
 
 def find(rows: list[dict], terms: list[str], instruments: bool = False) -> list[dict]:
-    """Catalog rows where every query word appears in the name, vendor or category."""
+    """Catalog rows where every query word appears in the name, vendor or category, or in the plugin's
+    card: roles, type, color, tone, emulated hardware ("comp.vocal clean")."""
+    from . import cards
+
     out = []
     for row in rows:
         if row["kind"] == "inst" and not instruments:
             continue
-        text = f"{row['name']} {row['vendor']} {row['category']}".lower()
+        card = cards.load(card_id(row["add"]))
+        text = f"{row['name']} {row['vendor']} {row['category']} {cards.tags(card)}".lower()
         if all(t.lower() in text for t in terms):
-            out.append(row)
-    # Recently used first: that is what the user actually mixes with.
-    out.sort(key=lambda row: int(row["recent"]) if row["recent"] != "" else 10**6)
-    return out
+            out.append((row, card is not None))
+    # Recently used first: that is what the user actually mixes with; then a plugin with a card.
+    out.sort(key=lambda found: (int(found[0]["recent"]) if found[0]["recent"] != "" else 10**6, not found[1]))
+    return [row for row, _ in out]
 
 
-def line(row: dict) -> str:
+def line(row: dict, card: dict | None = None) -> str:
     mark = "*" if row["recent"] != "" else " "
     vendor = f" ({row['vendor']})" if row["vendor"] else ""
-    return f"{mark} {row['category'] or '-'} | {row['name']}{vendor} | {row['formats']} | {row['add']}"
+    text = f"{mark} {row['category'] or '-'} | {row['name']}{vendor} | {row['formats']} | {row['add']}"
+    if card:
+        from . import cards
+
+        text += " | " + cards.short(card)
+    return text

@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "js.utility-phase-adjust",
+  "plugin": "JS:utility/phase_adjust",
+  "aliases": [],
+  "checked": {"format": "JS", "params": 5, "fingerprint": "de3349d7b580", "date": "2026-12-04"},
+  "roles": ["phase"],
+  "type": ["fft", "utility"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": null,
+  "speed": null,
+  "emulates": [],
+  "practical": ["latency"],
+  "sound": "An FFT phase rotator: it shifts the phase of every frequency by the same angle and leaves the tone of the track alone. Reach for it to make related tracks sum fuller (kick and bass, DI and amp, close and room mic) or to even out lopsided peaks.",
+  "params": [
+    {
+      "name": "Phase Adjustment",
+      "does": "rotates all frequencies by this many degrees, -180 to 180; ±180 is a polarity flip. Sweep in 10–30° steps while listening to the sum with the other track"
+    },
+    {
+      "name": "FFT Size",
+      "does": "block size 1024, 2048, 4096 (default) or 8192 samples; larger is more accurate in the lows and adds more latency"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [],
+  "traps": [
+    {
+      "param": "FFT Size",
+      "text": "Adds latency equal to the FFT size in samples (4096 ≈ 85 ms at 48 kHz); REAPER compensates it on playback, but it is unusable while recording or monitoring live",
+      "source": "code"
+    },
+    {
+      "text": "Rotation is not a time shift: it cannot line up mics at different distances; that needs a delay or moving the item",
+      "source": "knowledge"
+    },
+    {
+      "text": "On its own the track sounds almost the same; judge the angle only against the track it sums with, or by the change in peak level",
+      "source": "knowledge"
+    },
+    {
+      "param": "FFT Size",
+      "text": "At 1024 the frequency bins are about 47 Hz wide at 48 kHz, too coarse for bass; use 4096 or more on kick and bass",
+      "source": "code"
+    }
+  ],
+  "source": "JSFX source + live parameter list"
+}

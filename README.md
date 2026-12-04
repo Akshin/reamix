@@ -183,7 +183,8 @@ prompt is about.
 | `reamix trim [tracks]` | gain staging: a trim as the first plugin brings the track to the plugins' working level |
 | `reamix gain <track>` | the track's level after each plugin: which one moved the loudness |
 | `reamix reference [file]` | compare the mix with a reference, whole or section against section (needs ffmpeg) |
-| `reamix plugins find <words>` | search the catalog of your installed plugins (`reamix plugins scan` rebuilds it) |
+| `reamix plugins find <words>` | search the catalog of your installed plugins by name or by task and sound (`comp.vocal clean`); `reamix plugins scan` rebuilds it |
+| `reamix plugins card <name>` | a plugin's card: what it is, its main controls, starting points and where it is easy to go wrong (stock REAPER plugins for now) |
 | `reamix prefs` | your mixing preferences, shared by all songs |
 | `reamix import-als <file.als>` | move an Ableton Live project into a REAPER project |
 | `reamix init` | create the song notes (`CLAUDE.md`, `docs/`) in the song folder |

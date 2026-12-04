@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "id": "cockos.realimit",
+  "plugin": "VST:ReaLimit (Cockos)",
+  "aliases": [],
+  "checked": {"format": "VST", "params": 6, "fingerprint": "d6ffd5c8bf34", "date": "2026-12-04"},
+  "roles": ["limiter"],
+  "type": ["brickwall", "digital"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": "program-dependent",
+  "emulates": [],
+  "practical": ["latency", "lookahead", "gui-only-controls"],
+  "sound": "A clean, program-dependent brickwall limiter with an optional true-peak mode. Transparent when it catches a few dB of peaks; pushed hard it pumps rather than distorts. Reach for it as a safety ceiling on the master or a bus.",
+  "params": [
+    {
+      "name": "Threshold",
+      "does": "drive: the signal is raised by (Ceiling - Threshold), so lowering it makes the track louder and limits more"
+    },
+    {
+      "name": "Ceiling",
+      "does": "highest output peak, dB (-24 to 0); -1.0 leaves room for conversion to lossy formats"
+    },
+    {
+      "name": "Release",
+      "does": "recovery rate in dB per second: a higher number recovers faster (default 15); slow values pump less but hold the level down longer"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Ceiling", "auto_gain": null},
+  "start": [
+    {
+      "for": "limiter",
+      "set": {"Threshold": "-3.00", "Ceiling": "-1.00"},
+      "aim": "1–3 dB of limiting on the loudest peaks only; the output gets louder by the drive, so compare at matched level"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Threshold",
+      "text": "Threshold is drive, not a classic threshold: lowering it raises the level by the same amount up to the ceiling, so the louder result is not proof of a better sound",
+      "source": "knowledge"
+    },
+    {
+      "param": "Release",
+      "text": "Release is a rate in dB/sec and the control runs backwards: its minimum end is inf dB/sec (fastest) and its maximum end 6 dB/sec (slowest)",
+      "source": "reamix"
+    },
+    {
+      "text": "Adds latency: REAPER 7.84 reports 480 samples (about 10 ms) for a fresh instance; on the master or a bus it is compensated, in live monitoring it is heard",
+      "source": "reamix"
+    },
+    {
+      "text": "True-peak detection and the constant-gain link are switches in the window, not parameters: with true peak off, inter-sample peaks can exceed the ceiling after conversion",
+      "source": "manual"
+    },
+    {
+      "text": "No gain-reduction readout is exposed to the host: judge the amount with reamix gain or by ear",
+      "source": "reamix"
+    }
+  ],
+  "source": "knowledge + live parameter list + REAPER changelog"
+}

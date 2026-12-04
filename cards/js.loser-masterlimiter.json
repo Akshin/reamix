@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "id": "js.loser-masterlimiter",
+  "plugin": "JS:loser/masterLimiter",
+  "aliases": [],
+  "checked": {"format": "JS", "params": 10, "fingerprint": "399c314b8335", "date": "2026-12-04"},
+  "roles": ["limiter"],
+  "type": ["lookahead", "brickwall"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["lookahead", "auto-gain"],
+  "sound": "A simple lookahead peak limiter with fixed make-up gain: lowering Threshold makes it louder while peaks sit at Limit, with a hard clip as the last guard. Clean for a few dB of peak control; pushed harder it pumps and crunches.",
+  "params": [
+    {
+      "name": "Threshold (dB)",
+      "does": "level where limiting starts; the output is raised by the same amount, so -3 means about 3 dB louder"
+    },
+    {
+      "name": "Look Ahead (�s)",
+      "does": "how far ahead the detector sees, 0–1000 µs; the audio is delayed by the same amount",
+      "p": 1
+    },
+    {
+      "name": "Attack (�s)",
+      "does": "how fast the gain comes down, in µs; keep it at or below Look Ahead",
+      "p": 2
+    },
+    {
+      "name": "Hold (ms)",
+      "does": "keeps the reduction this long before releasing; 1–5 ms reduces distortion on bass"
+    },
+    {
+      "name": "Release (ms)",
+      "does": "time to recover from a reduction as deep as the Threshold; 50–300 ms, shorter is louder and more audible"
+    },
+    {
+      "name": "Limit (dB)",
+      "does": "output ceiling, -6 to 0 dB; a hard clip at this level catches whatever the limiter misses"
+    }
+  ],
+  "meters": ["Reduction"],
+  "sidechain": null,
+  "output": {"param": "Limit (dB)", "auto_gain": null},
+  "start": [
+    {
+      "for": "limiter",
+      "set": {
+        "Threshold (dB)": "-3.0",
+        "1": "500.0",
+        "2": "300.0",
+        "Hold (ms)": "2.0",
+        "Release (ms)": "150.0",
+        "Limit (dB)": "-1.0"
+      },
+      "aim": "2–4 dB of Reduction on the loudest hits, coming back to 0 between them; then set Threshold by ear"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Threshold (dB)",
+      "text": "Make-up gain is always on: lowering Threshold raises the output by the same dB, so it always sounds better than bypass; judge it level-matched (reamix gain)",
+      "source": "code"
+    },
+    {
+      "param": 1,
+      "text": "Look Ahead delays the audio by up to 1 ms but does not report it to REAPER, so it is not compensated: harmless on the master, comb filtering on a track that sums with related tracks or a parallel copy",
+      "source": "code"
+    },
+    {
+      "param": 2,
+      "text": "Attack longer than Look Ahead lets peaks through before the gain is down; the final hard clip then chops them and distorts",
+      "source": "code"
+    },
+    {
+      "param": "Release (ms)",
+      "text": "Attack and Release are linear ramps over the Threshold's depth in dB, not time constants: a lower Threshold makes the same Release value faster",
+      "source": "code"
+    },
+    {
+      "param": "Limit (dB)",
+      "text": "Sample peaks only, no oversampling: inter-sample peaks can exceed Limit after conversion; leave Limit at -1.0 dB for delivery",
+      "source": "code"
+    }
+  ],
+  "source": "JSFX source + live parameter list"
+}

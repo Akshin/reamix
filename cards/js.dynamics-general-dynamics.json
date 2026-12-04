@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "js.dynamics-general-dynamics",
+  "plugin": "JS:dynamics/general_dynamics",
+  "aliases": [],
+  "checked": {"format": "JS", "params": 13, "fingerprint": "569f8e824dc6", "date": "2026-12-04"},
+  "roles": ["expander", "gate", "comp.parallel"],
+  "type": ["digital"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["gui-only-controls", "lookahead", "latency", "sidechain"],
+  "sound": "A clean digital dynamics processor whose input-to-gain curve is drawn by hand, so it can compress, expand, gate or lift any level range. Colorless and precise; reach for it when a stock compressor or gate cannot make the curve you need.",
+  "params": [
+    {
+      "name": "Detector Gain (dB)",
+      "does": "gain into the detector only; raising it acts like lowering every threshold on the curve by the same amount"
+    },
+    {
+      "name": "Detector RMS size (ms)",
+      "does": "detector averaging window; 0 follows peaks, 5–30 ms follows perceived level"
+    },
+    {
+      "name": "Input lookahead (ms)",
+      "does": "delays the audio but not the detector, so gain changes land before the transient"
+    },
+    {"name": "Input Attack (ms)", "does": "how fast the detector envelope rises (default 5 ms)"},
+    {"name": "Input Release (ms)", "does": "how fast the detector envelope falls (default 250 ms)"},
+    {"name": "Gain Attack (ms)", "does": "extra smoothing when the applied gain rises; 0 is off"},
+    {"name": "Gain Release (ms)", "does": "extra smoothing when the applied gain falls; 0 is off"},
+    {"name": "Wet Mix (dB)", "does": "level of the processed signal, dB; -150 is off"},
+    {
+      "name": "Dry Mix (dB)",
+      "does": "unprocessed signal mixed in, dB; -150 (default) is off, raise it for parallel processing"
+    },
+    {
+      "name": "Detector Input",
+      "does": "what the detector listens to; the second option is the auxiliary pair (channels 3/4), see traps",
+      "options": ["main", "feedback (caution too!)"]
+    }
+  ],
+  "meters": [],
+  "sidechain": {"param": "Detector Input", "value": "feedback (caution too!)"},
+  "output": {"param": "Wet Mix (dB)", "auto_gain": null},
+  "start": [],
+  "traps": [
+    {
+      "text": "The transfer curve is drawn in the plugin window and stored in its state, not in parameters; a fresh instance has a flat curve and does nothing until a curve is drawn",
+      "source": "code"
+    },
+    {
+      "param": "Detector Input",
+      "text": "The option labelled \"feedback (caution too!)\" is value 1, which the code uses as the auxiliary input (channels 3/4); real feedback detection is unreachable because the slider stops at 1",
+      "source": "code"
+    },
+    {
+      "param": "Input lookahead (ms)",
+      "text": "Lookahead delays the audio and reports it as latency (up to 1000 ms)",
+      "source": "code"
+    },
+    {
+      "param": "Wet Mix (dB)",
+      "text": "Wet Mix (dB) is the plugin's own wet level in dB; the separate \"Wet\" (11) is REAPER's dry/wet mix in %",
+      "source": "code"
+    },
+    {
+      "param": "Gain Attack (ms)",
+      "text": "There are two attack/release pairs: Input shapes the detector envelope, Gain smooths the applied gain; the usual attack/release feel comes from the Input pair",
+      "source": "code"
+    }
+  ],
+  "source": "plugin source code + live parameter list"
+}

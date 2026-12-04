@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "id": "js.liteon-deesser",
+  "plugin": "JS:Liteon/deesser",
+  "aliases": [],
+  "checked": {"format": "JS", "params": 12, "fingerprint": "50437996e8e3", "date": "2026-12-04"},
+  "roles": ["deess"],
+  "type": ["digital"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": "fast",
+  "emulates": [],
+  "practical": ["zero-latency"],
+  "sound": "A split-band de-esser: it compresses only the band above (or around) Frequency and leaves the rest untouched. Reach for it on vocals and other bright sources; it works well once you know its scales are not the usual ones.",
+  "params": [
+    {
+      "name": "Processing",
+      "does": "Stereo processes both channels with a linked detector; Mono sums L+R and puts the mono sum on both outputs",
+      "options": ["Stereo", "Mono"]
+    },
+    {
+      "name": "Target Type",
+      "does": "Hipass compresses everything above Frequency (12 dB/oct crossover); Bandpass compresses only a band around Frequency, so the air above stays",
+      "options": ["Bandpass", "Hipass"]
+    },
+    {
+      "name": "Monitor",
+      "does": "On plays only the band being compressed, to find the esses; turn it back Off",
+      "options": ["Off", "On"]
+    },
+    {
+      "name": "Frequency (Hz)",
+      "does": "split point (Hipass) or centre (Bandpass), 1.5–12 kHz; esses usually sit at 5–8 kHz, 4–5 kHz on darker voices"
+    },
+    {
+      "name": "Bandwidth (Oct)",
+      "does": "Bandpass only: the band runs from Frequency×(1-bw/4) to Frequency×(1+bw/2), so it reaches further up than down; 1–1.5 for esses. Ignored in Hipass"
+    },
+    {
+      "name": "Threshold (dB)",
+      "does": "level of the band's peaks where reduction starts; the scale is twice real dB (see traps). The gain reduction meter is in the plugin window only"
+    },
+    {
+      "name": "Ratio",
+      "does": "strength of the reduction, 1–20; not a dB ratio, 20 holds the band at the threshold"
+    },
+    {
+      "name": "Time Constants",
+      "does": "attack/release preset: 3 µs/50 ms by default, slower ones up to 100 µs/300 ms; a longer release is smoother but can dull the next syllable"
+    },
+    {"name": "Gain (-inf/+24dB)", "does": "output level of the whole signal, dB; the minimum mutes"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Gain (-inf/+24dB)", "auto_gain": null},
+  "start": [
+    {
+      "for": "deess",
+      "set": {
+        "Processing": "Stereo",
+        "Target Type": "Hipass",
+        "Frequency (Hz)": "6000.0",
+        "Threshold (dB)": "-30.0",
+        "Ratio": "6.0"
+      },
+      "aim": "find the esses with Monitor On while sweeping Frequency, then Monitor Off and lower Threshold until the s dips 3–6 dB without a lisp"
+    },
+    {
+      "for": "deess",
+      "set": {
+        "Processing": "Stereo",
+        "Target Type": "Bandpass",
+        "Frequency (Hz)": "7000.0",
+        "Bandwidth (Oct)": "1.0",
+        "Ratio": "4.0"
+      },
+      "aim": "tame only the ess band (about 5.3–10.5 kHz here) and keep the air above it; set Threshold by ear"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Processing",
+      "text": "Defaults to Mono, which sums L+R onto both outputs and collapses a stereo source; set Stereo for anything stereo",
+      "source": "code"
+    },
+    {
+      "param": "Threshold (dB)",
+      "text": "The scale is twice real dB: the code uses 10^(value/40), so -25 is about -12.5 dBFS of the band's peak and -80 is -40 dBFS",
+      "source": "code"
+    },
+    {
+      "param": "Ratio",
+      "text": "Not a dB ratio: at 4 the band drops only about 1.3 dB when 6 dB over and 3.4 dB when 12 dB over; 20 clamps it at the threshold like a limiter",
+      "source": "code"
+    },
+    {
+      "param": "Monitor",
+      "text": "Left On, the track plays only the processed band and sounds thin and hissy; turn it Off after tuning",
+      "source": "code"
+    },
+    {
+      "param": "Gain (-inf/+24dB)",
+      "text": "At its minimum (-24) the output is muted, not -24 dB",
+      "source": "code"
+    }
+  ],
+  "source": "JSFX source + live parameter list"
+}

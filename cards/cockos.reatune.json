@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "id": "cockos.reatune",
+  "plugin": "VST:ReaTune (Cockos)",
+  "aliases": [],
+  "checked": {"format": "VST", "params": 3, "fingerprint": "e0a415536cb6", "date": "2026-12-04"},
+  "roles": ["pitch.correct"],
+  "type": ["digital"],
+  "color": "subtle",
+  "tone": [],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["gui-only-controls", "latency"],
+  "sound": "Basic pitch correction (automatic to a key and scale, or drawn by hand) plus a tuner. Workable for gentle correction of a solo voice; fast settings give the robotic stepped effect, and it is less natural than dedicated tuning tools.",
+  "params": [{"name": "Wet", "does": "dry/wet mix in % added by REAPER, the only automatable control; keep it at 100%"}],
+  "meters": [],
+  "sidechain": null,
+  "output": null,
+  "start": [],
+  "traps": [
+    {
+      "text": "Every setting (mode, key, scale, allowed notes, attack, algorithm, manual bars) lives in its GUI and is not a parameter: reamix cannot set or read it, the user sets it by hand",
+      "source": "knowledge"
+    },
+    {
+      "text": "As added it works as a tuner and leaves the audio unchanged until correction is switched on in its GUI; check that it is actually correcting before judging the result",
+      "source": "knowledge"
+    },
+    {
+      "param": "Wet",
+      "text": "Wet below 100% mixes corrected and uncorrected pitch, which sounds like chorus or phasing rather than lighter correction",
+      "source": "knowledge"
+    },
+    {"text": "Correction analyses a window of audio and adds latency to the track", "source": "knowledge"}
+  ],
+  "source": "knowledge + REAPER effects guide + live parameter list"
+}

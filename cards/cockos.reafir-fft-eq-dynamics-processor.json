@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "cockos.reafir-fft-eq-dynamics-processor",
+  "plugin": "VST:ReaFir (FFT EQ+Dynamics Processor) (Cockos)",
+  "aliases": [],
+  "checked": {"format": "VST", "params": 11, "fingerprint": "784902455b48", "date": "2026-12-04"},
+  "roles": ["noise.reduction", "eq.surgical", "eq.dynamic", "meter.spectrum"],
+  "type": ["fft"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["latency", "gui-only-controls"],
+  "sound": "An FFT processor that applies a hand-drawn curve as an EQ, a per-frequency gate or compressor, or noise subtraction from a learnt profile. Clean and precise at gentle settings; heavy subtraction or gating leaves watery, chirpy artifacts.",
+  "params": [
+    {
+      "name": "Processing mode",
+      "does": "the processing mode; shown only as a number, choose EQ, Gate, Compressor or Subtract in the window"
+    },
+    {
+      "name": "Adjustment Graph Offset",
+      "does": "shifts the whole drawn curve up or down, dB: the EQ curve, the per-frequency thresholds or the noise profile; in Subtract mode raising it removes more noise"
+    },
+    {
+      "name": "Gate Floor",
+      "does": "in Gate mode, how far frequencies below their threshold are turned down; -inf removes them, -10 to -20 dB is gentler"
+    },
+    {
+      "name": "Compressor Ratio",
+      "does": "in Compressor mode, ratio for frequencies above their threshold; below 1 expands"
+    },
+    {"name": "Output Gain", "does": "output level after processing, dB"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Output Gain", "auto_gain": null},
+  "start": [],
+  "traps": [
+    {
+      "text": "The curve, the mode, the FFT size and noise-profile learning live in the window only: the parameters can only offset and scale what was drawn there",
+      "source": "knowledge"
+    },
+    {
+      "text": "Adds latency of one FFT block: REAPER 7.84 reports 4096 samples (about 90 ms) at the default size; a larger FFT size means more latency and more smearing of transients",
+      "source": "reamix"
+    },
+    {
+      "param": "Processing mode",
+      "text": "The mode parameter displays only 0 or 1 and does not name the modes; confirm the mode in the window instead of setting it blindly",
+      "source": "reamix"
+    },
+    {
+      "text": "In Subtract mode the noise profile is learnt while 'automatically build noise profile' is checked; left on, it keeps learning and eats the wanted signal. Learn on a noise-only stretch, then uncheck",
+      "source": "knowledge"
+    },
+    {
+      "param": "Analysis Floor",
+      "text": "Analysis Floor and Show analysis change only the display, not the sound",
+      "source": "knowledge"
+    }
+  ],
+  "source": "knowledge + live parameter list + REAPER changelog"
+}

@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "id": "js.analysis-loudness-meter",
+  "plugin": "JS:analysis/loudness_meter",
+  "aliases": [],
+  "checked": {"format": "JS", "params": 26, "fingerprint": "fae84fc2b922", "date": "2026-12-04"},
+  "roles": ["meter.loudness"],
+  "type": ["meter"],
+  "color": "clean",
+  "tone": [],
+  "era": null,
+  "speed": null,
+  "emulates": [],
+  "practical": ["zero-latency"],
+  "sound": "Cockos' BS.1770 loudness meter: peak or true peak, RMS, LUFS momentary, short-term and integrated, and loudness range, all readable as parameters; it passes audio unchanged. Put it last on the master to check loudness and peaks against a target.",
+  "params": [
+    {
+      "name": "Peak",
+      "does": "peak mode for the peak readout; off stops the peak readout entirely",
+      "options": ["off", "true peak", "true peak clips", "peak", "peak clips"]
+    },
+    {
+      "name": "Reset on playback start",
+      "does": "clears all values when playback starts or jumps",
+      "options": ["off", "on"]
+    },
+    {
+      "name": "Reset",
+      "does": "set to reset now to clear the integrated values and the held peak",
+      "options": ["-", "reset now"]
+    },
+    {
+      "name": "Force mono analysis",
+      "does": "for a mono source on a stereo track: lowers every RMS and LUFS reading by 3 dB",
+      "options": ["off", "on"]
+    },
+    {
+      "name": "Output loudness values as automation",
+      "does": "also writes the readouts as automation envelopes; not needed to read the readout parameters"
+    },
+    {
+      "name": "LUFS integrated",
+      "does": "shows or hides the integrated value on screen; the readout is computed either way",
+      "options": ["off", "on"]
+    }
+  ],
+  "meters": [
+    "Peak/True peak dB (output)",
+    "RMS-M (output)",
+    "RMS-I (output)",
+    "LUFS-M (output)",
+    "LUFS-S (output)",
+    "LUFS-I (output)",
+    "LRA (output)"
+  ],
+  "sidechain": null,
+  "output": null,
+  "start": [],
+  "traps": [
+    {
+      "param": "Peak",
+      "text": "The default is peak clips, a sample-peak reading: for a true-peak ceiling check set Peak to true peak or true peak clips",
+      "source": "code"
+    },
+    {
+      "param": "Reset on playback start",
+      "text": "LUFS-I, RMS-I and LRA accumulate only while the transport plays, and with this on they reset whenever playback starts or jumps more than 0.1 s, including every loop wrap: play the whole song once, without seeking or looping",
+      "source": "code"
+    },
+    {
+      "param": "Peak/True peak dB (output)",
+      "text": "This is the highest peak since the last reset, not the current peak",
+      "source": "code"
+    },
+    {
+      "param": "LRA (output)",
+      "text": "Readouts stay at -100 (LRA at 0) until enough audio has played: 0.4 s for LUFS-M, 3 s for LUFS-S, about 5 s for LRA; integrated values need the transport running",
+      "source": "code"
+    },
+    {
+      "param": "Force mono analysis",
+      "text": "It does not sum to mono, it only subtracts 3 dB from the readings: leave it off for a stereo mix or the loudness reads 3 dB low",
+      "source": "code"
+    }
+  ],
+  "source": "JSFX source + live parameter list"
+}

@@ -47,6 +47,8 @@ IS_CHECKOUT = (ROOT / ".git").exists() and not installed_plugin(ROOT)
 BRIDGE_SRC = ROOT / "bridge"
 SKILLS = ROOT / "skills"
 TEMPLATES = ROOT / "templates"
+# Plugin cards shipped with reamix (docs/features/plugin-cards.md); the user's own are in USER_CARDS.
+CARDS = ROOT / "cards"
 LAUNCHER = ROOT / "bin" / "reamix"
 
 # Per-user home outside the plugin folder, which changes with every plugin update. User data:
@@ -55,6 +57,8 @@ USER = Path(os.environ.get("REAMIX_DATA") or Path.home() / ".reamix")
 CATALOG = USER / "plugins.tsv"
 DEFAULTS = USER / "defaults"
 PREFERENCES = USER / "preferences.md"
+# The user's plugin cards: one with the same id replaces the shipped card.
+USER_CARDS = USER / "cards"
 # The bridge REAPER runs: a copy of BRIDGE_SRC (runtime.sync). It finds .ipc next to its own folder.
 BRIDGE = USER / "bridge" / "reamix_bridge.lua"
 IPC = USER / ".ipc"

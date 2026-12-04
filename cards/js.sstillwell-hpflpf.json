@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "js.sstillwell-hpflpf",
+  "plugin": "JS:sstillwell/hpflpf",
+  "aliases": [],
+  "checked": {"format": "JS", "params": 6, "fingerprint": "4614852e05c9", "date": "2026-12-04"},
+  "roles": ["eq.filter", "trim"],
+  "type": ["filter"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": null,
+  "speed": null,
+  "emulates": [],
+  "practical": ["zero-latency"],
+  "sound": "A plain pair of gentle 12 dB/octave high-pass and low-pass filters with an output gain, nothing else. Reach for it to clear rumble or tame top end without opening a full EQ; for steep cuts use something else.",
+  "params": [
+    {
+      "name": "HPF",
+      "does": "high-pass corner in Hz, 0–1000 in steps of 10; 0 is off; 12 dB/octave, -3 dB at the set frequency"
+    },
+    {
+      "name": "LPF",
+      "does": "low-pass corner in Hz, 1000–22000 in steps of 100; 22000 is off; 12 dB/octave, -3 dB at the set frequency"
+    },
+    {"name": "Gain", "does": "output gain in dB, -20 to +20"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Gain", "auto_gain": null},
+  "start": [
+    {
+      "for": "eq.filter",
+      "set": {"HPF": "80.0"},
+      "aim": "raise HPF until the part starts to thin, then back off; bass and kick usually want 30–40, vocals 80–120"
+    }
+  ],
+  "traps": [
+    {
+      "param": "HPF",
+      "text": "The slope is only 12 dB/octave and the set frequency is already 3 dB down: a corner near the instrument's fundamental audibly thins it, while content an octave below is cut by just 12 dB",
+      "source": "code"
+    },
+    {
+      "param": "LPF",
+      "text": "Only the exact end values switch a filter off (HPF 0, LPF 22000); any other value engages it, even 21900",
+      "source": "code"
+    },
+    {"param": "Gain", "text": "Names carry no units: HPF and LPF are in Hz, Gain in dB", "source": "code"}
+  ],
+  "source": "JSFX source + live parameter list"
+}

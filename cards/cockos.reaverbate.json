@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "id": "cockos.reaverbate",
+  "plugin": "VST:ReaVerbate (Cockos)",
+  "aliases": [],
+  "checked": {"format": "VST", "params": 11, "fingerprint": "b4df3830318b", "date": "2026-12-04"},
+  "roles": ["reverb"],
+  "type": ["algorithmic", "room"],
+  "color": "colored",
+  "tone": [],
+  "era": "modern",
+  "speed": null,
+  "emulates": [],
+  "practical": ["zero-latency"],
+  "sound": "A basic algorithmic reverb with few controls and no decay time in seconds: fine for short ambience and quick sends, but long tails sound grainy and metallic next to dedicated reverbs. Reach for it when a simple, cheap reverb is enough.",
+  "params": [
+    {"name": "Wet", "p": 0, "does": "level of the reverb, dB; default -6.0"},
+    {"name": "Dry", "does": "level of the original signal, dB; -inf on a reverb return, +0.0 on an insert"},
+    {
+      "name": "Room size",
+      "does": "size and tail length, 30–98: about 30–50 small room, 60–75 larger space, 85+ very long tail"
+    },
+    {
+      "name": "Dampening",
+      "does": "how fast the highs die in the tail, 0–100; higher is darker and less splashy"
+    },
+    {"name": "Width", "does": "width of the reverb: 1.00 full stereo, 0.00 mono, negative swaps sides"},
+    {
+      "name": "Delay",
+      "does": "pre-delay before the reverb starts, 0–500 ms; 10–40 ms keeps the source's attack clear"
+    },
+    {"name": "Lowpass", "does": "low-pass on the reverb; 6–10 kHz tames a bright, hissy tail"},
+    {"name": "Hipass", "does": "high-pass on the reverb; 150–400 Hz keeps the low end from turning to mud"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": 0, "auto_gain": null},
+  "start": [
+    {
+      "for": "reverb",
+      "set": {
+        "Dry": "-inf",
+        "0": "+0.0",
+        "Room size": "60",
+        "Dampening": "60",
+        "Delay": "20",
+        "Hipass": "250",
+        "Lowpass": "8000"
+      },
+      "aim": "a medium space on a reverb return, 100% wet; set the amount with the send level"
+    },
+    {
+      "for": "reverb",
+      "set": {"Dry": "+0.0", "0": "-18.0", "Room size": "40", "Dampening": "70", "Hipass": "300"},
+      "aim": "a little short ambience on an insert, barely noticed until it is bypassed"
+    }
+  ],
+  "traps": [
+    {
+      "param": 9,
+      "text": "Two parameters are named Wet: 0 is the reverb level in dB, 9 is the dry/wet mix in % that REAPER adds to every plugin; address them by index",
+      "source": "reamix"
+    },
+    {
+      "param": "Dry",
+      "text": "Dry defaults to +0.0 dB: on a reverb return the source comes back through the bus at full level; set Dry to -inf there",
+      "source": "knowledge"
+    },
+    {
+      "param": 0,
+      "text": "On an insert the defaults put the reverb only 6 dB under the source, far wetter than a mix usually wants",
+      "source": "knowledge"
+    },
+    {
+      "param": "Room size",
+      "text": "Room size is not a time: there is no RT60 readout, and the top of the range gives a tail that keeps building up; judge the length by ear",
+      "source": "knowledge"
+    }
+  ],
+  "source": "knowledge + REAPER effects guide + live parameter list"
+}

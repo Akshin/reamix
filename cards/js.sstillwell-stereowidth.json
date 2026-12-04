@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "js.sstillwell-stereowidth",
+  "plugin": "JS:sstillwell/stereowidth",
+  "aliases": [],
+  "checked": {"format": "JS", "params": 8, "fingerprint": "16075951294d", "date": "2026-12-04"},
+  "roles": ["width"],
+  "type": ["mid-side", "utility"],
+  "color": "clean",
+  "tone": ["wide"],
+  "era": null,
+  "speed": null,
+  "emulates": [],
+  "practical": ["mid-side", "zero-latency"],
+  "sound": "A mid/side widener that adds extra copies of the side and centre signals on top of the original, so even at its defaults it is about 6 dB louder and slightly wider. Reach for it to widen or focus a stereo source, compensating with Gain (dB).",
+  "params": [
+    {
+      "name": "Width Boost (dB)",
+      "does": "level of an extra copy of the side signal added to the original; -20 adds almost nothing, 0 adds about 1.4 times the side, so it can widen but not narrow on its own"
+    },
+    {
+      "name": "Center Boost (dB)",
+      "does": "level of an extra copy of the centre (mid) added to the original; raising it relative to Width Boost narrows the image"
+    },
+    {
+      "name": "Gain (dB)",
+      "does": "output gain, -20 to +20 dB; around -6 brings a default setting back to the original level"
+    },
+    {
+      "name": "Width Balance (%)",
+      "does": "splits the added side signal between the channels; at ±100 it all goes to one side and the image leans"
+    },
+    {
+      "name": "Width Rotation (deg)",
+      "does": "rotates the stereo field: small values tilt the image, ±45 puts the side signal alone in one channel, ±90 swaps the channels with one polarity-inverted"
+    }
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Gain (dB)", "auto_gain": null},
+  "start": [
+    {
+      "for": "width",
+      "set": {"Width Boost (dB)": "2.0", "Center Boost (dB)": "0.0", "Gain (dB)": "-6.0"},
+      "aim": "side about 3 dB louder relative to the centre at the original centre level; check in mono"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Gain (dB)",
+      "text": "Not neutral at defaults: both Boost controls add a copy on top of the original, so a mono signal comes out 6 dB louder at 0 dB. Bypass, not 0 dB, is the neutral setting; compensate with Gain (dB)",
+      "source": "code"
+    },
+    {
+      "param": "Width Boost (dB)",
+      "text": "Even at -20 dB the side is still slightly louder than the original: to narrow, raise Center Boost (dB) instead. The image can never be collapsed to mono",
+      "source": "code"
+    },
+    {
+      "param": "Width Rotation (deg)",
+      "text": "Not a pan: it cross-mixes the channels with one copy polarity-inverted; at ±45 one channel carries only the difference signal and at ±90 the channels swap with one inverted, which ruins mono compatibility. Keep it near 0",
+      "source": "code"
+    },
+    {
+      "param": "Width Balance (%)",
+      "text": "Shifts only the added width, not the original: any value other than 0 makes the image lean to one side",
+      "source": "code"
+    },
+    {
+      "text": "Widening raises the side level, which disappears in mono: compare in mono and with reamix gain, not by the impression of width alone",
+      "source": "knowledge"
+    }
+  ],
+  "source": "JSFX source + live parameter list"
+}

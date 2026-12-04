@@ -571,6 +571,24 @@ Public release (plan of 2026-12-03, DECISIONS.md) — phases left:
 2. History rewrite: the repository's history before it goes public.
 3. Going public: the repository public, a demo for the README.
 
+Plugin cards ([features/plugin-cards.md](features/plugin-cards.md), DECISIONS 2026-12-04):
+1. Stock REAPER plugins: 28 cards in `cards/`, names checked against the live lists (REAPER 7.84,
+   `tests/data/stock_params.json`).
+2. Read by commands (src/reamix/cards.py): `reamix fx` prints the card above the parameters with the
+   fingerprint check against the live names, `plugins find` matches card tags, `plugins card` shows one.
+   The skill's plugin choice: preferences, then cards' roles and tones, stock plugins last; the card is
+   read before setting a plugin. Verified live on ReaComp and JS:utility/volume, renamed too.
+   Not done yet: `rx.sidechain` and `reamix gain` from the card, explicit prefer/ban in preferences,
+   cards for popular third-party plugins.
+3. Found while checking the cards live (REAPER 7.84): ReaLimit reports 480 samples of latency and
+   ReaFir 4096 on a fresh instance, the others none — but a JSFX may set its latency only once audio
+   runs (utility/phase_adjust reports its FFT size from its processing code), so 0 is not proof; a
+   parameter name that is not valid UTF-8 in the plugin (`Attack (µs)` in JS loser/masterLimiter, a code
+   page byte) comes back with U+FFFD, and `rx.fx_set` by that name cannot find it — only its index works. The test fixture keeps every parameter's names and
+   the texts of its stepped values (`tests/data/stock_params.json`).
+4. `rx.trim` puts `JS:utility/volume`, which REAPER marks as a deprecated legacy version (not sample
+   accurate); `JS:utility/volume_pan_sample_accurate_auto` replaces it.
+
 Mixing:
 1. A trial on a real song: multitrack → `reamix multitrack` → first analysis, first
    edits; based on it — layout rules in the skill, masking and warning thresholds.

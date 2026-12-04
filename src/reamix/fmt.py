@@ -108,10 +108,11 @@ def skeleton(sk: dict) -> str:
     return "\n".join(lines)
 
 
-def fx_params(info: dict, note: str = "") -> str:
+def fx_params(info: dict, note: str = "", above: list[str] = ()) -> str:
+    """A plugin's parameters; above — lines between the header and the parameters (its card)."""
     shown = info["params"]
     note = note or (f", shown {len(shown)}" if len(shown) != info["total"] else "")
-    lines = [f"{info['fx']} {info['name']} · params {info['total']}{note}"]
+    lines = [f"{info['fx']} {info['name']} · params {info['total']}{note}", *above]
     for p in shown:
         lines.append(f"{p['p']:>4}  {p['name']} = {p['fmt']}  ({p['norm']:.4f})")
     return "\n".join(lines)

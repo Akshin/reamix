@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "id": "cockos.reacomp",
+  "plugin": "VST:ReaComp (Cockos)",
+  "aliases": [],
+  "checked": {"format": "VST", "params": 24, "fingerprint": "e62bec082180", "date": "2026-12-04"},
+  "roles": ["comp.vocal", "comp.drums", "comp.bass", "comp.glue", "comp.parallel"],
+  "type": ["digital"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": "modern",
+  "speed": "adjustable",
+  "emulates": [],
+  "practical": ["sidechain", "lookahead", "auto-gain"],
+  "sound": "A clean, fully adjustable digital compressor with no sound of its own: it does what the controls say and nothing more. Reach for it for control without color; for character pair it with saturation or pick an analog-style compressor.",
+  "params": [
+    {"name": "Threshold", "does": "level above which compression starts"},
+    {
+      "name": "Ratio",
+      "does": "how hard levels above the threshold are reduced; 1.5–2 gentle, 4 firm, 10+ limiting"
+    },
+    {
+      "name": "Attack",
+      "does": "how fast it clamps down; under 1 ms dulls transients, 10–30 ms lets the hit through"
+    },
+    {"name": "Release", "does": "how fast it lets go; too short pumps and distorts the low end"},
+    {"name": "Knee", "does": "dB range over which compression fades in; higher is softer, less audible"},
+    {
+      "name": "RMS size",
+      "does": "detector window; 0 ms reacts to every peak, 5–20 ms follows the level the ear hears"
+    },
+    {"name": "Pre-comp", "does": "lookahead: the detector sees the signal this much earlier"},
+    {"name": "Auto Release", "does": "release follows the material", "options": ["0", "1"]},
+    {"name": "Auto Make Up Gain", "does": "adds back the level the compression took", "options": ["0", "1"]},
+    {
+      "name": "Hipass",
+      "does": "high-pass on the detector only: 80–150 Hz stops the bass from driving the compression"
+    },
+    {"name": "Lowpass", "does": "low-pass on the detector only"},
+    {"name": "SignIn", "does": "detector input: 0 the track itself, 2 the auxiliary pair (channels 3/4)"},
+    {"name": "Wet", "p": 11, "does": "output gain of the compressed signal, dB"},
+    {"name": "Dry", "does": "uncompressed signal mixed in, dB; built-in parallel compression"}
+  ],
+  "meters": [],
+  "sidechain": {"param": "SignIn", "value": "2"},
+  "output": {"param": 11, "auto_gain": "Auto Make Up Gain"},
+  "start": [
+    {
+      "for": "comp.vocal",
+      "set": {"Ratio": "3.00", "Attack": "5.0", "Release": "80", "Knee": "6.0"},
+      "aim": "3–6 dB of gain reduction on the loud phrases; set Threshold by ear"
+    },
+    {
+      "for": "comp.glue",
+      "set": {"Ratio": "2.00", "Attack": "30.0", "Auto Release": "1", "Hipass": "100"},
+      "aim": "1–2 dB of gain reduction on the bus"
+    },
+    {
+      "for": "comp.parallel",
+      "set": {"Ratio": "8.00", "Attack": "1.0", "Release": "60", "Dry": "+0.0"},
+      "aim": "8–12 dB of gain reduction, then blend in with Wet (11) from -inf up"
+    }
+  ],
+  "traps": [
+    {
+      "param": 22,
+      "text": "Two parameters are named Wet: 11 is the compressor's output gain in dB, 22 is the dry/wet mix in % that REAPER adds to every plugin; address them by index",
+      "source": "reamix"
+    },
+    {
+      "param": "Auto Make Up Gain",
+      "text": "Off by default: the track gets quieter; bring the level back with Wet (11) and check with reamix gain",
+      "source": "knowledge"
+    },
+    {
+      "param": "Pre-comp",
+      "text": "Anything above 0 ms is lookahead and adds latency to the track",
+      "source": "knowledge"
+    },
+    {
+      "param": "SignIn",
+      "text": "The detector input is a number, not a named switch; rx.sidechain sets it to 2 itself",
+      "source": "reamix"
+    },
+    {
+      "text": "No gain-reduction readout is exposed to the host: judge the amount with reamix gain or by ear",
+      "source": "reamix"
+    }
+  ],
+  "source": "knowledge + live parameter list"
+}

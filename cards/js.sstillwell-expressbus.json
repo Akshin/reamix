@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "id": "js.sstillwell-expressbus",
+  "plugin": "JS:sstillwell/expressbus",
+  "aliases": [],
+  "checked": {"format": "JS", "params": 11, "fingerprint": "aab7a02a12ae", "date": "2026-12-04"},
+  "roles": ["comp.glue", "comp.drums", "comp.bass"],
+  "type": ["digital"],
+  "color": "clean",
+  "tone": ["transparent", "smooth"],
+  "era": "modern",
+  "speed": "program-dependent",
+  "emulates": [],
+  "practical": ["sidechain", "auto-gain", "zero-latency"],
+  "sound": "A simple, clean digital bus compressor with a fixed 10 ms attack and a release that lengthens with deeper compression; there are no attack or release controls. Reach for it for gentle glue on a drum or mix bus, or a quick sidechain duck.",
+  "params": [
+    {"name": "Threshold (dB)", "does": "level above which compression starts, -60 to 0 dB"},
+    {
+      "name": "Ratio",
+      "does": "1 to 20; 1.5–2 for bus glue, 4 firm, 10+ limiting; at 1.0 (the default) nothing happens"
+    },
+    {"name": "Gain", "does": "make-up gain in dB, -20 to +20"},
+    {
+      "name": "Knee",
+      "does": "Soft starts 3 dB below the threshold and reaches the full ratio 6 dB later; avoid the Blown Capacitor entries",
+      "options": ["Hard (Blown Capacitor)", "Soft (Blown Capacitor)", "Hard", "Soft"]
+    },
+    {
+      "name": "Detector Input",
+      "does": "Sidechain listens to channels 3/4 instead of the track",
+      "options": ["Normal", "Sidechain"]
+    },
+    {
+      "name": "Automatic Make-Up",
+      "does": "adds a fixed gain computed from Threshold and Ratio, not from the actual reduction",
+      "options": ["No", "Yes"]
+    },
+    {
+      "name": "Detection",
+      "does": "Peak reacts to every peak; RMS averages over 10 ms and compresses more smoothly",
+      "options": ["Peak", "RMS"]
+    },
+    {
+      "name": "Detection Source",
+      "does": "Feedforward reads the input; Feedback reads the plugin's own output, which is gentler and smoother",
+      "options": ["Feedforward", "Feedback"]
+    }
+  ],
+  "meters": [],
+  "sidechain": {"param": "Detector Input", "value": "Sidechain"},
+  "output": {"param": "Gain", "auto_gain": "Automatic Make-Up"},
+  "start": [
+    {
+      "for": "comp.glue",
+      "set": {"Ratio": "2.0", "Knee": "Soft", "Detection": "RMS"},
+      "aim": "lower Threshold (dB) to 1–3 dB of reduction on the bus; restore the level with Gain"
+    },
+    {
+      "for": "comp.drums",
+      "set": {"Ratio": "4.0", "Knee": "Hard", "Detection": "Peak"},
+      "aim": "3–6 dB of reduction on the hits; the fixed 10 ms attack lets the front of the transient through"
+    }
+  ],
+  "traps": [
+    {
+      "param": "Knee",
+      "text": "The (Blown Capacitor) knees double the detected overshoot: above a ratio of about 2:1 the output falls as the input rises. Use Hard or Soft",
+      "source": "code"
+    },
+    {
+      "param": "Automatic Make-Up",
+      "text": "The added gain is (|Threshold| - |Threshold|/(Ratio-1))/2, whatever the signal does: 0 dB at 2:1, about 7 dB at -20 dB and 4:1, about 18 dB at -40 dB and 10:1. Check the level after switching it on",
+      "source": "code"
+    },
+    {
+      "param": "Ratio",
+      "text": "Defaults are Ratio 1.0 and Threshold 0 dB: the plugin does nothing until both are changed",
+      "source": "code"
+    },
+    {
+      "param": "Detection Source",
+      "text": "In Feedback the detector hears the output after Gain, about 3 dB lower and smoothed: the same settings give much less reduction, and raising Gain increases compression",
+      "source": "code"
+    },
+    {
+      "text": "Attack is fixed at 10 ms and the release runs at about 125 dB per second (roughly 8 ms per dB of reduction); there is no way to change either",
+      "source": "code"
+    }
+  ],
+  "source": "JSFX source + knowledge + live parameter list"
+}

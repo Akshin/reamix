@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "js.utility-volume-pan-sample-accurate-auto",
+  "plugin": "JS:utility/volume_pan_sample_accurate_auto",
+  "aliases": [],
+  "checked": {"format": "JS", "params": 6, "fingerprint": "f2e459ded735", "date": "2026-12-04"},
+  "roles": ["trim", "pan"],
+  "type": ["utility"],
+  "color": "clean",
+  "tone": ["transparent"],
+  "era": null,
+  "speed": null,
+  "emulates": [],
+  "practical": ["zero-latency"],
+  "sound": "A clean volume and balance stage that follows automation to the sample, with no sound of its own. Reach for it for precise volume or balance rides inside the FX chain; REAPER recommends it over the legacy Volume Adjustment.",
+  "params": [
+    {"name": "Volume (dB)", "does": "gain, -60.0 to +12.0 dB in true dB; the floor is -60, not silence"},
+    {
+      "name": "Pan",
+      "does": "balance, -100 to +100: one side is turned down linearly and nothing moves across; -100 mutes the right channel"
+    },
+    {
+      "name": "Pan Law (dB)",
+      "does": "level change with balance, -6 to +6 in 0.5 dB steps: 0 none; negative lowers the center by that much; positive raises the sides by that much"
+    },
+    {"name": "Wet", "does": "dry/wet mix in % added by REAPER; keep it at 100% or the gain is diluted"}
+  ],
+  "meters": [],
+  "sidechain": null,
+  "output": {"param": "Volume (dB)", "auto_gain": null},
+  "start": [],
+  "traps": [
+    {
+      "param": "Pan",
+      "text": "Pan is a balance, not a panner: a stereo source pushed to one side loses the other channel's content instead of moving it across",
+      "source": "code"
+    },
+    {
+      "param": "Volume (dB)",
+      "text": "The range stops at -60 dB and +12 dB: it cannot fade to silence or make up more than 12 dB",
+      "source": "code"
+    },
+    {
+      "param": "Pan Law (dB)",
+      "text": "A positive pan law raises the level of a balanced-off signal by up to 6 dB; at 0 the balance only ever turns down",
+      "source": "code"
+    },
+    {
+      "text": "It is not reamix's trim: rx.trim recognises only JS:utility/volume as the first plugin and adds that one",
+      "source": "reamix"
+    },
+    {
+      "text": "Only channels 1 and 2 are processed; on a multichannel track channels 3 and up pass through unchanged",
+      "source": "code"
+    }
+  ],
+  "source": "JSFX source + live parameter list"
+}

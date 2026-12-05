@@ -8,7 +8,7 @@ the aim; the plugin's card gives the exact controls and its own starting values.
 Evidence marks count articles: "pros 23/36" — 23 of the 36 professional mixes that put a width or
 modulation effect on this source; "fixes 20/35" — the same in amateur mixes reworked by an engineer.
 Numbers are rare (under ten articles give cents or ms) and two engineers wrote most of the fixes, so
-these are habits. Panning comes first (stage 3); this is stage 5, and every width edit ends with a mono
+these are habits. Panning comes first (step 4 of the mix); this is step 6, and every width edit ends with a mono
 check: `reamix analyze` → `corr` and `width` of the track and the mix.
 
 ## Archetypes

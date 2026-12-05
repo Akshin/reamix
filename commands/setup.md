@@ -81,11 +81,22 @@ machine). Talk to the user in their language; keep it short and plain.
    - `reamix setup`, `uninstall`, `reload`, `permissions --apply`, `permissions --remove` — install or
      remove reamix, restart the bridge, change these permissions.
 
-7. **Next.** If this session is in a song's folder (a multitrack, or a REAPER project), go straight on
-   with the reamix skill: build the project or start the session, without waiting for another message.
-   Otherwise tell the user how to start: open a Claude Code session in a song's folder and write anything —
-   reamix sees the folder and starts from the right step.
-   To remove reamix later: `/reamix:uninstall`, before removing the plugin.
+7. **A short guide.** Setup is done: give the user this guide, in their language, as it is — no longer:
+
+   ```
+   reamix is ready. How to use it:
+   1. Put the song's tracks (wav, aif, flac…) into one folder and open a Claude Code session there.
+      reamix builds the REAPER project by itself.
+   2. Write "mix it" (or /reamix:mix). You answer a few questions and drop in 1–3 reference songs,
+      then the mix runs to the end on its own.
+   3. Listen and say what you don't like, in plain words: "the vocal is lost in the chorus".
+   Also: "undo" · "compare before and after" · /reamix:doctor if something is off · /reamix:uninstall
+   Or use it any way you like: ask for anything in REAPER in your own words — it can do almost anything there.
+   ```
+
    If reamix runs as an installed plugin (`which reamix` points inside `.claude/plugins`), add one line:
-   to get new versions by themselves, turn on auto-update in `/plugin` → Marketplaces → reamix (Claude
+   new versions come by themselves once auto-update is on in `/plugin` → Marketplaces → reamix (Claude
    Code leaves it off for marketplaces outside Anthropic's own).
+
+   Then, if this session is in a song's folder (a multitrack, or a REAPER project), go on with the reamix
+   skill: build the project or start the session, without waiting for another message.

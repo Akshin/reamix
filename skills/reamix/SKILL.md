@@ -36,7 +36,8 @@ back here and go on without waiting for another message.
    No docs — `reamix init`, then fill them in together with the user.
 3. `reamix changes` — what the user changed by hand since last time.
 4. `reamix state` — the project skeleton.
-5. The mixing stage is in `docs/CURRENT.md`: continue from it (section "Mixing stages").
+5. Where the mix is — `docs/CURRENT.md`: continue from there (section "The mix"). `before the mix` and
+   the user hasn't asked to mix — the one-line hint from "The mix", then their request.
 
 ## New song from a multitrack
 
@@ -113,7 +114,7 @@ are, no plugins.
      ask whether they want to dictate the sections (the start time of each) or will mark them later.
    - `SENDS` is always last: the return tracks for shared reverbs and delays, lines without a file.
      The draft has three — `Verb Short`, `Verb Long`, `Delay`; keep them unless the user wants
-     other returns. They are empty until stage 5 (Space) puts plugins on them.
+     other returns. They are empty until the mix puts plugins on them (step 6, Space).
    - Don't stop to ask about the layout: build right away (step 4) and show the tree afterwards. Ask
      before building only about what you can't work out (a file that could be anything).
 4. **Building:** `reamix multitrack --build`. The command writes the project and opens it itself:
@@ -137,74 +138,53 @@ are, no plugins.
    then `reamix analyze`. Don't retell the results or list problems: the material is raw and
    unmixed, "problems" are everywhere in it and mean nothing. You need the analysis as a
    starting point, and it goes into the cache. Say in one line that the project is built, opened
-   and saved, mention the `references/` folder for references, and go to stage 1 (section
-   "Mixing stages"): ask the first question about the vision right away.
+   and saved; if the user asked to mix, go straight on to "Before the mix" (section "The mix"), otherwise
+   end with the one-line hint on how to start the mix.
 
-## Mixing stages
+## The mix
 
-The song is mixed in stages, in order. The stage number is written in the song's `docs/CURRENT.md`.
+**The mix starts when the user asks for it** — "mix it", "сведи мне всё", "let's mix", `/reamix:mix`, in
+any language and any words. Until then don't start it and don't ask its questions: build the project if
+there is none, do what the user asks, and when the song is ready and nothing else is asked, say in one
+line how to start ("write «mix it» or /reamix:mix when you want the mix").
 
-| Stage | What is done |
-|---|---|
-| 0. Setup | project from the files, tempo, layout by buses, regions |
-| 1. Vision | style, main instruments, references, texture, what must not be touched |
-| 2. Groove | who plays on the grid, who lays back: measuring attacks, decisions per part, shifting tracks |
-| 3. Editing | cleanup and alignment → phase → gain staging → balance with headroom → panning → cut filters |
-| 4. Tone & dynamics | EQ, compression, saturation, bass with kick, bus processing |
-| 5. Space | reverb, delay, width, depth |
-| 6. Automation | rides, contrast between sections, accents |
-| 7. Check & premaster | reference, mono, premaster with headroom; mastering — if asked |
+One flow for every song, in this order:
 
-Rules for all stages:
+1. **Before the mix** — your own analysis, the references, one round of questions. The only part
+   where the user answers anything.
+2. **Automatic mix** — from phase to the premaster in one go: no questions, no confirmations, no
+   stops. The user comes back to a finished mix.
+3. **Listening rounds** — the user listens and says what they don't like; you fix it, complaint by
+   complaint, as many rounds as they want.
 
-- **Before a stage — 3 to 5 questions about it, one at a time.** Ask a question — wait for the
-  answer — ask the next one, already taking the answer into account. Don't ask a list in one
-  message. Order — from the most important to the least. The question topics in a stage's
-  description are not a questionnaire: take from them what is still unclear.
-- **The next question and its options are built from the previous answers.** What the user has
-  already rejected — don't offer again; what they chose — refine. Don't ask a question that a
-  previous answer has already answered. Example: after "vocal up front and dry" the next
-  question is not "how much reverb" but "completely dry or a short room, so it doesn't stick
-  out of the mix".
-- **Each question has answer options,** two to four, so the user answers by choosing, not by
-  composing. Ask with the multiple-choice question tool (AskUserQuestion), one question per
-  call; the user can always type their own answer there instead of an option. No such tool —
-  as text, with numbered options. Put the option you recommend first and mark it. Options are
-  about this song, each with a short note on what it means for the sound.
-  The exception is the open question at the end of stage 1: it has no options.
-- **Questions are about this song:** build on the analysis and on what is already written ("Snare
-  Add louder than the live snare — intended?"), not on a questionnaire. Don't ask again what is
-  written in the song docs. The user skipped a question — decide by default, say how, and adjust as you go.
-- **At the end of a stage — a report:** what was done (a few lines), what to listen to and where,
-  a question about the verdict. After the verdict: `reamix snapshot "stage N done"`, the number of
-  the next stage — into `docs/CURRENT.md`, decisions — into `docs/DECISIONS.md`. A snapshot is a
-  return point, and a named one outlives `reamix clean --snapshots`: `rx.restore_track` brings back
-  the state of any track from it (the snapshot files are in `.reamix/snapshots/` next to the
-  project, `reaper/.reamix/` for a project built from a multitrack; each track there has the `sha`
-  of its chunk).
-- **Headroom for mastering — always.** Keep master peaks around −6 dBFS (`TP` of the mix in
-  `reamix analyze`) from stage 3 to the end. Headroom is made with track and bus levels:
-  the master fader stays at zero, there is no limiter on the master.
+There are no stages for the user to move through: a user who hears the draft of every part at once
+judges the whole mix, not an unfinished step of it. Where the song is goes into `docs/CURRENT.md`
+("Where the mix is"): `before the mix`, `automatic mix — step N done`, `listening rounds`. A session
+that finds `automatic mix — step N done` goes on from step N+1 without asking. Questions answered in an
+earlier session (`before the mix` with "About the song" filled in) — the request starts the automatic mix
+right away.
+
+Rules everywhere:
+
+- **Headroom for mastering — always.** Master peaks around −6 dBFS (`TP` of the mix in
+  `reamix analyze`) from the balance on. Headroom is made with track and bus levels: the master
+  fader stays at zero, there is no limiter on the master.
 - **Gain staging — always.** The first plugin on a track is a trim; it brings the sound to the
-  plugins' working level (`reamix trim`); each following plugin outputs as much as it
-  received (`reamix gain`). How — in stages 3 and 4.
-- **Don't run ahead.** Reverb at the editing stage or automation before compression get
-  redone later. Do what the user asks out of turn, say which stage it belongs to, and
-  return to the current one.
-- **The stage is not written down** (the song was started earlier or not through reamix) —
-  determine it from the project and the docs, tell the user where the song is and why, and
-  continue from there.
-- **The stage number and name disagree** ("2. Editing") — the song was started before the
-  "Groove" stage existed: trust the name, fix the number, and ask whether a groove measurement
-  is needed now.
+  plugins' working level (`reamix trim`); each following plugin outputs as much as it received
+  (`reamix gain`). How — in steps 3 and 5.
+- **Snapshots.** `reamix snapshot "<label>"` is a return point, and a named one outlives
+  `reamix clean --snapshots`: `rx.restore_track` brings back the state of any track from it (the
+  snapshot files are in `.reamix/snapshots/` next to the project, `reaper/.reamix/` for a project built
+  from a multitrack; each track there has the `sha` of its chunk).
+- **The old stage line** ("4. Tone & dynamics" in `docs/CURRENT.md`, from before this flow): the song
+  was started step by step. Tell the user the mix now runs in one go; with their yes, run the automatic
+  mix from the step that follows what is already done, keeping what they approved.
 
-### 0. Setup
+### 1. Before the mix
 
-Done when the project is open in REAPER, the tracks are laid out by buses, the tempo is right
-and there are regions named after the sections (intro, verse, chorus…). Don't go further without
-regions: analysis, loop playback and the questions of the next stages rely on them.
-
-No regions:
+**Regions first.** Analysis, the section plan and automation rely on regions named after the
+sections (intro, verse, chorus…). A project built from an `.als` has them; check unnamed and numbered
+ones. No regions:
 - the project is not built yet and there is an `.als` next to it — ask the user to place
   locators in Ableton at the start of each section and save; the build will pick them up itself;
 - the project is already in REAPER — ask the user to place markers at the start of each section
@@ -213,44 +193,79 @@ No regions:
   where the next one starts, the last one at the end of the project; remove the markers afterwards.
 
 Always check unnamed and numbered sections: which is the verse, which is the chorus, which is the intro.
+Without them the mix still runs, without contrast between sections: say so.
 
-### 1. Vision
+**Analysis — for yourself, before any question.** Don't retell it; you need it to ask the right
+questions and to mix:
+- `reamix state`, `reamix analyze` (the whole song, and `--region` for the loudest section);
+- `reamix groove --region <the densest section>` on the tracks with attacks;
+- `reamix phase` on every group of tracks of one source (Kick In and Out, snare top and bottom,
+  overheads with the close mics, bass DI and amp).
 
-A conversation, not edits: the goal is to learn what the mix should be like. Questions — one at
-a time, with options. The first four — without them the song gets mixed "somehow":
+**The questions — five to ten, in two or three calls of the question tool**, up to four questions in
+a call (independent ones together), each with two to four options, the recommended one first and
+marked; the user can always type their own answer. Options are about this song, each with a short
+note on what it means for the sound. Read `reamix prefs` first and don't ask what it already says.
 
-1. References: one to three songs it should sound like, as files in `references/`. Band
-   balance, width and density are checked against them. The user can't name any — help find
-   them: ask the genre and artists close in sound, offer a few options to choose from.
-2. What matters most in the loudest section: what hits you in the face and what sits behind.
-3. Vocal: up front and intelligible, or inside the wall of sound as one more instrument; dry or
+Always:
+1. What matters most in the loudest section: what hits you in the face and what sits behind.
+2. Vocal: up front and intelligible, or inside the wall of sound as one more instrument; dry or
    with space.
-4. Character and texture: dense and dirty or clean and separated; warm "analog" or
+3. Character and texture: dense and dirty or clean and separated; warm "analog" or
    cold and precise; a squashed "brick" or with dynamics and air.
+4. Loudness: a premaster with headroom only (for mastering), or a loud version to listen to as well.
 
 Example of a question with options — about the vocal: "up front and dry — every word intelligible,
 sounds close", "up front, with space — intelligible, but with a reverb tail", "inside the wall
-of sound — like one more instrument, the words are not the point". About references: "I'll put
-files in `references/`", "I'll name the songs", "help me pick".
+of sound — like one more instrument, the words are not the point".
 
-Then — based on what you see in the material and what is still unclear:
-- whether the tracks are already processed: bounces from a previous mix, stems with effects. How
-  much needs doing at all depends on it;
-- what must not be touched — sound the user already likes as it is;
-- oddities from the inspection and the analysis: identical takes, a section without vocals, a
-  track much quieter than the rest — intended?
-- what to work with: favourite plugins and ones not to use (`reamix prefs`);
-- what the user listens on and whether a loud version is needed besides the premaster.
+From the analysis — only what it raised and only where the answer changes the mix:
+- the groove: the overall character (tight on the grid, laid back, pushing; the genre's usual first),
+  and in the same call the parts that don't fit it, a line per part ("the snare is 12 ms behind —
+  keep, remove or increase?"). All on the grid — one question: keep it straight or liven it up;
+- tracks that look like a mistake: identical takes, a track much quieter than the rest, a section
+  without vocals — intended?
+- stems that are already processed (effect tails, limited): process further, or only balance them;
+- the tempo or the sections, if the build left them open.
 
-The last question of the stage is always open: "Tell me about the song in your own words: what
-it is about, what mood it has, what should happen to the listener in the chorus, what matters
-most in it for you." As an ordinary message, without answer options and without hints. From
-the story come the words for the rules of taste and what you didn't think to ask about.
+**Then one message, and the questions end.** It asks for two things in plain words, without options:
+the song in the user's own words ("what it is about, what mood it has, what should happen to the
+listener in the chorus, what must stay as it is"), and one to three reference songs as files — dropped
+into this chat or into the `references/` folder; the mix is compared with them. The user's reply is
+the start: the automatic mix begins on it.
 
-Write the answers into the song's `CLAUDE.md` ("About the song", "Rules of taste") and into
-`docs/architecture.md` (roles by section). Run the references through `reamix reference` right away.
+- A reference dropped into the chat or given as a path: `reamix reference --add "<path>"` copies it
+  into `references/` under its own name (no permission needed, unlike `cp` from another folder). If a
+  dropped file comes without a path you can see, ask the user to put it into `references/` or paste
+  its path (right-click → Copy absolute path). A song named without a file — say a reference is measured, not
+  imagined, and ask for the file once; without one, mix by the answers and say the reference check is
+  skipped.
+- Write the answers down before mixing: the song's `CLAUDE.md` ("About the song", "Rules of taste"),
+  the groove character and the decisions about parts into `docs/DECISIONS.md`.
+- **Permission to edit without asking.** Before the last message run `reamix permissions --song`: it
+  allows reamix's editing commands and the song docs in this song folder only (its
+  `.claude/settings.local.json`), so the mix runs without a confirmation per edit. Claude Code asks
+  about this command once, while the user is still there. Say in one line what it allows; every edit
+  stays one undo step. If the user declines, the mix still runs, asking at each edit: say so.
 
-**Section plan.** When the vision is clear, propose yourself how the song's sections will differ
+### 2. Automatic mix
+
+From the user's reply to the end, in one go:
+- **No questions, no confirmations, no stops.** Every fork is yours: decide by the answers, the
+  user's story, the genre and the references. Write each decision you made in their place into
+  `docs/DECISIONS.md` ("bass 8 ms after the kick: left as played") — the final report lists them.
+- **Editing commands only:** `reamix do`, `reamix trim`, `reamix ride`, and the reading commands.
+  No `reamix eval` (it asks every time), no `reamix ab` (comparing is for the rounds). One command per
+  call, the Lua on one line in quotes: a heredoc, `&&` or a pipe can make Claude Code ask after all.
+- **A line of progress per step** to the user ("Drums: phase, trims, balance done") — they may watch,
+  they don't have to. After each step: `reamix snapshot "mix: step N <name>"` and the step into
+  `docs/CURRENT.md`.
+- **Risky moves only on clear numbers.** A polarity flip when `reamix phase` shows an inversion; a
+  groove shift only as the answer said; anything unclear stays as it was recorded.
+- **The section plan is yours.** Write it before step 4 (below) and carry it out; it goes into the
+  final report, not into a question.
+
+**Section plan.** Decide yourself how the song's sections will differ
 from each other: the transitions rest on this. Build on the regions, on which tracks play in
 which section (`reamix analyze`), and on the user's story. One row per section:
 
@@ -268,20 +283,29 @@ Verse 2   a bit wider than 1  as Verse 1 + backing layer drier than the chorus
   how compressed), space (dry and close — wet and far).
 - Transition techniques — to choose from, not a rule: "small before big" (a bar before the
   chorus narrow the mix, remove the low end or leave only a reverb tail), an abrupt change without
-  preparation, a build-up through the whole previous section, a pause. Offer the one that suits
+  preparation, a build-up through the whole previous section, a pause. Pick the one that suits
   this song and this transition, and not the same one for every chorus.
 - Strong transitions are not always needed: a hypnotic, even song suits barely noticeable ones.
-  What they should be — from the user's story; if unclear — ask.
+  What they should be — from the user's story; if unclear — subtle.
 - The second chorus and the finale are bigger than the first: leave something to add to them.
-- Show the plan to the user, adjust it to their words and write it into `docs/architecture.md`
-  ("Sections and transitions"). This is the vision, not an edit: it is carried out in stages 3–6 —
+- Write it into `docs/architecture.md` ("Sections and transitions"). It is carried out in steps 4–7:
   panning and width, bus EQ, space, automation.
 
-### 2. Groove
+#### Step 1. Phase and alignment
 
-Who plays on the grid, who lays back, who pushes ahead — and whether that is intended. Done
-before editing: shifting a track changes how the attacks and the low end add up, and after
-compression, sidechain and automation it would have to be redone along with them.
+Polarity and shifts change the low-end level in the sum, so they come first.
+
+1. **Cleanup and alignment.** Empty and identical tracks (a take passed off as a second
+   part) — as the answer said; not asked — mute them and list them in the report. Layered samples — to the live hits. Mics of one source
+   (Kick In and Out, bass DI and amp) — by transients: `reamix phase` shows the shift.
+2. **Phase.** `reamix phase` on all pairs of tracks of one source; inverted polarity —
+   `rx.track_set(track, {phase = true})`, a shift — by moving the items, then check again.
+
+#### Step 2. Groove
+
+Shifting a track changes how the attacks and the low end add up; after compression, sidechain and
+automation it would have to be redone along with them — so it comes before them. Shift what the
+user's answer asked for; leave the rest as played.
 
 **Measurement.** `reamix groove --region <the densest section>` — tracks with attacks, offset from
 the project grid in milliseconds:
@@ -310,7 +334,7 @@ fewer than 4 hits, not in the table: 7 Pad, 9 Strings
   to the track that plays most often (hi-hat, ride, overheads): `reamix groove --anchor Hat`;
   only hits that coincide in time with the anchor's hits are compared.
 - All tracks show the same offset — the files sit off the grid, that is not groove:
-  tell the user.
+  ask about it with the questions.
 - Shuffle and triplets — `--grid 8t` or `16t`: on a straight grid triplet notes drift to the
   neighbouring lines. A coarser grid — `--grid 8`.
 - Hits 15 dB quieter than the strong ones don't count: in live mics that is bleed from the
@@ -319,21 +343,9 @@ fewer than 4 hits, not in the table: 7 Pad, 9 Strings
 - Every hit (time, offset, place in the bar) is in `.reamix/groove/<run>/report.json`;
   don't pull it into context.
 
-Retell the table to the user in words: who is on the grid, who is behind, who is ahead, who
-swings, who is uneven. By ear (guidelines, not law): up to 5 ms is not timing but tone: it
+By ear (guidelines, not law): up to 5 ms is not timing but tone: it
 changes how the attacks of the layers add up; 10–25 ms — character, "behind" or "ahead"; above
 30–40 ms — a flam, heard as a mistake.
-
-**Questions** — based on what the table showed; the first answer changes the rest. If "tight on
-the grid" is chosen — about a snare lagging 12 ms ask "remove it or keep it as played", not
-"increase it"; if "laid back" is chosen — "keep 12 ms, increase to 20 or remove". Topics:
-- the overall character: tight on the grid, laid back or pushing. Put first what is usual
-  for the genre from stage 1;
-- each part with a noticeable offset: "The snare is on average 12 ms behind the grid — keep,
-  remove or increase?";
-- swing: "the hats swing at 56% — intended?";
-- bass to kick: together, slightly later, or as played;
-- uneven parts (spread above 10 ms): keep them live, or the user tightens them up themselves.
 
 **What is usual for the genre** — where to take options from, not a norm: the reference and the ear decide.
 
@@ -369,24 +381,12 @@ reamix do "snare 12 ms later" 'rx.track_set("Snare", {offset_ms = 12})'
 - Spread and swing are not fixed by shifting — that is editing individual hits. reamix doesn't do it:
   say what the table showed, and the user tightens it up themselves (stretch markers, quantize in REAPER).
 
-**Quick exit.** Everything on the grid (programmed drums, offsets within 2–3 ms) — one
-question: keep it straight or liven it up, the option — by genre. A live recording the user
-doesn't want touched — show the table, write down the verdict and move on.
-
 The groove character goes into the song's `CLAUDE.md` ("About the song"); into `docs/DECISIONS.md` — what
-was shifted, by how much and why, and what was decided not to touch.
+was shifted, by how much and why, and what was left as played.
 
-### 3. Editing
+#### Step 3. Gain staging
 
-The technical base, without artistic processing. The order matters: polarity and shifts change
-the low-end level in the sum, so balance comes after phase.
-
-1. **Cleanup and alignment.** Empty and identical tracks (a take passed off as a second
-   part) — show them to the user. Layered samples — to the live hits. Mics of one source
-   (Kick In and Out, bass DI and amp) — by transients: `reamix phase` shows the shift.
-2. **Phase.** `reamix phase` on all pairs of tracks of one source; inverted polarity —
-   `rx.track_set(track, {phase = true})`, a shift — by moving the items, then check again.
-3. **Gain staging.** The plugins' working level is around −18 dBFS average (this is "0 VU",
+The plugins' working level is around −18 dBFS average (this is "0 VU",
    analog emulations are calibrated to it), peaks no higher than −6 dBFS. `reamix trim` measures
    each track with audio before plugins and fader and puts a trim with the correction as the
    first plugin:
@@ -409,28 +409,32 @@ the low-end level in the sum, so balance comes after phase.
    - The whole command is one edit: `reamix undo` removes all the trims at once. `--dry-run` — only
      show.
    - If plugins already follow the trim, it will change how compressors and saturation work. The command
-     leaves such tracks alone; with the user's agreement — `--with-fx`. If the balance is already set —
+     leaves such tracks alone; `--with-fx` only when you know what those plugins do with the new level. If the balance is already set —
      move the fader by the same amount in the opposite direction.
    - Running it again adjusts the existing trim, it doesn't add a second one.
-4. **Balance.** Faders only. Start with the loudest section and with the main instrument from
-   stage 1, set the rest around it. Headroom is laid down here as well: master peaks
+
+#### Step 4. Balance, panning, cuts
+
+1. **Balance.** Faders only. Start with the loudest section and with what matters most in it (the
+   answers), set the rest around it. Headroom is laid down here as well: master peaks
    around −6 dBFS.
-5. **Panning** — according to the vision; the low end (kick, bass) in the centre. Don't create
-   artificial width here: that is stage 5.
-6. **Low-cut filters** — where there is junk below the instrument's useful range
+2. **Panning** — according to the vision; the low end (kick, bass) in the centre. Don't create
+   artificial width here: that is step 6.
+3. **Low-cut filters** — where there is junk below the instrument's useful range
    (see the stem's `bands` in the analysis), not on everything. Don't cut the kick and the bass by default.
 
-The timing of the parts relative to each other was decided at stage 2. Here only mics of one source
+The timing of the parts relative to each other was decided in step 2. Here only mics of one source
 and samples to live hits are aligned; don't move the bass to the kick by transients —
-their low-end conflict is solved at stage 4 with EQ and sidechain.
+their low-end conflict is solved in step 5 with EQ and sidechain.
 
-### 4. Tone & dynamics
+#### Step 5. Tone and dynamics
 
-EQ, compression, saturation, bass with kick, bus processing. Work from the loudest
-section and the main instrument. The texture from stage 1 chooses the means: warm — saturation
-and gentle compression, cold and precise — clean EQs and fast compressors. Touch already
-processed tracks minimally. A complaint from the user, here and in stages 5 and 6, goes through
-"From a complaint to a fix" below: the cause first, then one move.
+EQ, compression, saturation, bass with kick, bus processing. Work from the loudest section and the
+main instrument. The character from the answers chooses the means: warm — saturation and gentle
+compression, clean and precise — clean EQs and fast compressors. Touch already processed tracks
+minimally. What a track usually gets is your call by the genre and the answers — the plugin by the
+order in "How to work". Anything you'd fix by ear ("the vocal will get lost here") goes through
+"From a complaint to a fix": the cause first, then one move.
 
 Gain staging inside the chain: each plugin outputs the same level it received.
 Check — `reamix gain <track> --region <section>` after an edit:
@@ -457,42 +461,61 @@ moved the level by more than 1 dB: 2 ReaEQ, 3 ReaComp
   everything with a threshold and saturation: compressors, saturation, tape, console and tube emulations.
 - Disabled plugins are not in the ladder and are listed on a separate line.
 
-### 5. Space
+#### Step 6. Space
 
 Reverb, delay, width, depth. Shared spaces — as return tracks in the `SENDS` folder at the
 bottom with sends to them (`rx.send_add`), and few of them: two or three reverbs per song and a delay or
 two beside them, not a reverb of its own on every track. A project built from a multitrack already has empty returns
 there (`Verb Short`, `Verb Long`, `Delay`): put the plugins on them and rename them for what they
 became (`Vox Plate`); a return they don't cover goes into the same folder —
-`rx.track_add("Vox Delay", {after = "SENDS"})`, it takes the folder's color. How much space and of what kind — from the answers of stage 1, and how the sections
+`rx.track_add("Vox Delay", {after = "SENDS"})`, it takes the folder's color. How much space and of what kind — from the answers, and how the sections
 differ in width and depth — from the section plan. After width edits
 check mono: `corr` and `width` in the analysis. Why each space is there — in
 `docs/architecture.md`.
 
-### 6. Automation
+#### Step 7. Automation and sections
 
 Without it the mix is static; it is what makes the chorus "bigger". Vocal rides (`reamix ride`,
 `--vs-mix`), effects on single words and transitions. Done after compression and
 space: otherwise the envelopes would have to be drawn again.
 
-This is where the section plan from stage 1 is carried through: bus and send levels by section, width
+This is where the section plan is carried through: bus and send levels by section, width
 (`rx.env_write`: panning of the doubles or a plugin's width parameter — `{fx = …, param = …}`),
 filters on buses (cutting the lows and highs in the
 verse, opening up in the chorus), a dip before the chorus. Check — `reamix analyze --region`
 for neighbouring sections: `LUFS`, `width` and `bands` should differ the way the plan says.
-The difference is there in the numbers but the transition isn't audible — tell the user and offer to strengthen it.
+A difference that is only a fraction of a dB will not be heard: strengthen it, or name it in the final report.
 
-### 7. Check & premaster
+#### Step 8. Check and premaster
 
 - `reamix reference` — band balance, width and density next to the reference.
 - Section plan: the sections differ the way you agreed (`reamix analyze --region`).
 - Mono: `corr` of the mix and the stems; name what disappears in mono.
-- To the user: listen quietly, on small speakers or a phone, and after a break for the ears.
 - The result is a **premaster**: no limiter on the master, peaks around −6 dBFS. The user exports it:
-  File → Render, 24 bit or 32 float, no normalization and no dither.
-- A loud version for listening, or mastering — only if the user asked. You can do the
-  technical part: loudness, limiter, band balance by the reference. Say plainly
-  that this step depends on ears and room more than any other, and keep the premaster separately.
+  File → Render, 24 bit or 32 float, no normalization and no dither — say so in the final report.
+- A loud version for listening — only when the answers asked for one: after the premaster and apart
+  from it (`choosing/limiter.md`), and say it is not a master.
+
+Fix what the numbers show against the plan and the references, then stop.
+
+**The final report** ends the automatic mix: in a few lines per bus what was done; the decisions made
+in the user's place; where to listen first (the chorus, the drop); a reminder to listen quietly, on
+small speakers or a phone, and after a break for the ears. Then the invitation: listen and tell me
+what you don't like. `docs/CURRENT.md`: `listening rounds`.
+
+### 3. Listening rounds
+
+The user's complaints, in their words: "the vocal drowns in the chorus", "the kick has no weight".
+Each goes through "From a complaint to a fix": the likely cause, one move, the user listens.
+- Help compare: `reamix play --region Chorus`; `reamix ab before --region Chorus`, then
+  `reamix ab after` (see "How to work").
+- A complaint about something done in the automatic mix is answered as any other: no "that step is
+  closed". Undo whole parts when asked: the step snapshots bring tracks back.
+- Questions are back here, but few: only when two readings of a complaint would lead to different moves.
+- After a round with changes: `reamix snapshot "round N"`; the song docs as below.
+- Mastering only if asked. You can do the technical part: loudness, limiter, band balance by the
+  reference. Say plainly that this step depends on ears and room more than any other, and keep the
+  premaster separately.
 
 ## From a complaint to a fix
 
@@ -646,8 +669,8 @@ reamix do "boxiness cut and compression on the vocal" '
 ## How to work
 
 - **Apply right away.** In one or two lines say what you are doing and why, do it, ask the user to
-  listen. Ask beforehand only about rebuilding the routing, deleting anything and
-  changes on the master bus.
+  listen. In the listening rounds ask beforehand only about rebuilding the routing, deleting anything
+  and changes on the master bus; in the automatic mix nothing is asked (see "The mix").
 - **Help compare.** After an edit play the relevant place: `reamix play --region Chorus`.
   To compare — `reamix ab before --region Chorus`, then `reamix ab after`. While "before" is
   on, edits are blocked: the verdict "keep" — `reamix ab after`, "undo" —
@@ -668,7 +691,7 @@ reamix do "boxiness cut and compression on the vocal" '
      session, when its family first comes up;
   4. `reamix plugins find <role> [words]` — the search also matches plugin cards: roles (`comp.vocal`,
      `eq.tone`, `deess`), type (`opto`, `plate`), color and tone (`clean`, `warm`). Pick by the song's
-     vision (texture, color from stage 1), the user's recently used plugins (`*`) before others, a plugin
+     vision (the character and texture from the answers), the user's recently used plugins (`*`) before others, a plugin
      with a card before one without. Stock REAPER plugins only when nothing installed fits better.
      A line ending "(also Mono)" is one plugin in several channel layouts: on a mono track add the Mono
      one (the same name with Mono for Stereo); they share one card.
@@ -730,9 +753,9 @@ reamix do "boxiness cut and compression on the vocal" '
 
 ## Song docs
 
-After each verdict of the user ("keep", "undo") update:
-- `docs/CURRENT.md` — open problems and what is waiting to be listened to. Rewrite it, don't append;
-  keep it within one screen.
+After each step of the automatic mix and each verdict of the user ("keep", "undo") update:
+- `docs/CURRENT.md` — where the mix is, open problems and what is waiting to be listened to. Rewrite
+  it, don't append; keep it within one screen.
 - `docs/DECISIONS.md` — a decision as one entry: date, what was done, why. Always record what was
   rejected ("tried X — it killed the attack, undone").
 - `CLAUDE.md` — rules of taste for this song, when the user formulates them.

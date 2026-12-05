@@ -14,7 +14,7 @@ nothing personal in the repository.
 ## Layout
 ```
 .claude-plugin/           plugin.json and marketplace.json (version = pyproject.toml's)
-commands/                 /reamix:setup, /reamix:doctor and /reamix:uninstall
+commands/                 /reamix:setup, /reamix:mix, /reamix:doctor and /reamix:uninstall
 .github/                  CI (tests on macOS and Windows) and the bug report template
 bin/reamix                launcher: finds uv, picks the Python environment; Claude Code puts it on PATH
 bridge/reamix_bridge.lua  background loop in REAPER: take a request, run it, respond
@@ -33,7 +33,7 @@ src/reamix/               CLI: client (exchange), runtime (copy of the bridge in
                           (the plugin's Python). User data: plugins.tsv (plugin catalog),
                           defaults/ (parameter defaults), preferences.md (how the user likes to mix),
                           cards/ (the user's own plugin cards, over the shipped ones)
-skills/reamix/SKILL.md    mixing stages and command reference for sessions in song folders
+skills/reamix/SKILL.md    the mix (questions, automatic mix, listening rounds) and command reference
 skills/reamix/choosing/   plugin-selection guides, one per processor family (from research on real mixes)
 controls/                 REAPER controls above Claude's prompt: a hooks module (mod) for Claude Code;
                           hooks/hooks.json loads it in the plugin, a checkout links controls/ itself

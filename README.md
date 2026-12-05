@@ -18,7 +18,7 @@ has not been tested on a real Windows machine yet: see [Limitations](#limitation
 - [Requirements](#requirements)
 - [Install](#install)
 - [Your first song](#your-first-song)
-- [Mixing stages](#mixing-stages)
+- [How a mix goes](#how-a-mix-goes)
 - [An existing REAPER project](#an-existing-reaper-project)
 - [Importing an Ableton project](#importing-an-ableton-project)
 - [Commands](#commands)
@@ -102,10 +102,9 @@ terminal: Claude runs it, or you ask Claude to ("run reamix doctor").
 2. Open Claude Code in that folder and say **"build the project"**. REAPER can stay closed: it
    is started with the new project. If REAPER is open with another project, open an empty tab
    first (File → New project tab).
-3. Claude inspects the files, asks for the tempo if there is nowhere to take it from, proposes
-   a layout by buses (drums, bass, guitars, vocals…) and, after you agree, builds the project
-   in `reaper/`.
-4. Then the song goes through the [mixing stages](#mixing-stages).
+3. Claude inspects the files, asks for the tempo if there is nowhere to take it from, lays the
+   tracks out by buses (drums, bass, guitars, vocals…) and builds the project in `reaper/`.
+4. Write "mix it" or `/reamix:mix`: [questions, an automatic mix to the end, listening rounds](#how-a-mix-goes).
 
 Claude applies each edit right away and tells you what to listen for. You answer "keep" or
 "undo". You can also compare by ear yourself: Cmd+Z and Cmd+Shift+Z in REAPER (Ctrl+Z and
@@ -115,26 +114,25 @@ In the first session Claude creates `CLAUDE.md` and `docs/` in the song folder. 
 the mix and the decisions taken and rejected go there. That is how a new chat knows what
 happened before.
 
-## Mixing stages
+## How a mix goes
 
-| Stage | What happens |
-|---|---|
-| 0. Setup | project from the files, tempo, layout by buses, regions named after the sections |
-| 1. Vision | style, references, what matters most, vocal placement, texture, what must not be touched; a plan of how the sections differ |
-| 2. Groove | who plays on the grid and who lays back: attacks measured in milliseconds, whole tracks shifted |
-| 3. Editing | cleanup, phase, gain staging, balance with headroom, panning, low-cut filters |
-| 4. Tone & dynamics | EQ, compression, saturation, bass with kick, bus processing |
-| 5. Space | reverb, delay, width, depth |
-| 6. Automation | rides, contrast between sections, accents |
-| 7. Check & premaster | references, mono, a premaster with headroom for mastering |
+The mix starts when you ask for it: write "mix it" (in any words, in your language) or run
+`/reamix:mix`. Until then Claude only builds the project and does what you ask.
 
-Before each stage Claude asks 3–5 questions about it, one at a time, each with answer options
-built from your earlier answers. At the end of a stage it says what it did, what to listen to
-and where, and asks for your verdict. Headroom for mastering is kept from stage 3 on: master
-peaks around −6 dBFS, no limiter on the master. Mastering itself only if you ask.
-
-You can ask for anything out of turn: "the vocal drowns in the chorus", "the low end is muddy",
-"compare with the reference". Claude does it, says which stage it belongs to, and goes back.
+1. **Before the mix.** Claude analyses the tracks on its own, then asks five to ten questions with
+   answer options: what matters most, the vocal, the character, loudness, and whatever the analysis
+   raised (a snare behind the beat, a track that looks like a mistake). Then it asks you to tell the
+   song in your own words and to drop one to three reference songs into the chat (or into
+   `references/`). It also asks once to allow reamix's edits in this song folder, so the mix doesn't
+   stop for a confirmation at every edit (`reamix permissions --song`; every edit stays one undo step).
+2. **Automatic mix.** Your reply starts it, and it runs to the end without questions: phase and
+   alignment, groove, gain staging, balance and panning, tone and dynamics, space, automation by
+   section, a check against the references and in mono, and a premaster with headroom (master peaks
+   around −6 dBFS, no limiter on the master). It writes a line per step; you can watch or leave.
+   It ends with a report: what it did, what it decided for you, where to listen first.
+3. **Listening rounds.** You listen and say what you don't like: "the vocal drowns in the chorus",
+   "the low end is muddy". Claude finds the likely cause, makes one move, and you listen again — as
+   many rounds as you want. Mastering only if you ask.
 
 ## An existing REAPER project
 
@@ -210,7 +208,7 @@ Ranges: `--region <name>`, or `--range` in seconds (`16-32`) or minutes (`1:04-1
 | `~/.reamix/` | `bridge/` (the copy REAPER runs), `.ipc/` (request exchange), `venv/` (Python), `plugins.tsv` (your plugin catalog), `defaults/` (plugin defaults), `preferences.md` (how you like to mix) |
 | `REAPER/Scripts/__startup.lua` | one line that starts the bridge |
 | `~/.claude/settings.json` | rules for the read-only commands, only if you allowed them (`reamix permissions --remove` takes them out) |
-| `<song>/CLAUDE.md`, `<song>/docs/` | the song notes: vision, decisions, current stage |
+| `<song>/CLAUDE.md`, `<song>/docs/` | the song notes: the answers, decisions, where the mix is |
 | `<song>/reaper/` | the REAPER project built from the multitrack |
 | `<song>/references/` | reference tracks: put them here and Claude compares the mix with them |
 | `.reamix/` next to the REAPER project | snapshots, edit log, renders, analysis reports |
@@ -228,7 +226,7 @@ which `reamix clean` frees the most:
   the last one) and the states of the tracks it changed. On a 10-track song that is about 8 KB per edit; a
   bigger song costs more per edit, and so does a track whose plugin keeps a large state (a sampler),
   since its whole state is stored again. `reamix clean --snapshots` removes the snapshots of older
-  edits and keeps named ones (the stage snapshots Claude takes, or `reamix snapshot "label"`), the
+  edits and keeps named ones (the step snapshots Claude takes, or `reamix snapshot "label"`), the
   newest 20 edits (`--keep N` for another number) and the latest state. `reamix clean --all` does
   both. The edit log and song notes always stay.
 

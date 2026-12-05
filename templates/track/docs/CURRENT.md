@@ -2,10 +2,9 @@
 
 <!-- Rewritten, not appended to. A closed problem moves to DECISIONS.md as one entry. -->
 
-## Stage
-<!-- Number and name of the mixing stage (reamix skill, "Mixing stages") and what is already
-     done in it: "3. Editing — phase and balance done, no panning or filters yet". -->
-1. Vision
+## Where the mix is
+<!-- reamix skill, "The mix": before the mix · automatic mix — step N done · listening rounds. -->
+before the mix
 
 ## Open problems
 

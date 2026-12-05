@@ -109,8 +109,8 @@ insert squashes the performance.
 - Start: ratio 2, attack 10–30 ms, release ~100 ms or auto, side-chain HPF 40–75 Hz.
 - Aim: 1–3 dB (pros median 2, fixes median 3). Ask: does the mix hold together as one performance,
   without the kick softening or the chorus getting squashed?
-- Insert it at the start of stage 4 and mix into it (pros ≥3, fixes 5); ask before changing the
-  master bus (SKILL.md). Trap: it dulls kick and snare — longer attack, side-chain HPF, or kick and
+- Insert it at the start of step 5 of the mix and mix into it (pros ≥3, fixes 5); in the listening
+  rounds ask before changing the master bus (SKILL.md). Trap: it dulls kick and snare — longer attack, side-chain HPF, or kick and
   snare routed around it.
 
 **Master.** Too few cases to set a rule (pros 6, fixes 3). Pros put a compressor there only for

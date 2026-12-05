@@ -12,6 +12,20 @@ and versions follow [Semantic Versioning](https://semver.org/).
   and pan before a plugin, then the processing engineers reached for first. Checked against Sound On Sound's
   Mix Rescue fixes on articles it was not written from: the first move matched the engineer's more often,
   and the number of moves per complaint fell from 2.0 to 1.4.
+- One automatic mix instead of mixing stages. Claude analyses the tracks, asks five to ten questions
+  (what matters most, the vocal, the character, loudness, and what the analysis raised), asks for the song
+  in your words and reference files, then mixes to a premaster in one go — no questions, no confirmations —
+  and ends with a report of what it did and decided. After that you listen and say what you don't like.
+  The mix starts when you ask: write "mix it" in any words, or run `/reamix:mix`.
+- `/reamix:setup` ends with a short guide: where to put the tracks, how to start the mix, what to say after.
+
+### Added
+
+- `/reamix:mix`: mix the song in this folder (questions, then the automatic mix), with optional wishes.
+- `reamix permissions --song`: allows reamix's edits and the song notes in one song folder (its
+  `.claude/settings.local.json`), so the automatic mix doesn't stop at every edit; `--song --remove` takes it back.
+- `reamix reference --add <file>…`: copies reference songs (dropped into the chat, or anywhere) into the
+  song's `references/` folder.
 
 ## [0.4.0] - 2026-12-05
 

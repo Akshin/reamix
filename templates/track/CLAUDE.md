@@ -4,7 +4,7 @@
      Only what REAPER does not hold goes here: the vision and taste. reamix reads levels and chains. -->
 
 ## About the song
-<!-- Answers from the "Vision" and "Groove" stages. -->
+<!-- The answers to the questions before the mix and the song in the owner's words. -->
 - Genre, mood:
 - Tempo, key:
 - References (files in `references/`):

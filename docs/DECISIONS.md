@@ -514,3 +514,33 @@ never starts without the autostart line), and the build waited for the layout to
 Still a stop: another project in REAPER's active tab. Opening a tab from the bridge can show the project
 settings window, which blocks the bridge (import.lua, workbench).
 
+## 2026-12-05 — One automatic mix instead of stages: questions, the mix to the end, listening rounds
+The owner: users who spent half an hour on a song mix up the stages — they hear something from the third
+step and complain about it in the second; and the rule "3–5 questions before each stage" added up to about
+thirty questions a song. The tests on Sound On Sound's articles (research/eval, local) showed where Claude is
+strong: its first pass on a track already agrees with professional engineers' choices as often as engineers
+agree with each other (0.53 against 0.43 on Inside Track), and reacting to a complaint is what the skill
+improves. So the stages are gone for the user. The mix is one flow: (1) before the mix — Claude's own
+analysis, five to ten questions in two or three calls of the question tool (independent ones together, each
+still its own card with options — the 2026-10-02 rule against a list of questions in a message stands), then
+one plain message asking for the song in the user's words and reference files; (2) the automatic mix, started
+by the user's reply and run to the premaster with no questions, confirmations or stops — the old stages'
+technical content kept as its internal order (phase, groove, gain staging, balance, tone, space, automation,
+check), Claude deciding every fork by the answers and writing each such decision down for the final report;
+(3) listening rounds: complaints through "From a complaint to a fix".
+No confirmations needs permissions: `reamix permissions --song` writes reamix's editing commands (`do`, `trim`,
+`ride`, `undo`, `redo`, `ab`), its reading commands and `Edit(/CLAUDE.md)`, `Edit(/docs/**)` into the song
+folder's `.claude/settings.local.json` (the git root's, if the folder is in a repository: Claude Code reads it
+there). Claude Code asks about that command once, before the mix, while the user is there. Song folder only:
+a prompt injection elsewhere gets no edits without asking; `eval` and the commands that build, clean or install
+still ask. `reamix reference --add` copies a reference dropped into the chat into `references/` (a `cp` from
+another folder would ask).
+The mix starts only when the user asks ("mix it", "сведи мне всё", `/reamix:mix`): opening the folder builds
+the project and ends with a one-line hint, not with questions. `/reamix:setup` ends with a guide of a few
+lines — where to put the tracks, "mix it", complaining in plain words, undo, compare, doctor.
+Rejected: keeping the step-by-step stages as a second mode (users would pick it and hit the same mix-up);
+pre-approving edits in the skill's `allowed-tools` (the grant ends with the turn, and the mix starts on the
+user's next message); edits allowed in `~/.claude/settings.json` for every folder (wider than a song needs);
+asking the user to confirm the section plan (the plan is Claude's and goes into the final report).
+Not verified live: the whole flow on a real song; what the desktop app gives Claude for an audio file dropped
+into the chat (a path, or nothing usable); whether the one-line `reamix do` form never prompts under the rule.

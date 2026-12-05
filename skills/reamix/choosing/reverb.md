@@ -148,5 +148,5 @@ when one source needs a different space (snare, lead vocal). Reverb on the whole
 - Reverb as a substitute for density or size the parts lack: it pushes them back (drums got smaller and
   more distant); compression, saturation or arrangement do that job.
 - Ignoring a dry brief: some artists want dry records; then delays, short ambience or nothing.
-- Adding reverb before the balance and tone are settled (stage 5 comes after stage 4): set the returns
+- Adding reverb before the balance and tone are settled (space, step 6 of the mix, comes after tone, step 5): set the returns
   with the whole mix playing, and mute-check each one at the end.

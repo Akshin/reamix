@@ -26,8 +26,8 @@ A session opened in such a folder starts this by itself: the plugin's SessionSta
 (`hooks/session-start.sh`) tells Claude that the folder is a multitrack without a project, and whether
 reamix still has to be set up (DECISIONS.md, 2026-12-05).
 4. `reamix init`, `reamix analyze` — the analysis stays with Claude as a baseline: the material is
-   raw, and there is no point retelling its "problems". To the user — the first question of the "Vision" stage
-   (the mixing stages are in the skill).
+   raw, and there is no point retelling its "problems". Then the user gets the questions before the mix
+   ("The mix" in the skill).
 
 The Claude session is open in the song folder, while the project lies in `reaper/`: `reamix` commands find
 it on their own (`cli.track_dir`), and the foreign-project guard checks the active project against `reaper/`.

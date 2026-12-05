@@ -11,7 +11,7 @@ Pros give few numbers; settings come mostly from the fixes, and two authors wrot
 Gain reduction (GR) is on the loudest peaks, as the plugin's meter shows it.
 
 **The reamix rule stands:** the premaster has no limiter on the master and peaks around −6 dBFS
-(SKILL.md, stage 7). A loud version is made only when the user asks, and kept apart from the premaster.
+(SKILL.md, step 8 of the mix). A loud version is made only when the user asks, and kept apart from the premaster.
 Pros agree more than it seems: over half of their mix-bus limiters are on reference copies or removed
 before mastering (pros 28/51), and loudness is the mastering engineer's job for many of them.
 
@@ -108,7 +108,7 @@ spikes gone and the playing still alive?
 | not loud enough next to the reference | not a mix problem: the reference is mastered. Loud version only when asked: limiter last (fixes 13/19), clipper before it | stages of 1–3 dB each, true-peak ceiling; balance, not loudness, is compared (SKILL.md) |
 | `reamix analyze`: true peak over 0 at the output | lower bus or track faders to restore the −6 dBFS headroom; no master limiter | — |
 | drums lost their snap after limiting | less GR; a clipper before the limiter, or clip instead (fixes 4); light limiters on drums and bass so the final one does less (fixes 2, pros 3) | the final limiter should barely move |
-| verses as loud as choruses after limiting | the limiter is too deep: back it off; contrast comes from automation (SKILL.md stage 6) | check `reamix analyze --region` per section |
+| verses as loud as choruses after limiting | the limiter is too deep: back it off; contrast comes from automation (SKILL.md, step 7 of the mix) | check `reamix analyze --region` per section |
 | crunch or buzz on the master or the bass | too much clipping or too-fast release; true-peak mode and oversampling on | back off until it stops, compare level-matched |
 
 Limiting does not fix lack of punch (compressor or transient designer), weight (EQ, saturation),

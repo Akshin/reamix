@@ -792,8 +792,7 @@ def reference_file(name: str | None) -> Path:
     """Reference: a path as is, a file name from references/ in the song folder, or with no name the only file there."""
     if name and Path(name).expanduser().is_file():
         return Path(name).expanduser()
-    project = track_dir()
-    folder = (project.parent if project.name == "reaper" else project) / "references"
+    folder = song_folder() / "references"
     found = sorted(p for p in folder.iterdir() if p.is_file() and not p.name.startswith(".")) if folder.is_dir() else []
     if name:
         match = [p for p in found if p.name == name or p.stem == name] or [p for p in found if name.lower() in p.name.lower()]
@@ -807,6 +806,34 @@ def reference_file(name: str | None) -> Path:
     raise client.BridgeError("references/ has several files, name one: " + ", ".join(p.name for p in found))
 
 
+def song_folder() -> Path:
+    """The song folder: the one with the project, or the one above reaper/ for a song built from a multitrack."""
+    project = track_dir()
+    return project.parent if project.name == "reaper" else project
+
+
+def add_references(files: list) -> int:
+    """Copies reference songs into references/ under their own names: a file dropped into the chat lies
+    elsewhere, and copying it with reamix needs no permission prompt of its own."""
+    files = [Path(f) for f in files]
+    folder = song_folder() / "references"
+    missing = [f for f in files if not f.expanduser().is_file()]
+    if missing:
+        print("no such file: " + ", ".join(str(f) for f in missing), file=sys.stderr)
+        return 1
+    folder.mkdir(exist_ok=True)
+    for f in files:
+        source, target = f.expanduser(), folder / f.expanduser().name
+        if target.exists() and target.stat().st_size == source.stat().st_size:
+            print(f"already in references/: {target.name}")
+            continue
+        if target.exists():
+            target = folder / f"{source.stem} ({source.parent.name}){source.suffix}"
+        shutil.copy2(source, target)
+        print(f"copied into references/: {target.name}")
+    return 0
+
+
 def cmd_reference(args):
     """Compares the mix analysis with a reference file: whole, or part against part."""
     import subprocess
@@ -814,6 +841,8 @@ def cmd_reference(args):
 
     from . import analysis
 
+    if args.add:
+        return add_references(args.add)
     data = project_data(args)
     reports = sorted((data / "analysis").glob("*/report.json"))
     mixes = [r for r in (json.loads(p.read_text(encoding="utf-8")) for p in reports) if "mix" in r["files"] and not r["files"]["mix"]["silent"]]
@@ -1478,6 +1507,59 @@ def permission_rules() -> list[str]:
     return [f"Bash(reamix {name}:*)" for name in READ_ONLY]
 
 
+# The automatic mix runs without a confirmation per edit: in one song folder only, the editing commands
+# and the song docs are allowed too. eval stays out (Lua without an undo block), and so do the commands
+# that build, clean or install.
+SONG_EDITS = ("do", "trim", "ride", "undo", "redo", "ab")
+
+
+def song_rules() -> list[str]:
+    return [f"Bash(reamix {name}:*)" for name in READ_ONLY + SONG_EDITS] + ["Edit(/CLAUDE.md)", "Edit(/docs/**)"]
+
+
+def song_settings_path() -> Path:
+    """Claude Code reads a folder's local settings at the root of its git repository, if it is in one."""
+    folder = song_folder()
+    try:
+        top = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=folder, capture_output=True,
+                             text=True, encoding="utf-8", errors="replace")
+        if top.returncode == 0 and top.stdout.strip():
+            folder = Path(top.stdout.strip())
+    except OSError:
+        pass
+    return folder / ".claude" / "settings.local.json"
+
+
+def song_permissions(remove: bool) -> int:
+    path, rules = song_settings_path(), song_rules()
+    shown = tilde(path)
+    try:
+        text, settings = read_settings(path)
+    except (OSError, ValueError) as e:
+        return settings_refused(e, "add the rules from reamix permissions --song by hand")
+    allow = settings.get("permissions", {}).get("allow", [])
+    if remove:
+        left = [rule for rule in allow if rule not in rules]
+        if len(left) == len(allow):
+            print(f"no reamix rules in {shown}: nothing changed")
+            return 0
+        settings["permissions"]["allow"] = left
+        write_settings(path, text, settings)
+        print(f"removed from {shown}: {len(allow) - len(left)} reamix rules; everything else stays")
+        return 0
+    missing = [rule for rule in rules if rule not in allow]
+    if not missing:
+        print(f"already allowed in {shown}: nothing changed")
+        return 0
+    settings.setdefault("permissions", {}).setdefault("allow", []).extend(missing)
+    write_settings(path, text, settings)
+    print(f"allowed in this song folder ({shown}): reamix's edits ({', '.join(SONG_EDITS)}), its reading "
+          "commands, and writing CLAUDE.md and docs/ — without asking. Every edit stays one undo step; "
+          "eval and the commands that build, clean or install still ask. "
+          "reamix permissions --song --remove takes this back")
+    return 0
+
+
 def read_settings(path: Path) -> tuple[str, dict]:
     """Claude Code's settings: the file's text and its JSON. ValueError when reamix cannot change it safely."""
     text = path.read_text(encoding="utf-8") if path.exists() else ""
@@ -1543,6 +1625,8 @@ def remove_permissions() -> int:
 
 def cmd_permissions(args):
     """The rules for the read-only commands; --apply adds them to permissions.allow in ~/.claude/settings.json, --remove takes them out."""
+    if args.song:
+        return song_permissions(args.remove)
     if args.remove:
         return remove_permissions()
     rules, path = permission_rules(), paths.CLAUDE_SETTINGS
@@ -1853,6 +1937,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--range", help="use the analysis of this mix range: 16-32 or 1:04-1:36")
     p.add_argument("--ref-range", help="reference range: 62-93 or 1:02-1:33; without it, the whole file")
     p.add_argument("--fresh", action="store_true", help="measure the reference again")
+    p.add_argument("--add", nargs="+", type=path, metavar="FILE", help="copy reference songs into the song's references/ folder, nothing else")
     p = add("plugins", cmd_plugins, "catalog of installed plugins")
     p.add_argument("action", choices=["scan", "find", "card"], help="scan the plugins; find by words; card: one plugin's card by id or words")
     p.add_argument("terms", nargs="*")
@@ -1888,6 +1973,7 @@ def build_parser() -> argparse.ArgumentParser:
     which = p.add_mutually_exclusive_group()
     which.add_argument("--apply", action="store_true", help="add them to permissions.allow in ~/.claude/settings.json")
     which.add_argument("--remove", action="store_true", help="take reamix's rules out of permissions.allow (nothing else)")
+    p.add_argument("--song", action="store_true", help="for the automatic mix: allow reamix's edits and the song docs in this song folder only (its .claude/settings.local.json); with --remove, take that back")
     p = add("prefs", cmd_prefs, "user preferences shared by all songs")
     p.add_argument("--path", action="store_true", help="only the file path")
     return parser

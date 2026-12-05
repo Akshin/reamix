@@ -524,3 +524,40 @@ def test_permissions_apply_and_remove_are_one_or_the_other():
     with pytest.raises(SystemExit):
         cli.main(["permissions", "--apply", "--remove"])
     assert not paths.CLAUDE_SETTINGS.exists()
+
+
+def test_permissions_song_allows_edits_in_this_song_folder_only(tmp_path, monkeypatch, capsys):
+    """The automatic mix runs without a prompt per edit: the rules go into the song folder's local
+    settings, never into ~/.claude/settings.json, and eval stays out."""
+    song = tmp_path / "song"
+    (song / "reaper").mkdir(parents=True)
+    (song / "reaper" / "song.rpp").write_text("<REAPER_PROJECT\n>\n", encoding="utf-8")
+    monkeypatch.chdir(song)
+    assert cli.main(["permissions", "--song"]) == 0
+    local = song / ".claude" / "settings.local.json"
+    allow = json.loads(local.read_text(encoding="utf-8"))["permissions"]["allow"]
+    assert {"Bash(reamix do:*)", "Bash(reamix trim:*)", "Bash(reamix state:*)", "Edit(/CLAUDE.md)", "Edit(/docs/**)"} <= set(allow)
+    assert not any("eval" in rule or "multitrack" in rule or "clean" in rule for rule in allow)
+    assert not paths.CLAUDE_SETTINGS.exists()
+    assert cli.main(["permissions", "--song"]) == 0
+    assert "nothing changed" in capsys.readouterr().out
+    assert cli.main(["permissions", "--song", "--remove"]) == 0
+    assert json.loads(local.read_text(encoding="utf-8"))["permissions"]["allow"] == []
+
+
+def test_reference_add_copies_into_the_song_references(tmp_path, monkeypatch, capsys):
+    song, elsewhere = tmp_path / "song", tmp_path / "Downloads"
+    (song / "reaper").mkdir(parents=True)
+    (song / "reaper" / "song.rpp").write_text("<REAPER_PROJECT\n>\n", encoding="utf-8")
+    elsewhere.mkdir()
+    (elsewhere / "Ref Song.mp3").write_bytes(b"one")
+    monkeypatch.chdir(song)
+    assert cli.main(["reference", "--add", str(elsewhere / "Ref Song.mp3")]) == 0
+    assert (song / "references" / "Ref Song.mp3").read_bytes() == b"one"
+    assert cli.main(["reference", "--add", str(elsewhere / "Ref Song.mp3")]) == 0
+    assert "already in references/" in capsys.readouterr().out
+    (tmp_path / "other").mkdir()
+    (tmp_path / "other" / "Ref Song.mp3").write_bytes(b"another one")
+    assert cli.main(["reference", "--add", str(tmp_path / "other" / "Ref Song.mp3")]) == 0
+    assert (song / "references" / "Ref Song (other).mp3").read_bytes() == b"another one"
+    assert cli.main(["reference", "--add", str(tmp_path / "missing.wav")]) == 1

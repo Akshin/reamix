@@ -84,14 +84,14 @@ def test_commands_have_frontmatter():
     """Each command pre-approves what it runs, except what changes the user's settings or deletes their data:
     Claude Code asks for those once more (permissions --apply in setup, uninstall --all and permissions --remove)."""
     commands = sorted((REPO / "commands").glob("*.md"))
-    assert [c.stem for c in commands] == ["doctor", "setup", "uninstall"]
-    runs = {"doctor": "Bash(reamix doctor:*)", "setup": "Bash(reamix setup:*)", "uninstall": "Bash(reamix uninstall --purge)"}
+    assert [c.stem for c in commands] == ["doctor", "mix", "setup", "uninstall"]
+    runs = {"doctor": "Bash(reamix doctor:*)", "mix": "Bash(reamix state:*)", "setup": "Bash(reamix setup:*)", "uninstall": "Bash(reamix uninstall --purge)"}
     for command in commands:
         meta = frontmatter(command)
         tools = meta.get("allowed-tools", "").split(", ")
         assert meta.get("description") and runs[command.stem] in tools
         broad = [rule for rule in tools if rule.startswith(("Bash(reamix uninstall:", "Bash(reamix permissions:"))]
-        flagged = [rule for rule in tools if "--" in rule and rule != "Bash(reamix uninstall --purge)"]
+        flagged = [rule for rule in tools if "--" in rule and rule not in ("Bash(reamix uninstall --purge)", "Bash(reamix --version:*)")]
         assert not broad and not flagged
     uninstall = (REPO / "commands" / "uninstall.md").read_text(encoding="utf-8")
     for run in ("reamix uninstall --purge", "reamix permissions --remove", "reamix uninstall --all", "reamix uninstall --all --keep-permissions"):
@@ -257,6 +257,7 @@ def test_read_only_commands_are_the_skill_s_and_setup_s():
     """One list: the skill pre-approves it, reamix permissions writes it, /reamix:setup explains it."""
     skill = frontmatter(REPO / "skills" / "reamix" / "SKILL.md")
     assert skill["allowed-tools"].split(", ") == cli.permission_rules()
+    assert frontmatter(REPO / "commands" / "mix.md")["allowed-tools"].split(", ") == cli.permission_rules()
     setup = (REPO / "commands" / "setup.md").read_text(encoding="utf-8")
     assert all(f"`{name}`" in setup or f"`reamix {name}`" in setup for name in cli.READ_ONLY)
     edits = {"do", "eval", "undo", "ab", "ride", "trim", "multitrack", "import-als", "init", "setup", "uninstall", "clean", "reload", "permissions"}

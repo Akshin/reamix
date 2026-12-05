@@ -12,5 +12,5 @@
 <!-- What is in focus in each section of the song: verse, chorus, bridge. -->
 
 ## Sections and transitions
-<!-- The section plan from the "Vision" stage: how each section differs from its neighbours in width,
+<!-- The section plan, written before the automatic mix: how each section differs from its neighbours in width,
      frequency balance, density and space, and what the transitions should be — abrupt or smooth. -->

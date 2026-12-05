@@ -73,6 +73,9 @@ On Claude Code 2.1.275 or later this also works in one step:
 /reamix:setup
 ```
 
+To get new versions by themselves, turn on auto-update once: `/plugin` → **Marketplaces** →
+`reamix` → enable auto-update ([Updating](#updating)).
+
 Claude explains what setup changes and waits for your yes:
 
 - adds one line to REAPER's startup script,
@@ -285,8 +288,11 @@ its own edits in that state; `reamix ab after` keeps the edit, `reamix undo` dro
 
 ## Updating
 
-Third-party marketplaces don't update automatically by default. Either turn on auto-update for
-the `reamix` marketplace in the plugin manager (`/plugin`), or update by hand:
+Claude Code doesn't update plugins from third-party marketplaces by default. Turn it on once:
+`/plugin` → **Marketplaces** → `reamix` → enable auto-update. Claude Code then checks for a new
+version in the background and loads it with the next session (or right away with `/reload-plugins`).
+
+Or update by hand:
 
 ```bash
 claude plugin marketplace update reamix

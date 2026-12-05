@@ -86,3 +86,6 @@ machine). Talk to the user in their language; keep it short and plain.
    Otherwise tell the user how to start: open a Claude Code session in a song's folder and write anything —
    reamix sees the folder and starts from the right step.
    To remove reamix later: `/reamix:uninstall`, before removing the plugin.
+   If reamix runs as an installed plugin (`which reamix` points inside `.claude/plugins`), add one line:
+   to get new versions by themselves, turn on auto-update in `/plugin` → Marketplaces → reamix (Claude
+   Code leaves it off for marketplaces outside Anthropic's own).

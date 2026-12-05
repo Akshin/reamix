@@ -37,6 +37,8 @@ skills/reamix/SKILL.md    mixing stages and command reference for sessions in so
 skills/reamix/choosing/   plugin-selection guides, one per processor family (from research on real mixes)
 controls/                 REAPER controls above Claude's prompt: a hooks module (mod) for Claude Code;
                           hooks/hooks.json loads it in the plugin, a checkout links controls/ itself
+hooks/session-start.sh    SessionStart hook (plain sh): tells Claude whether the session folder is a multitrack
+                          or a song and whether reamix is set up; hooks/session-hooks.json, from plugin.json
 skills/ableton-to-reaper/ skill ableton-to-reaper: moving an Ableton project with reamix import-als
 templates/                templates: song docs (reamix init), preferences
 cards/                    plugin cards: what a plugin is and how to work it, one JSON per plugin,

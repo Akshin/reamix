@@ -7,5 +7,6 @@
   },
   "repository": "https://github.com/Akshin/reamix",
   "license": "MIT",
-  "keywords": ["reaper", "mixing", "music", "audio", "daw", "ableton", "macos", "windows"]
+  "keywords": ["reaper", "mixing", "music", "audio", "daw", "ableton", "macos", "windows"],
+  "hooks": ["./hooks/session-hooks.json"]
 }

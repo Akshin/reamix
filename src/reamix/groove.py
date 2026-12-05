@@ -1,4 +1,5 @@
-"""Groove: where a track's hits are and how they sit on the project grid or on another track.
+"""Groove: where a track's hits are and how they sit on the project grid or on another track;
+and the steady tempo a song's hits imply (estimate_tempo, for a multitrack without an .als).
 
 A hit is placed where the transient envelope has covered a third of the way from the level
 before the hit to its peak. For drums that is a fraction of a millisecond from the start of the
@@ -206,6 +207,143 @@ def against_anchor(hits: dict, anchor: np.ndarray) -> dict:
     if row["matched"] >= MIN_HITS:
         row |= {"offset": float(np.median(offset[near])), "spread": spread(offset[near]), "attack": float(np.median(hits["attack"][near]))}
     return row
+
+
+# ── Tempo ────────────────────────────────────────────────────────────────────
+
+TEMPO_RANGE = (60.0, 200.0)  # bpm an estimate may come out at
+# Every steady pulse has a metrical level in this octave; levels outside it lose to the one inside unless
+# they repeat clearly better (a ballad at 70 keeps 70 when its 8ths are weaker than its beats).
+TEMPO_PREFERRED = (80.0, 160.0)
+PRIOR_WIDTH = 0.5  # octaves: how fast the preference falls off outside TEMPO_PREFERRED
+ENV_RATE = 200  # Hz: frame rate of the hit envelope
+ENV_BLUR = 0.01  # s: hits are smeared this much, so a played part's jitter still repeats
+DOUBLE_AT = 0.5  # hits half a beat off at least this strong against the beats: the pulse is twice as fast
+MIN_BEATS = 16  # beats with a hit on them a tempo needs: four bars of 4/4
+# Places in a beat that count as the grid: 16ths and 8th triplets (a shuffle is on the grid too).
+GRID_PLACES = np.array([0, 1 / 4, 1 / 3, 1 / 2, 2 / 3, 3 / 4])
+GRID_TOLERANCE = 1 / 32  # of a beat: a hit this close to a place is on it…
+GRID_TOLERANCE_MIN = 0.012  # s: …or this close: a drummer playing to a click strays about this much
+
+
+def _wrap(x, period):
+    """Distance to the nearest multiple of the period, signed, in [-period/2, period/2)."""
+    return (x + period / 2) % period - period / 2
+
+
+def _prior(bpm: np.ndarray) -> np.ndarray:
+    lo, hi = TEMPO_PREFERRED
+    out = np.log2(np.maximum(lo / bpm, bpm / hi).clip(min=1.0))
+    return np.exp(-0.5 * (out / PRIOR_WIDTH) ** 2)
+
+
+def _beat_phase(t: np.ndarray, w: np.ndarray, period: float) -> float:
+    """Where in the beat the hits are strongest: a weighted histogram of phases, smoothed around the circle."""
+    bins = 64
+    hist = np.bincount((t % period / period * bins).astype(int) % bins, weights=w, minlength=bins)
+    return (int(ndimage.gaussian_filter1d(hist, 1.0, mode="wrap").argmax()) + 0.5) / bins * period
+
+
+def _near(t: np.ndarray, w: np.ndarray, period: float, at: float, width: float) -> float:
+    return float(w[np.abs(_wrap(t - at, period)) <= width].sum())
+
+
+def _fit(t: np.ndarray, w: np.ndarray, period: float, phase: float) -> tuple[float, float, np.ndarray, np.ndarray]:
+    """Beat period and the time of the first beat, by a weighted straight line through the hits on the beats.
+    Returns them with the beat numbers and residuals (s) of those hits."""
+    k = d = np.array([])
+    for width in (period / 8, period / 16):
+        k = np.round((t - phase) / period)
+        d = t - phase - k * period
+        on = np.abs(d) <= width
+        if len(np.unique(k[on])) < MIN_BEATS:
+            return period, phase, k[on], d[on]
+        sw = np.sqrt(w[on])
+        phase, period = np.linalg.lstsq(np.column_stack([np.ones(on.sum()), k[on]]) * sw[:, None], t[on] * sw, rcond=None)[0]
+        k, d = k[on], t[on] - phase - k[on] * period
+    return float(period), float(phase), k, d
+
+
+def _on_grid(t: np.ndarray, w: np.ndarray, period: float, phase: float) -> float:
+    """Share of the hit strength on the grid places of the beat, scaled so that hits at random times score 0."""
+    tolerance = max(GRID_TOLERANCE * period, GRID_TOLERANCE_MIN)
+    chance = min(1.0, len(GRID_PLACES) * 2 * tolerance / period)
+    if chance >= 1:
+        return 0.0
+    off = np.abs(_wrap((t - phase)[:, None] - GRID_PLACES[None, :] * period, period)).min(axis=1)
+    share = float(w[off <= tolerance].sum() / w.sum())
+    return max(0.0, (share - chance) / (1 - chance))
+
+
+def round_bpm(bpm: float, error: float) -> float:
+    """A whole or half bpm when the measurement cannot tell the tempo from it, else two decimals."""
+    tolerance = max(0.03, 3 * error)
+    for step in (1.0, 0.5):
+        if abs(bpm - round(bpm / step) * step) <= tolerance:
+            return round(bpm / step) * step
+    return round(bpm, 2)
+
+
+def estimate_tempo(t: np.ndarray, w: np.ndarray, seconds: float) -> dict | None:
+    """Steady tempo of a song from its hits: t in seconds, w the strength of each (the louder, the more it counts).
+
+    The hits are smeared into an envelope; its autocorrelation shows the periods at which they repeat, and the
+    strongest one in TEMPO_RANGE, weighed towards TEMPO_PREFERRED, is the beat. If the hits half a beat off are
+    as strong as those on the beat, the beat is twice as fast. A straight line through the hits on the beats
+    then gives the exact period and where the first beat is.
+
+    Returns bpm (rounded for the layout), exact, confidence 0..1 — the share of the hit strength on the grid
+    of 16ths and 8th triplets at that tempo, above what random hits would score, times min(1, beats / MIN_BEATS) —
+    offset (ms: where the beats sit against a grid that starts at 0, within half a beat, plus is later),
+    spread (ms: how far the hits on the beats stray from a steady tempo) and beats (beats with a hit).
+    None: too few hits to tell.
+    """
+    if len(t) < MIN_BEATS or seconds <= 0:
+        return None
+    n = int(seconds * ENV_RATE) + 1
+    env = np.zeros(n)
+    np.add.at(env, np.clip(np.round(t * ENV_RATE).astype(int), 0, n - 1), w)
+    env = ndimage.gaussian_filter1d(env, ENV_BLUR * ENV_RATE)
+    acf = np.fft.irfft(np.abs(np.fft.rfft(env, 2 * n)) ** 2)[:n]
+    if acf[0] <= 0:
+        return None
+    acf = acf / acf[0] * n / (n - np.arange(n))  # a long lag overlaps less of the song
+    lags = np.arange(int(ENV_RATE * 60 / TEMPO_RANGE[1]), int(ENV_RATE * 60 / TEMPO_RANGE[0]) + 2)
+    lags = lags[lags < n // 2]
+    if len(lags) < 3:
+        return None
+    i = int(np.argmax(acf[lags] * _prior(60 * ENV_RATE / lags)))
+    lag = float(lags[i])
+    if 0 < i < len(lags) - 1:  # the peak between frames
+        y0, y1, y2 = acf[lags[i] - 1 : lags[i] + 2]
+        if y0 - 2 * y1 + y2 < 0:
+            lag += 0.5 * (y0 - y2) / (y0 - 2 * y1 + y2)
+    period = lag / ENV_RATE
+    pulse = float(acf[lags[i]])
+    phase = _beat_phase(t, w, period)
+    if 120 / period <= TEMPO_RANGE[1] and _near(t, w, period, phase + period / 2, period / 16) >= DOUBLE_AT * _near(t, w, period, phase, period / 16):
+        period /= 2
+        phase %= period
+    period, phase, k, d = _fit(t, w, period, phase)
+    period, phase = float(period), float(phase)
+    beats = len(np.unique(k))
+
+    # 32nds of a half-time reading are 16ths of the beat twice as fast: the grid of half a beat counts too.
+    confidence = max(_on_grid(t, w, period / div, phase) for div in (1, 2)) * min(1.0, beats / MIN_BEATS)
+
+    exact = 60 / period
+    error = 0.0
+    if len(k) > 2 and np.ptp(k) > 0:  # standard error of the slope, in bpm
+        error = float(np.std(d) / (np.sqrt(len(k)) * np.std(k)) * 60 / period**2)
+    return {
+        "bpm": round_bpm(exact, error),
+        "exact": round(exact, 4),
+        "confidence": round(confidence, 3),
+        "offset": round(float(_wrap(phase, period)) * 1000, 1),
+        "spread": round(spread(d) * 1000, 1) if len(d) else 0.0,
+        "beats": beats,
+        "pulse": round(min(pulse, 1.0), 3),
+    }
 
 
 # ── Table ────────────────────────────────────────────────────────────────────

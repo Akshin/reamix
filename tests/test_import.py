@@ -682,7 +682,7 @@ def test_cli_writes_project_and_refuses_to_overwrite(song, monkeypatch, capsys):
     monkeypatch.setattr(importer, "Resolver", FakeResolver)
     monkeypatch.setattr(paths, "IPC", song.parent / ".ipc")  # no bridge
     assert cli.main(["import-als", str(song)]) == 1
-    assert "bridge is not running" in capsys.readouterr().err
+    assert "reamix is not set up" in capsys.readouterr().err  # without setup the bridge never starts
 
     assert cli.main(["import-als", str(song), "--no-plugins"]) == 0
     text = capsys.readouterr().out

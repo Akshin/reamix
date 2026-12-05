@@ -18,11 +18,20 @@ skill tells you to fill in (`CLAUDE.md`, `docs/`) in that same language.
 The song folder is the one the session is opened in. The REAPER project lies in it or in
 `reaper/` inside it; `reamix` commands work from the song folder in both cases.
 
+At the start of a session the plugin looks at the folder and leaves a `reamix:` note in context: a
+multitrack without a project, a song with a project, and whether reamix is set up here. Act on it with
+the user's first message, whatever it says, unless they ask for something else: the user expects
+opening the folder to be enough.
+
+Not set up (the note says so, or a command answers "reamix is not set up"): follow the plugin's
+`commands/setup.md` (two folders above this skill's folder) — one short explanation, one yes — then come
+back here and go on without waiting for another message.
+
 0. There is no project yet (no `.rpp` here or in `reaper/`), and the folder holds the tracks'
    audio files — start with the section "New song from a multitrack".
 1. `reamix status` — the bridge is alive and the right project is open. If it says "bridge is
    not running", ask the user to open the project in REAPER (the bridge starts by itself) and
-   don't go on blind.
+   don't go on blind; "reamix is not set up" — setup first (above).
 2. Song docs: `CLAUDE.md` is already in context; read `docs/CURRENT.md`.
    No docs — `reamix init`, then fill them in together with the user.
 3. `reamix changes` — what the user changed by hand since last time.
@@ -51,9 +60,19 @@ are, no plugins.
    - `in Ableton` — the track's group, if there is an `.als` next to it and the file name matched a track name.
    - The `attention:` block: empty files (they don't go into the layout), different sample rates,
      files shorter than the rest — tell the user about them before building.
-2. **Tempo and time signature.** If there is an `.als`, they are already in the draft layout
-   together with the regions. If not, ask the user in one question and write them in. Don't
-   guess: the grid depends on the tempo.
+2. **Tempo and time signature.** With an `.als` they are in the draft together with the regions.
+   Without one the scan measures the tempo from the drum stems (the report's second line):
+   - `tempo 124` under `# tempo 124 estimated from the audio (…), confidence NN%` — keep it, don't
+     ask; mention it with the tree after the build ("tempo 124, measured from the drums");
+   - `tempo ?` — the comment above it says why. "best guess … too low": ask, offering the guess
+     ("about 116?"). "a clear beat, but not one steady tempo": the song was played without a click
+     or changes tempo, one tempo won't fit the grid — ask for it, or build at the guess and fix the
+     grid later. "no steady beat": ask for the tempo and time signature. Don't guess past these: the
+     grid depends on the tempo.
+   - The time signature is assumed 4/4; ask only if the song may be in 3/4 or 6/8.
+   - An `attention:` line "the beats land N ms after/before REAPER's grid lines": tell the user — the
+     stems likely don't start on a bar line, so the grid and `reamix groove` are off by N ms; nothing
+     was moved. Ask whether to shift the items.
 3. **Layout.** The draft is `reaper/.reamix/multitrack/layout.txt` (the path is at the end of
    the inspection). Rewrite it for mixing:
 
@@ -95,7 +114,8 @@ are, no plugins.
    - `SENDS` is always last: the return tracks for shared reverbs and delays, lines without a file.
      The draft has three — `Verb Short`, `Verb Long`, `Delay`; keep them unless the user wants
      other returns. They are empty until stage 5 (Space) puts plugins on them.
-   - Show the user the layout tree and wait for agreement: changing the folder structure later costs more.
+   - Don't stop to ask about the layout: build right away (step 4) and show the tree afterwards. Ask
+     before building only about what you can't work out (a file that could be anything).
 4. **Building:** `reamix multitrack --build`. The command writes the project and opens it itself:
    - REAPER is closed — it launches REAPER right away with this project;
    - REAPER is open and the active tab is blank — the project goes into it;
@@ -108,6 +128,11 @@ are, no plugins.
    reference songs there; this folder does not go into the multitrack.
    "the project already exists" — there is an earlier project in `reaper/`, possibly with a mix:
    `--force` only with the user's agreement.
+
+   After the build show the tree in a compact form (buses and their tracks, regions, tempo). If the user
+   wants it otherwise, edit the layout and rebuild with `--force` — free while nothing is mixed yet
+   (no plugins, no edits in `reamix changes`); once mixing has started, change the structure with
+   `rx.folder` and `rx.track_set` in the live project instead.
 5. **First analysis — for yourself:** `reamix init` (the song docs go into the song folder),
    then `reamix analyze`. Don't retell the results or list problems: the material is raw and
    unmixed, "problems" are everywhere in it and mean nothing. You need the analysis as a

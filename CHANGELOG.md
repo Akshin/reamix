@@ -7,10 +7,18 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Opening a session in a song's folder is enough: the plugin's SessionStart hook tells Claude whether the
+  folder is a multitrack without a project or a song with one, and whether reamix is set up. Whatever the
+  first message says, Claude sets reamix up if needed (one yes) and builds the project or starts the session.
 - `reamix multitrack`: a `SENDS` folder at the bottom of the project with three empty return tracks
   (`Verb Short`, `Verb Long`, `Delay`) for shared reverbs and delays; in the layout, a line without a file
   under `SENDS` is a return track.
 - `rx.track_add` gives a track added inside a folder the folder's color.
+- `reamix multitrack` without an `.als` estimates the tempo from the drum stems (or the percussive files, or
+  all of them) with a confidence: from 50 % the draft layout gets `tempo 124` and a comment saying it came from
+  the audio; below that, `tempo ?` with the best guess in the comment, so the user is asked only then. The scan
+  also reports when the beats do not land on REAPER's grid (the stems may not start on a bar line). The
+  estimate is cached in `scan.json`; an `.als` tempo still wins.
 
 - Plugin cards for 28 stock REAPER plugins (`cards/`): what each plugin is, how it sounds, its main
   controls by exact name, starting points and the places where it is easy to go wrong. Your own cards go
@@ -65,6 +73,11 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- `reamix status` and every command that needs the bridge tell "reamix is not set up" from "REAPER is
+  closed": without setup the bridge never starts, and opening REAPER would not help.
+- `/reamix:setup` asks once, the permission rules for read-only commands included, and goes on to the song.
+- The project from a multitrack is built without waiting for the layout to be approved; Claude shows the
+  tree after the build, and a rebuild is free until mixing starts.
 - `reamix multitrack` colors a mix bus by its name, the same in every song, in one muted palette running
   warm to cool down the project (DRUMS brick … VOCALS lavender, FX mauve, SENDS slate), not by its place
   in the list; a lone top-level track takes its bus's color too.

@@ -194,6 +194,18 @@ def test_startup_state_names_what_is_wrong(machine, old_clone):
     assert cli.startup_state()[0]
 
 
+def test_silent_bridge_says_whether_reamix_was_set_up(machine, monkeypatch, capsys):
+    monkeypatch.setattr(paths, "IS_CHECKOUT", False)
+    assert cli.main(["status"]) == 1
+    assert capsys.readouterr().out == "reamix is not set up: no bridge autostart in REAPER: /reamix:setup\n"
+    assert cli.main(["state", "--any-project"]) == 1
+    assert "error: reamix is not set up: no bridge autostart in REAPER: /reamix:setup" in capsys.readouterr().err
+    assert cli.main(["setup"]) == 0
+    capsys.readouterr()
+    assert cli.main(["status"]) == 1
+    assert capsys.readouterr().out == "bridge is not running: open REAPER (the bridge starts by itself)\n"
+
+
 OLD_ENV = "local env = setmetatable({ rx = rx, json = json, A = json.array }, { __index = _G })"
 
 

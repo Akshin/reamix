@@ -25,6 +25,15 @@ REFERENCES = "references"  # where the user puts reference tracks
 SILENT_DB = -80.0  # a file peaking below this is empty: the track was switched off
 ACTIVE_BELOW_PEAK = 50.0  # dB: this far below the peak counts as a pause
 LOW_HZ, HIGH_HZ = 250.0, 4000.0
+# Tempo from the audio, when there is no .als: see groove.estimate_tempo.
+RHYTHM_BUSES = ("DRUMS", "PERC")  # files the tempo is taken from, found by name
+PERCUSSIVE_CREST = 15.0  # dB: without such names, files this percussive
+TEMPO_SURE = 0.5  # confidence from which the estimate goes into the layout; below it, "tempo ?" and a guess
+# Below TEMPO_SURE but hits this periodic (groove.estimate_tempo's pulse; random hits stay under 0.35):
+# a real beat that drifts — played without a click, or the tempo changes.
+PULSE_CLEAR = 0.4
+OFF_GRID_MS = 20.0  # beats further than this from REAPER's grid lines are worth telling the user
+TEMPO_VERSION = 1  # part of the cache key: a changed estimator measures again
 
 # Mix buses in their order down the project, with one muted palette: equal saturation and lightness,
 # the hue running warm to cool from drums to effects, so the colors read as one set on a dark theme.
@@ -178,6 +187,59 @@ def read_als(folder: Path) -> dict | None:
     }
 
 
+def rhythm_files(files: list[dict]) -> tuple[str, list[dict]]:
+    """Files the tempo is taken from: drums and percussion by name (the track's or its folder's),
+    else files that sound percussive, else all of them. Returns what they are and the files."""
+    usable = good(files)
+    named = [f for f in usable if bus_of(f["name"]) in RHYTHM_BUSES or bus_of(" ".join(PurePosixPath(f["path"]).parts[:-1])) in RHYTHM_BUSES]
+    if named:
+        return "drums", named
+    hard = [f for f in usable if f.get("crest", 0) >= PERCUSSIVE_CREST]
+    return ("percussive", hard) if hard else ("all", usable)
+
+
+def file_hits(path: Path):
+    """Hits of a file (groove.onsets) and the strength of each: the file's peak just after the hit,
+    so a loud kick counts for more than a quiet shaker, as in the mix."""
+    import numpy as np
+    import soundfile
+
+    from . import groove
+    from .analysis import Audio
+
+    data, sr = soundfile.read(str(path), dtype="float32", always_2d=True)
+    t = groove.onsets(Audio(data, sr))["t"]
+    loud = np.abs(data).max(axis=1)
+    window = int(groove.PEAK_WINDOW * sr)
+    w = np.array([loud[int(s * sr) : int(s * sr) + window].max(initial=0.0) for s in t])
+    return t, w
+
+
+def estimate_tempo(folder: Path, files: list[dict]) -> dict:
+    """Tempo from the audio (groove.estimate_tempo) over the rhythm files. bpm is None when there is no
+    steady beat to find; source says which files were used."""
+    import numpy as np
+
+    from . import groove
+
+    source, chosen = rhythm_files(files)
+    out = {"bpm": None, "source": source, "files": len(chosen)}
+    if not chosen:
+        return out
+    hits = []
+    for f in chosen:
+        try:
+            hits.append(file_hits(folder / f["path"]))
+        except Exception:  # read once by measure already; a file that fails now just does not count
+            continue
+    if not hits:
+        return out
+    t = np.concatenate([h[0] for h in hits])
+    w = np.concatenate([h[1] for h in hits])
+    found = groove.estimate_tempo(t, w, max(f["seconds"] for f in chosen))
+    return out | (found or {})
+
+
 def scan(folder: Path) -> dict:
     files = find_files(folder)
     if not files:
@@ -186,9 +248,10 @@ def scan(folder: Path) -> dict:
     data.mkdir(parents=True, exist_ok=True)
     cache_file = data / "scan.json"
     try:
-        cache = {f["path"]: f for f in json.loads(cache_file.read_text(encoding="utf-8"))["files"]}
-    except (OSError, ValueError, KeyError):
-        cache = {}
+        previous = json.loads(cache_file.read_text(encoding="utf-8"))
+        cache = {f["path"]: f for f in previous["files"]}
+    except (OSError, ValueError, KeyError, TypeError):
+        previous, cache = {}, {}
 
     prefix = common_prefix([f.stem for f in files])
     out = []
@@ -216,7 +279,14 @@ def scan(folder: Path) -> dict:
             found = names.get(entry["name"].casefold(), [])
             if len(found) == 1:  # same-named tracks cannot be told apart by file name
                 entry["als"] = found[0]
-    result = {"folder": str(folder), "files": out, "als": als}
+    # The .als tempo is exact: the audio is listened to only without it. The estimate is kept until a file changes.
+    tempo = None
+    if not (als and "tracks" in als):
+        key = [TEMPO_VERSION] + [[f["path"], *f["stamp"]] for f in out]
+        tempo = previous.get("tempo") if isinstance(previous, dict) else None
+        if not isinstance(tempo, dict) or tempo.get("key") != key:
+            tempo = estimate_tempo(folder, out) | {"key": key}
+    result = {"folder": str(folder), "files": out, "als": als, "tempo": tempo}
     cache_file.write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
     return result
 
@@ -242,6 +312,20 @@ def bus_color(name: str, folder: bool, extra: int) -> tuple[int, int, int]:
     return EXTRA_COLORS[extra % len(EXTRA_COLORS)] if folder else NEUTRAL
 
 
+def tempo_sure(est: dict | None) -> bool:
+    """Whether the tempo from the audio is trusted enough to go into the layout."""
+    return bool(est) and est.get("bpm") is not None and est.get("confidence", 0) >= TEMPO_SURE
+
+
+def off_grid(est: dict) -> bool:
+    return abs(est.get("offset", 0.0)) > OFF_GRID_MS
+
+
+def _offset(est: dict) -> str:
+    """Where the beats are against the grid: "37 ms after" or "12 ms before"."""
+    return f"{abs(est['offset']):.0f} ms {'after' if est['offset'] > 0 else 'before'}"
+
+
 def _stamp(seconds: float) -> str:
     """Time for the layout: with milliseconds, so a region lands exactly on the beat."""
     return f"{int(seconds // 60)}:{seconds % 60:06.3f}"
@@ -255,9 +339,16 @@ def draft(result: dict) -> str:
     lines = [
         '# Project layout. A line without "<-" is a folder; a two-space indent nests it.',
         '# "Name <- file" is a track: the name can be changed, the file cannot. Lines starting with # are ignored.',
-        f"tempo {als['tempo']:g}" if als else "tempo ?",
-        f"timesig {als['timesig'][0]}/{als['timesig'][1]}" if als else "timesig 4/4",
     ]
+    if als:
+        lines.append(f"tempo {als['tempo']:g}")
+    else:
+        est = result.get("tempo")
+        lines.append("# tempo " + tempo_words(est, short=True))
+        if tempo_sure(est) and off_grid(est):
+            lines.append(f"# the beats land {_offset(est)} REAPER's grid lines: the stems may not start on a bar line")
+        lines.append(f"tempo {est['bpm']:g}" if tempo_sure(est) else "tempo ?")
+    lines.append(f"timesig {als['timesig'][0]}/{als['timesig'][1]}" if als else "timesig 4/4")
     if als and als["locators"]:
         marks = als["locators"]
         if marks[0]["time"] > 0.5:
@@ -295,6 +386,20 @@ def _channels(f: dict) -> str:
     return "stereo=mono" if f.get("dual_mono") else "stereo" if f["channels"] == 2 else f"{f['channels']} ch"
 
 
+def tempo_words(est: dict | None, short: bool = False) -> str:
+    """What the audio says about the tempo, for the report (and, short, for the layout's comment)."""
+    if not est or est.get("bpm") is None:
+        return "? — no steady beat in the audio: ask the user"
+    kind = {"drums": "drum ", "percussive": "percussive "}.get(est["source"], "")
+    used = f"{est['files']} {kind}file{'s' if est['files'] != 1 else ''}"
+    sure = f"confidence {est['confidence']:.0%}"
+    if tempo_sure(est):
+        return f"{est['bpm']:g} estimated from the audio ({used}), {sure}" if short else f"{est['bpm']:g} from the audio ({used}, {sure}) · timesig 4/4 assumed"
+    if est.get("pulse", 0) >= PULSE_CLEAR:
+        return f"? — a clear beat, but not one steady tempo (about {est['bpm']:g} from {used}, {sure}): played without a click or the tempo changes; ask the user"
+    return f"? — best guess from the audio {est['bpm']:g} ({used}, {sure}, too low): ask the user"
+
+
 def report(result: dict, layout: Path) -> str:
     files, usable = result["files"], good(result["files"])
     length = max((f["seconds"] for f in usable), default=0.0)
@@ -302,11 +407,11 @@ def report(result: dict, layout: Path) -> str:
     lines = [f"multitrack: {result['folder']} · files {len(files)} · {fmt.clock(length)} · {'/'.join(str(r) for r in rates)} Hz"]
     als = result["als"]
     if als and "error" in als:
-        lines.append(f".als: {als['file']} could not be read — {als['error']}")
+        lines.append(f".als: {als['file']} could not be read — {als['error']}; tempo " + tempo_words(result.get("tempo")))
     elif als:
         lines.append(f".als: {als['file']} · tempo {als['tempo']:g} · timesig {als['timesig'][0]}/{als['timesig'][1]} · locators {len(als['locators'])}")
     else:
-        lines.append("no .als in the folder: ask for tempo and time signature; no regions")
+        lines.append("no .als in the folder: tempo " + tempo_words(result.get("tempo")) + "; no regions")
 
     width = min(max((len(f["path"]) for f in files), default=10), 46)
     lines.append(f" #  {'file':<{width}}  length  channels      peak    RMS  crest  audible       low/high %" + ("  in Ableton" if als and "tracks" in als else ""))
@@ -342,6 +447,12 @@ def report(result: dict, layout: Path) -> str:
         notes.append(f"shorter than the rest ({len(odd)}) — check that they start at the top of the song: " + ", ".join(f"{f['path']} {fmt.clock(f['seconds'])}" for f in odd[:6]))
     if als and als.get("tempo_changes"):
         notes.append("the .als changes tempo during the song — took the initial tempo; the REAPER grid will drift from the recording")
+    est = result.get("tempo")
+    if tempo_sure(est) and off_grid(est):
+        notes.append(
+            f"the beats land {_offset(est)} REAPER's grid lines at {est['bpm']:g} bpm — the stems may not start on a bar line;"
+            " nothing was shifted: tell the user (the grid, and reamix groove's offsets, are off by this much)"
+        )
     if als and als.get("others"):
         notes.append(f"several .als files in the folder — took the newest; others: {', '.join(als['others'])}")
     if notes:

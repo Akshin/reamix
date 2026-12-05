@@ -17,9 +17,14 @@ song folder/
 ```
 
 1. `reamix multitrack` — scan: a table of files and a draft layout.
-2. Claude asks for the tempo and time signature if there is nowhere to take them from, rewrites the layout for
-   mixing (folder buses, clear names, regions) and shows it to the user.
-3. `reamix multitrack --build` — writes the `.rpp`, opens it in REAPER and saves it.
+2. Claude rewrites the layout for mixing (folder buses, clear names, regions). It asks for the tempo only
+   when neither the `.als` nor the audio gave a trustworthy one (`tempo ?` in the draft).
+3. `reamix multitrack --build` right away — writes the `.rpp`, opens it in REAPER and saves it. Claude
+   shows the tree after the build; a change before mixing starts is a rebuild with `--force`.
+
+A session opened in such a folder starts this by itself: the plugin's SessionStart hook
+(`hooks/session-start.sh`) tells Claude that the folder is a multitrack without a project, and whether
+reamix still has to be set up (DECISIONS.md, 2026-12-05).
 4. `reamix init`, `reamix analyze` — the analysis stays with Claude as a baseline: the material is
    raw, and there is no point retelling its "problems". To the user — the first question of the "Vision" stage
    (the mixing stages are in the skill).
@@ -45,6 +50,56 @@ Measurements are cached in `scan.json` by file size and modification time: a rep
 Not scanned: `reaper/`, `references/`, `Backup/`, Ableton's service folders, and, in a folder with an `.als`, also
 `Samples/` (it holds the project's samples, not the multitrack). The common prefix of the file names is removed:
 when exporting tracks, Ableton puts the project name there.
+
+## Tempo from the audio
+
+Without an `.als` (or with one that cannot be read) the scan estimates the tempo from the stems
+(`multitrack.estimate_tempo`, `groove.estimate_tempo`). An `.als` tempo always wins: with one, the audio is
+not listened to for tempo.
+
+1. Which files: drums and percussion by name — the track's or its subfolder's (`bus_of` → DRUMS or PERC:
+   kick, snare, hat, overheads, perc, shaker, clap…); without such names, files with crest ≥ 15 dB; else all.
+2. Hits: `groove.onsets` — the same detector as `reamix groove` — on each file, every hit weighted by the file's
+   peak just after it, so a loud kick counts for more than a quiet shaker, as in the mix.
+3. Period: the hits are smeared (10 ms) into an envelope; its autocorrelation shows the periods at which they
+   repeat. The strongest one between 60 and 200 bpm wins, weighed towards 80–160 (every steady pulse has a
+   level in that octave: a ballad at 70 keeps 70 only when its 8ths are clearly weaker than its beats). If the
+   hits half a beat off are at least half as strong as those on the beat, the pulse is twice as fast — kick
+   and snare alternating at 174 is 174, not 87.
+4. Exact tempo and phase: a weighted straight line through the hits on the beats. The tempo is rounded to a
+   whole or half bpm when the measurement cannot tell it from one (within 0.03 bpm or three standard errors),
+   else kept to two decimals — a rounded tempo would drift off the recording.
+
+**Confidence** (0–100 %) is how much of the hit strength lands on the grid of 16ths and 8th triplets at that
+tempo for the whole song, scaled so that hits at random times score 0 (they stay under 40 %); fewer than
+16 beats with a hit lower it further. A hit counts as on the grid within 1/32 of a beat or 12 ms. Programmed
+drums score near 100 %, a part played to a click with ±10 ms of jitter 60–90 % (measured on synthetic parts). A tempo that moves — played without a click, rubato, a
+tempo change mid-song — scores near 0, because one fixed grid cannot follow it; the estimator also measures how
+periodic the hits are locally (`pulse`), so the report can tell "a clear beat that drifts" from "no beat".
+
+| Confidence | Draft layout | Report, second line |
+|---|---|---|
+| ≥ 50 % | `# tempo 124 estimated from the audio (5 drum files), confidence 93%` and `tempo 124` | `tempo 124 from the audio (5 drum files, confidence 93%) · timesig 4/4 assumed` |
+| lower, clear beat | `tempo ?`, the comment: `a clear beat, but not one steady tempo (about 120 …): played without a click or the tempo changes; ask the user` | the same words |
+| lower | `tempo ?`, the comment: `best guess from the audio 116 (…, confidence 40%, too low): ask the user` | the same words |
+| no hits | `tempo ?`, the comment: `no steady beat in the audio: ask the user` | the same words |
+
+The time signature stays 4/4: the hits alone do not tell 3/4 from 4/4 reliably, so the report says
+"timesig 4/4 assumed".
+
+**Grid phase.** REAPER's grid starts at 0:00, and stems exported from a DAW usually start on bar 1. The scan
+measures where the beats sit against that grid; beyond 20 ms it adds an `attention:` note
+(`the beats land 60 ms after REAPER's grid lines at 120 bpm — the stems may not start on a bar line`) and a
+comment in the draft. Nothing is shifted: Claude tells the user. Only the beat is checked, not the bar: stems
+that start on beat 2 land on the grid with their bars off by a beat.
+
+The estimate is cached in `scan.json` with a key of every file's size and modification time (and the
+estimator's version): a repeat scan is instant, a changed file measures again.
+
+Limits: half-time and double-time feels are a matter of convention (a trap beat at 140 with the snare on 3
+reads as 70); a song with tempo changes or played without a click gets `tempo ?` — its tempo map has to be
+built by hand; swing finer than 8th triplets lowers the confidence; drums missing from the stems (a song
+carried by a strummed guitar) leave the estimate to all files, which is less sure.
 
 ## From the .als
 
@@ -77,7 +132,8 @@ a name written with `\` (as Windows writes paths) finds the same file.
 `SENDS` is the bus for return tracks: under it a line without `<-` is an empty return track, not a
 folder. The draft ends with `SENDS` and three returns (`Verb Short`, `Verb Long`, `Delay`); elsewhere an
 empty folder is skipped.
-Region time is in seconds or `m:ss.mmm`. `tempo ?` — the tempo is unknown, and the build will refuse.
+Region time is in seconds or `m:ss.mmm`. `tempo ?` — the tempo is unknown, and the build will refuse; the
+comment above it carries what the audio suggested.
 The scan writes the draft once and doesn't overwrite an edited layout (`--force` — from scratch).
 
 The folder structure is decided by Claude together with the user, not by the code: the rules are in the skill. The build

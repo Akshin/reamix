@@ -80,7 +80,7 @@ def project_data(args) -> Path:
 def cmd_status(args):
     beat = client.alive()
     if beat is None:
-        print("bridge is not running")
+        print(not_running())
         return 1
     try:
         client.call("return true", timeout=3)
@@ -90,6 +90,12 @@ def cmd_status(args):
     print(f"bridge {state} · {beat['project'] or '(project not saved)'} · rev {beat['rev']}")
     if beat.get("version", 1) < client.BRIDGE_VERSION:
         print("an old bridge version is running — reamix reload")
+
+
+def not_running() -> str:
+    """Why the bridge is silent: reamix was never set up here, or REAPER is closed."""
+    ok, why = startup_state()
+    return "bridge is not running: open REAPER (the bridge starts by itself)" if ok else f"reamix is not set up: {why}"
 
 
 def cmd_reload(args):
@@ -1897,7 +1903,9 @@ def main(argv=None) -> int:
     try:
         return args.func(args) or 0
     except client.BridgeError as e:
-        print(f"error: {e}", file=sys.stderr)
+        # Without setup the bridge never starts: say so instead of sending the user to open REAPER.
+        silent = str(e).startswith("bridge is not running") and not startup_state()[0]
+        print(f"error: {not_running() if silent else e}", file=sys.stderr)
         return 1
 
 

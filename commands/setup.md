@@ -6,8 +6,9 @@ allowed-tools: Bash(reamix setup:*), Bash(reamix doctor:*), Bash(reamix permissi
 Set up reamix on this computer (macOS, or Windows, where support is new and not yet tested on a real
 machine). Talk to the user in their language; keep it short and plain.
 
-1. **Explain, then ask.** Before running anything, tell the user what setup changes on this computer and
-   wait for a clear yes:
+1. **Explain, then ask once.** Before running anything, tell the user what setup changes on this computer
+   and wait for a clear yes. One yes covers everything below, the permission rules too: don't ask again
+   along the way. Keep it to a few plain sentences:
    - one line is added to REAPER's startup script
      (`~/Library/Application Support/REAPER/Scripts/__startup.lua`; on Windows
      `%APPDATA%\REAPER\Scripts\__startup.lua`), so the reamix bridge starts together with REAPER;
@@ -17,7 +18,10 @@ machine). Talk to the user in their language; keep it short and plain.
      run downloads Python and libraries, about 110 MB;
    - if reamix was installed before with `git clone`, setup moves it over: it removes that
      install's startup line and its links in `~/.claude/skills` and on PATH. The cloned folder
-     itself is not touched — the user can delete it afterwards.
+     itself is not touched — the user can delete it afterwards;
+   - Claude Code's rules for reamix's read-only commands go into `~/.claude/settings.json`, so reading the
+     project, measuring and playback don't ask permission every time (edits to the project still ask).
+     If the user says yes to setup but no to these rules, skip step 6's `--apply`.
 
    Audio never leaves the computer: Claude sees numbers, track and plugin names.
 
@@ -49,23 +53,19 @@ machine). Talk to the user in their language; keep it short and plain.
 5. **Check:** run `reamix doctor`. Explain each FAIL line in plain words and what fixes it. "info"
    lines are not problems: ffmpeg, for example, is only needed to compare with reference tracks.
 
-6. **Permissions.** Only after setup succeeded. Claude Code asks before each command Claude runs. The
-   reamix skill pre-approves the commands that never change the REAPER project, but only for the
-   turn the skill is loaded in; in later turns Claude Code asks again. Tell the user this, and that
-   these commands can be allowed for good (`reamix permissions` prints them as Claude Code rules):
-   - reading the project: `reamix status`, `state`, `fx`, `changes`, `snapshot`;
-   - measuring renders: `analyze`, `groove`, `phase`, `gain`, `reference`
-     (they write only into the song's `.reamix` folder);
-   - playback: `play`, `stop`;
-   - reamix's own data and checks: `plugins`, `prefs`, `doctor`, `--version`.
+6. **Permissions.** Only after setup succeeded, run `reamix permissions --apply` — the yes of step 1
+   covers it, unless the user declined the rules there. It adds to `permissions.allow` in
+   `~/.claude/settings.json` the commands that never change the REAPER project (`reamix permissions`
+   prints them): reading the project (`status`, `state`, `fx`, `changes`, `snapshot`), measuring renders
+   (`analyze`, `groove`, `phase`, `gain`, `reference` — they write only into the song's `.reamix` folder),
+   playback (`play`, `stop`) and reamix's own data and checks (`plugins`, `prefs`, `doctor`, `--version`).
+   It keeps everything else in that file and the first time saves the old file as
+   `~/.claude/settings.json.reamix-backup`. Claude Code may ask once more before running it — that is
+   expected. Without the rules nothing breaks: Claude Code just asks more often (the reamix skill
+   pre-approves them only for the turn it is loaded in).
 
-   **Ask** whether to allow them in every session, and wait for a clear answer. Only on yes run
-   `reamix permissions --apply`: it adds the rules to `permissions.allow` in `~/.claude/settings.json`,
-   keeps everything else there, and the first time saves the old file as
-   `~/.claude/settings.json.reamix-backup`. Claude Code may ask once more before running it — that
-   is expected. On no, skip it: nothing breaks, Claude Code just asks more often.
-
-   Either way, say that these commands keep asking every time, and what each question means:
+   Then say in one line that edits to the project still ask every time. When one of these questions comes
+   up later, explain it in a few words:
    - `reamix do` — an edit to the project: one undo step, Cmd+Z in REAPER (Ctrl+Z on Windows) takes
      it back;
    - `reamix eval` — Lua code in REAPER without an undo block: usually reading, but it can change anything;
@@ -81,6 +81,8 @@ machine). Talk to the user in their language; keep it short and plain.
    - `reamix setup`, `uninstall`, `reload`, `permissions --apply`, `permissions --remove` — install or
      remove reamix, restart the bridge, change these permissions.
 
-7. **Next.** Tell the user how to start: open a Claude Code session in a song's folder (a folder
-   with the multitrack, or with a REAPER project) and ask to build the project or to start mixing.
+7. **Next.** If this session is in a song's folder (a multitrack, or a REAPER project), go straight on
+   with the reamix skill: build the project or start the session, without waiting for another message.
+   Otherwise tell the user how to start: open a Claude Code session in a song's folder and write anything —
+   reamix sees the folder and starts from the right step.
    To remove reamix later: `/reamix:uninstall`, before removing the plugin.

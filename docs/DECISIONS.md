@@ -498,3 +498,19 @@ Cards for a vendor's plugins are written from the vendor's official manuals (Uni
 through its help center's public API): the manual is read to write the card and is not kept, the card
 says it in its own words, and the names are checked against the live plugins on a machine that has them.
 
+## 2026-12-05 — Opening the folder is enough: a session hook, setup on one yes, the project built at once
+The usual start is a session opened in a folder of stems. It stalled in three places: the skill loaded
+only when the first message was about mixing, a machine without setup was told to open REAPER (the bridge
+never starts without the autostart line), and the build waited for the layout to be approved.
+- **A SessionStart hook** (`hooks/session-start.sh`, plain sh, no Python: it runs in every session) leaves a
+  one-line note: multitrack or song, set up or not. It is silent elsewhere: no audio, the home folder, more
+  than 300 audio files (a library), or audio only deep in a big folder. A hooks module and a command hook
+  sit in separate files: `hooks/hooks.json` holds the module, `plugin.json` names `hooks/session-hooks.json`.
+- **Setup asks once**, the permission rules included, and the session goes on to the build by itself.
+  Setup still asks: it writes REAPER's startup script and downloads about 110 MB.
+- **`status` and every command tell "not set up" from "REAPER is closed"** by the startup line.
+- **The build does not wait for the layout**: the tree is shown after, and a rebuild with `--force` is free
+  until mixing starts. A tempo it does not know is estimated from the audio (`multitrack` scan).
+Still a stop: another project in REAPER's active tab. Opening a tab from the bridge can show the project
+settings window, which blocks the bridge (import.lua, workbench).
+

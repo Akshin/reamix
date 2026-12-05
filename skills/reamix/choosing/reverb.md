@@ -117,7 +117,8 @@ when one source needs a different space (snare, lead vocal). Reverb on the whole
 
 ## Chains
 
-- **Return tracks.** `rx.track_add("Vox Plate")`, the reverb on it 100% wet (ReaVerbate, ReaVerb: `Dry`
+- **Return tracks** live in the `SENDS` folder at the bottom: use an empty one there (rename it) or
+  `rx.track_add("Vox Plate", {after = "SENDS"})`; the reverb on it 100% wet (ReaVerbate, ReaVerb: `Dry`
   at -inf; others: Mix 100%), then `rx.send_add("Lead Vox", "Vox Plate", {vol_db = -15})`. Post-fader
   (mode 0) so rides carry the reverb (sends in pros 85/92, fixes 118/125). Pre-fader (mode 3) only for a
   mic used just as a reverb feed with its fader down.

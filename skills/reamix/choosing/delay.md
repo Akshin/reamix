@@ -105,7 +105,8 @@ continuous noise wash, a riff that needs to be tight (loop or edit it).
 
 ## Chains
 
-- **Send/return.** A delay return track (`rx.track_add`, `rx.send_add`), 100 % wet: ReaDelay `Dry` -inf,
+- **Send/return.** A delay return track in the `SENDS` folder (the empty `Delay` there, or
+  `rx.track_add(name, {after = "SENDS"})`; `rx.send_add`), 100 % wet: ReaDelay `Dry` -inf,
   multi-mode `Mix` 100 (card traps). Share one return among parts that should blend; give a featured
   part its own. Insert only when the delay is part of the instrument's sound.
 - **On the return, in this order:** de-esser (JS Liteon/deesser; `choosing/dynamic-eq.md`) → delay →

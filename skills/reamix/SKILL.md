@@ -70,11 +70,17 @@ are, no plugins.
    VOCALS
      LEAD
        Lead Vox <- Song new.wav
+   SENDS
+     Verb Short
+     Verb Long
+     Delay
    ```
 
    - A line without `<-` is a folder, a two-space indent is nesting, `Name <- file` is a track.
    - Top-level folders are the mix buses, in this order, only those that exist: DRUMS, PERC,
-     BASS, GUITARS, KEYS, SYNTHS, VOCALS, FX. Inside them — subgroups, if there are many tracks:
+     BASS, GUITARS, KEYS, SYNTHS, VOCALS, FX. Name them exactly so: each bus has its own color
+     in every song and the tracks inside take it (a lone track gets its bus's color by its name).
+     Inside them — subgroups, if there are many tracks:
      for drums, the mics of one instrument (KICK: In, Out); for vocals, LEAD, DOUBLES, BACKS,
      ADLIBS. Don't make a folder for a single track; a single bass is a track without a folder.
    - The user's subfolders and the groups from Ableton hint at how they divide the material
@@ -86,6 +92,9 @@ are, no plugins.
    - Regions are the song's sections: analysis and loop playback rely on them. From an `.als` they
      come with the locator names; check unnamed and numbered names with the user. No `.als` —
      ask whether they want to dictate the sections (the start time of each) or will mark them later.
+   - `SENDS` is always last: the return tracks for shared reverbs and delays, lines without a file.
+     The draft has three — `Verb Short`, `Verb Long`, `Delay`; keep them unless the user wants
+     other returns. They are empty until stage 5 (Space) puts plugins on them.
    - Show the user the layout tree and wait for agreement: changing the folder structure later costs more.
 4. **Building:** `reamix multitrack --build`. The command writes the project and opens it itself:
    - REAPER is closed — it launches REAPER right away with this project;
@@ -424,9 +433,12 @@ moved the level by more than 1 dB: 2 ReaEQ, 3 ReaComp
 
 ### 5. Space
 
-Reverb, delay, width, depth. Shared spaces — as separate return tracks with
-sends (`rx.track_add`, `rx.send_add`), and few of them: two or three reverbs per song and a delay or
-two beside them, not a reverb of its own on every track. How much space and of what kind — from the answers of stage 1, and how the sections
+Reverb, delay, width, depth. Shared spaces — as return tracks in the `SENDS` folder at the
+bottom with sends to them (`rx.send_add`), and few of them: two or three reverbs per song and a delay or
+two beside them, not a reverb of its own on every track. A project built from a multitrack already has empty returns
+there (`Verb Short`, `Verb Long`, `Delay`): put the plugins on them and rename them for what they
+became (`Vox Plate`); a return they don't cover goes into the same folder —
+`rx.track_add("Vox Delay", {after = "SENDS"})`, it takes the folder's color. How much space and of what kind — from the answers of stage 1, and how the sections
 differ in width and depth — from the section plan. After width edits
 check mono: `corr` and `width` in the analysis. Why each space is there — in
 `docs/architecture.md`.

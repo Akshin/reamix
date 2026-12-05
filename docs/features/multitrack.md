@@ -74,6 +74,9 @@ Bass <- Song BASS.wav
 A line without `<-` is a folder, a two-space indent is nesting, `Name <- file` is a track. A file is named
 relative to the multitrack folder with `/` on every system, as the scan writes it (`gtr/Song GTR.wav`);
 a name written with `\` (as Windows writes paths) finds the same file.
+`SENDS` is the bus for return tracks: under it a line without `<-` is an empty return track, not a
+folder. The draft ends with `SENDS` and three returns (`Verb Short`, `Verb Long`, `Delay`); elsewhere an
+empty folder is skipped.
 Region time is in seconds or `m:ss.mmm`. `tempo ?` — the tempo is unknown, and the build will refuse.
 The scan writes the draft once and doesn't overwrite an edited layout (`--force` — from scratch).
 
@@ -84,7 +87,13 @@ layout are listed.
 ## Project
 
 One track per file, an item from zero over the whole file length, faders at zero, pan in the center:
-the balance is already in the files. Top-level folders get a color, and the tracks inside get the same one. Paths to
+the balance is already in the files. Every mix bus has its own color, the same in every song (`multitrack.BUS_COLORS`): one muted palette
+with equal saturation and lightness, the hue running warm to cool down the project — DRUMS brick, PERC
+copper, BASS ochre, GUITARS sage, KEYS sea green, SYNTHS steel blue, VOCALS lavender, FX mauve, SENDS
+slate. The tracks inside a bus take its color. The bus is found by words in the name (`bus_of`: "Kick In"
+→ DRUMS, "Synth Bass" → BASS), so a lone top-level track gets its bus's color too; a folder that names no
+bus gets the next of four extra colors in the same palette, a lone track that names none a neutral one.
+`rx.track_add` gives a track added inside a folder the folder's color. Paths to
 files are relative, with `/` on every system (`../Song KICK.wav`): REAPER on Windows reads them, and REAPER
 on macOS would take `..\Song KICK.wav` for a file name, so a project built on Windows opens on a Mac too.
 There are no plugins, so the build doesn't need REAPER.

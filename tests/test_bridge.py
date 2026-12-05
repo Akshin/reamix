@@ -166,6 +166,15 @@ def test_track_is_found_by_number_name_and_guid(fake):
         client.call('return rx.track_info("Vocal")')
 
 
+def test_track_added_inside_a_folder_takes_its_color(fake, lua):
+    # Drums: a folder with Kick inside, closed after it.
+    lua.execute("reaper._fake.tracks[1].color = 0x1707A8F reaper._fake.tracks[2].vals.I_FOLDERDEPTH = -1")
+    inside = client.call('return rx.track_add("Room", {after = "Drums"})')
+    outside = client.call('return rx.track_add("Verb")')
+    colors = lua.execute("local t = {} for i, tr in ipairs(reaper._fake.tracks) do t[tr.name] = tr.color or 0 end return t")
+    assert (inside["name"], colors["Room"], colors["Verb"]) == ("Room", 0x1707A8F, 0) and outside["name"] == "Verb"
+
+
 def test_skeleton_prints_only_what_differs_from_defaults(fake):
     client.call('rx.track_set("Kick", {vol_db = -3.5, pan = -0.2, mute = true}) rx.fx_enable("Kick", 2, false)')
     text = fmt.skeleton(client.call("return rx.skeleton()"))

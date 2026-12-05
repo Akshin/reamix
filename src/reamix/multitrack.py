@@ -26,8 +26,40 @@ SILENT_DB = -80.0  # a file peaking below this is empty: the track was switched 
 ACTIVE_BELOW_PEAK = 50.0  # dB: this far below the peak counts as a pause
 LOW_HZ, HIGH_HZ = 250.0, 4000.0
 
-# Colors of top-level folders, in order.
-COLORS = [(214, 87, 71), (222, 152, 61), (214, 196, 73), (116, 181, 92), (72, 172, 160), (84, 142, 212), (140, 112, 208), (198, 104, 176), (150, 150, 150)]
+# Mix buses in their order down the project, with one muted palette: equal saturation and lightness,
+# the hue running warm to cool from drums to effects, so the colors read as one set on a dark theme.
+# A bus keeps its color in every song; the tracks inside it take the same one.
+BUS_COLORS = {
+    "DRUMS": (193, 102, 87),  # brick
+    "PERC": (195, 133, 85),  # copper
+    "BASS": (189, 157, 76),  # ochre
+    "GUITARS": (130, 166, 89),  # sage
+    "KEYS": (84, 156, 134),  # sea green
+    "SYNTHS": (90, 146, 181),  # steel blue
+    "VOCALS": (145, 125, 191),  # lavender
+    "FX": (178, 118, 166),  # mauve
+    "SENDS": (112, 125, 143),  # slate
+}
+# Folders that are none of the buses, in order: the same saturation and lightness, other hues.
+EXTRA_COLORS = [(97, 158, 105), (83, 155, 162), (116, 124, 180), (182, 114, 136)]
+NEUTRAL = (156, 145, 129)  # a top-level track that names no bus
+# Words in a name that point to a bus. Checked bus by bus in this order (a synth bass is a bass, a
+# vocal effect is a vocal); a word matches by its start, two-letter ones only whole.
+BUS_WORDS = {
+    "SENDS": ("SEND", "RETURN", "AUX"),
+    "VOCALS": ("VOC", "VOX", "BV", "BVS", "BACKS", "ADLIB", "CHOIR", "HARMON"),
+    "BASS": ("BASS", "SUB", "808"),
+    "DRUMS": ("DRUM", "KICK", "SNARE", "TOM", "HAT", "HH", "OH", "OVERHEAD", "CYMBAL"),
+    "PERC": ("PERC", "SHAKER", "TAMB", "CONGA", "BONGO", "CLAP"),
+    "GUITARS": ("GUIT", "GTR"),
+    "KEYS": ("KEY", "PIANO", "PNO", "ORGAN", "RHODES", "EP", "WURLI"),
+    "SYNTHS": ("SYNTH", "PAD", "ARP", "PLUCK"),
+    "FX": ("FX", "SFX", "RISER", "IMPACT"),
+}
+# The bus for return tracks: last in the project, it holds the shared reverbs and delays that the
+# tracks reach through sends. In the layout its lines are return names without a file.
+SENDS = "SENDS"
+DEFAULT_RETURNS = ["Verb Short", "Verb Long", "Delay"]
 
 # Legacy: layouts written by older versions use Russian keywords; they must still parse.
 LEGACY_KEYWORDS = {"темп": "tempo", "размер": "timesig", "регион": "region"}
@@ -193,6 +225,23 @@ def good(files: list[dict]) -> list[dict]:
     return [f for f in files if not f.get("silent") and not f.get("unreadable")]
 
 
+def bus_of(name: str) -> str | None:
+    """The mix bus a folder or track name points to: DRUMS for "Drums" or "Kick In", None if none."""
+    words = re.findall(r"[A-Z0-9]+", name.upper())
+    for bus, keys in BUS_WORDS.items():
+        if any(w == k or (len(k) > 2 and w.startswith(k)) for w in words for k in keys):
+            return bus
+    return None
+
+
+def bus_color(name: str, folder: bool, extra: int) -> tuple[int, int, int]:
+    """Color of a top-level row: the bus's color; else, for a folder, the next extra color."""
+    bus = bus_of(name)
+    if bus:
+        return BUS_COLORS[bus]
+    return EXTRA_COLORS[extra % len(EXTRA_COLORS)] if folder else NEUTRAL
+
+
 def _stamp(seconds: float) -> str:
     """Time for the layout: with milliseconds, so a region lands exactly on the beat."""
     return f"{int(seconds // 60)}:{seconds % 60:06.3f}"
@@ -235,6 +284,8 @@ def draft(result: dict) -> str:
                 emit(child, depth + 1)
 
     emit(tree, 0)
+    lines += ["", "# Return tracks for shared reverbs and delays: names without a file, no plugins yet."]
+    lines += [SENDS] + [f"  {name}" for name in DEFAULT_RETURNS]
     return "\n".join(lines) + "\n"
 
 
@@ -366,15 +417,24 @@ def assemble(layout: Layout, result: dict, out_dir: Path) -> tuple[rpp.Project, 
         raise MultitrackError('the layout has no tempo ("tempo ?"): ask the user and fill it in')
     used, notes = set(), []
     project = rpp.Project(layout.tempo, layout.timesig, regions=sorted(layout.regions))
-    top, color = -1, None
-    rows = [r for i, r in enumerate(layout.rows) if r[2] is not None or (i + 1 < len(layout.rows) and layout.rows[i + 1][0] > r[0])]
+    # Kept: tracks, folders with something inside, and return tracks (lines without a file in SENDS).
+    rows, top_name = [], ""
+    for i, (depth, name, file) in enumerate(layout.rows):
+        top_name = name if depth == 0 else top_name
+        parent = i + 1 < len(layout.rows) and layout.rows[i + 1][0] > depth
+        if file is not None or parent or (depth > 0 and top_name.upper() == SENDS):
+            rows.append((depth, name, file))
     if len(rows) < len(layout.rows):
         notes.append("empty folders skipped: " + ", ".join(r[1] for r in layout.rows if r not in rows))
+    extra, color, returns = 0, None, []
     for i, (depth, name, file) in enumerate(rows):
         after = rows[i + 1][0] if i + 1 < len(rows) else 0
         if depth == 0:
-            top += file is None
-            color = COLORS[top % len(COLORS)] if file is None else None
+            folder_row = after > depth
+            color = bus_color(name, folder_row, extra)
+            extra += folder_row and bus_of(name) is None
+        elif file is None and after <= depth:
+            returns.append(name)
         track = rpp.Track(name, color, folder=(1, 1) if after > depth else (2, after - depth) if after < depth else (0, 0))
         if file is not None:
             # The scan names files with /; a layout written with \ (by hand on Windows) names the same file.
@@ -389,6 +449,8 @@ def assemble(layout: Layout, result: dict, out_dir: Path) -> tuple[rpp.Project, 
             used.add(path)
             track.items.append(rpp.Item(0.0, info["seconds"], name, file=compat.relative(folder / path, out_dir)))
         project.tracks.append(track)
+    if returns:
+        notes.append("return tracks: " + ", ".join(returns))
     left = [f["path"] for f in good(result["files"]) if f["path"] not in used]
     if left:
         notes.append(f"not in the layout ({len(left)}): " + ", ".join(left[:8]) + (" …" if len(left) > 8 else ""))
@@ -487,9 +549,11 @@ def run(args) -> int:
     (folder / REFERENCES).mkdir(exist_ok=True)
 
     tracks = sum(1 for t in project.tracks if t.items)
+    folders = sum(1 for t in project.tracks if t.folder[0] == 1)
+    returns = len(project.tracks) - tracks - folders
     print(f"{rpp_path}")
     print(
-        f"tracks {tracks} · folders {len(project.tracks) - tracks} · tempo {project.tempo:g} · timesig {project.timesig[0]}/{project.timesig[1]}"
+        f"tracks {tracks} · folders {folders}" + (f" · returns {returns}" if returns else "") + f" · tempo {project.tempo:g} · timesig {project.timesig[0]}/{project.timesig[1]}"
         f" · regions {len(project.regions)}"
     )
     for note in notes:

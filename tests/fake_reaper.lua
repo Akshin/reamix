@@ -409,6 +409,17 @@ function R.TrackFX_GetNamedConfigParm(tr, i, key)
   return false, ''
 end
 function R.InsertTrackAtIndex(i) table.insert(F.tracks, i + 1, track('')) touch() notify() end
+function R.GetParentTrack(tr)
+  local open = {}
+  for _, t in ipairs(F.tracks) do
+    if t == tr then return open[#open] end
+    local depth = t.vals.I_FOLDERDEPTH
+    if depth == 1 then open[#open + 1] = t end
+    for _ = 1, -math.min(depth, 0) do open[#open] = nil end
+  end
+end
+function R.GetTrackColor(tr) return tr.color or 0 end
+function R.SetTrackColor(tr, c) tr.color = c touch() end
 function R.DeleteTrack(tr)
   for i, t in ipairs(F.tracks) do if t == tr then table.remove(F.tracks, i) end end
   touch()

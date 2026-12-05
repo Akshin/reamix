@@ -99,7 +99,7 @@ def test_als_gives_tempo_regions_and_groups(stems):
     # A locator is a point: a region runs from it to the next one, the last one to the end of the recording.
     assert draft[4:7] == ["region 0:00.000 0:05.217 start", "region 0:05.217 0:15.652 Verse", ""]
     body = draft[7:]
-    assert body == ["HAT <- Song HAT.wav", "VOX <- Song VOX.wav", "gtr", "  GTR <- gtr/Song GTR.wav", "DRUMS", "  KICK <- Song KICK.wav"]
+    assert body[:6] == ["HAT <- Song HAT.wav", "VOX <- Song VOX.wav", "gtr", "  GTR <- gtr/Song GTR.wav", "DRUMS", "  KICK <- Song KICK.wav"]
 
 
 def test_report_is_compact_and_flags_problems(stems):
@@ -153,7 +153,8 @@ def test_project_is_assembled_from_layout(stems):
     project, notes = multitrack.assemble(multitrack.parse_layout(LAYOUT), result, stems / "reaper")
     assert [(t.name, t.folder) for t in project.tracks] == [("DRUMS", (1, 1)), ("Kick", (0, 0)), ("CYMBALS", (1, 1)), ("Song HAT", (2, -2)), ("Lead Vox", (0, 0))]
     drums, kick, _, hat, vox = project.tracks
-    assert drums.color == kick.color == hat.color == multitrack.COLORS[0] and vox.color is None
+    # A bus has its own color in every song, the tracks inside take it; a lone track gets its bus's color.
+    assert drums.color == kick.color == hat.color == multitrack.BUS_COLORS["DRUMS"] and vox.color == multitrack.BUS_COLORS["VOCALS"]
     assert (kick.items[0].file, kick.items[0].position, kick.items[0].length) == ("../Song KICK.wav", 0.0, 4.0)
     assert kick.vol == 1.0 and kick.pan_law == -1.0  # the balance is already in the files, pan law as in REAPER
     assert notes == ["not in the layout (2): gtr/Song GTR.wav, Samples/sample.wav"]
@@ -173,6 +174,27 @@ def test_project_is_assembled_from_layout(stems):
         fail("A <- Song muted.wav\n")
     with pytest.raises(multitrack.MultitrackError, match="has no tempo"):
         multitrack.assemble(multitrack.parse_layout("tempo ?\nA <- Song KICK.wav\n"), result, stems / "reaper")
+
+
+def test_bus_colors_follow_names_not_order():
+    assert multitrack.bus_of("Drums") == multitrack.bus_of("Kick In") == "DRUMS"
+    assert multitrack.bus_of("Synth Bass") == "BASS" and multitrack.bus_of("Vox FX") == "VOCALS"
+    assert multitrack.bus_of("BVs") == "VOCALS" and multitrack.bus_of("Gtr Rhythm L") == "GUITARS"
+    assert multitrack.bus_of("Ohm") is None and multitrack.bus_of("Lead") is None  # two-letter words only whole
+    assert multitrack.bus_color("STRINGS", True, 0) == multitrack.EXTRA_COLORS[0]
+    assert multitrack.bus_color("Theremin", False, 0) == multitrack.NEUTRAL
+
+
+def test_sends_bus_holds_return_tracks(stems):
+    result = multitrack.scan(stems)
+    assert multitrack.draft(result).endswith("SENDS\n  Verb Short\n  Verb Long\n  Delay\n")
+    body = "tempo 90\nBASS\n  Bass <- Song KICK.wav\nSTRINGS\n  Vln <- Song VOX.wav\nEMPTY\nSENDS\n  Vox Plate\n  Delay\n"
+    project, notes = multitrack.assemble(multitrack.parse_layout(body), result, stems / "reaper")
+    names = [(t.name, t.folder, t.color, len(t.items)) for t in project.tracks]
+    slate = multitrack.BUS_COLORS["SENDS"]
+    assert names[-3:] == [("SENDS", (1, 1), slate, 0), ("Vox Plate", (0, 0), slate, 0), ("Delay", (2, -1), slate, 0)]
+    assert project.tracks[0].color == multitrack.BUS_COLORS["BASS"] and project.tracks[2].color == multitrack.EXTRA_COLORS[0]
+    assert "empty folders skipped: EMPTY" in notes and "return tracks: Vox Plate, Delay" in notes
 
 
 def test_mixed_rates_take_the_rate_most_files_have(stems):

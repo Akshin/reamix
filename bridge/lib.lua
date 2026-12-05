@@ -844,6 +844,9 @@ function rx.track_add(name, opts)
   r.InsertTrackAtIndex(idx, true)
   local tr = r.GetTrack(0, idx)
   r.GetSetMediaTrackInfo_String(tr, 'P_NAME', name, true)
+  -- A track added inside a folder takes its color: a new return in SENDS stays slate like the others.
+  local parent = r.GetParentTrack(tr)
+  if parent and r.GetTrackColor(parent) ~= 0 then r.SetTrackColor(tr, r.GetTrackColor(parent)) end
   return track_info(tr)
 end
 

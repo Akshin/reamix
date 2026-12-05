@@ -7,6 +7,11 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `reamix multitrack`: a `SENDS` folder at the bottom of the project with three empty return tracks
+  (`Verb Short`, `Verb Long`, `Delay`) for shared reverbs and delays; in the layout, a line without a file
+  under `SENDS` is a return track.
+- `rx.track_add` gives a track added inside a folder the folder's color.
+
 - Plugin cards for 28 stock REAPER plugins (`cards/`): what each plugin is, how it sounds, its main
   controls by exact name, starting points and the places where it is easy to go wrong. Your own cards go
   in `~/.reamix/cards/` and replace a shipped card with the same id.
@@ -57,6 +62,12 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - `reamix redo` brings back what the last undo took away (Cmd+Shift+Z); while `reamix ab before` is on it is
   the same as `ab after`. `reamix undo --any` undoes whatever is last in REAPER's history, a change made by
   hand too (Cmd+Z). Both keep the snapshots and the edit log in step.
+
+### Changed
+
+- `reamix multitrack` colors a mix bus by its name, the same in every song, in one muted palette running
+  warm to cool down the project (DRUMS brick … VOCALS lavender, FX mauve, SENDS slate), not by its place
+  in the list; a lone top-level track takes its bus's color too.
 
 ### Fixed
 

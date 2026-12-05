@@ -253,6 +253,12 @@ Claude Code asks before each command Claude runs. reamix splits its commands in 
   envelope), `trim` (adds a plugin), `multitrack` and `import-als` (build a project), `init`
   (writes the song notes), `clean` (deletes renders and caches, or old snapshots), `setup`,
   `uninstall`, `reload`, `permissions --apply` and `--remove`.
+- **In one song folder, for the automatic mix:** before a mix starts, Claude offers to run
+  `reamix permissions --song`. With your yes it writes into that folder's `.claude/settings.local.json`
+  (the git root's, if the folder is in a repository) rules that let `do`, `trim`, `ride`, `undo`,
+  `redo`, `ab`, the reading commands, and writing the song notes (`CLAUDE.md`, `docs/`) run without
+  asking — so the mix doesn't stop at every edit. Only in that folder; `eval` and the commands that
+  build, clean or install still ask. `reamix permissions --song --remove` takes the rules back.
 
 Why the prompt matters: the bridge runs Lua code that Claude writes, inside REAPER. Since bridge
 version 5 a request cannot run shell commands or open files directly: `io`, `os.execute`,

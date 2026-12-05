@@ -173,7 +173,7 @@ def test_launcher_finds_uv_outside_path_and_uses_the_shared_environment(launcher
     done = run(launcher, tmp_path, "status", link=tmp_path / "links" / "reamix")
     assert done.returncode == 0, done.stderr
     root = launcher.parent.parent.resolve()
-    assert done.stdout.strip() == f"env={tmp_path}/.reamix/venv uv={fake_uv} args=run --quiet --no-dev --project {root} reamix status"
+    assert done.stdout.strip() == f"env={tmp_path}/.reamix/venv uv={fake_uv} args=run --quiet --frozen --no-dev --project {root} reamix status"
     assert done.stderr.strip() == "first run: downloading Python and libraries (~110 MB)"
 
     (tmp_path / ".reamix" / "venv").mkdir(parents=True)
@@ -222,7 +222,7 @@ def test_launcher_on_windows_finds_uv_exe_and_hands_over_windows_paths(launcher,
     assert done.returncode == 0, done.stderr
     root = launcher.parent.parent.resolve()
     assert done.stdout.strip() == (
-        f"env=W:{profile}/.reamix/venv uv=W:{fake_uv} excl=* utf8=1 args=run --quiet --no-dev --project W:{root} reamix eval return 1"
+        f"env=W:{profile}/.reamix/venv uv=W:{fake_uv} excl=* utf8=1 args=run --quiet --frozen --no-dev --project W:{root} reamix eval return 1"
     )
 
 

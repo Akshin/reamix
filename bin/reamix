@@ -106,4 +106,4 @@ if [ -n "$checkout" ]; then
 fi
 UV_PROJECT_ENVIRONMENT=$venv
 export UV_PROJECT_ENVIRONMENT
-exec "$uv" run --quiet --no-dev --project "$root" reamix "$@"
+exec "$uv" run --quiet --frozen --no-dev --project "$root" reamix "$@"

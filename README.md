@@ -286,7 +286,8 @@ its own edits in that state; `reamix ab after` keeps the edit, `reamix undo` dro
 
 ## Updating
 
-Claude Code doesn't update plugins from third-party marketplaces by default. Turn it on once:
+New versions come as releases: the marketplace installs a tagged version, not the latest commit, so an
+update is always a finished release. Claude Code doesn't update plugins from third-party marketplaces by default. Turn it on once:
 `/plugin` → **Marketplaces** → `reamix` → enable auto-update. Claude Code then checks for a new
 version in the background and loads it with the next session (or right away with `/reload-plugins`).
 

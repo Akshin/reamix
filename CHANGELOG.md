@@ -91,6 +91,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
   and ends with a report of what it did and decided. After that you listen and say what you don't like.
   The mix starts when you ask: write "mix it" in any words, or run `/reamix:mix`.
 - `/reamix:setup` ends with a short guide: where to put the tracks, how to start the mix, what to say after.
+- Updates come with releases: the marketplace installs a tagged version of reamix, not the latest commit.
 - `reamix status` and every command that needs the bridge tell "reamix is not set up" from "REAPER is
   closed": without setup the bridge never starts, and opening REAPER would not help.
 - `/reamix:setup` asks once, the permission rules for read-only commands included, and goes on to the song.

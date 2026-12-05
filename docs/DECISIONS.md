@@ -544,3 +544,16 @@ user's next message); edits allowed in `~/.claude/settings.json` for every folde
 asking the user to confirm the section plan (the plan is Claude's and goes into the final report).
 Not verified live: the whole flow on a real song; what the desktop app gives Claude for an audio file dropped
 into the chat (a path, or nothing usable); whether the one-line `reamix do` form never prompts under the rule.
+
+## 2026-12-05 — The marketplace installs a release tag, not master
+The marketplace's plugin source was `./`: whatever was on master reached users at once, and CI ran after
+the push, gating nothing. Now `marketplace.json` names `Akshin/reamix` at a tag (`source.ref`, `vX.Y.Z`,
+with the same `version`): master can move on, and users get a release only when that ref changes. A
+release is one commit (the version everywhere and the marketplace's ref), its tag, and
+`git push --atomic origin master vX.Y.Z`. CI checks that a pushed tag is the version it names and that
+master's marketplace points at a tag that is on GitHub.
+Checked live with the CLI in an isolated config: a marketplace naming `v0.2.0` installed 0.2.0 from
+GitHub; moving its ref to a newer one and `claude plugin update` brought 0.3.0.
+Rejected: a release branch as the default branch (the repository's front page would show old code);
+pinning by commit `sha` (safer against a moved tag, but a hash nobody reads; tags are never moved instead).
+Not verified: an install of 0.3.0 (source `./`) updating to a tagged 0.4.0 — the source type changes.

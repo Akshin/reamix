@@ -58,8 +58,13 @@ tests/fake_reaper.lua     fake REAPER API for tests
   edits to `lib.lua` and `import.lua` apply with the next command; a changed `reamix_bridge.lua`
   restarts a running bridge by itself (`reamix reload` does it by hand)
 - Is the bridge running? `reamix status`. Environment, versions, REAPER connection: `reamix doctor`
-- Version: `pyproject.toml` is the source (`reamix --version`); copy it into `.claude-plugin/plugin.json`, `controls/.claude-plugin/plugin.json`
-  and `marketplace.json` and run `uv lock` — a test checks that all of them match; add a `CHANGELOG.md` entry
+- Version: `pyproject.toml` is the source (`reamix --version`); copy it into `.claude-plugin/plugin.json` and
+  `controls/.claude-plugin/plugin.json`, run `uv lock`, add a `CHANGELOG.md` entry — a test checks they match
+- Release: users get a tag, not master — `marketplace.json` installs `Akshin/reamix` at `source.ref`. To
+  release: in one commit the version as above plus `marketplace.json`'s `ref` (`vX.Y.Z`) and `version`; tag
+  that commit `vX.Y.Z`; `git push --atomic origin master vX.Y.Z`. CI checks the tag is the version and the
+  marketplace's tag is on GitHub. A pushed tag is never moved. To try the plugin from this checkout use
+  `claude --plugin-dir .` (a marketplace added from this folder installs the released tag from GitHub)
 
 ## Rules
 - Heavy data bypasses Claude: everything lossless goes to disk, command output is a compact summary

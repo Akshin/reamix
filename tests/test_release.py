@@ -27,7 +27,16 @@ def test_version_is_the_same_everywhere():
     plugin = json.loads((REPO / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
     market = json.loads((REPO / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
     assert plugin["version"] == version and runtime.version() == version
-    assert [p.get("version") for p in market["plugins"]] == [version]
+    # The marketplace serves the latest release, a tag, not whatever is on master; the version in the
+    # checkout may already be ahead of it while the next release is being made.
+    [entry] = market["plugins"]
+    assert entry["source"] == {"source": "github", "repo": "Akshin/reamix", "ref": "v" + entry["version"]}
+    released = tuple(int(n) for n in entry["version"].split("."))
+    assert tuple(int(n) for n in version.split(".")) >= released
+    tagged = subprocess.run(["git", "show", f"v{entry['version']}:pyproject.toml"], cwd=REPO,
+                            capture_output=True, text=True, encoding="utf-8")
+    if tagged.returncode == 0:  # the tag is here (a full clone; CI's shallow checkout has none)
+        assert tomllib.loads(tagged.stdout)["project"]["version"] == entry["version"]
     controls = json.loads((REPO / "controls" / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
     assert controls["version"] == version
     lock = (REPO / "uv.lock").read_text(encoding="utf-8")
@@ -49,7 +58,9 @@ def test_plugin_and_marketplace_manifests():
     assert plugin["author"]["name"] and plugin["description"] and plugin["repository"].startswith("https://github.com/")
     market = json.loads((REPO / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
     assert market["name"] == "reamix" and market["owner"]["name"] and market["description"]
-    assert [(p["name"], p["source"]) for p in market["plugins"]] == [("reamix", "./")]
+    # The plugin is this repository at a release tag (the source's ref, checked against the version below).
+    assert [(p["name"], p["source"]["source"], p["source"]["repo"]) for p in market["plugins"]] == [("reamix", "github", "Akshin/reamix")]
+    assert plugin["repository"] == "https://github.com/" + market["plugins"][0]["source"]["repo"]
 
 
 def test_skill_names_match_their_folders():

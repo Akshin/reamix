@@ -618,9 +618,10 @@ Plugins and Ableton import
 Release 0.4.0 (the repository is public and its history rewritten; `master` and the tag `v0.4.0` are not
 pushed yet):
 1. The owner's live run of the automatic mix on a real song ("Not verified" 5–7), fixes from it.
-2. Push `master` and `v0.4.0`; the CI run on macOS and Windows; a GitHub Release on the tag.
+2. `git push --atomic origin master v0.4.0` (the marketplace installs the tag); the CI run on macOS,
+   Windows and the release check; a GitHub Release on the tag.
 3. A clean Mac: install from the GitHub marketplace (app and CLI), `/reamix:setup` without Homebrew and
-   uv, the short guide at its end, an update from 0.3.0 with auto-update on.
+   uv, the short guide at its end, an update from 0.3.0 (source `./`) to the tagged 0.4.0 with auto-update on.
 4. Windows: the owner's live check by the list in "Windows" above (released as beta until then).
 5. A demo for the README.
 

@@ -7,7 +7,11 @@
   "plugins": [
     {
       "name": "reamix",
-      "source": "./",
+      "source": {
+        "source": "github",
+        "repo": "Akshin/reamix",
+        "ref": "v0.4.0"
+      },
       "version": "0.4.0",
       "description": "Mix music in REAPER with Claude: build a project from a multitrack, read the project, add plugins, set parameters, draw automation, measure renders. macOS; Windows in beta."
     }

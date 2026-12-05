@@ -1,6 +1,6 @@
 {
   "name": "reamix",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Mix music in REAPER with Claude: build a project from a multitrack, read the project, add plugins, set parameters, draw automation, measure renders. macOS; Windows in beta.",
   "author": {
     "name": "Agshin Ragimov"

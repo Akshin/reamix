@@ -58,7 +58,7 @@ tests/fake_reaper.lua     fake REAPER API for tests
   edits to `lib.lua` and `import.lua` apply with the next command; a changed `reamix_bridge.lua`
   restarts a running bridge by itself (`reamix reload` does it by hand)
 - Is the bridge running? `reamix status`. Environment, versions, REAPER connection: `reamix doctor`
-- Version: `pyproject.toml` is the source (`reamix --version`); copy it into `.claude-plugin/plugin.json`
+- Version: `pyproject.toml` is the source (`reamix --version`); copy it into `.claude-plugin/plugin.json`, `controls/.claude-plugin/plugin.json`
   and `marketplace.json` and run `uv lock` — a test checks that all of them match; add a `CHANGELOG.md` entry
 
 ## Rules

@@ -5,6 +5,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-05
+
 ### Added
 
 - Opening a session in a song's folder is enough: the plugin's SessionStart hook tells Claude whether the
@@ -81,6 +83,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - `reamix multitrack` colors a mix bus by its name, the same in every song, in one muted palette running
   warm to cool down the project (DRUMS brick … VOCALS lavender, FX mauve, SENDS slate), not by its place
   in the list; a lone top-level track takes its bus's color too.
+- `/reamix:setup` ends by pointing to Claude Code's auto-update switch for the reamix marketplace
+  (`/plugin` → Marketplaces → reamix), which Claude Code leaves off for third-party marketplaces.
 
 ### Fixed
 

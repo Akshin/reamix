@@ -166,7 +166,7 @@ def test_checkout_on_windows_links_by_junctions_and_a_command_script(machine, wi
     assert cli.main(["doctor"]) == 1  # REAPER is not running
     lines = capsys.readouterr().out.splitlines()
     assert " · Windows " in lines[1]
-    assert "  ok   reamix command on PATH" in lines and sum(line.startswith("  ok   skill linked: ") for line in lines) == 2
+    assert "  ok   reamix command on PATH" in lines and sum(line.startswith("  ok   skill linked: ") for line in lines) == len(cli.skill_links()) == 3
 
     assert cli.main(["uninstall"]) == 0
     assert not os.path.lexists(command) and not any(os.path.lexists(link) for link, _ in cli.skill_links())

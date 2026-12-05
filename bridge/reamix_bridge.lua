@@ -248,6 +248,13 @@ local function handle(text)
   write_atomic(resp_path, encoded)
 end
 
+-- The "before" edit of reamix ab while it is on (rx.preview: it must still be next in redo).
+local function preview_label()
+  local label = reaper.GetExtState('reamix', 'preview')
+  if label ~= '' and label == reaper.Undo_CanRedo2(0) then return label end
+  return nil
+end
+
 local function heartbeat()
   write_atomic(alive_path, json.encode({
     version = VERSION,
@@ -255,10 +262,17 @@ local function heartbeat()
     time = os.time(),
     project = project_path(),
     rev = reaper.GetProjectStateChangeCount(0),
+    -- For the controls beside Claude's prompt: playback (GetPlayState: 1 playing, 2 paused, 4 recording)
+    -- and what undo and redo would take.
+    play = reaper.GetPlayState(),
+    undo = reaper.Undo_CanUndo2(0),
+    redo = reaper.Undo_CanRedo2(0),
+    preview = preview_label(),
   }))
 end
 
 local last_beat = -math.huge
+local last_seen = nil
 
 -- The text of a new request, or nil.
 local function take_request()
@@ -294,8 +308,11 @@ local function tick()
   flush()
   if text then handle(text) end
   local now = reaper.time_precise()
-  if now - last_beat >= 2 then
-    last_beat = now
+  -- Playback started or stopped, or the project changed (an edit, an undo): beat at once, so the controls
+  -- beside Claude's prompt follow the space bar and Cmd+Z in REAPER too. Both calls are cheap.
+  local seen = reaper.GetPlayState() .. ':' .. reaper.GetProjectStateChangeCount(0)
+  if now - last_beat >= 2 or seen ~= last_seen then
+    last_beat, last_seen = now, seen
     heartbeat()
   end
   reaper.defer(tick)

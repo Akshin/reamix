@@ -425,8 +425,8 @@ moved the level by more than 1 dB: 2 ReaEQ, 3 ReaComp
 ### 5. Space
 
 Reverb, delay, width, depth. Shared spaces — as separate return tracks with
-sends (`rx.track_add`, `rx.send_add`), and few of them: two or three per song, not a reverb of its
-own on every track. How much space and of what kind — from the answers of stage 1, and how the sections
+sends (`rx.track_add`, `rx.send_add`), and few of them: two or three reverbs per song and a delay or
+two beside them, not a reverb of its own on every track. How much space and of what kind — from the answers of stage 1, and how the sections
 differ in width and depth — from the section plan. After width edits
 check mono: `corr` and `width` in the analysis. Why each space is there — in
 `docs/architecture.md`.
@@ -466,7 +466,8 @@ The difference is there in the numbers but the transition isn't audible — tell
 | `reamix fx <track> <plugin>` | plugin parameters that differ from the defaults: index, name, display value, value 0..1 |
 | `reamix fx <track> <plugin> --match substring` / `--all` | parameters by name / all of them |
 | `reamix do "<description>" '<lua>'` | edit: one undo block, rolled back on error, snapshots before and after, change list |
-| `reamix undo` | undo the last edit (only if it was made through reamix) |
+| `reamix undo` | undo the last edit (only if it was made through reamix); `--any` — whatever is last in REAPER's history, a change by hand too (Cmd+Z) |
+| `reamix redo` | bring back what the last undo took away (Cmd+Shift+Z); while `ab before` is on, the same as `ab after` |
 | `reamix ab [before\|after] [--region name]` | toggle the last edit: before / after; with a range — loop it right away |
 | `reamix play [--region name \| --range 16-32]` / `reamix stop` | playback; a range plays in a loop. A range is given everywhere in seconds (`16-32`) or minutes (`1:04-1:36`) |
 | `reamix eval '<lua>'` | run Lua without an undo block: for reading; edits go through `do` |
@@ -553,9 +554,10 @@ by `rx.*` and the CLI.
 Example:
 
 ```bash
-reamix do "low cut and compression on the vocal" '
+reamix do "boxiness cut and compression on the vocal" '
   local eq = rx.fx_add("Vocal", "VST:ReaEQ (Cockos)")
-  rx.fx_set("Vocal", eq.fx, "Freq-Band 1", {fmt = 90})
+  rx.fx_set("Vocal", eq.fx, "Freq-Band 2", {fmt = 400})
+  rx.fx_set("Vocal", eq.fx, "Gain-Band 2", {fmt = -3})
   return rx.fx_add("Vocal", "VST:ReaComp (Cockos)")'
 ```
 
@@ -574,7 +576,15 @@ reamix do "low cut and compression on the vocal" '
 - **Choosing a plugin**, in this order:
   1. what is already on the track;
   2. what the user named for this task in their preferences (`reamix prefs`), and never what they ruled out;
-  3. `reamix plugins find <role> [words]` — the search also matches plugin cards: roles (`comp.vocal`,
+  3. the kind of processor the job needs: before choosing one, read its guide beside this file —
+     `choosing/compressor.md`, `choosing/eq.md`, `choosing/dynamic-eq.md` (de-essers, dynamic EQ,
+     multiband, resonance suppressors), `choosing/saturation.md`, `choosing/reverb.md`,
+     `choosing/delay.md`, `choosing/limiter.md` (limiters, clippers), `choosing/transient.md`
+     (transient shapers, gates, drum samples), `choosing/width.md` (width, doubling, modulation).
+     A guide says which kind for which source and problem, the ranges, the aim and the traps, from what
+     engineers actually do; then search by that kind (`reamix plugins find fet`). Read a guide once per
+     session, when its family first comes up;
+  4. `reamix plugins find <role> [words]` — the search also matches plugin cards: roles (`comp.vocal`,
      `eq.tone`, `deess`), type (`opto`, `plate`), color and tone (`clean`, `warm`). Pick by the song's
      vision (texture, color from stage 1), the user's recently used plugins (`*`) before others, a plugin
      with a card before one without. Stock REAPER plugins only when nothing installed fits better.

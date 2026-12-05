@@ -221,24 +221,32 @@ def cmd_do(args):
         print("changed:\n  " + "\n  ".join(changes) if changes else "no changes in state")
 
 
-def cmd_undo(args):
+def step_history(args, code: str, kind: str) -> str:
+    """Undo or redo one history step. The state after it is snapshotted: reamix changes compares with it,
+    otherwise the undone (or redone) edit would look like a change made by hand."""
     data = project_data(args)
-    # The state after the undo is snapshotted: reamix changes compares with it, otherwise the undone
-    # edit would look like a change made by hand.
     snap = store.staging(data)
-    resp = client.request("return rx.undo_edit()", project=guard(args), snap=snap, timeout=args.timeout)
+    resp = client.request(code, project=guard(args), snap=snap, timeout=args.timeout)
     client.warn(resp)
-    before = store.ingest(resp["snap_before"], data, "before", "undo") if resp.get("snap_before") else None
+    before = store.ingest(resp["snap_before"], data, "before", kind) if resp.get("snap_before") else None
     if not resp.get("ok"):
         store.cleanup_staging(data)
         raise client.BridgeError(str(resp.get("error")))
     label = resp["result"]
-    entry = f"undo: {label.removeprefix('reamix: ')}"
+    entry = f"{kind}: {label.removeprefix('reamix: ')}"
     after = store.ingest(resp["snap_after"], data, "after", entry)
     store.cleanup_staging(data)
     # The log is append-only: an undo is a separate entry, not the removal of the edit.
     store.log_edit(data, entry, before, after)
-    print(f"undone: {label}")
+    return label
+
+
+def cmd_undo(args):
+    print(f"undone: {step_history(args, 'return rx.undo_edit(' + ('true' if args.any else '') + ')', 'undo')}")
+
+
+def cmd_redo(args):
+    print(f"redone: {step_history(args, 'return rx.redo_edit()', 'redo')}")
 
 
 def play_code(sk: dict, args) -> str:
@@ -1100,8 +1108,12 @@ def startup_state() -> tuple[bool, str]:
 
 
 def skill_links() -> list[tuple[Path, Path]]:
-    """reamix's skills and where a checkout links them for Claude Code."""
-    return [(paths.CLAUDE_SKILLS / s.name, s) for s in sorted(paths.SKILLS.iterdir()) if (s / "SKILL.md").is_file()]
+    """reamix's skills and its REAPER controls, with where a checkout links them for Claude Code. The controls
+    are a plugin folder: Claude Code loads one from ~/.claude/skills too (the plugin carries them itself)."""
+    links = [(paths.CLAUDE_SKILLS / s.name, s) for s in sorted(paths.SKILLS.iterdir()) if (s / "SKILL.md").is_file()]
+    if (paths.CONTROLS / ".claude-plugin" / "plugin.json").is_file():
+        links.append((paths.CLAUDE_SKILLS / "reamix-controls", paths.CONTROLS))
+    return links
 
 
 # Windows: the command a checkout puts on PATH is this script, not a symlink (those need Developer Mode
@@ -1158,14 +1170,14 @@ def leads_to(link: Path, own: Path) -> bool:
 
 def reamix_tree(link: Path) -> Path | None:
     """The reamix folder a link points into, if the link is one reamix made: <root>/bin/reamix,
-    <root>/skills/<name>, or <root>/skill and <root>/skill-ableton from before skills/. A link into
+    <root>/skills/<name>, <root>/controls, or <root>/skill and <root>/skill-ableton from before skills/. A link into
     a folder that is gone counts too: a deleted clone left it."""
     target = link_target(link)
     if target is None:
         return None
     if (target.parent.name == "bin" and target.name == "reamix") or target.parent.name == "skills":
         root = target.parent.parent
-    elif target.name in ("skill", "skill-ableton"):
+    elif target.name in ("skill", "skill-ableton", "controls"):
         root = target.parent
     else:
         return None
@@ -1777,7 +1789,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("label", help="edit description: goes into the undo history and the edit log")
     p.add_argument("code", type=code_arg, help="code, @file or - (stdin)")
     p.add_argument("--no-snapshot", action="store_true")
-    add("undo", cmd_undo, "undo the last edit if it was made through reamix")
+    p = add("undo", cmd_undo, "undo the last edit if it was made through reamix")
+    p.add_argument("--any", action="store_true", help="undo whatever is last in REAPER's history, a change by hand too (Cmd+Z)")
+    add("redo", cmd_redo, "bring back what the last undo took away (Cmd+Shift+Z); while ab before is on, the same as ab after")
     p = add("ab", cmd_ab, "toggle the last edit: before / after (to compare by ear)")
     p.add_argument("state", nargs="?", choices=["before", "after"], help="without an argument, switch to the other state")
     p.add_argument("--region", help="loop this region")

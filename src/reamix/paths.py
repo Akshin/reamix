@@ -46,6 +46,9 @@ IS_CHECKOUT = (ROOT / ".git").exists() and not installed_plugin(ROOT)
 
 BRIDGE_SRC = ROOT / "bridge"
 SKILLS = ROOT / "skills"
+# REAPER controls above Claude's prompt: a plugin folder of its own, so a checkout can link it (the plugin
+# carries the same module through hooks/hooks.json).
+CONTROLS = ROOT / "controls"
 TEMPLATES = ROOT / "templates"
 # Plugin cards shipped with reamix (docs/features/plugin-cards.md); the user's own are in USER_CARDS.
 CARDS = ROOT / "cards"

@@ -171,7 +171,8 @@ prompt is about.
 | `reamix fx <track> [plugin]` | a track's plugin chain; a plugin's parameters that differ from its defaults |
 | `reamix do "<description>" '<lua>'` | an edit: one undo block, rolled back on error, snapshots before and after |
 | `reamix eval '<lua>'` | run Lua in REAPER without an undo block |
-| `reamix undo` | undo the last edit made through reamix |
+| `reamix undo` | undo the last edit made through reamix; `--any` — whatever is last in REAPER's history (Cmd+Z) |
+| `reamix redo` | bring back what the last undo took away (Cmd+Shift+Z) |
 | `reamix ab [before\|after]` | toggle the last edit before / after; with `--region`, loop that section |
 | `reamix play` / `reamix stop` | playback; a region or range plays in a loop |
 | `reamix changes` | what changed since last time, including your own tweaks |

@@ -34,6 +34,9 @@ src/reamix/               CLI: client (exchange), runtime (copy of the bridge in
                           defaults/ (parameter defaults), preferences.md (how the user likes to mix),
                           cards/ (the user's own plugin cards, over the shipped ones)
 skills/reamix/SKILL.md    mixing stages and command reference for sessions in song folders
+skills/reamix/choosing/   plugin-selection guides, one per processor family (from research on real mixes)
+controls/                 REAPER controls above Claude's prompt: a hooks module (mod) for Claude Code;
+                          hooks/hooks.json loads it in the plugin, a checkout links controls/ itself
 skills/ableton-to-reaper/ skill ableton-to-reaper: moving an Ableton project with reamix import-als
 templates/                templates: song docs (reamix init), preferences
 cards/                    plugin cards: what a plugin is and how to work it, one JSON per plugin,
@@ -42,7 +45,8 @@ tests/fake_reaper.lua     fake REAPER API for tests
 ```
 
 ## Commands
-- Tests: `uv run pytest`; plugin manifests: `claude plugin validate .`
+- Tests: `uv run pytest`; plugin manifests: `claude plugin validate .`; the controls mod:
+  `claude plugin validate controls` and `claude plugin test controls`
 - CLI from the repo: `bin/reamix <command> --any-project` (in a song folder — just `reamix <command>`)
 - Development install: `bin/reamix setup` from this checkout. A checkout keeps its own `.venv`, links
   its skills into `~/.claude/skills` and its command onto PATH — no plugin install is needed.

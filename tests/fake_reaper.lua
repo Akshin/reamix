@@ -182,6 +182,9 @@ end
 
 function R.EnumProjects() return F, F.path end
 function R.GetProjectStateChangeCount() return F.rev end
+function R.GetPlayState() return F.play or 0 end
+function R.OnPlayButton() F.play = 1 end
+function R.OnStopButton() F.play = 0 end
 function R.GetProjectTimeSignature2() return 120, 4 end
 function R.GetSetProjectInfo(_, key, value, set)
   if set then F.proj[key] = value end

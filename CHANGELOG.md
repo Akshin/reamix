@@ -45,12 +45,28 @@ and versions follow [Semantic Versioning](https://semver.org/).
   checked against the live plugins; their starting points were applied to live instances.
 - The `reamix` skill chooses a plugin by the user's preferences and the cards' roles and tones instead of
   falling back to stock plugins, and reads a plugin's card before setting it.
+- Plugin-selection guides (`skills/reamix/choosing/`) for compressors, EQ, dynamic EQ and de-essers,
+  saturation, reverb, delay, limiters and clippers, transient shapers and gates, width and modulation:
+  which kind of processor for which source and problem, starting ranges, what to listen for and the usual
+  mistakes, drawn from what mix engineers do in about 240 published professional and amateur mixes. The
+  skill reads a guide before choosing a processor of its family and then searches by that kind
+  (`reamix plugins find fet`).
+- REAPER controls above Claude's prompt: play, stop, undo, redo and A/B of the last edit, with what is
+  playing and which edit is heard "before". They show while the bridge runs, come with the plugin, and a
+  checkout's `reamix setup` links them (`controls/`).
+- `reamix redo` brings back what the last undo took away (Cmd+Shift+Z); while `reamix ab before` is on it is
+  the same as `ab after`. `reamix undo --any` undoes whatever is last in REAPER's history, a change made by
+  hand too (Cmd+Z). Both keep the snapshots and the edit log in step.
 
 ### Fixed
 
 - `rx.fx_set` with `fmt` on a scale that ends in words (Attack "OFF" then 1–7 on a 1176, "Min" … "Max" on
   an LA-2A): the value is now searched between the words instead of failing.
 - A switch text is matched exactly even with a space at its edge (Waves writes "Off ").
+- Redo was lost after an undo: the undo brought back a temporary track of the plugin-defaults lookup, and
+  removing it cleared REAPER's redo history. The track is now removed without touching the history while
+  redo holds something, an undo steps over the history's scratch points, and temporary tracks no longer
+  show in `reamix state`, snapshots or the change list.
 
 ## [0.3.0] - 2026-12-03
 

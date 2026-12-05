@@ -1,0 +1,5 @@
+{
+  "name": "reamix-controls",
+  "version": "0.3.0",
+  "description": "REAPER controls above Claude's prompt (play, stop, undo, redo, A/B) for a reamix checkout; the reamix plugin carries the same controls itself."
+}

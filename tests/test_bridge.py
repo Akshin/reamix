@@ -722,6 +722,61 @@ def test_undo_only_reverts_own_edits(fake, capsys, tmp_path):
     assert journal[-1].split("\t")[1] == "undo: mute"
 
 
+def test_undo_any_and_redo_step_the_whole_history(fake, capsys, tmp_path):
+    """The undo and redo buttons beside Claude's prompt: Cmd+Z and Cmd+Shift+Z, hand changes included."""
+    assert cli.main(["redo"]) == 1
+    assert capsys.readouterr().err == "error: nothing to redo\n"
+    assert cli.main(["do", "mute", 'rx.track_set("Kick", {mute = true})', "--no-snapshot"]) == 0
+    client.call('rx.fx_enable("Kick", 1, false)')  # by hand, outside reamix do
+    capsys.readouterr()
+    assert cli.main(["undo", "--any"]) == 0
+    assert capsys.readouterr().out.strip() == "undone: FX bypass toggle: Kick"
+    assert cli.main(["undo", "--any"]) == 0
+    assert capsys.readouterr().out.strip() == "undone: reamix: mute"
+    assert client.call('return rx.track_info("Kick").mute') is False
+    assert cli.main(["redo"]) == 0
+    assert capsys.readouterr().out.strip() == "redone: reamix: mute"
+    assert client.call('return rx.track_info("Kick").mute') is True
+    journal = [line.split("\t")[1] for line in (tmp_path / "song" / ".reamix" / "edits.tsv").read_text(encoding="utf-8").splitlines()]
+    assert journal[-3:] == ["undo: FX bypass toggle: Kick", "undo: mute", "redo: mute"]
+    # Nothing changed since the redo: the redone edit is not taken for a change by hand.
+    assert cli.main(["changes"]) == 0
+    assert capsys.readouterr().out.startswith("no changes since ")
+
+
+def test_undo_steps_over_scratch_points_and_cleanup_keeps_redo(fake, lua, capsys):
+    """A scratch point under an edit (rx.fx_defaults leaves one with its temporary track) comes to the top when
+    the edit is undone; undo steps over it, and removing the temporary track it brought back keeps redo."""
+    assert cli.main(["do", "first", 'rx.track_set("Kick", {vol_db = -6})', "--no-snapshot"]) == 0
+    client.call('rx.fx_defaults("Kick", "ReaEQ")')  # a scratch point and a temporary track
+    assert client.call("return reaper.Undo_CanUndo2(0)") == "reamix: scratch"
+    assert cli.main(["do", "second", 'rx.track_set("Kick", {mute = true})', "--no-snapshot"]) == 0
+    capsys.readouterr()
+    assert cli.main(["undo", "--any"]) == 0
+    assert capsys.readouterr().out.strip() == "undone: reamix: second"
+    assert client.call("return reaper.Undo_CanUndo2(0)") == "reamix: scratch"
+    # The undo brought the temporary track back; the next request removes it, and redo stays.
+    lua.execute("for _, t in ipairs(reaper._fake.tracks) do if t.ext and t.ext['P_EXT:reamix_temp'] then t.ext['P_EXT:reamix_temp'] = '0' end end")
+    client.call("return 1")
+    assert client.call("return reaper.Undo_CanRedo2(0)") == "reamix: second"
+    assert cli.main(["undo", "--any"]) == 0
+    assert capsys.readouterr().out.strip() == "undone: reamix: first"
+    assert cli.main(["redo"]) == 0 and cli.main(["redo"]) == 0
+    assert capsys.readouterr().out.splitlines() == ["redone: reamix: first", "redone: reamix: second"]
+    info = client.call('return rx.track_info("Kick")')
+    assert info["mute"] is True and info["vol"] == pytest.approx(0.501, abs=0.001)
+
+
+def test_redo_while_before_is_on_is_ab_after(fake, capsys):
+    assert cli.main(["do", "quieter kick", 'rx.track_set("Kick", {vol_db = -6})']) == 0
+    assert cli.main(["ab", "before"]) == 0
+    assert cli.main(["redo"]) == 0
+    assert capsys.readouterr().out.splitlines()[-1] == "redone: reamix: quieter kick"
+    assert client.call('return rx.track_info("Kick").vol') == pytest.approx(0.501, abs=0.001)
+    # "before" is off again: edits go through.
+    assert cli.main(["do", "another", 'rx.track_set("Kick", {mute = true})']) == 0
+
+
 def test_no_bridge_fails_at_once(tmp_path, monkeypatch):
     monkeypatch.setattr(paths, "IPC", tmp_path / ".ipc")
     started = time.monotonic()

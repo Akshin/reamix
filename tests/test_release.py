@@ -28,8 +28,19 @@ def test_version_is_the_same_everywhere():
     market = json.loads((REPO / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
     assert plugin["version"] == version and runtime.version() == version
     assert [p.get("version") for p in market["plugins"]] == [version]
+    controls = json.loads((REPO / "controls" / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+    assert controls["version"] == version
     lock = (REPO / "uv.lock").read_text(encoding="utf-8")
     assert re.search(r'name = "reamix"\nversion = "([^"]+)"', lock).group(1) == version
+
+
+def test_plugin_and_checkout_load_one_controls_module():
+    """The REAPER controls above Claude's prompt: the plugin loads them through its own hooks/hooks.json,
+    a checkout through controls/ linked into ~/.claude/skills. Both name the one module."""
+    module = REPO / "controls" / "hooks" / "controls.tsx"
+    for hooks in (REPO / "hooks" / "hooks.json", REPO / "controls" / "hooks" / "hooks.json"):
+        [path] = json.loads(hooks.read_text(encoding="utf-8"))["modules"]
+        assert (hooks.parent / path).resolve() == module.resolve()
 
 
 def test_plugin_and_marketplace_manifests():
@@ -47,6 +58,26 @@ def test_skill_names_match_their_folders():
     for skill in skills:
         meta = frontmatter(skill)
         assert meta["name"] == skill.parent.name and meta.get("description")
+
+
+def test_choosing_guides_are_short_linked_and_name_real_tools():
+    """Plugin-selection guides (skills/reamix/choosing/): Claude reads one before choosing a processor, so
+    each stays short, SKILL.md points to it, and the commands and rx functions it names exist."""
+    guides = sorted((REPO / "skills" / "reamix" / "choosing").glob("*.md"))
+    assert guides
+    skill = (REPO / "skills" / "reamix" / "SKILL.md").read_text(encoding="utf-8")
+    commands = set()
+    for guide in guides:
+        text = guide.read_text(encoding="utf-8")
+        assert len(text.splitlines()) <= 175, f"{guide.name}: over 175 lines"
+        assert f"choosing/{guide.name}" in skill, f"SKILL.md does not point to {guide.name}"
+        for fn in set(re.findall(r"\brx\.(\w+)\(", text)):
+            assert f"rx.{fn}(" in skill, f"{guide.name}: rx.{fn} is not in SKILL.md"
+        commands |= set(re.findall(r"`reamix ([a-z][\w-]*)", text))
+    for name in sorted(commands):
+        with pytest.raises(SystemExit) as done:
+            cli.main([name, "--help"])
+        assert done.value.code == 0, f"reamix {name} is not a command"
 
 
 def test_commands_have_frontmatter():

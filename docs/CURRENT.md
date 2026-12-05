@@ -530,6 +530,31 @@ Plugins and Ableton import
 - [ ] a full `reamix import-als` pass: the workbench tab, chains, opening and saving the project
   (`rx.same_path` in `import.settle`)
 
+## Selection guides and REAPER controls (2026-12-05)
+
+1. Research data (local only, `research/` is in `.git/info/exclude`): 100 SOS Inside Track articles and
+   137 SOS Mix Rescue articles mined into ~7300 records (which processor on what, why, settings; problem →
+   fix), Pestana & Reiss's tested mixing rules, SAFE and MixParams statistics. Evidence per family in
+   `research/guides-data/<family>.md`; the guides cite counts of articles from it.
+2. Nine guides in `skills/reamix/choosing/` (compressor, eq, dynamic-eq, saturation, reverb, delay,
+   limiter, transient, width), checked against each other and SKILL.md (one owner per overlapping topic).
+   SKILL.md "Choosing a plugin" step 3 names them. A test keeps each under 175 lines, linked from SKILL.md,
+   naming only real commands and rx functions. Not yet measured: whether the guides change Claude's
+   choices — the next step is a scenario set (Mix Rescue problems as test cases).
+3. REAPER controls above Claude's prompt (`controls/hooks/controls.tsx`, a Claude Code hooks module):
+   play, stop, undo (`reamix undo --any`), redo (`reamix redo`), A/B, and a status line. Shown only while
+   the bridge's heartbeat is fresh; the heartbeat now carries playback, the undo and redo labels and the
+   "before" edit, and is written at once when playback or the project changes. The plugin loads the
+   module through `hooks/hooks.json`; a checkout's `reamix setup` links `controls/` into
+   `~/.claude/skills/reamix-controls` (Claude Code loads a plugin folder from there). Validated and
+   tested with `claude plugin validate` / `claude plugin test controls` (5 tests); every command the
+   buttons run checked live on REAPER 7.84. Not seen on screen yet: the band itself in the desktop app.
+4. Found live: after an undo, the next request cleared REAPER's redo. `do` leaves a scratch point with
+   a temporary track (rx.fx_defaults for the change list) under the edit; undoing the edit restores that
+   state, the temporary track comes back, and temp_cleanup dropped it with rx.drop_last, which clears redo.
+   Now temp_cleanup deletes the track directly while redo holds something, undo and redo step over
+   scratch points, and temporary tracks are left out of the skeleton and snapshots.
+
 ## Not verified
 1. Installing from scratch on someone else's machine as a plugin (see "Plugin" above); the old
    `git clone` install was verified on three testers' Macs.

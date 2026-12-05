@@ -263,10 +263,23 @@ end
 
 function rx.track_info(ref) return track_info(rx.track(ref)) end
 
+-- A temporary track is marked with this key; the value is its creation time (time_precise).
+local TEMP = 'P_EXT:reamix_temp'
+
+-- A temporary track (rx.fx_defaults; an undo can bring one back) is nobody's: the skeleton and
+-- the snapshots leave it out, so it never shows as a change.
+local function is_temp(tr)
+  local _, born = r.GetSetMediaTrackInfo_String(tr, TEMP, '', false)
+  return born ~= ''
+end
+
 -- Project skeleton: everything needed to understand how the mix is built.
 function rx.skeleton()
   local tracks = A {}
-  for i = 0, r.CountTracks(0) - 1 do tracks[#tracks + 1] = track_info(r.GetTrack(0, i)) end
+  for i = 0, r.CountTracks(0) - 1 do
+    local tr = r.GetTrack(0, i)
+    if not is_temp(tr) then tracks[#tracks + 1] = track_info(tr) end
+  end
   return {
     project = rx.project(),
     master = track_info(r.GetMasterTrack(0)),
@@ -445,8 +458,6 @@ function rx.scratch(fn)
   return res
 end
 
--- A temporary track is marked with this key; the value is its creation time (time_precise).
-local TEMP = 'P_EXT:reamix_temp'
 
 -- Plugin parameter defaults: the API does not expose them, so a clean instance of the same
 -- plugin is created on a temporary track. The next request removes the track
@@ -498,7 +509,11 @@ function rx.temp_cleanup(min_age)
     if born ~= '' and now - (tonumber(born) or 0) >= (min_age or 0) then found[#found + 1] = tr end
   end
   if #found == 0 then return 0 end
-  if is_scratch(r.Undo_CanUndo2(0)) then rx.drop_last() end
+  -- An undo can bring a temporary track back: REAPER restores the whole project as the scratch point
+  -- under the undone edit saved it. Dropping that point would clear redo, and the edit could not be
+  -- brought back (the redo button, Cmd+Shift+Z): while redo holds something, the track is deleted directly.
+  local redo = r.Undo_CanRedo2(0)
+  if is_scratch(r.Undo_CanUndo2(0)) and (redo == nil or is_scratch(redo)) then rx.drop_last() end
   -- After the undo the track pointers are invalid: look up what is left again.
   for i = r.CountTracks(0) - 1, 0, -1 do
     local tr = r.GetTrack(0, i)
@@ -924,8 +939,19 @@ function rx.history()
   return { undo = r.Undo_CanUndo2(0) or '', redo = r.Undo_CanRedo2(0) or '' }
 end
 
+-- Scratch points (rx.scratch, rx.fx_defaults) can sit under an edit: undoing the edit brings them to the
+-- top. They are nobody's change, so an undo steps over them (undoing one only takes a temporary track or
+-- an invisible key away).
+local function skip_scratch()
+  for _ = 1, 20 do
+    if not is_scratch(r.Undo_CanUndo2(0)) then return end
+    r.Undo_DoUndo2(0)
+  end
+end
+
 -- The label of the reamix edit on top of the undo history; fails when the top is something else.
 local function last_edit()
+  skip_scratch()
   local top = r.Undo_CanUndo2(0)
   if top == nil then fail('nothing to undo: the undo history is empty') end
   if not is_edit(top) then fail('the last action in the history is not a reamix edit: ' .. top) end
@@ -951,15 +977,41 @@ end
 
 -- Undoes the last reamix edit. If it was being heard in the "before" state, leaves
 -- things as they are: the undo has already happened.
-function rx.undo_edit()
+-- any: undo whatever is on top of the history, a change made by hand too, as Cmd+Z does
+-- (the undo button beside Claude's prompt); without it only a reamix edit.
+function rx.undo_edit(any)
   local preview = rx.preview()
   if preview then
     r.SetExtState('reamix', 'preview', '', false)
     return preview
   end
-  local top = last_edit()
+  local top
+  if any then
+    skip_scratch()
+    top = r.Undo_CanUndo2(0)
+    if top == nil or is_scratch(top) then fail('nothing to undo: the undo history is empty') end
+  else
+    top = last_edit()
+  end
   r.Undo_DoUndo2(0)
   return top
+end
+
+-- Brings back what the last undo took away, as Cmd+Shift+Z does. While "before" is on (reamix ab)
+-- that is the edit being heard: the same as reamix ab after.
+function rx.redo_edit()
+  local preview = rx.preview()
+  -- Scratch points step over as in undo: one undone along with an edit lies between it and the next one,
+  -- and rx.drop_last leaves its invisible key in redo. Redoing one brings back nothing anybody sees.
+  for _ = 1, 20 do
+    if not is_scratch(r.Undo_CanRedo2(0)) then break end
+    r.Undo_DoRedo2(0)
+  end
+  local next_up = r.Undo_CanRedo2(0)
+  if next_up == nil or is_scratch(next_up) then fail('nothing to redo') end
+  r.Undo_DoRedo2(0)
+  if preview then r.SetExtState('reamix', 'preview', '', false) end
+  return next_up
 end
 
 -- ── Envelopes ─────────────────────────────────────────────────────────────
@@ -1401,7 +1453,10 @@ function rx.snapshot(dir)
     index[#index + 1] = { n = n, guid = r.GetTrackGUID(tr), name = track_name(tr), file = file, bytes = #chunk }
   end
   dump(r.GetMasterTrack(0))
-  for i = 0, r.CountTracks(0) - 1 do dump(r.GetTrack(0, i)) end
+  for i = 0, r.CountTracks(0) - 1 do
+    local tr = r.GetTrack(0, i)
+    if not is_temp(tr) then dump(tr) end
+  end
   write_file(join(dir, 'skeleton.json'), json.encode(rx.skeleton()))
   return { dir = dir, rev = r.GetProjectStateChangeCount(0), tracks = index }
 end

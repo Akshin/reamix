@@ -429,7 +429,8 @@ their low-end conflict is solved at stage 4 with EQ and sidechain.
 EQ, compression, saturation, bass with kick, bus processing. Work from the loudest
 section and the main instrument. The texture from stage 1 chooses the means: warm — saturation
 and gentle compression, cold and precise — clean EQs and fast compressors. Touch already
-processed tracks minimally.
+processed tracks minimally. A complaint from the user, here and in stages 5 and 6, goes through
+"From a complaint to a fix" below: the cause first, then one move.
 
 Gain staging inside the chain: each plugin outputs the same level it received.
 Check — `reamix gain <track> --region <section>` after an edit:
@@ -492,6 +493,50 @@ The difference is there in the numbers but the transition isn't audible — tell
 - A loud version for listening, or mastering — only if the user asked. You can do the
   technical part: loudness, limiter, band balance by the reference. Say plainly
   that this step depends on ears and room more than any other, and keep the premaster separately.
+
+## From a complaint to a fix
+
+The user listens and says what bothers them in their own words: "the vocal gets lost in the chorus",
+"the kick has no weight". Name the likely cause in one line, then make **one** move, the one an engineer
+would try first, and ask the user to listen; add a second only if the first was not enough. Engineers
+rescuing amateur mixes (Sound On Sound's Mix Rescue) made about one move per complaint. Two or three at
+once (EQ, a rider and the fader for one uneven vocal) hide which one worked and stack side effects.
+
+Before a plugin, check in this order:
+1. **The part itself.** Is there anything to boost? A thin or weightless part often lacks the content an EQ
+   would lift: a sub layer under the bass or kick, a sample under the snare, a double of the vocal or
+   guitar. A crowded section is thinned before it is carved: a part muted or dropped in the verse, chords
+   staggered, extra backing parts left out. Parts and arrangement are the user's call: offer, don't do.
+2. **Polarity and alignment,** when the source has several mics or a DI and an amp: thin, hollow, weak in
+   the low end — `reamix phase` before any EQ, or use the better mic alone.
+3. **Level and pan.** A part that sounds right but sits wrong needs the fader, a ride or a pan move.
+4. **Processing**, by the table.
+
+| The user hears (kind) | First move | Not as the first move |
+|---|---|---|
+| jumps out, comes and goes (uneven level) | compressor; a ride for a few phrases | a compressor and a rider together |
+| single hits poke out (peaks) | limiter or clipper on the track | another compressor |
+| attack too sharp, clicky (too spiky) | transient shaper with less attack, or a fast limiter | EQ |
+| no punch | transient shaper or a slow-attack compressor; a drum sample under a weak hit | EQ boosts |
+| short, no body or ring (no sustain) | compressor for sustain | reverb |
+| boomy, muddy, boxy, nasal | EQ cut; dynamic EQ or multiband if only some notes do it | boosts elsewhere |
+| harsh, piercing | EQ cut; dynamic EQ or multiband if only the loud moments | saturation |
+| spitty "s" sounds | de-esser | static EQ |
+| dull, no air | EQ boost, or saturation/exciter when there is no top to boost | a boost on a dark recording |
+| thin | saturation as often as EQ; a double or layer | EQ alone |
+| no weight | low shelf, a sub enhancer, or a sub layer | saturation on the bass bus |
+| lost, buried | EQ for presence or saturation for density, then the fader | the fader alone |
+| two parts fight (masking) | an EQ cut on the less important one; or pan them apart, or one leaves the section | dynamic EQ, EQ and level at once |
+| too loud, in your face | its tone first (the band that pokes out), then the level | the fader alone |
+| narrow, mono | different signals left and right: a double, a pitch-shifted or delayed copy, chorus, layers panned apart (`choosing/width.md`) | a stereo widener on a mono part |
+| too wide, hole in the middle | pan in, or narrow with mid-side | — |
+| dry, flat, no depth | reverb or delay on a send (`choosing/reverb.md`, `choosing/delay.md`) | level or width |
+| washed out (too wet) | less send, a shorter or filtered reverb, the reverb ducked under the part | EQ on the dry part |
+| no energy, static, boring | contrast between sections: parts out in the verse, throws, fills or doubles in the chorus, rides; bus compression for drive | turning things up |
+| no character, too clean, polite | saturation, modulation (chorus, tremolo), a delay, parallel compression for attitude | EQ |
+| gone on small speakers | saturation to give the low end harmonics, then EQ | more low end |
+| noise, hum, clicks between phrases | edits: trimmed silence, fades, a clean copy over a bad spot | a broadband denoiser first |
+| other drums in a drum mic (spill) | a gate, edits, or leaning on another mic | EQ |
 
 ## Commands
 
@@ -609,7 +654,7 @@ reamix do "boxiness cut and compression on the vocal" '
   `reamix undo`. The user can also compare on their own: Cmd+Z and Cmd+Shift+Z (Ctrl+Z and
   Ctrl+Shift+Z on Windows).
 - **One edit — one problem.** Otherwise the user won't understand what exactly they heard, and
-  an undo will take out too much.
+  an undo will take out too much. Which move — "From a complaint to a fix".
 - **Choosing a plugin**, in this order:
   1. what is already on the track;
   2. what the user named for this task in their preferences (`reamix prefs`), and never what they ruled out;

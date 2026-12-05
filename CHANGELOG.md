@@ -5,6 +5,14 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- The reamix skill has a "From a complaint to a fix" section: the user's complaint ("the vocal gets lost",
+  "the kick has no weight") goes to its likely cause and one first move — the part itself, polarity, level
+  and pan before a plugin, then the processing engineers reached for first. Checked against Sound On Sound's
+  Mix Rescue fixes on articles it was not written from: the first move matched the engineer's more often,
+  and the number of moves per complaint fell from 2.0 to 1.4.
+
 ## [0.4.0] - 2026-12-05
 
 ### Added

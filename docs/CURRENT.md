@@ -51,6 +51,8 @@
   vocal to the rest of the mix wandered by 5.4 LU, now 2.8.
 
 ## Mixing stages (2026-10-02)
+Replaced on 2026-12-05 by one automatic mix ("Automatic mix and evaluations" below); kept as history.
+
 The "Mixing stages" section in the `reamix` skill: Setup → Vision → Groove → Editing → Tone & dynamics →
 Space → Automation → Check & premaster; before each stage 3–5 questions (one at a time, with
 answer options), at the end a report,
@@ -555,6 +557,24 @@ Plugins and Ableton import
    Now temp_cleanup deletes the track directly while redo holds something, undo and redo step over
    scratch points, and temporary tracks are left out of the skeleton and snapshots.
 
+## Automatic mix and evaluations (2026-12-05, 0.4.0)
+1. Evaluations on Sound On Sound's articles, in `research/eval/` (local, like all of `research/`; DECISIONS
+   2026-12-05). `eval.py`: 137 Mix Rescue articles → 2889 complaints in a listener's words; Claude answers
+   bare (A) and with the skill (B); scored by problem kind and processor family, the first move the main
+   number; articles split dev/test (`--split`). `firstpass.py`: 100 Inside Track articles, Claude's
+   first-pass chain per track against the engineer's. The model is called through the CLI the desktop app
+   installs, outside the repository and without auto-memory (inside it Claude sees the project's memory).
+2. Results (Sonnet 5.5, test half): the skill before today did not change answers (first move 0.55 vs bare
+   0.53). "From a complaint to a fix", written from the dev half: 0.58, moves matching 38 → 46 %, moves per
+   complaint 2.0 → 1.4 (engineer 1.1). After the rewrite into the automatic mix: 0.57, no loss.
+   First pass: bare Claude matches engineers at 0.53, engineers match each other at 0.43 — no headroom, so
+   no first-pass section was written.
+3. The stages are gone for the user: questions (five to ten) → automatic mix to the premaster with no
+   questions or confirmations → listening rounds. It starts only on the user's word ("mix it", any
+   language) or `/reamix:mix`. `/reamix:setup` ends with a short guide.
+4. `reamix permissions --song` (edits and song docs allowed in the song folder's `.claude/settings.local.json`,
+   the git root's if it is in a repository) and `reamix reference --add` — covered by tests, not run live.
+
 ## Not verified
 1. Installing from scratch on someone else's machine as a plugin (see "Plugin" above); the old
    `git clone` install was verified on three testers' Macs.
@@ -562,6 +582,13 @@ Plugins and Ableton import
    usefulness of the analysis summary on a real mix.
 3. Masking and warning thresholds were tuned on synthetic material — refine them on real songs.
 4. Intel Macs and REAPER under Rosetta: the plugin lists are named differently there; the most recent one is used.
+5. The automatic mix on a real song, end to end: that it reaches the premaster in one turn without losing
+   its way, how the result sounds, how the final report and the listening rounds go.
+6. That a one-line `reamix do` runs without a prompt under `reamix permissions --song` (a heredoc, `&&` or a
+   pipe may still prompt: the skill forbids them in the automatic mix), and that the rules take effect in
+   the running session.
+7. What the desktop app gives Claude for an audio file dropped into the chat: a path `reamix reference --add`
+   can copy, or nothing usable (then the skill asks for `references/` or a pasted path).
 
 ## Found live
 - Built-in track envelopes (volume, pan, mute) always exist but are disabled.
@@ -588,13 +615,14 @@ Plugins and Ableton import
   track state hashes, not on `rev`.
 
 ## Next
-Public release (plan of 2026-12-03, DECISIONS.md) — phases left:
-1. Verification on a clean Mac and with testers: install from the GitHub marketplace (app and CLI),
-   `/reamix:setup` without Homebrew and uv, the testers' `git clone` installs moved over, an update
-   to a new version, the first CI run (macOS and Windows).
-   Windows: the owner's live check by the list in "Windows" above.
-2. History rewrite: the repository's history before it goes public.
-3. Going public: the repository public, a demo for the README.
+Release 0.4.0 (the repository is public and its history rewritten; `master` and the tag `v0.4.0` are not
+pushed yet):
+1. The owner's live run of the automatic mix on a real song ("Not verified" 5–7), fixes from it.
+2. Push `master` and `v0.4.0`; the CI run on macOS and Windows; a GitHub Release on the tag.
+3. A clean Mac: install from the GitHub marketplace (app and CLI), `/reamix:setup` without Homebrew and
+   uv, the short guide at its end, an update from 0.3.0 with auto-update on.
+4. Windows: the owner's live check by the list in "Windows" above (released as beta until then).
+5. A demo for the README.
 
 Plugin cards ([features/plugin-cards.md](features/plugin-cards.md), DECISIONS 2026-12-04):
 1. Stock REAPER plugins: 28 cards in `cards/`, names checked against the live lists (REAPER 7.84,

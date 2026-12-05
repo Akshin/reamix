@@ -5,19 +5,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-### Changed
-
-- The reamix skill has a "From a complaint to a fix" section: the user's complaint ("the vocal gets lost",
-  "the kick has no weight") goes to its likely cause and one first move — the part itself, polarity, level
-  and pan before a plugin, then the processing engineers reached for first. Checked against Sound On Sound's
-  Mix Rescue fixes on articles it was not written from: the first move matched the engineer's more often,
-  and the number of moves per complaint fell from 2.0 to 1.4.
-- One automatic mix instead of mixing stages. Claude analyses the tracks, asks five to ten questions
-  (what matters most, the vocal, the character, loudness, and what the analysis raised), asks for the song
-  in your words and reference files, then mixes to a premaster in one go — no questions, no confirmations —
-  and ends with a report of what it did and decided. After that you listen and say what you don't like.
-  The mix starts when you ask: write "mix it" in any words, or run `/reamix:mix`.
-- `/reamix:setup` ends with a short guide: where to put the tracks, how to start the mix, what to say after.
+## [0.4.0] - 2026-12-05
 
 ### Added
 
@@ -26,11 +14,6 @@ and versions follow [Semantic Versioning](https://semver.org/).
   `.claude/settings.local.json`), so the automatic mix doesn't stop at every edit; `--song --remove` takes it back.
 - `reamix reference --add <file>…`: copies reference songs (dropped into the chat, or anywhere) into the
   song's `references/` folder.
-
-## [0.4.0] - 2026-12-05
-
-### Added
-
 - Opening a session in a song's folder is enough: the plugin's SessionStart hook tells Claude whether the
   folder is a multitrack without a project or a song with one, and whether reamix is set up. Whatever the
   first message says, Claude sets reamix up if needed (one yes) and builds the project or starts the session.
@@ -97,6 +80,17 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- The reamix skill has a "From a complaint to a fix" section: the user's complaint ("the vocal gets lost",
+  "the kick has no weight") goes to its likely cause and one first move — the part itself, polarity, level
+  and pan before a plugin, then the processing engineers reached for first. Checked against Sound On Sound's
+  Mix Rescue fixes on articles it was not written from: the first move matched the engineer's more often,
+  and the number of moves per complaint fell from 2.0 to 1.4.
+- One automatic mix instead of mixing stages. Claude analyses the tracks, asks five to ten questions
+  (what matters most, the vocal, the character, loudness, and what the analysis raised), asks for the song
+  in your words and reference files, then mixes to a premaster in one go — no questions, no confirmations —
+  and ends with a report of what it did and decided. After that you listen and say what you don't like.
+  The mix starts when you ask: write "mix it" in any words, or run `/reamix:mix`.
+- `/reamix:setup` ends with a short guide: where to put the tracks, how to start the mix, what to say after.
 - `reamix status` and every command that needs the bridge tell "reamix is not set up" from "REAPER is
   closed": without setup the bridge never starts, and opening REAPER would not help.
 - `/reamix:setup` asks once, the permission rules for read-only commands included, and goes on to the song.
